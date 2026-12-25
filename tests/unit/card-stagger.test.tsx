@@ -7,7 +7,11 @@ import { MedicalAidCard } from "@/components/cards/MedicalAidCard";
 import { MetricCard } from "@/components/cards/MetricCard";
 import { ScenarioSimulatorCard } from "@/components/cards/ScenarioSimulatorCard";
 import { SectionGrid } from "@/components/cards/SectionGrid";
+import { UnavailableCard } from "@/components/cards/UnavailableCard";
+import { DecisionAnswer } from "@/components/DecisionAnswer";
+import { HouseholdDecision } from "@/components/HouseholdDecision";
 import { StreamingScope } from "@/components/streaming-context";
+import { householdTotal } from "@/lib/engine/household";
 import { STAGGER_FAST } from "@/lib/motion";
 
 function stubMatchMedia() {
@@ -139,10 +143,10 @@ describe("Comparison card staggered entrance during streaming", () => {
     });
   });
 
-  it("staggers MetricCard and ScenarioSimulatorCard inside SectionGrid during streaming", () => {
+  it("staggers MetricCard, ScenarioSimulatorCard, and UnavailableCard inside SectionGrid during streaming", () => {
     const { container } = render(
       <StreamingScope streaming>
-        <SectionGrid title="Summary metrics" columns={2}>
+        <SectionGrid title="Summary metrics" columns={3}>
           <MetricCard label="Monthly total" value="R3 200" amountZar={3200} cadence="month" />
           <ScenarioSimulatorCard
             plan="Bonitas BonSave"
@@ -152,6 +156,11 @@ describe("Comparison card staggered entrance during streaming", () => {
             outOfPocketZar={3000}
             caveat="Non-DSP admission carries an excess."
           />
+          <UnavailableCard
+            title="Gap cover unavailable"
+            reason="No rate table loaded for gap cover yet."
+            canStill="Compare base hospital plans."
+          />
         </SectionGrid>
       </StreamingScope>,
     );
@@ -159,7 +168,33 @@ describe("Comparison card staggered entrance during streaming", () => {
     const delays = [...container.querySelectorAll("article[data-entrance-delay]")].map((card) =>
       Number(card.getAttribute("data-entrance-delay")),
     );
-    expect(delays).toEqual([0, STAGGER_FAST]);
+    expect(delays).toEqual([0, STAGGER_FAST, 2 * STAGGER_FAST]);
+  });
+
+  it("wires reply comparison surfaces to the shared tactile entrance delay", () => {
+    const offers = [0, 1].map((n) => ({
+      productId: `ent-${n}`,
+      provider: `Provider ${n}`,
+      name: `Plan ${n}`,
+      category: "insurance" as const,
+      monthlyZar: 1000 + n * 100,
+      finePrintCatch: `Condition ${n}`,
+    }));
+    const inputs = { children: 0, adults: 1, monthlyBudgetZar: 4000 };
+    const output = householdTotal(inputs);
+
+    const { container } = render(
+      <StreamingScope streaming>
+        <DecisionAnswer offers={offers} first={offers[0]} turnId="ent-turn" gp={false} />
+        <HouseholdDecision output={{ inputs, ...output }} turnId="ent-household" />
+      </StreamingScope>,
+    );
+
+    const sections = [...container.querySelectorAll("section[data-entrance-delay]")];
+    expect(sections).toHaveLength(2);
+    expect(sections.map((section) => Number(section.getAttribute("data-entrance-delay")))).toEqual([
+      0, 0,
+    ]);
   });
 
   it("collapses all entrance delays to 0 when reduced motion is preferred", () => {

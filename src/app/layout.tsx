@@ -120,8 +120,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f8f8f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#111314" },
+    { media: "(prefers-color-scheme: light)", color: "#f6f6f3" },
+    { media: "(prefers-color-scheme: dark)", color: "#101012" },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -146,7 +146,7 @@ const THEME_SCRIPT = `try{if(location.pathname==="/"&&!location.search&&!matchMe
  * paint, so nothing flashes from small to large or low to high contrast.
  * Runs before hydration; suppressHydrationWarning on <html> covers it.
  */
-const DISPLAY_SETTINGS_SCRIPT = `try{let s;try{s=JSON.parse(localStorage.getItem("truequote.settings"))}catch(e){s=null}if(s){if(s.largeText)document.documentElement.dataset.largeText="true";if(s.highContrast)document.documentElement.dataset.highContrast="true"}}catch(e){}`;
+const DISPLAY_SETTINGS_SCRIPT = `try{let s;try{s=JSON.parse(localStorage.getItem("truequote.settings"))}catch(e){s=null}if(s){if(s.largeText)document.documentElement.dataset.largeText="true";if(s.highContrast)document.documentElement.dataset.highContrast="true"}try{let r=null;try{r=localStorage.getItem("truequote:reading")||sessionStorage.getItem("truequote:reading")}catch(e){}if((s&&s.reducedMotion)||(r&&r.split("/")[1]==="lite")||(navigator.connection&&navigator.connection.saveData))document.documentElement.dataset.lowData="true"}catch(e){}}catch(e){}`;
 
 /**
  * Keeps keystrokes typed before hydration. On a slow connection the composer

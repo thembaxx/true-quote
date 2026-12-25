@@ -1,6 +1,17 @@
 {
-  "note": "Gzipped client bundle under .next/static. Measured 2026-12-16: 1621KB total, 359KB largest chunk (pdf.worker). Raise only with a reason in the same change.",
+  "note": "Gzipped client bundle under .next/static. Measured 2026-12-24: 1542KB JS/CSS total, 131KB largest chunk, 138KB self-hosted fonts; initial route chunks 681KB for / and 466KB for /renewal. Route budgets count the initial JS/CSS chunks listed in each route's client reference manifest plus root main and polyfill chunks. Raise only with a reason in the same change.",
   "totalGzipKb": 1700,
   "largestChunkGzipKb": 380,
-  "reportTop": 5
+  "fontGzipKb": 180,
+  "reportTop": 5,
+  "routes": {
+    "/": {
+      "manifest": ".next/server/app/page_client-reference-manifest.js",
+      "gzipKb": 710
+    },
+    "/renewal": {
+      "manifest": ".next/server/app/renewal/page_client-reference-manifest.js",
+      "gzipKb": 490
+    }
+  }
 }

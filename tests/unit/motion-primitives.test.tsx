@@ -1,20 +1,17 @@
 // @vitest-environment jsdom
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { MotionConfig, motionValue } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   AnimatedList,
   AnimatedListItem,
-  CatchPulseBadge,
   EditorialReveal,
   EditorialWords,
   MobileDeckCard,
-  PointerSheen,
   StaggerCard,
   StaggerDeck,
   StepTransition,
   stepperPress,
-  usePointerSheen,
 } from "@/components/motion/primitives";
 import { EASE_EDITORIAL, SPRING_TACTILE, STAGGER_FAST, TAP_SCALE } from "@/lib/motion";
 
@@ -202,22 +199,7 @@ describe("MobileDeckCard", () => {
   });
 });
 
-describe("CatchPulseBadge", () => {
-  it("renders the catch callout it wraps, settled at full opacity", async () => {
-    const { container } = render(
-      <CatchPulseBadge pulseKey="excess">
-        <p>The catch</p>
-      </CatchPulseBadge>,
-    );
-    expect(screen.getByText("The catch")).toBeTruthy();
-    const badge = container.querySelector("[data-motion='catch-pulse-badge']");
-    await waitFor(() => {
-      expect(badge?.getAttribute("style")).toContain("opacity: 1");
-    });
-  });
-});
-
-describe("EditorialWords, AnimatedList, and PointerSheen", () => {
+describe("EditorialWords and AnimatedList", () => {
   it("keeps plain spaced textContent on EditorialWords and collapses blur under reduced motion", async () => {
     const { container } = render(
       <MotionConfig reducedMotion="always">
@@ -244,24 +226,5 @@ describe("EditorialWords, AnimatedList, and PointerSheen", () => {
     await waitFor(() => {
       expect(items[1]?.getAttribute("style")).toContain("opacity: 1");
     });
-  });
-
-  it("does not attach pointermove handler to usePointerSheen under reduced motion", () => {
-    function SheenProbe() {
-      const sheen = usePointerSheen();
-      return (
-        <div data-testid="sheen-host" {...sheen}>
-          <PointerSheen />
-        </div>
-      );
-    }
-    render(
-      <MotionConfig reducedMotion="always">
-        <SheenProbe />
-      </MotionConfig>,
-    );
-    const host = screen.getByTestId("sheen-host");
-    fireEvent.pointerMove(host, { pointerType: "mouse", clientX: 40, clientY: 20 });
-    expect(host.style.getPropertyValue("--mx")).toBe("");
   });
 });

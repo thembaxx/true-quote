@@ -254,7 +254,7 @@ export default function RedactPdf({ source }: { source: File }) {
                 check(checked ? [...reviewed, page] : reviewed.filter((n) => n !== page))
               }
             />
-            I checked this page · {reviewed.length} of {doc.numPages}
+            I checked this page, {reviewed.length} of {doc.numPages}
           </label>
           {doc.numPages > 1 && boxes.length > 0 && (
             <details>

@@ -49,7 +49,7 @@ export default function VoiceReply({
     <div className="grid min-w-0 gap-4 text-body" data-surface="reply" data-voice-reply="">
       <div className="flex items-center gap-2 text-ink-muted">
         <Waveform aria-hidden weight="bold" />
-        {note?.interrupted ? "Voice · interrupted" : "Voice"}
+        {note?.interrupted ? "Voice, interrupted" : "Voice"}
       </div>
       {text && text !== note?.comparison?.title && (
         <p className="wrap-anywhere whitespace-pre-line">{text}</p>

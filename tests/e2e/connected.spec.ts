@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
+import { settledClick } from "./settle";
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/generate-ui", (r) => r.abort());
   await page.goto("/");
@@ -27,7 +28,7 @@ test("connects the working budget, answer and canvas without a model", async ({ 
   const explorer = page.getByRole("region", { name: "Decision explorer" });
   await explorer.getByText("Explore trade-offs", { exact: true }).click();
   await expect(explorer.getByText(/Both axes start/)).toBeVisible();
-  await explorer.getByText(/Scenario Studio ·/).click();
+  await explorer.getByText(/Scenario Studio/).click();
   await expect(explorer.getByLabel("Monthly budget (R)", { exact: true })).toHaveValue("4000");
   await expect(explorer.getByText("Check each gap", { exact: true })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
@@ -36,8 +37,10 @@ test("journal stays private in text and CSV downloads", async ({ page }) => {
   await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByText("Review decision", { exact: true }).click();
   await page.getByText("Decision journal", { exact: true }).click();
-  await page.getByRole("button", { name: "Preferred offer", exact: true }).click();
-  await page.getByRole("listbox", { name: "Preferred offer" }).getByRole("option").nth(1).click();
+  await settledClick(page.getByRole("button", { name: "Preferred offer", exact: true }));
+  await settledClick(
+    page.getByRole("listbox", { name: "Preferred offer" }).getByRole("option").nth(1),
+  );
   await page.getByLabel(/Why I prefer/).fill("Private detail");
   await page.getByLabel("Review or renewal date").fill("2030-05-01");
   await page.getByRole("button", { name: "Save decision", exact: true }).click();
@@ -60,9 +63,9 @@ test("local document search finds a term and flags duplicate labels", async ({ p
       "Monthly premium R100\nMonthly premium R100\nRenewal date 2028-12-01\nPrivate wording",
     ),
   });
-  await page.getByText(/Second opinion ·/).click();
+  await page.getByText("Second opinion, search and review").click();
   await expect(page.getByText(/Repeated labels/)).toBeVisible();
-  await expect(page.getByText(/Page 1 · Renewal date/)).toBeVisible();
+  await expect(page.getByText(/Page 1, Renewal date/)).toBeVisible();
   await page.getByLabel("Search document text").fill("wording");
   await expect(page.locator("mark").filter({ hasText: "wording" })).toBeVisible();
   await page.getByRole("button", { name: "Draft questions for the provider" }).click();
@@ -76,8 +79,10 @@ test("reading mode preserves restrictions and allows a different comparison lens
   await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByRole("button", { name: "Reading mode", exact: true }).first().click();
   const reader = page.getByRole("dialog", { name: "Reading mode" });
-  await reader.getByRole("button", { name: "Compare by" }).click();
-  await reader.getByRole("listbox", { name: "Compare by" }).getByRole("option").nth(1).click();
+  await settledClick(reader.getByRole("button", { name: "Compare by" }));
+  await settledClick(
+    reader.getByRole("listbox", { name: "Compare by" }).getByRole("option").nth(1),
+  );
   await expect(reader.getByText(/Indicative amounts/)).toBeVisible();
   await expect(reader.getByRole("button", { name: /Read aloud/ })).toBeVisible();
   await page.keyboard.press("Escape");

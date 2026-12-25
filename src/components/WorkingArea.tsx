@@ -43,7 +43,7 @@ export function LimitInsight({
   const cap = toCents(Number(work.limit));
   const fit = offers.filter((o) => toCents(o.monthlyZar) <= cap);
   return (
-    <div key={work.limit} className="working-change space-y-2 border-l-2 border-line-strong pl-3">
+    <div key={work.limit} className="working-change space-y-3">
       <p role="status">
         {fit.length} of {offers.length} monthly payments fit {formatZar(Number(work.limit))}.
         Separate charges may still apply.
@@ -55,7 +55,7 @@ export function LimitInsight({
         {offers.map((o) => (
           <div key={o.productId} className="border-t border-line py-2">
             <strong>
-              {o.provider} · {o.name}
+              {o.provider}, {o.name}
             </strong>
             <p className="text-catch">{o.finePrintCatch}</p>
             <p>
@@ -123,9 +123,9 @@ export default function WorkingArea({
       {open && (
         <div className="max-h-[min(32dvh,18rem)] space-y-2 overflow-y-auto pb-2">
           <strong>
-            {productLabel(offers[0].category, offers[0].productId)} · {offers.length} options
+            {productLabel(offers[0].category, offers[0].productId)}, {offers.length} options
           </strong>
-          <p>{info.chips.map((c) => c.label).join(" · ")}</p>
+          <p>{info.chips.map((c) => c.label).join(", ")}</p>
           <p className="text-catch">
             Monthly payments only. Check separate charges before choosing.
           </p>
@@ -147,7 +147,7 @@ export default function WorkingArea({
                 " of " +
                 offers.length +
                 " fit" +
-                (working.limit ? " · previously " + matches(Number(working.limit)) : "")}
+                (working.limit ? ", previously " + matches(Number(working.limit)) : "")}
           </p>
           <div className="flex flex-wrap">
             <button

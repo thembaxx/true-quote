@@ -9,6 +9,7 @@ export type SettingsPrefs = {
   contactConsentDefault: boolean;
   quoteReminders: boolean;
   offerUpdates: boolean;
+  haptics: boolean;
 };
 
 export const SETTINGS_STORAGE_KEY = "truequote.settings";
@@ -20,6 +21,7 @@ const DEFAULT_PREFS: SettingsPrefs = {
   contactConsentDefault: false,
   quoteReminders: false,
   offerUpdates: false,
+  haptics: false,
 };
 
 type Listener = () => void;

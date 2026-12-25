@@ -45,7 +45,6 @@ const AssistantReply = dynamic(
 const CompareSavedSheet = dynamic(() =>
   import("@/components/CompareSavedSheet").then((m) => m.CompareSavedSheet),
 );
-import { SplashLogo } from "@/components/SplashLogo";
 import { useDockHeight } from "@/hooks/useDockHeight";
 import { ReplyByline } from "@/components/ReplyByline";
 import { DeskHeader } from "@/components/DeskHeader";
@@ -1472,14 +1471,6 @@ function DeskSession({
                 (canvas ? " min-[1200px]:mr-[26rem]" : "")
               }
             >
-              {/* Launch splash: covers the whole desk until the chat id
-                  mints (the same commit that first paints either the
-                  restored conversation or the empty state), so the
-                  server-rendered empty state is never seen in place of
-                  a restored conversation on a slow connection — the
-                  column, header buttons and dock all change geometry
-                  at that swap. CSS dismisses it if JS never arrives. */}
-              <SplashLogo show={!chatId} />
               <div className="flex min-h-dvh min-w-0 flex-col">
                 <DeskHeader
                   onNewComparison={newComparison}
@@ -1714,7 +1705,7 @@ function DeskSession({
                             !stoppedEmpty && (
                               <p
                                 role="status"
-                                className="flex flex-wrap items-center gap-x-4 border-l-2 border-catch pl-4 text-body text-ink-muted"
+                                className="flex flex-wrap items-center gap-x-4 text-body text-ink-muted"
                               >
                                 The comparison stopped before it finished, so it cannot be
                                 shortlisted.
@@ -1749,14 +1740,20 @@ function DeskSession({
                       </div>
                     </div>
                   </BranchTransitionFrame>
-                  {hasMessages && <NewChatDrag onNewChat={newComparison} />}
+                  {/* The drag ring needs room and a discoverable gesture; on
+                      phones the header "+" is the new-comparison control. */}
+                  {hasMessages && (
+                    <div className="hidden justify-center py-4 sm:flex">
+                      <NewChatDrag onNewChat={newComparison} />
+                    </div>
+                  )}
                 </main>
 
                 {hasMessages && (
                   <div
                     ref={dockRef}
                     data-material="chrome"
-                    className="conversation-dock sticky bottom-0 z-20 border-t border-line bg-page/95 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-md"
+                    className="conversation-dock sticky bottom-0 z-20 border-t border-line/50 bg-page/75 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl saturate-150"
                   >
                     <div className="mx-auto w-full max-w-[52rem] px-4 sm:px-6">
                       <p className="sr-only" role="status" aria-live="polite">

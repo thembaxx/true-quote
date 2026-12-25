@@ -1,9 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { useBarsSettled } from "@/components/streaming-context";
+import { usePauseOffscreen } from "@/lib/use-pause-offscreen";
+import { triggerHaptic } from "@/lib/haptics";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import {
@@ -65,13 +68,16 @@ export function ChartCard({
   threshold?: ChartPoint;
   showEndpoint?: boolean;
 }) {
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const settled = useBarsSettled();
   const arriveDelay = useDeckEntranceDelay();
   const wideGrid = useDeckLayoutTransitions();
   const layoutTransitions = wideGrid && !reduce;
   const [selected, setSelected] = useState<number | null>(null);
   const chartRef = useRef<HTMLDivElement>(null);
+  const plotRef = useRef<HTMLDivElement>(null);
+  const scrubbingRef = useRef(false);
+  const paused = usePauseOffscreen(chartRef);
   const [tapMax, setTapMax] = useState(8);
 
   useIsomorphicLayoutEffect(() => {
@@ -114,10 +120,24 @@ export function ChartCard({
   const selectedText = selectedPoint
     ? `${selectedPoint.label}: ${formatZar(selectedPoint.valueZar)}` +
       (selectedOther
-        ? ` · ${comparisonLabel ?? "Comparison"} ${formatZar(selectedOther.valueZar)}`
+        ? `, ${comparisonLabel ?? "Comparison"} ${formatZar(selectedOther.valueZar)}`
         : "")
     : "Tap or focus a bar for its value.";
-  const barTransition = reduce ? { duration: 0 } : SPRING_TACTILE;
+  const barTransition = paused ? { duration: 0 } : SPRING_TACTILE;
+  const scrubFromClientX = (clientX: number) => {
+    const plot = plotRef.current;
+    if (!plot) return;
+    const rect = plot.getBoundingClientRect();
+    if (rect.width <= 0) return;
+    const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const nextIndex = Math.round(ratio * (points.length - 1));
+    setSelected((prev) => {
+      if (prev !== nextIndex) triggerHaptic("tick");
+      return nextIndex;
+    });
+  };
+  const cursorLeftPct =
+    selected !== null && points.length > 1 ? (selected / (points.length - 1)) * 100 : null;
 
   return (
     <motion.article
@@ -151,7 +171,7 @@ export function ChartCard({
 
       <p
         role="status"
-        className="min-h-6 rounded-control bg-inset/70 px-3 py-1 text-caption tabular-nums text-ink-muted"
+        className="min-h-8 rounded-control bg-inset/70 px-3 py-1.5 text-caption tabular-nums text-ink-muted"
       >
         {selectedText}
       </p>
@@ -167,10 +187,34 @@ export function ChartCard({
             ))}
           </div>
           <div
+            ref={plotRef}
             role="group"
             aria-label={`${title}: ${first.label} ${formatZar(first.valueZar)} to ${last.label} ${formatZar(last.valueZar)}`}
-            className="absolute inset-0 flex items-end"
+            className="absolute inset-0 flex touch-pan-y items-end"
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.pointerType === "mouse") return;
+              scrubbingRef.current = true;
+              event.currentTarget.setPointerCapture?.(event.pointerId);
+              scrubFromClientX(event.clientX);
+            }}
+            onPointerMove={(event) => {
+              if (!scrubbingRef.current) return;
+              scrubFromClientX(event.clientX);
+            }}
+            onPointerUp={() => {
+              scrubbingRef.current = false;
+            }}
+            onPointerCancel={() => {
+              scrubbingRef.current = false;
+            }}
           >
+            {cursorLeftPct !== null && (
+              <span
+                aria-hidden
+                className="pointer-events-none absolute inset-y-0 z-10 w-px bg-ink/35"
+                style={{ left: `${cursorLeftPct}%` }}
+              />
+            )}
             {visibleIndices.map((index) => {
               const point = points[index];
               const other = comparison?.[index];
@@ -236,7 +280,7 @@ export function ChartCard({
         </div>
         {threshold && (
           <p className="mt-2 text-ink-muted">
-            {threshold.label} · {formatZar(threshold.valueZar)}
+            {threshold.label}, {formatZar(threshold.valueZar)}
           </p>
         )}
         {comparison && (
@@ -251,12 +295,26 @@ export function ChartCard({
             </span>
           </p>
         )}
-        <div className="mt-2 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
+        <div className="mt-1 flex items-center gap-3">
+          <input
+            type="range"
+            data-chart-scrubber=""
+            min={0}
+            max={points.length - 1}
+            step={1}
+            value={selected ?? points.length - 1}
+            aria-label={`${title} scrubber`}
+            aria-valuetext={selectedText}
+            onChange={(event) => setSelected(Number(event.target.value))}
+            className="min-h-11 w-full cursor-pointer accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          />
+        </div>
+        <div className="mt-1 flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-muted">
           <span>
-            {first.label} · {formatZar(first.valueZar)}
+            {first.label}, {formatZar(first.valueZar)}
           </span>
           <span>
-            {last.label} · {formatZar(last.valueZar)}
+            {last.label}, {formatZar(last.valueZar)}
           </span>
         </div>
         {caption && (

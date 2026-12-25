@@ -28,10 +28,11 @@ import {
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
+import { parseReplyBlocks, stripReplyBlocks, type ReplyBlockPart } from "@/lib/reply-blocks";
 
 /* -------------------------------------------------------------------------- */
 /*  AIResponse — a streaming-ready AI message: markdown, code, sources, tools, */
-/*  actions. One file · deps: react 19, framer-motion, tailwindcss.            */
+/*  actions. One file, deps: react 19, framer-motion, tailwindcss.            */
 /*  No lucide, no lib/utils, no design-system tokens.                          */
 /*                                                                             */
 /*  SECURITY: model output is untrusted. Every link (markdown links AND       */
@@ -95,11 +96,6 @@ const isExternal = (href: string) => {
   }
 };
 
-const safeColor = (c?: string) =>
-  c && /^(#[0-9a-f]{3,8}|(rgb|hsl|oklch)a?\([0-9.,%\s/a-z-]+\)|[a-z]{3,20})$/i.test(c.trim())
-    ? c.trim()
-    : undefined;
-
 /* ========================================================================== */
 /*  Types + context                                                           */
 /* ========================================================================== */
@@ -130,7 +126,6 @@ export interface AIResponseContextValue {
   onRegenerate?: () => void;
   onFeedback?: (type: "like" | "dislike") => void;
   feedback?: "like" | "dislike" | null;
-  accentColor?: string;
 }
 
 const AIResponseContext = createContext<AIResponseContextValue | null>(null);
@@ -466,40 +461,6 @@ export interface AIResponseHeaderProps {
   className?: string;
 }
 
-function Orb({ active, accent }: { active: boolean; accent?: string }) {
-  const reduce = useReducedMotion();
-  const bg = accent
-    ? `conic-gradient(from 200deg, ${accent}, color-mix(in srgb, ${accent} 30%, white), ${accent})`
-    : "conic-gradient(from 200deg, var(--color-line), var(--color-surface-raised), var(--color-ink-subtle), var(--color-ink-muted), var(--color-line))";
-  return (
-    <span
-      aria-hidden
-      className={`relative block h-[18px] w-[18px] shrink-0 rounded-full ${active && !reduce ? "orb-spin" : ""}`}
-      style={{
-        background: bg,
-        boxShadow: "inset 0 0 0 1px rgba(255,255,255,0.45), 0 1px 4px rgba(0,0,0,0.25)",
-      }}
-    />
-  );
-}
-
-const Shimmer: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const reduce = useReducedMotion();
-  return (
-    <span className="relative inline-block">
-      <span className="text-ink-subtle">{children}</span>
-      {!reduce && (
-        <span
-          aria-hidden
-          className="text-shimmer-pulse pointer-events-none absolute inset-0 text-ink"
-        >
-          {children}
-        </span>
-      )}
-    </span>
-  );
-};
-
 export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
   title = "Assistant",
   modelBadge,
@@ -507,15 +468,13 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
   icon,
   className,
 }) => {
-  const { status, modelName, accentColor } = useAIResponseContext();
-  const reduce = useReducedMotion();
+  const { status, modelName } = useAIResponseContext();
   const badge = modelBadge || modelName;
-  const busy = status === "streaming" || status === "generating";
 
   return (
     <header className={cx("flex items-center justify-between gap-3", className)}>
       <div className="flex min-w-0 items-center gap-2.5">
-        {icon ?? <Orb active={busy} accent={accentColor} />}
+        {icon}
         <span className="truncate text-footnote font-medium text-ink">{title}</span>
         {badge && <span className={`truncate text-caption ${muted}`}>{badge}</span>}
       </div>
@@ -525,16 +484,8 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
         role="status"
         aria-live="polite"
       >
-        {status === "streaming" && (
-          <span className="flex items-center gap-1.5">
-            <span
-              aria-hidden
-              className={`h-1.5 w-1.5 rounded-full bg-verify ${reduce ? "" : "dots-breathe"}`}
-            />
-            Streaming
-          </span>
-        )}
-        {status === "generating" && <Shimmer>Thinking</Shimmer>}
+        {status === "streaming" && <span className="flex items-center">Streaming</span>}
+        {status === "generating" && <span className="flex items-center">Thinking</span>}
         {status === "cancelled" && <span>Stopped</span>}
         {timestamp && <span className="hidden tabular-nums sm:inline">{timestamp}</span>}
       </div>
@@ -548,23 +499,24 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
 
 export interface AIResponseContentProps {
   className?: string;
+  /** Optional renderer for inline `quotedesk` / `qblock` directive fences. */
+  renderBlock?: (part: ReplyBlockPart) => React.ReactNode;
 }
 
-export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className }) => {
+export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className, renderBlock }) => {
   const { content, status, onRegenerate } = useAIResponseContext();
-  const reduce = useReducedMotion();
-  const blocks = useMemo(() => parseMarkdown(content), [content]);
   const streaming = status === "streaming";
+  const parts = useMemo(
+    () => (renderBlock ? parseReplyBlocks(content, streaming) : null),
+    [content, renderBlock, streaming],
+  );
+  const blocks = useMemo(() => (parts ? [] : parseMarkdown(content)), [content, parts]);
 
   if (status === "generating" && !content) {
     return (
       <div className="space-y-2.5 py-5" role="status" aria-label="Generating response">
         {["w-3/4", "w-11/12", "w-1/2"].map((w, i) => (
-          <div
-            key={i}
-            className={`h-2.5 rounded-full bg-muted ${w} ${reduce ? "opacity-75" : "loading-bar-pulse"}`}
-            style={reduce ? undefined : { animationDelay: `${i * 150}ms` }}
-          />
+          <div key={i} className={`h-2.5 bg-muted ${w}`} />
         ))}
       </div>
     );
@@ -600,6 +552,117 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
 
   if (!content) {
     return <p className={`py-8 text-center text-footnote ${muted}`}>Ready when you are.</p>;
+  }
+
+  if (parts && renderBlock) {
+    const lastPartIdx = parts.length - 1;
+    return (
+      <div
+        aria-live={streaming ? "polite" : "off"}
+        aria-busy={streaming}
+        className={cx("reply-prose max-w-wide wrap-anywhere text-body text-ink", className)}
+      >
+        {parts.map((part, pIdx) => {
+          if (part.kind === "block") {
+            return <React.Fragment key={part.id}>{renderBlock(part)}</React.Fragment>;
+          }
+          const segmentBlocks = parseMarkdown(part.text);
+          const isFinalPart = pIdx === lastPartIdx;
+          const segmentLast = segmentBlocks.length - 1;
+          return (
+            <React.Fragment key={`m${pIdx}`}>
+              {segmentBlocks.map((b, idx) => {
+                const key = `m${pIdx}-${idx}-${b.type}`;
+                const caret = streaming && isFinalPart && idx === segmentLast ? <Caret /> : null;
+                const wrap = (node: React.ReactNode) => <div key={key}>{node}</div>;
+                switch (b.type) {
+                  case "heading": {
+                    const size = {
+                      1: "text-title-2",
+                      2: "text-title-3",
+                      3: "text-callout",
+                      4: "text-callout",
+                    }[b.level];
+                    const Heading = `h${Math.min(b.level + 2, 6)}` as "h3" | "h4" | "h5" | "h6";
+                    return wrap(
+                      <Heading
+                        className={`${size} text-balance font-sans font-semibold tracking-tight text-ink`}
+                      >
+                        {renderInline(b.text)}
+                        {caret}
+                      </Heading>,
+                    );
+                  }
+                  case "paragraph":
+                    return wrap(
+                      <p className="break-words">
+                        {renderInline(b.text)}
+                        {caret}
+                      </p>,
+                    );
+                  case "code":
+                    return wrap(<CodeBlock language={b.lang} code={b.code} />);
+                  case "list": {
+                    const Tag = b.ordered ? "ol" : "ul";
+                    return wrap(
+                      <Tag
+                        className={cx(
+                          "space-y-2 pl-5 marker:font-medium marker:text-ink-subtle",
+                          b.ordered ? "list-decimal marker:tabular-nums" : "list-disc",
+                        )}
+                      >
+                        {b.items.map((it, j) => (
+                          <li key={j} className="break-words pl-1">
+                            {renderInline(it)}
+                            {caret && j === b.items.length - 1 ? caret : null}
+                          </li>
+                        ))}
+                      </Tag>,
+                    );
+                  }
+                  case "quote":
+                    return wrap(
+                      <blockquote className="whitespace-pre-wrap wrap-anywhere text-ink-muted">
+                        {renderInline(b.text)}
+                        {caret}
+                      </blockquote>,
+                    );
+                  case "hr":
+                    return wrap(<hr className="border-line" />);
+                  case "table":
+                    return wrap(
+                      <div className={`overflow-x-auto rounded-card ${hair}`}>
+                        <table className="w-full min-w-[320px] border-collapse text-left text-callout tabular-nums">
+                          <thead>
+                            <tr className={`${wash} text-caption font-medium ${muted}`}>
+                              {b.headers.map((h, j) => (
+                                <th key={j} scope="col" className="px-3.5 py-2.5 font-medium">
+                                  {renderInline(h)}
+                                </th>
+                              ))}
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-line">
+                            {b.rows.map((row, r) => (
+                              <tr key={r}>
+                                {row.map((cell, c) => (
+                                  <td key={c} className="px-3.5 py-2.5 text-ink">
+                                    {renderInline(cell)}
+                                  </td>
+                                ))}
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>,
+                    );
+                }
+              })}
+            </React.Fragment>
+          );
+        })}
+      </div>
+    );
   }
 
   const lastIdx = blocks.length - 1;
@@ -665,7 +728,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className 
           }
           case "quote":
             return wrap(
-              <blockquote className="border-l-2 border-line-strong pl-4 text-ink-muted">
+              <blockquote className="whitespace-pre-wrap wrap-anywhere text-ink-muted">
                 {renderInline(b.text)}
                 {caret}
               </blockquote>,
@@ -1004,8 +1067,6 @@ export interface AIResponseProps {
   status?: AIResponseStatus;
   modelName?: string;
   sources?: AIResponseSource[];
-  /** Any CSS color (validated). Tints the orb */
-  accentColor?: string;
   onRegenerate?: () => void;
   onFeedback?: (type: "like" | "dislike") => void;
   className?: string;
@@ -1018,7 +1079,6 @@ export const AIResponse: React.FC<AIResponseProps> = ({
   status = "complete",
   modelName = "",
   sources = [],
-  accentColor,
   onRegenerate,
   onFeedback,
   className,
@@ -1033,7 +1093,7 @@ export const AIResponse: React.FC<AIResponseProps> = ({
     modelName,
     sources,
     copied,
-    copyContent: () => void copy(content),
+    copyContent: () => void copy(stripReplyBlocks(content)),
     onRegenerate,
     onFeedback: onFeedback
       ? (type) => {
@@ -1042,7 +1102,6 @@ export const AIResponse: React.FC<AIResponseProps> = ({
         }
       : undefined,
     feedback,
-    accentColor: safeColor(accentColor),
   };
 
   return (

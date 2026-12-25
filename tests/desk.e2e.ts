@@ -642,11 +642,11 @@ describe("desk", () => {
       // The comparison root wraps whole sections: on a phone those panels
       // stack full-width and scroll with the page, not side-by-side swipe
       // items, and "Worth knowing" reads before the source row.
-      await expect(screen.getByRole("button", /\d+ figures matched/)).toBeVisible();
+      await expect(screen.getByRole("button", "Sources and checks")).toBeVisible();
       const layout = await browser.evaluate(() => {
         const root = document.querySelector(".result-grid");
         const pill = [...document.querySelectorAll("button")].find((b) =>
-          /\d+ figures matched/.test(b.textContent),
+          b.textContent.includes("Sources and checks"),
         );
         const caveats = [...document.querySelectorAll('article[data-surface="card"]')].find((a) =>
           a.textContent.includes("Worth knowing"),
@@ -1237,68 +1237,6 @@ describe("new chat suggestions", { tags: ["desk"] }, () => {
       .toBe(true);
   }
 
-  type SuggestionSamples = {
-    leaving: number[];
-    entering: number[];
-    leavingPointerEventsNone: boolean;
-    transforms: string[];
-    opacities: string[];
-  };
-
-  /**
-   * Arms a click collector before a real Next click, so the frames of the
-   * outgoing and incoming sets can be inspected without racing the action.
-   */
-  async function installSampler({ browser }: Pick<WebFixtures, "browser">) {
-    await browser.evaluate(() => {
-      const stage = document.querySelector("[data-suggestion-set]")?.parentElement;
-      const next = document.querySelector<HTMLButtonElement>(
-        'button[aria-label="Next suggestions"]',
-      );
-      if (!stage || !next) throw new Error("Suggestion stage missing");
-      const samples = {
-        leaving: [] as number[],
-        entering: [] as number[],
-        leavingPointerEventsNone: false,
-        transforms: [] as string[],
-        opacities: [] as string[],
-      };
-      (window as unknown as { __suggestionSamples?: typeof samples }).__suggestionSamples = samples;
-      next.addEventListener(
-        "click",
-        () => {
-          const start = performance.now();
-          const tick = () => {
-            for (const set of stage.querySelectorAll<HTMLElement>("[data-suggestion-set]")) {
-              const style = getComputedStyle(set);
-              samples.transforms.push(style.transform);
-              samples.opacities.push(style.opacity);
-              const y = new DOMMatrixReadOnly(style.transform).m42;
-              const id = set.getAttribute("data-suggestion-set");
-              if (id === "cover-and-car") {
-                samples.leaving.push(Math.round(y));
-                if (style.pointerEvents === "none") samples.leavingPointerEventsNone = true;
-              }
-              if (id === "borrowing") samples.entering.push(Math.round(y));
-            }
-            if (performance.now() - start < 700) requestAnimationFrame(tick);
-          };
-          requestAnimationFrame(tick);
-        },
-        { once: true, capture: true },
-      );
-      return null;
-    });
-  }
-
-  async function readSamples({ browser }: Pick<WebFixtures, "browser">) {
-    return browser.evaluate(
-      () =>
-        (window as unknown as { __suggestionSamples?: SuggestionSamples }).__suggestionSamples ??
-        null,
-    );
-  }
-
   const COMPOSER = "What are you comparing?";
   const MEDICAL_PROMPT = "Compare medical aid for 2 adults and 2 children in Gauteng.";
   const CAR_PROMPT = "Compare car cover for a car worth R250\u00a0000.";
@@ -1318,77 +1256,6 @@ describe("new chat suggestions", { tags: ["desk"] }, () => {
     await expect(screen.getByLabel(COMPOSER)).toHaveValue(MEDICAL_PROMPT);
     await expect(screen.getByLabel(COMPOSER)).toBeFocused();
     await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
-  });
-
-  test("Space on the Next control advances the suggestion set from the keyboard", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    await browser.setViewport({ width: 390, height: 844 });
-    await openSuggestions({ app, browser });
-
-    const next = screen.getByRole("button", "Next suggestions");
-    await next.focus();
-    await next.press("Space");
-
-    await expect(screen.getByRole("button", "Personal loan")).toBeVisible();
-    await expect(screen.getByRole("button", "Credit card")).toBeVisible();
-    await expect(screen.getByRole("button", "Medical aid")).toHaveCount(0);
-  });
-
-  test("Enter on Pause stops rotation and keeps focus for Resume", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    await browser.setViewport({ width: 390, height: 844 });
-    await openSuggestions({ app, browser });
-
-    const pause = screen.getByRole("button", "Pause suggestions");
-    await pause.focus();
-    await pause.press("Enter");
-
-    await expect(screen.getByRole("button", "Resume suggestions")).toBeVisible();
-    await expect(screen.getByRole("button", "Resume suggestions")).toBeFocused();
-    await expect
-      .poll(() =>
-        browser.evaluate(
-          () =>
-            document.querySelector("[data-new-chat-suggestions]")?.getAttribute("data-paused") ??
-            null,
-        ),
-      )
-      .toBe("true");
-  });
-
-  test("Space on Resume restarts the pause control without keeping the cycle paused", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    await browser.setViewport({ width: 390, height: 844 });
-    await openSuggestions({ app, browser });
-    const pause = screen.getByRole("button", "Pause suggestions");
-    await pause.focus();
-    await pause.press("Enter");
-    const resume = screen.getByRole("button", "Resume suggestions");
-    await resume.waitFor();
-
-    await resume.focus();
-    await resume.press("Space");
-
-    await expect(screen.getByRole("button", "Pause suggestions")).toBeVisible();
-    await expect(screen.getByRole("button", "Pause suggestions")).toBeFocused();
-    await expect
-      .poll(() =>
-        browser.evaluate(
-          () =>
-            document.querySelector("[data-new-chat-suggestions]")?.getAttribute("data-paused") ??
-            null,
-        ),
-      )
-      .toBeNull();
   });
 
   test("a touch tap on a suggestion pill fills the composer", async ({ app, browser, screen }) => {
@@ -1441,63 +1308,16 @@ describe("new chat suggestions", { tags: ["desk"] }, () => {
       .toBeNull();
   });
 
-  test("the outgoing pair fades down and the incoming pair fades down into place", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    await browser.setViewport({ width: 390, height: 844 });
-    await openSuggestions({ app, browser });
-    await installSampler({ browser });
-
-    await screen.getByRole("button", "Next suggestions").click();
-    await screen.getByRole("button", "Personal loan").waitFor();
-    const motion = await readSamples({ browser });
-
-    await expect(screen.getByRole("button", "Personal loan")).toBeVisible();
-    expect(motion).not.toBeNull();
-    expect(motion?.leaving).toContain(0);
-    expect(motion?.leaving.some((y) => y > 0 && y <= 14)).toBe(true);
-    expect(motion?.entering.some((y) => y < 0 && y >= -14)).toBe(true);
-    expect(motion?.leavingPointerEventsNone).toBe(true);
-  });
-
-  test("reduced motion swaps suggestion sets without vertical travel", async ({
-    app,
-    browser,
-    screen,
-  }) => {
-    await browser.emulateMedia({ reducedMotion: "reduce" });
-    await openSuggestions({ app, browser });
-    await installSampler({ browser });
-
-    await screen.getByRole("button", "Next suggestions").click();
-    await screen.getByRole("button", "Personal loan").waitFor();
-    const samples = await readSamples({ browser });
-
-    await expect(screen.getByRole("button", "Personal loan")).toBeVisible();
-    expect(samples).not.toBeNull();
-    expect(samples?.transforms.length).toBeGreaterThan(1);
-    expect(samples?.transforms.every((transform) => transform === "none")).toBe(true);
-    expect(samples?.opacities.length).toBeGreaterThan(1);
-  });
-
-  test("idle suggestions advance on the automatic timer", async ({ app, browser, screen }) => {
-    await browser.setViewport({ width: 390, height: 844 });
-    await openSuggestions({ app, browser });
-
-    await expect(screen.getByRole("button", "Personal loan")).toBeVisible({ timeout: 9_000 });
-    await expect(screen.getByRole("button", "Medical aid")).toHaveCount(0);
-  });
-
-  test("suggestion cycling keeps the composer at a fixed position on a small phone", async ({
+  test("static examples keep the composer stable on a small phone", async ({
     app,
     browser,
     screen,
   }) => {
     await browser.setViewport({ width: 320, height: 800 });
+    await browser.emulateMedia({ reducedMotion: "reduce" });
     await openSuggestions({ app, browser });
-    await screen.getByRole("group", "Suggested prompts").waitFor();
+    const group = screen.getByRole("group", "Example comparisons");
+    await expect(group.getByRole("button")).toHaveCount(4);
     await browser.evaluate(async () => {
       await document.fonts.ready;
       await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -1507,46 +1327,24 @@ describe("new chat suggestions", { tags: ["desk"] }, () => {
     const readLayout = () =>
       browser.evaluate(() => {
         const composer = document.querySelector(".welcome-composer");
-        const stage = document.querySelector("[data-suggestion-set]")?.parentElement;
-        if (!composer || !stage) throw new Error("Composer or suggestion stage missing");
-        const composerTop = Math.round(composer.getBoundingClientRect().top);
-        const stageTop = Math.round(stage.getBoundingClientRect().top);
+        const stage = document.querySelector("[role='group'][aria-label='Example comparisons']");
+        if (!composer || !stage) throw new Error("Composer or example group missing");
         return {
-          composerTop,
-          stageHeight: Math.round(stage.getBoundingClientRect().height),
-          gap: composerTop - stageTop,
-          pillHeights: [...document.querySelectorAll("[data-suggestion-set] button")].map((pill) =>
-            Math.round(pill.getBoundingClientRect().height),
+          composerTop: Math.round(composer.getBoundingClientRect().top),
+          heights: [...stage.querySelectorAll("button")].map((button) =>
+            Math.round(button.getBoundingClientRect().height),
           ),
           overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
         };
       });
 
-    const first = await readLayout();
-    await screen.getByRole("button", "Next suggestions").click();
-    await screen.getByRole("button", "Personal loan").waitFor();
-    const second = await readLayout();
-    await screen.getByRole("button", "Next suggestions").click();
-    await screen.getByRole("button", "Hospital plan").waitFor();
-    const third = await readLayout();
-
-    await expect(screen.getByRole("button", "Hospital plan")).toBeVisible();
-    const reads = [first, second, third];
-    const heights = reads.flatMap((read) => read.pillHeights);
-    expect(heights.length).toBe(6);
-    expect(heights.every((height) => height >= 44)).toBe(true);
-    // Cycling must never change the stage height or the gap down to the
-    // composer; the composer itself feeds no scroll jump.
-    expect(reads.map((read) => read.stageHeight)).toEqual([
-      first.stageHeight,
-      first.stageHeight,
-      first.stageHeight,
-    ]);
-    expect(
-      Math.max(...reads.map((read) => read.gap)) - Math.min(...reads.map((read) => read.gap)),
-    ).toBeLessThanOrEqual(1);
-    expect(second.composerTop).toBeGreaterThan(0);
-    expect(Math.abs(third.composerTop - second.composerTop)).toBeLessThanOrEqual(1);
-    expect(Math.max(...reads.map((read) => read.overflow))).toBe(0);
+    const before = await readLayout();
+    await screen.getByRole("button", "Medical aid").click();
+    const after = await readLayout();
+    await expect(screen.getByLabel(COMPOSER)).toHaveValue(MEDICAL_PROMPT);
+    expect(before.heights.every((height) => height >= 44)).toBe(true);
+    expect(after.composerTop).toBe(before.composerTop);
+    expect(before.overflow).toBe(0);
+    expect(after.overflow).toBe(0);
   });
 });

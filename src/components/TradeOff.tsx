@@ -57,7 +57,7 @@ export default function TradeOff({
       {!lite && (
         <figure className="my-3">
           <figcaption>
-            {field.label} ↑ · up to {render(maxY)}
+            {field.label} ↑, up to {render(maxY)}
           </figcaption>
           <div className="relative mx-6 my-6 h-44 border-b border-l border-line-strong bg-inset">
             {work.limit && toCents(Number(work.limit)) <= maxX && (
@@ -82,7 +82,7 @@ export default function TradeOff({
               >
                 <span
                   className={
-                    "grid size-7 place-items-center rounded-full border border-line-strong font-semibold " +
+                    "grid size-7 place-items-center rounded-xs border border-line-strong font-semibold " +
                     (i === index ? "bg-accent-fill text-on-accent" : "bg-shell")
                   }
                 >
@@ -91,7 +91,7 @@ export default function TradeOff({
               </button>
             ))}
           </div>
-          <p>Monthly payment → · up to {render(maxX)}</p>
+          <p>Monthly payment →, up to {render(maxX)}</p>
           <p className="text-ink-muted">
             Both axes start at zero. Overlapping points are listed below.
             {work.limit && toCents(Number(work.limit)) <= maxX
@@ -109,11 +109,11 @@ export default function TradeOff({
           className="block w-full border-t border-line py-2 text-left aria-pressed:bg-inset"
         >
           <strong>
-            {i + 1} · {p.o.provider} · {p.o.name}
+            {i + 1}, {p.o.provider}, {p.o.name}
           </strong>
           <span className="block text-catch">{p.o.finePrintCatch}</span>
           <span className="tabular-nums">
-            {render(p.x)} monthly · {render(p.y)} {field.label.toLowerCase()}
+            {render(p.x)} monthly, {render(p.y)} {field.label.toLowerCase()}
           </span>
         </button>
       ))}

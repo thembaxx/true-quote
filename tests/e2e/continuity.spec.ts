@@ -61,11 +61,11 @@ test("pins alternatives and previews household headroom", async ({ page }) => {
     .getByRole("button", { name: /Open comparison canvas/ })
     .first()
     .click();
-  await page.getByRole("button", { name: "Pin offers", exact: true }).click();
+  await page.getByRole("radio", { name: "Pin offers", exact: true }).click();
   const canvas = page.locator('[aria-label="Comparison canvas"],[role="dialog"]').first();
   await canvas.getByRole("checkbox").nth(0).check();
   await canvas.getByRole("checkbox").nth(1).check();
-  await page.getByRole("button", { name: "Household", exact: true }).click();
+  await page.getByRole("radio", { name: "Household", exact: true }).click();
   const planner = page.getByRole("region", { name: "Household planner" });
   await planner.getByLabel("Monthly budget (R)").fill("10000");
   await planner.getByLabel("Reserve (R)").fill("500");

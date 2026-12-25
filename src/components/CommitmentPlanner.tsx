@@ -7,6 +7,7 @@ import { readRand } from "@/lib/entry-values";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { useReading } from "./ReadingPreferences";
 import { Checkbox } from "./ui/Checkbox";
+import { OfferName } from "./ui/OfferName";
 const input =
   "block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 text-body tabular-nums";
 const button = "min-h-11 text-left font-medium text-accent hover:underline";
@@ -51,7 +52,7 @@ export function CommitmentPlanner({
         Each combination includes one offer per product group. Offers in the same group are
         alternatives. Leave out any payments already counted below.
       </p>
-      {items.map(({ id, offer: o, number }) => (
+      {items.map(({ id, offer: o }) => (
         <label key={id} className="flex min-h-11 items-start gap-2 border-t border-line py-2">
           <Checkbox
             className="mt-1"
@@ -62,11 +63,9 @@ export function CommitmentPlanner({
             }}
           />
           <span>
-            <strong>
-              {number} · {o.provider} · {o.name}
-            </strong>
+            <OfferName provider={o.provider} name={o.name} />
             <span className="block text-catch">{o.finePrintCatch}</span>
-            {productLabel(o.category, o.productId)} · {formatZar(o.monthlyZar)}
+            <span className="block tabular-nums">{formatZar(o.monthlyZar)}</span>
           </span>
         </label>
       ))}
@@ -104,8 +103,8 @@ export function CommitmentPlanner({
               {formatZar(Math.abs(current.left))} {current.left < 0 ? copy.over : copy.left}
             </p>
             <p>
-              {formatZar(current.payments)} in payments + {formatZar(other)} other costs +{" "}
-              {formatZar(reserve)} reserve = {formatZar(current.total)} needed this month.
+              {formatZar(current.payments)} in payments, {formatZar(other)} other costs,{" "}
+              {formatZar(reserve)} reserve, {formatZar(current.total)} needed this month.
             </p>
             <div className="flex h-3 overflow-hidden rounded-full bg-inset" aria-hidden>
               {[...current.set.map((c) => c.offer.monthlyZar), other, reserve].map((n, i) => (
@@ -120,8 +119,7 @@ export function CommitmentPlanner({
               ))}
             </div>
             <h3 className="font-semibold">
-              {rows.length} monthly {rows.length === 1 ? "combination" : "combinations"} · lowest
-              first
+              {rows.length} monthly {rows.length === 1 ? "combination" : "combinations"}
             </h3>
             {rows.map((r) => {
               const id = JSON.stringify(r.set.map((c) => c.id));
@@ -136,11 +134,12 @@ export function CommitmentPlanner({
                 >
                   {r.set.map((c) => (
                     <span className="block" key={c.id}>
-                      {c.number} · {c.offer.name} · {formatZar(c.offer.monthlyZar)}
+                      {c.offer.name}
+                      <span className="ml-2 tabular-nums">{formatZar(c.offer.monthlyZar)}</span>
                     </span>
                   ))}
                   <strong>
-                    {formatZar(r.total)} ·{" "}
+                    <span className="block">{formatZar(r.total)}</span>
                     {current === r
                       ? "Selected"
                       : diff === 0

@@ -107,7 +107,7 @@ export function VerificationPill({
         <div className="flex flex-col gap-2 rounded-row bg-warn-soft/45 px-4 py-3.5">
           <p className="flex items-center gap-1.5 text-caption font-semibold text-warn">
             <WarningCircle aria-hidden className="size-4" weight="fill" />
-            Unmatched · do not shortlist
+            Unmatched, do not shortlist
           </p>
           <p className="text-callout text-ink">
             {plural(errors.length, "figure")} did not match their source datasets. Quotes on this
@@ -149,7 +149,13 @@ export function VerificationPill({
         transition={spring.gentle}
         className="w-full"
       >
-        <Tooltip label="Inspect the rate tables and matching notes">
+        <Tooltip
+          label={
+            !stale && !unmatchedProse
+              ? `${plural(traced, "figure")} matched. Inspect the rate tables and matching notes`
+              : "Inspect the rate tables and matching notes"
+          }
+        >
           <motion.button
             type="button"
             onClick={() => setOpen(true)}
@@ -161,15 +167,13 @@ export function VerificationPill({
               <SealCheck aria-hidden className="size-4 shrink-0 text-verify" />
             )}
             <span className="text-left tabular-nums">
-              <span className="font-medium text-ink">{stale ? "Original sources" : "Sources"}</span>
-              {!stale && !unmatchedProse && <span> · {plural(traced, "figure")} matched</span>}
+              <span className="font-medium text-ink">Sources and checks</span>
               {unmatchedProse ? (
                 <span className="font-medium text-warn">
-                  {" "}
-                  · Unmatched figures in the written reply
+                  Unmatched figures in the written reply
                 </span>
               ) : warnings.length > 0 ? (
-                <span className="font-medium text-warn"> · {plural(warnings.length, "note")}</span>
+                <span className="font-medium text-warn">{plural(warnings.length, "note")}</span>
               ) : null}
             </span>
             <CaretRight

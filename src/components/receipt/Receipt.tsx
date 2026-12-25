@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
-import { useFinePointer } from "@/lib/use-fine-pointer";
 
 /**
  * The receipt: the same object everywhere True Quote records a decision.
@@ -27,34 +26,8 @@ export function Receipt({
   sample?: boolean;
   note?: string;
 }) {
-  // Pointer sheen only where a fine pointer exists (plans/016 item 7) and
-  // motion is welcome: touch never gets the moving highlight, and a
-  // reduced-motion pointer never inherits a highlight chasing the cursor.
-  const finePointer = useFinePointer();
   const reduceMotion = useReducedMotion();
   const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
-
-  // rAF-throttled: at most one rect read + style write per frame, however
-  // many pointermove events fire between frames.
-  const sheenFrame = useRef<number | null>(null);
-  const sheenPoint = useRef<{ x: number; y: number } | null>(null);
-  const sheenRef = useRef<HTMLSpanElement | null>(null);
-  const trackSheen = (event: PointerEvent<HTMLDivElement>) => {
-    if (!finePointer || reduceMotion) return;
-    sheenPoint.current = { x: event.clientX, y: event.clientY };
-    if (sheenFrame.current !== null) return;
-    const el = event.currentTarget;
-    sheenFrame.current = window.requestAnimationFrame(() => {
-      sheenFrame.current = null;
-      const pt = sheenPoint.current;
-      const sheen = sheenRef.current;
-      if (!pt || !sheen) return;
-      const rect = el.getBoundingClientRect();
-      // Transform on the sheen itself: an inherited CSS variable write on
-      // the container would recalc every child per pointer frame.
-      sheen.style.transform = `translate3d(${(pt.x - rect.left).toFixed(1)}px, ${(pt.y - rect.top).toFixed(1)}px, 0)`;
-    });
-  };
 
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -62,7 +35,6 @@ export function Receipt({
   useEffect(
     () => () => {
       if (copiedTimer.current) clearTimeout(copiedTimer.current);
-      if (sheenFrame.current !== null) window.cancelAnimationFrame(sheenFrame.current);
     },
     [],
   );
@@ -92,11 +64,7 @@ export function Receipt({
   });
 
   return (
-    <div
-      onPointerMove={trackSheen}
-      className="relative overflow-hidden rounded-card border border-line bg-shell p-5"
-    >
-      <span aria-hidden className="receipt-grain pointer-events-none absolute inset-0" />
+    <div className="relative overflow-hidden">
       <div className="relative flex items-center gap-3">
         <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-[0_1px_2px_rgb(23_22_15/0.2)]">
           <motion.span
@@ -112,7 +80,7 @@ export function Receipt({
             {sample ? "Quote record preview" : "Quote record saved"}
           </p>
           <p className="text-footnote text-ink-muted">
-            {sample ? "Sample date" : "Reference issued"} {date}.
+            {sample ? "Preview date" : "Saved"} {date}.
           </p>
         </div>
       </div>
@@ -198,9 +166,6 @@ export function Receipt({
         ))}
       </div>
       {note && <p className="relative mt-2.5 text-footnote text-ink-subtle">{note}</p>}
-      {finePointer && !reduceMotion && (
-        <span aria-hidden ref={sheenRef} className="receipt-sheen" />
-      )}
     </div>
   );
 }

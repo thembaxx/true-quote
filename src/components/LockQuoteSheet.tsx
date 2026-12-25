@@ -15,6 +15,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { IntakeField } from "@/components/intake/IntakeField";
+import { FieldHint } from "@/components/ui/FieldHint";
 import { RateCardNote } from "@/components/RateCardNote";
 import { useQuote, type LockedQuote } from "@/components/quote-context";
 import { Receipt } from "@/components/receipt/Receipt";
@@ -30,6 +31,7 @@ import {
   type IntakeAnswers,
   type IntakeValue,
 } from "@/lib/intake";
+import { triggerHaptic } from "@/lib/haptics";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { BET_WHATSAPP } from "@/lib/bets";
 import { buildShareText, buildWhatsAppShareUrl } from "@/lib/quote-text";
@@ -280,6 +282,7 @@ export function LockQuoteSheet({
             : undefined,
       });
       setCallbackRecorded(payload.callbackRequested === true);
+      triggerHaptic("confirm");
       setDownloaded(false);
       setDownloadError(null);
       // The choice is recorded now: clear the draft inputs so a later reopen
@@ -382,7 +385,7 @@ export function LockQuoteSheet({
               {binding
                 ? "Saving record"
                 : callback
-                  ? "Save dated summary + call"
+                  ? "Save dated summary and request callback"
                   : "Save dated summary"}
             </Button>
             {error && (
@@ -398,7 +401,7 @@ export function LockQuoteSheet({
       <div className="quote-detail flex flex-col gap-5">
         <OfferSummary quote={quote} />
         {!bound && lockFields.length > 0 && (
-          <section aria-labelledby="lock-details" className="border-y border-line/60 py-0.5">
+          <section aria-labelledby="lock-details" className="py-0.5">
             <div>
               <h3 id="lock-details" className="sr-only">
                 A few details {quote.provider} uses
@@ -434,22 +437,23 @@ export function LockQuoteSheet({
                 {detailsMounted && (
                   <div className="flex flex-col gap-3 pt-1 pb-3">
                     {lockFields.map((id) => {
-                      const helperId = `lock-${id}-helper`;
                       const errorId = `lock-${id}-error`;
                       const message = detailErrors[id];
                       return (
-                        <div key={id} data-field={id} className="flex flex-col gap-1">
-                          <p className="text-callout font-medium text-ink">{FIELDS[id].question}</p>
-                          <p id={helperId} className="text-footnote text-ink-muted">
-                            {FIELDS[id].helper}
-                          </p>
+                        <div key={id} className="grid gap-1">
+                          <div className="flex items-center gap-1">
+                            <p className="text-callout font-medium text-ink">
+                              {FIELDS[id].question}
+                            </p>
+                            <FieldHint label={FIELDS[id].label} text={FIELDS[id].helper} />
+                          </div>
                           <div className="mt-1.5">
                             <IntakeField
                               id={id}
                               value={details[id]}
                               answers={details}
                               onChange={(value) => setDetail(id, value)}
-                              describedBy={`${helperId}${message ? ` ${errorId}` : ""}`}
+                              describedBy={message ? errorId : undefined}
                               invalid={Boolean(message)}
                             />
                           </div>
@@ -477,11 +481,12 @@ export function LockQuoteSheet({
             >
               {bound ? "Your dated summary" : "Save a dated summary"}
             </h3>
-            <p className="mt-1 text-footnote text-ink-muted">
-              {bound
-                ? `${quote.provider} · ${quote.name}`
-                : "You’ll get a reference and a PDF. Saving this comparison doesn’t start an application."}
-            </p>
+            {bound && (
+              <p className="mt-1 flex flex-wrap gap-x-2 text-footnote text-ink-muted">
+                <span>{quote.provider}</span>
+                <span>{quote.name}</span>
+              </p>
+            )}
           </div>
 
           <AnimatePresence mode="popLayout" initial={false}>
@@ -530,7 +535,7 @@ export function LockQuoteSheet({
                   >
                     Privacy Policy
                   </Link>
-                  {" · "}
+                  {", "}
                   <Link
                     href="/data-usage"
                     className="inline-flex min-h-11 items-center -my-2.5 px-0.5 underline underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
@@ -698,13 +703,13 @@ export function LockQuoteSheet({
             >
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
-                  key={copied ? "copied" : "share"}
+                  key={copied ? "copied" : "copy"}
                   initial={{ opacity: 0, filter: blurMask }}
                   animate={{ opacity: 1, filter: "blur(0px)" }}
                   exit={{ opacity: 0, filter: blurMask }}
                   transition={{ duration: duration.micro, ease: ease.out }}
                 >
-                  {copied ? "Copied" : "Share"}
+                  {copied ? "Copied" : "Copy quote summary"}
                 </motion.span>
               </AnimatePresence>
             </Button>
@@ -751,7 +756,7 @@ export function LockQuoteSheet({
         </p>
         <div className="flex flex-col gap-1">
           <p className="text-body text-ink-subtle">
-            Source · {productSource(quote.category, quote.productId)}
+            Source, {productSource(quote.category, quote.productId)}
           </p>
           <RateCardNote productId={quote.productId} />
         </div>

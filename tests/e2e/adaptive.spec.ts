@@ -8,7 +8,7 @@ test("composer updates only the chosen draft value", async ({ page }) => {
   const box = page.getByLabel("What are you comparing?");
   await box.fill("Compare a personal loan of R50 000 over 36 months");
   const editor = page.getByRole("group", { name: "Draft details" });
-  await editor.getByRole("button", { name: "36 months" }).click();
+  await editor.getByRole("button", { name: "36-month term" }).click();
   await editor.getByRole("textbox").fill("38");
   await editor.getByRole("button", { name: "Increase term" }).click();
   await editor.getByRole("button", { name: "Apply" }).click();

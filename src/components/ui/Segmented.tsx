@@ -2,7 +2,8 @@
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
-import { AnimatePresence, motion, useReducedMotion, useReducedMotionConfig } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { duration, ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -34,9 +35,7 @@ export function Segmented<V extends string>({
   className?: string;
 }) {
   const layoutId = useId();
-  const reduceConfig = useReducedMotionConfig();
-  const reduceMedia = useReducedMotion();
-  const reduce = Boolean(reduceConfig || reduceMedia);
+  const reduce = useAppReducedMotion();
   // Input modality, tracked in the capture phase so the render that changes
   // the selection already knows how it was triggered: the thumb glides for
   // pointer/touch selection but lands instantly for keyboard selection —
@@ -91,7 +90,8 @@ export function Segmented<V extends string>({
             )}
             {/* Press feedback lives on the item itself (active:scale above):
                 a second whileTap spring here compounded to ~0.94. */}
-            <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
+            {/* Selection does not change the label's width or weight. */}
+            <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap font-medium">
               {(option.icon || option.activeIcon) && (
                 <AnimatePresence initial={false} mode="popLayout">
                   <motion.span
@@ -109,22 +109,7 @@ export function Segmented<V extends string>({
                   </motion.span>
                 </AnimatePresence>
               )}
-              {/* Shared grid cell with a hidden bold copy reserves the
-                  selected width, so changing weight never nudges the thumb
-                  or the neighbouring labels. */}
-              <span className="inline-grid">
-                <span
-                  className={cn(
-                    "col-start-1 row-start-1",
-                    checked ? "font-semibold" : "font-medium",
-                  )}
-                >
-                  {option.label}
-                </span>
-                <span aria-hidden className="invisible col-start-1 row-start-1 font-semibold">
-                  {option.label}
-                </span>
-              </span>
+              <span>{option.label}</span>
             </span>
           </RadioGroup.Item>
         );

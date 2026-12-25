@@ -73,7 +73,7 @@ export function Branches({
         household: "Household",
         scenario: "Care costs",
       }[summary.category] +
-      " · Option " +
+      ", Option " +
       (branches.length + 1)
     : "Branch " + branches.length;
   const selected = choices.find((c) => c.id === after) ?? choices.at(-1);
@@ -120,7 +120,7 @@ export function Branches({
       label={
         <>
           <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
-          <span className="min-w-0 flex-1 truncate">Branches · {current.name}</span>
+          <span className="min-w-0 flex-1 truncate">Branches, {current.name}</span>
         </>
       }
       triggerClassName="px-2 py-3 text-body font-medium text-ink"
@@ -154,7 +154,7 @@ export function Branches({
               placeholder="Choose a branch"
               value={selected?.id ?? ""}
               onChange={setAfter}
-              options={choices.map((c, i) => ({ value: c.id, label: `${i + 1} · ${c.text}` }))}
+              options={choices.map((c, i) => ({ value: c.id, label: `${i + 1}, ${c.text}` }))}
             />
           </div>
           <label className="block">
@@ -253,14 +253,14 @@ export function Branches({
                   )}
                   {b.parent && (
                     <p className="text-callout text-ink-muted">
-                      From {branches.find((x) => x.id === b.parent)?.name} · reply {b.turn}
+                      From {branches.find((x) => x.id === b.parent)?.name}, reply {b.turn}
                     </p>
                   )}
                   {info && (
                     <>
                       <p className="text-catch">{info.cheapest?.finePrintCatch ?? info.basis}</p>
                       <p className="tabular-nums">
-                        {info.headlineLabel} · {formatZar(info.headlineZar)} {info.cadence}
+                        {info.headlineLabel}, {formatZar(info.headlineZar)} {info.cadence}
                       </p>
                       {delta && (
                         <p className="tabular-nums text-callout text-ink-muted">

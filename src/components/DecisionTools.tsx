@@ -64,7 +64,7 @@ const questions = {
 };
 
 function offerName(o: InlineOffer) {
-  return o.provider + " · " + o.name;
+  return o.provider + ", " + o.name;
 }
 
 type Scenario = { active?: boolean; name: string; pair: string[]; visits: number };
@@ -127,7 +127,7 @@ function ScenarioDiff({
                 onChange={(value) => choose(indices.map((x, j) => (i === j ? Number(value) : x)))}
                 options={saved.map((item, n) => ({
                   value: String(n),
-                  label: `${n + 1} · ${item.name} · ${item.visits} visits`,
+                  label: `${n + 1}, ${item.name}, ${item.visits} visits`,
                   disabled: indices[1 - i] === n,
                 }))}
               />
@@ -139,7 +139,7 @@ function ScenarioDiff({
         ))}
       </div>
       <p className="py-3">
-        Annual premiums and GP visits only · {left.visits} → {right.visits} visits. Other care is
+        Annual premiums and GP visits only, {left.visits} → {right.visits} visits. Other care is
         excluded.
       </p>
       {ids.map((id) => {
@@ -154,7 +154,7 @@ function ScenarioDiff({
             <div className="grid gap-2 sm:grid-cols-2">
               {[a, b].map((amount, i) => (
                 <p key={i} className="tabular-nums">
-                  Scenario {i + 1} · {amount === undefined ? "Not selected" : formatZar(amount)}
+                  Scenario {i + 1}, {amount === undefined ? "Not selected" : formatZar(amount)}
                 </p>
               ))}
             </div>
@@ -194,7 +194,7 @@ function VisitChart({
   return (
     <div className="space-y-1">
       <p className="text-ink-muted">
-        Drag to explore the annual difference · {a.name} minus {b.name}
+        Drag to explore the annual difference, {a.name} minus {b.name}
       </p>
       <p className="font-medium tabular-nums">
         {gap === 0
@@ -237,7 +237,7 @@ function VisitChart({
       </div>
       <div className="flex justify-between text-ink-muted">
         <span>0 visits</span>
-        <span>Dashed line · equal</span>
+        <span>Dashed line, equal</span>
         <span>{MAX_GP_VISITS} visits</span>
       </div>
     </div>
@@ -353,10 +353,10 @@ export function GpComparison({
             setVisits(result.switchAt!);
           }}
         >
-          Show first switch · {result.switchAt} visits
+          Show first switch, {result.switchAt} visits
         </button>
       )}
-      <p>GP visits per year · {visits}</p>
+      <p>GP visits per year, {visits}</p>
 
       <div aria-live="polite" className="space-y-3">
         {[result.first, result.second].map((amount, i) => (
@@ -391,7 +391,7 @@ export function GpComparison({
               active: true,
               pair,
               visits,
-              name: title.trim() || "GP visits · " + a.name.slice(0, 30),
+              name: title.trim() || "GP visits, " + a.name.slice(0, 30),
             },
           ]);
           setTitle("");
@@ -439,7 +439,7 @@ export function GpComparison({
             undo(null);
           }}
         >
-          Undo removal · {removed.row.name}
+          Undo removal, {removed.row.name}
         </button>
       )}
       {saved.length > 1 && (
@@ -449,10 +449,7 @@ export function GpComparison({
         const [left, right] = item.pair.map((id) => offers.find((o) => o.productId === id)!);
         const cost = compareGp(left, right, item.visits)!;
         return (
-          <div
-            key={i}
-            className="confirmed relative border-l-2 border-line py-2 pl-4 before:absolute before:top-6 before:-left-1.5 before:size-2.5 before:rounded-full before:bg-ink"
-          >
+          <div key={i} className="confirmed space-y-2 py-2">
             <input
               className={field}
               aria-label={"Rename scenario " + (i + 1)}
@@ -466,10 +463,17 @@ export function GpComparison({
                 updateSaved(saved.map((x, n) => (n === i ? { ...x, name: e.target.value } : x)))
               }
             />
-            <p>
-              {item.visits} GP visits · {left.name} {formatZar(cost.first)} · {right.name}{" "}
-              {formatZar(cost.second)}
-            </p>
+            <p>{item.visits} GP visits</p>
+            <div className="space-y-1">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span>{left.name}</span>
+                <strong className="tabular-nums">{formatZar(cost.first)}</strong>
+              </p>
+              <p className="flex flex-wrap items-baseline justify-between gap-x-3">
+                <span>{right.name}</span>
+                <strong className="tabular-nums">{formatZar(cost.second)}</strong>
+              </p>
+            </div>
             <div className="flex gap-5">
               <button type="button" className={action} onClick={() => restoreScenario(item)}>
                 Restore
@@ -508,7 +512,7 @@ function Decision({
   const summary = [
     offerName(o),
     o.finePrintCatch,
-    formatZar(o.monthlyZar) + " a month · indicative",
+    formatZar(o.monthlyZar) + " a month, indicative",
     productSource(o.category, o.productId),
     ...inputs,
     ...caveats,
@@ -568,9 +572,9 @@ function Decision({
       >
         <div className="space-y-3 pt-1">
           <p>
-            {productLabel(o.category, o.productId)} · {productSource(o.category, o.productId)}
+            {productLabel(o.category, o.productId)}, {productSource(o.category, o.productId)}
           </p>
-          <p>{inputs.join(" · ")}</p>
+          <p>{inputs.join(", ")}</p>
           {caveats.map((c, i) => (
             <p key={i}>{c}</p>
           ))}
@@ -677,7 +681,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                   else setLimits({ ...limits, [key]: value });
                 }}
               >
-                Use reviewed {label} · {formatZar(Number(value))}
+                Use reviewed {label}, {formatZar(Number(value))}
               </button>
             )
           );
@@ -733,7 +737,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                   {ceiling !== null && ceiling > 0 && !baseline && selected.length === 1 && (
                     <div className="my-3 space-y-3">
                       <p>
-                        Monthly payment against your limit · {formatZar(ceiling)}. Separate charges
+                        Monthly payment against your limit, {formatZar(ceiling)}. Separate charges
                         still apply.
                       </p>
                       {offers.map((o) => {
@@ -757,7 +761,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                               />
                             </div>
                             <p className="tabular-nums">
-                              {formatZar(o.monthlyZar)} a month ·{" "}
+                              {formatZar(o.monthlyZar)} a month,{" "}
                               {gap === 0
                                 ? "At limit"
                                 : formatZar(Math.abs(gap)) + (gap > 0 ? " over" : " left")}
@@ -784,15 +788,15 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                             )
                             .map(({ key, label }) => (
                               <p key={key}>
-                                {label} · {formatZar(o.attributes![key]!)}
+                                {label}, {formatZar(o.attributes![key]!)}
                               </p>
                             ))}
                           <p>
                             {formatZar(o.monthlyZar)} a month
                             {gap !== null &&
                               (gap === 0
-                                ? " · Same as now"
-                                : " · " +
+                                ? ", Same as now"
+                                : ", " +
                                   formatZar(Math.abs(gap)) +
                                   (gap > 0 ? " more" : " less") +
                                   " than now")}

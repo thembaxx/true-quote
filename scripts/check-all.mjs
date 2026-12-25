@@ -22,6 +22,7 @@ const checks = [
   ["secrets", await import("./secret-check.mjs")],
   ["trends", await import("./eval-trend.mjs")],
   ["dead-exports", await import("./dead-export-check.mjs")],
+  ["experiments", await import("./experiment-check.mjs")],
 ];
 
 let failed = 0;

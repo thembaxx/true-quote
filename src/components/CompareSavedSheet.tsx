@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
 import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@phosphor-icons/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { PartnerReview } from "./PartnerReview";
 import { ComparisonSnapshot } from "./ComparisonSnapshot";
 import { Button } from "@/components/ui/Button";
@@ -12,6 +13,7 @@ import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchText } from "@/components/ui/CatchText";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
+import { triggerHaptic } from "@/lib/haptics";
 import {
   DISMISS_OFFSET_PX,
   DISMISS_VELOCITY_PX_S,
@@ -150,31 +152,100 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
  * settle spring instead of dead-stopping at the constraint. Dismissal starts
  * the row's exit at once; this layer keeps travelling right underneath it.
  */
-function SwipeToRemoveRow({ onRemove, children }: { onRemove: () => void; children: ReactNode }) {
+function SwipeToRemoveRow({
+  onRemove,
+  onReopen,
+  reopenDisabled,
+  label,
+  children,
+}: {
+  onRemove: () => void;
+  onReopen?: () => void;
+  reopenDisabled?: boolean;
+  label: string;
+  children: ReactNode;
+}) {
   const x = useMotionValue(0);
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useAppReducedMotion();
+  const [revealed, setRevealed] = useState(false);
+  const trayWidth = onReopen ? 156 : 84;
+
+  const snapTo = (target: number, velocity = 0) => {
+    setRevealed(target < 0);
+    if (reduceMotion) {
+      x.set(target);
+      return;
+    }
+    animate(x, target, { ...spring.gentle, velocity });
+  };
+
   return (
-    <motion.div
-      style={{ x }}
-      drag="x"
-      dragDirectionLock
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.6}
-      dragMomentum={false}
-      onDragEnd={(_, info) => {
-        const projected = info.offset.x + projectMomentum(info.velocity.x);
-        const dismiss = projected > DISMISS_OFFSET_PX || info.velocity.x > DISMISS_VELOCITY_PX_S;
-        if (reduceMotion) {
-          if (dismiss) onRemove();
-          else x.set(0);
-          return;
-        }
-        animate(x, dismiss ? 360 : 0, { ...spring.gentle, velocity: info.velocity.x });
-        if (dismiss) onRemove();
-      }}
-    >
-      {children}
-    </motion.div>
+    <div className="relative overflow-hidden rounded-card">
+      <div
+        aria-hidden={!revealed}
+        inert={!revealed}
+        className="absolute inset-y-0 right-0 flex items-stretch"
+        style={{ width: trayWidth }}
+      >
+        {onReopen && (
+          <button
+            type="button"
+            disabled={reopenDisabled}
+            aria-label={`Reopen ${label}`}
+            onClick={() => {
+              snapTo(0);
+              onReopen();
+            }}
+            className="flex min-h-11 flex-1 flex-col items-center justify-center gap-1 bg-accent px-2 text-caption font-semibold text-on-accent transition-opacity disabled:opacity-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-accent"
+          >
+            <ArrowRight aria-hidden className="size-4" />
+            <span>Open</span>
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label={`Delete ${label} from saved quotes`}
+          onClick={() => {
+            triggerHaptic("tick");
+            snapTo(0);
+            onRemove();
+          }}
+          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-1 bg-warn px-2 text-caption font-semibold text-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-canvas"
+        >
+          <Trash aria-hidden className="size-4" />
+          <span>Remove</span>
+        </button>
+      </div>
+      <motion.div
+        style={{ x }}
+        drag="x"
+        dragDirectionLock
+        dragConstraints={{ left: -trayWidth, right: 0 }}
+        dragElastic={{ left: 0.15, right: 0.6 }}
+        dragMomentum={false}
+        onDragEnd={(_, info) => {
+          const projected = info.offset.x + projectMomentum(info.velocity.x);
+          const dismissRight =
+            projected > DISMISS_OFFSET_PX || info.velocity.x > DISMISS_VELOCITY_PX_S;
+          if (dismissRight) {
+            triggerHaptic("tick");
+            if (reduceMotion) {
+              onRemove();
+              return;
+            }
+            animate(x, 360, { ...spring.gentle, velocity: info.velocity.x });
+            onRemove();
+            return;
+          }
+          const shouldReveal = info.offset.x < -trayWidth * 0.45 || info.velocity.x < -300;
+          if (shouldReveal !== revealed) triggerHaptic("tick");
+          snapTo(shouldReveal ? -trayWidth : 0, info.velocity.x);
+        }}
+        className="relative bg-shell"
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
 
@@ -442,7 +513,7 @@ export function CompareSavedSheet({
   }, []);
   // Swipe-to-remove works for touch and pointer alike (direction-locked,
   // so sheet scrolling is unaffected); the X button stays as the fallback.
-  const reduce = useReducedMotion();
+  const reduce = useAppReducedMotion();
   const removedTimer = useRef<number | undefined>(undefined);
   const lockErrorRef = useRef<HTMLParagraphElement | null>(null);
 
@@ -599,7 +670,7 @@ export function CompareSavedSheet({
                 >
                   {Array.from(
                     new Set(group.quotes.map((q) => productLabel(q.category, q.productId))),
-                  ).join(" · ")}
+                  ).join(", ")}
                 </h3>
                 {group.quotes.length > 1 && (
                   <span className="flex flex-wrap items-center gap-2">
@@ -675,7 +746,12 @@ export function CompareSavedSheet({
                         exit={{ opacity: 0, scale: 0.98, x: 90 }}
                         transition={spring.gentle}
                       >
-                        <SwipeToRemoveRow onRemove={() => handleRemove(quote)}>
+                        <SwipeToRemoveRow
+                          label={`${quote.provider} ${quote.name}`}
+                          onRemove={() => handleRemove(quote)}
+                          onReopen={quote.evidence ? () => onReopen(quote) : undefined}
+                          reopenDisabled={openingProductId === quote.productId || !online}
+                        >
                           <article className="rounded-card border border-line bg-page/55 px-5 py-4">
                             <header className="flex items-start justify-between gap-3">
                               <div className="flex min-w-0 items-center gap-3">

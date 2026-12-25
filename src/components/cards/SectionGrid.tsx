@@ -28,6 +28,7 @@ import { Segmented } from "@/components/ui/Segmented";
 import { summarisePrices } from "@/lib/compare";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { triggerHaptic } from "@/lib/haptics";
 import { SPRING_TACTILE, duration, ease, press, spring, staggerFastDelay } from "@/lib/motion";
 import { MobileDeckCard, StaggerDeck, useAppReducedMotion } from "@/components/motion/primitives";
 
@@ -37,7 +38,7 @@ import { useCadencePreference } from "@/lib/ui-preferences";
 import { useInlineAnswerAbove } from "@/components/inline-answer-context";
 import { useIntake } from "@/components/quote-context";
 import { dispatchFillIntent } from "@/lib/refine-event";
-import { EmptyCollage } from "@/components/ui/EmptyCollage";
+
 import {
   compareByDeductibleSort,
   deductibleSortOptions,
@@ -691,8 +692,10 @@ export function SectionGrid({
             )
           : targetIndex * step;
 
+    const changed = activeRef.current !== targetIndex;
     activeRef.current = targetIndex;
     setActive(targetIndex);
+    if (changed) triggerHaptic("tick");
     cancelGlide();
 
     if (reducedMotion || instant || typeof el.scrollLeft !== "number") {
@@ -889,8 +892,7 @@ export function SectionGrid({
         {priceSummary && (
           <>
             <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
-              <span className="tabular-nums">{priceSummary.count} priced options</span>
-              <span aria-hidden>·</span>
+              <span className="tabular-nums">{priceSummary.count} priced options from</span>
               <span className="figure text-ink">
                 {priceSummary.allEqual
                   ? formatZar(priceSummary.min)
@@ -907,7 +909,7 @@ export function SectionGrid({
                   <span
                     key={tick.id}
                     title={`${tick.label}: ${formatZar(tick.value)}`}
-                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                    className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${
                       tick.cheapest ? "size-3 bg-ink ring-2 ring-shell" : "size-2 bg-ink-muted"
                     }`}
                     style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
@@ -917,7 +919,7 @@ export function SectionGrid({
               {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
                 <p className="px-1 text-caption text-ink-muted">
                   <span className="font-medium text-ink">Lowest:</span>{" "}
-                  {priceSummary.cheapest.join(" · ")}
+                  {priceSummary.cheapest.join(", ")}
                 </p>
               )}
             </div>
@@ -1205,7 +1207,9 @@ export function SectionGrid({
             <motion.div
               key="deck-skeleton"
               aria-hidden
-              exit={{ opacity: 0 }}
+              exit={
+                reducedMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", scale: 0.992 }
+              }
               transition={{ duration: duration.micro, ease: ease.out }}
               className="grid w-full gap-4 md:grid-cols-2"
             >
@@ -1235,7 +1239,6 @@ export function SectionGrid({
             className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
           >
             <div className="flex w-full flex-col items-start gap-3">
-              <EmptyCollage />
               <p className="text-title-3 font-medium text-ink">Nothing matched these details</p>
             </div>
             <motion.button
@@ -1296,8 +1299,29 @@ export function SectionGrid({
                       <CaretLeft aria-hidden className="size-4" weight="bold" />
                     </motion.button>
                   </Tooltip>
-                  <div aria-hidden className="flex items-center gap-2.5 px-2 py-2">
-                    <span className="inline-flex min-w-11 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
+                  <div aria-hidden className="flex items-center gap-2 px-2 py-2">
+                    {cardCount <= 6 && (
+                      <span className="flex items-center gap-1.5">
+                        {Array.from({ length: cardCount }, (_, index) => {
+                          const isCurrent = index === Math.min(active, cardCount - 1);
+                          return (
+                            <motion.span
+                              key={index}
+                              initial={false}
+                              animate={{
+                                width: isCurrent ? 16 : 6,
+                                opacity: isCurrent ? 1 : 0.35,
+                              }}
+                              transition={reducedMotion ? { duration: 0 } : spring.snappy}
+                              className={`h-1.5 rounded-full ${
+                                isCurrent ? "bg-ink" : "bg-ink-subtle"
+                              }`}
+                            />
+                          );
+                        })}
+                      </span>
+                    )}
+                    <span className="inline-flex min-w-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
                       <span className="font-medium text-ink">
                         {Math.min(active + 1, cardCount)}
                       </span>

@@ -63,16 +63,16 @@ export function LoanTermPreview({
               <AdjustedMonthly original={offer.monthlyZar} adjusted={option.monthlyTotalZar} />
               {offer.attributes?.totalCostZar !== undefined && (
                 <div className="mt-2 flex flex-wrap justify-between gap-x-2 border-t border-line pt-2 text-ink-muted">
-                  <dt>Credit cost · {inputs.termMonths} months</dt>
+                  <dt>Credit cost, {inputs.termMonths} months</dt>
                   <dd>{formatZar(offer.attributes.totalCostZar)}</dd>
                 </div>
               )}
               <div className="flex flex-wrap justify-between gap-x-2">
-                <dt>Credit cost · {term} months</dt>
+                <dt>Credit cost, {term} months</dt>
                 <dd>{formatZar(option.totalCostZar)}</dd>
               </div>
               <div className="flex flex-wrap justify-between gap-x-2 font-semibold">
-                <dt>Total repayable · {term} months</dt>
+                <dt>Total repayable, {term} months</dt>
                 <dd>{formatZar(option.totalRepayableZar)}</dd>
               </div>
             </dl>

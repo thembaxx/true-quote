@@ -92,7 +92,7 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
           </p>
           <label className="flex min-h-11 items-center gap-2">
             <Checkbox disabled={busy} checked={readOnly} onCheckedChange={restrict} />
-            View only · disable voting and comments for everyone
+            View only, disable voting and comments for everyone
           </label>
           {!readOnly && (
             <label className="flex min-h-11 items-center gap-2">
@@ -118,10 +118,10 @@ function SharedBudget({ plan, view }: { plan: NonNullable<Vote["proposal"]>; vie
     expenses = plan.expenses;
   const limit = adjust ? readRand(adjust) : toZar(budget);
   return (
-    <div className="my-3 space-y-3 border-l-2 border-line-strong pl-3">
+    <div className="my-3 space-y-3">
       <p>
-        Proposed monthly budget {formatZar(toZar(budget))} · other costs{" "}
-        {formatZar(toZar(expenses))}. Check exclusions and separate fees on each offer.
+        Proposed monthly budget {formatZar(toZar(budget))}. Other costs {formatZar(toZar(expenses))}
+        . Check exclusions and separate fees on each offer.
       </p>
       <label className="block">
         Try a private budget (R)
@@ -328,7 +328,7 @@ export function LivePartner({
       <p role="status">{pending ? "Saving your choice…" : note}</p>
       {view?.readOnly && (
         <section aria-label="View-only comparison" className="space-y-3">
-          <strong>View only · saved offers</strong>
+          <strong>View only</strong>
           <p>
             Voting and comments are disabled. Prices are indicative. Confirm the terms with the
             provider.
@@ -336,15 +336,15 @@ export function LivePartner({
           {view.offers.map((o, i) => (
             <div key={i} className="border-t border-line pt-3 wrap-anywhere">
               <strong>
-                {o.provider} · {o.name}
+                <span className="flex min-w-0 flex-col">
+                  <strong>{o.provider}</strong>
+                  <span className="text-caption text-ink-muted">{o.name}</span>
+                </span>
               </strong>
               <p className="text-catch">
                 {o.finePrintCatch || "Full terms missing. Confirm the charges before deciding."}
               </p>
-              <p>
-                {formatZar(o.monthlyZar)} monthly · saved{" "}
-                {new Date(o.savedAt).toLocaleDateString("en-ZA")}
-              </p>
+              <p>{formatZar(o.monthlyZar)} monthly</p>
             </div>
           ))}
         </section>
@@ -352,7 +352,7 @@ export function LivePartner({
       {view && !view.readOnly && mine && other && (
         <>
           <Disclosure
-            label={<>Find common ground · {commonGround(view).length}</>}
+            label={<>Find common ground, {commonGround(view).length}</>}
             triggerClassName={action}
             className="border-b border-line"
             contentClassName="pb-0"
@@ -366,7 +366,7 @@ export function LivePartner({
                 <strong>{o.name}</strong>
                 <p className="text-catch">{o.finePrintCatch || "Confirm restrictions first."}</p>
                 <p>
-                  {formatZar(o.monthlyZar)} monthly ·{" "}
+                  {formatZar(o.monthlyZar)} monthly,{" "}
                   {checked ? "Both checked" : "Review terms and resolve questions"}
                 </p>
                 {checked && mine.pick === i && other.pick === i && (
@@ -400,15 +400,15 @@ export function LivePartner({
             <Disclosure label="Recent activity" triggerClassName={action} contentClassName="pb-0">
               {view.changes.map((c, i) => (
                 <p key={i}>
-                  {c.by} · {c.what} · {new Date(c.at).toLocaleTimeString("en-ZA")}
+                  {c.by}, {c.what}, {new Date(c.at).toLocaleTimeString("en-ZA")}
                 </p>
               ))}
             </Disclosure>
           )}
           <p className="text-ink-muted">
-            Shared snapshot · later changes to your saved offers stay separate. Anyone with the link
-            can change the partner vote. Check the terms with the provider. A pick here never
-            applies for a quote.
+            Shared snapshot. Later saved-offer changes stay separate. Anyone with the link can
+            change the partner vote. Check the terms with the provider. A pick here never applies
+            for a quote.
           </p>
           <p className="text-ink-muted">
             {connection !== "Live"
@@ -452,7 +452,7 @@ export function LivePartner({
             )}
             {mine.proposal && (
               <p className="wrap-anywhere">
-                Your proposal · {mine.proposal.text} ·{" "}
+                Your proposal, {mine.proposal.text},{" "}
                 {other.accepted === mine.proposal.id ? "Accepted" : "Awaiting agreement"}
                 <button
                   type="button"
@@ -560,16 +560,16 @@ export function LivePartner({
                 <br />
               </>
             )}
-            Partner priority · {other.priority || "Waiting for a choice"}
+            Partner priority, {other.priority || "Waiting for a choice"}
             <br />
-            Partner pick · {other.pick === null ? "Undecided" : view.offers[other.pick].name}
+            Partner pick, {other.pick === null ? "Undecided" : view.offers[other.pick].name}
           </p>
           <div className="divide-y divide-line">
             {view.offers.map((q, i) => (
               <section className="space-y-2 py-4" key={i}>
                 <div className="flex items-center justify-between gap-2">
                   <strong className="wrap-anywhere">
-                    {q.provider} · {q.name}
+                    {q.provider}, {q.name}
                   </strong>
                   {other.pick === i && (
                     <span className="text-callout font-medium text-ink-muted">Partner pick</span>
@@ -606,7 +606,7 @@ export function LivePartner({
                   </button>
                 </div>
                 <Disclosure
-                  label={<>Questions and checks {other.comments?.[i] ? "· Partner comment" : ""}</>}
+                  label={<>Questions and checks {other.comments?.[i] ? ", Partner comment" : ""}</>}
                   className="space-y-3 pb-2"
                   triggerClassName="py-2 font-medium text-ink"
                   contentClassName="pb-0"
@@ -634,11 +634,10 @@ export function LivePartner({
                       ]}
                     />
                   </div>
-                  {other.reactions?.[i] && <p>Partner reaction · {other.reactions[i]}</p>}
+                  {other.reactions?.[i] && <p>Partner reaction, {other.reactions[i]}</p>}
                   {other.comments?.[i] && (
                     <p className="rounded-input bg-inset p-3 wrap-anywhere">
-                      Partner · {other.comments[i]}{" "}
-                      {other.resolved?.includes(i) ? " · Resolved" : ""}
+                      Partner, {other.comments[i]} {other.resolved?.includes(i) ? ", Resolved" : ""}
                     </p>
                   )}
                   {mine.comments?.[i] && (
@@ -730,11 +729,11 @@ export function LivePartner({
                     const index = mine.pick!;
                     const o = view.offers[index];
                     const text = [
-                      "QuoteDesk · shared choice",
-                      o.provider + " · " + o.name,
+                      "QuoteDesk, shared choice",
+                      o.provider + ", " + o.name,
                       o.finePrintCatch || "Confirm full terms.",
                       formatZar(o.monthlyZar) + " a month",
-                      "Priorities · " +
+                      "Priorities, " +
                         (mine.priority || "Undecided") +
                         " / " +
                         (other.priority || "Undecided"),
@@ -758,24 +757,24 @@ export function LivePartner({
               <div className="space-y-2">
                 <strong>Different picks</strong>
                 <p>
-                  Your priority · {mine.priority || "Undecided"}
+                  Your priority, {mine.priority || "Undecided"}
                   <br />
-                  Partner priority · {other.priority || "Undecided"}
+                  Partner priority, {other.priority || "Undecided"}
                 </p>
                 {[mine.pick, other.pick].map((id, i) => {
                   const offer = view.offers[id];
                   return (
                     <p key={id}>
-                      {i ? "Partner" : "You"} · {offer.name} ·{" "}
+                      {i ? "Partner" : "You"}, {offer.name},{" "}
                       <span className="text-catch">
                         {offer.finePrintCatch || "Confirm charges"}
                       </span>{" "}
-                      · {formatZar(offer.monthlyZar)} / month
+                      , {formatZar(offer.monthlyZar)} / month
                     </p>
                   );
                 })}
                 <p className="font-semibold">
-                  Monthly difference ·{" "}
+                  Monthly difference,{" "}
                   {formatZar(
                     toZar(
                       Math.abs(

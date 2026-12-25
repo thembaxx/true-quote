@@ -14,6 +14,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  Reflect.deleteProperty(navigator, "connection");
 });
 
 describe("reading preferences persistence", () => {
@@ -31,7 +32,24 @@ describe("reading preferences persistence", () => {
       "Afrikaans",
     );
     expect(
-      screen.getByRole("checkbox", { name: /Stronger contrast/ }).getAttribute("aria-checked"),
+      screen.getByRole("switch", { name: /Stronger contrast/ }).getAttribute("aria-checked"),
+    ).toBe("true");
+  });
+
+  it("turns lite mode on when the browser reports data saver", () => {
+    Object.defineProperty(navigator, "connection", {
+      value: {
+        saveData: true,
+        addEventListener() {},
+        removeEventListener() {},
+      },
+      configurable: true,
+    });
+    render(<ReadingPreferences />);
+    expect(
+      screen
+        .getByRole("switch", { name: /Save data and reduce motion/ })
+        .getAttribute("aria-checked"),
     ).toBe("true");
   });
 });

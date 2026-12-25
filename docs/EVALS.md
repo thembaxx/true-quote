@@ -4,7 +4,10 @@ Two end-to-end evals prove the running app works as expected, without a model
 call and without a paid request. They complement `pnpm check` (offline text and
 unit checks) and the focused audits (`pnpm visual:audit`,
 `pnpm accessibility:audit`) with one pass over the live HTTP surface and every
-reader-facing capability in a real browser.
+reader-facing capability in a real browser. After a production build,
+`pnpm check:bundle` checks total and per-route client budgets, and
+`pnpm perf:route` against a running production server records route transfer,
+TTFB, LCP and CLS for `/` and `/renewal`.
 
 Both need a running server:
 

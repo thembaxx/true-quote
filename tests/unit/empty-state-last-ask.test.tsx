@@ -1,82 +1,57 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { toolsForText } from "@/lib/requirements";
-import { gateCardFor } from "@/lib/gate-card";
-import { EmptyState } from "@/components/EmptyState";
-import { FILL_INTENT_EVENT, REFINE_QUERY_EVENT, type FillIntentDetail } from "@/lib/refine-event";
+import { afterEach, describe, expect, it } from "vitest";
+import { EmptyState, isRenewalSeason } from "@/components/EmptyState";
+import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
+import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 
 afterEach(cleanup);
 
-const composer = <textarea aria-label="What are you comparing?" />;
+const composer = <textarea aria-label="What do you want to compare?" />;
 
 describe("comparison entry", () => {
-  it("fills the composer without sending when choosing a starter", () => {
-    const fill = vi.fn();
-    const send = vi.fn();
-    window.addEventListener(FILL_INTENT_EVENT, fill);
-    window.addEventListener(REFINE_QUERY_EVENT, send);
-    try {
-      render(<EmptyState composer={composer} />);
-      fireEvent.click(screen.getByRole("button", { name: "Can I afford a car loan?" }));
-      expect((fill.mock.calls[0][0] as CustomEvent<FillIntentDetail>).detail.promptText).toBe(
-        "Can I afford a car loan?",
-      );
-      expect(send).not.toHaveBeenCalled();
-    } finally {
-      window.removeEventListener(FILL_INTENT_EVENT, fill);
-      window.removeEventListener(REFINE_QUERY_EVENT, send);
-    }
-  });
-
-  it("shows the question, the composer and three prompts without setup or a specimen", () => {
+  it("shows four examples and the composer without setup", () => {
     render(<EmptyState composer={composer} />);
-    expect(screen.getByRole("heading", { name: "What are you comparing?" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "What do you want to compare?" })).toBeTruthy();
     expect(screen.getByRole("textbox")).toBeTruthy();
-    expect(
-      within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole("button"),
-    ).toHaveLength(3);
-    expect(screen.queryByRole("button", { name: /defaults|last question/ })).toBeNull();
+    const examples = within(
+      screen.getByRole("group", { name: "Example comparisons" }),
+    ).getAllByRole("button");
+    expect(examples).toHaveLength(4);
+    expect(examples.map((button) => button.textContent)).toEqual(
+      ENTRY_SUGGESTIONS.map((entry) => entry.label),
+    );
     expect(screen.queryByRole("complementary")).toBeNull();
+    expect(screen.queryByRole("radio")).toBeNull();
   });
-});
 
-it("routes credit starters to distinct forms with product-specific headings", () => {
-  render(<EmptyState composer={composer} />);
-  fireEvent.click(screen.getByRole("radio", { name: "Credit" }));
-  const starters = within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole(
-    "button",
-  );
-  const routes = starters.map((button) => {
-    const tools = toolsForText(button.textContent);
-    const card = gateCardFor({
-      tools,
-      missing: ["loanAmount"],
-      unpriceable: false,
-      beyondRange: false,
-      network: false,
-    });
-    return [tools, card?.title];
+  it("fills the selected example in the composer", () => {
+    const prompts: FillIntentDetail[] = [];
+    const onFill = (event: Event) => prompts.push((event as CustomEvent<FillIntentDetail>).detail);
+    window.addEventListener(FILL_INTENT_EVENT, onFill);
+    render(<EmptyState composer={composer} />);
+    fireEvent.click(screen.getByRole("button", { name: "Medical aid" }));
+    expect(prompts).toEqual([{ promptText: ENTRY_SUGGESTIONS[0].prompt, append: false }]);
+    window.removeEventListener(FILL_INTENT_EVENT, onFill);
   });
-  expect(routes).toEqual([
-    [["calculateCreditOptions"], "Compare personal loans"],
-    [["calculateHomeLoanOptions"], "Compare home loans"],
-    [["searchCreditCards"], "Compare credit cards by limit"],
-    [["calculateCreditCardOptions"], "Pay off a credit card balance"],
-  ]);
-});
 
-it("updates example prompts when switching between categories", () => {
-  render(<EmptyState composer={composer} />);
-  expect(
-    within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole("button"),
-  ).toHaveLength(3);
-  fireEvent.click(screen.getByRole("radio", { name: "Insurance" }));
-  expect(
-    within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole("button"),
-  ).toHaveLength(5);
-  fireEvent.click(screen.getByRole("radio", { name: "Popular" }));
-  expect(
-    within(screen.getByRole("group", { name: "Example comparisons" })).getAllByRole("button"),
-  ).toHaveLength(3);
+  it("leads with the renewal check during December and January while keeping the general desk", () => {
+    const { container } = render(<EmptyState composer={composer} renewalSeason />);
+    expect(container.querySelector("[data-renewal-entry]")).toBeTruthy();
+    const link = screen.getByRole("link", { name: "Check your renewal" });
+    expect(link.getAttribute("href")).toBe("/renewal?from=desk");
+    expect(screen.getByRole("heading", { name: "What do you want to compare?" })).toBeTruthy();
+    expect(screen.getByRole("textbox")).toBeTruthy();
+
+    cleanup();
+    const off = render(<EmptyState composer={composer} renewalSeason={false} />);
+    expect(off.container.querySelector("[data-renewal-entry]")).toBeNull();
+    expect(
+      screen.getAllByRole("link", { name: "Check your renewal" })[0].getAttribute("href"),
+    ).toBe("/renewal?from=desk");
+    expect(isRenewalSeason(new Date("2026-12-24T10:00:00Z"))).toBe(true);
+    expect(isRenewalSeason(new Date("2027-01-15T10:00:00Z"))).toBe(true);
+    expect(isRenewalSeason(new Date("2027-06-15T10:00:00Z"))).toBe(false);
+    expect(isRenewalSeason(new Date("2027-02-01T10:00:00Z"))).toBe(false);
+  });
 });

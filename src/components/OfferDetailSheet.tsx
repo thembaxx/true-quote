@@ -20,7 +20,7 @@ import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 
 /** Carry the source amount through review without parsing a formatted display row. */
@@ -232,99 +232,112 @@ export function OfferDetailSheet() {
             tileLayoutId={morph ? tileLayoutId : undefined}
             ask={blocked ? undefined : ask}
           />
-          {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
-          {rows.length > 0 && (
-            <section aria-label="Offer breakdown" className="offer-breakdown">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-2.5">
-                <h3 className="text-callout font-semibold tracking-tight text-ink">Breakdown</h3>
-                {!blocked && (
-                  <span className="text-footnote text-ink-subtle">Tap a figure to ask</span>
-                )}
-              </div>
-              <dl className="divide-y divide-line/60 border-y border-line/60">
-                {rows.map((row) => (
-                  <div
-                    key={row.label}
-                    className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 py-1 text-body"
-                  >
-                    <dt className="min-w-0 flex-1 basis-32 text-pretty text-ink-muted">
-                      {row.label}
-                    </dt>
-                    <dd className="ml-auto min-w-0 wrap-anywhere text-right font-medium tabular-nums text-ink">
-                      {blocked ? (
-                        row.value
-                      ) : (
-                        <motion.button
-                          type="button"
-                          aria-label={"Ask about " + row.label + " " + row.value}
-                          className="inline-flex min-h-11 min-w-11 items-center justify-end gap-2 rounded-full pl-3 pr-1 text-right transition-colors hover:bg-inset focus-visible:outline-2 focus-visible:outline-accent"
-                          whileTap={reduce ? undefined : press}
-                          transition={spring.snappy}
-                          onClick={() => ask(row.label, row.value)}
-                        >
-                          {row.value}
-                          <ArrowBendUpLeft
-                            aria-hidden
-                            className="size-3.5 shrink-0 text-ink-subtle"
-                          />
-                        </motion.button>
-                      )}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </section>
-          )}
+          <motion.div
+            initial={instant ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={
+              instant
+                ? { duration: 0 }
+                : { duration: duration.short, delay: morph ? 0.06 : 0, ease: ease.out }
+            }
+            className="flex flex-col gap-5"
+          >
+            {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
+            {rows.length > 0 && (
+              <section aria-label="Offer breakdown" className="offer-breakdown">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-2.5">
+                  <h3 className="text-callout font-semibold tracking-tight text-ink">Breakdown</h3>
+                  {!blocked && (
+                    <span className="text-footnote text-ink-subtle">Tap a figure to ask</span>
+                  )}
+                </div>
+                <dl className="divide-y divide-line/60 border-y border-line/60">
+                  {rows.map((row) => (
+                    <div
+                      key={row.label}
+                      className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 py-1 text-body"
+                    >
+                      <dt className="min-w-0 flex-1 basis-32 text-pretty text-ink-muted">
+                        {row.label}
+                      </dt>
+                      <dd className="ml-auto min-w-0 wrap-anywhere text-right font-medium tabular-nums text-ink">
+                        {blocked ? (
+                          row.value
+                        ) : (
+                          <motion.button
+                            type="button"
+                            aria-label={"Ask about " + row.label + " " + row.value}
+                            className="inline-flex min-h-11 min-w-11 items-center justify-end gap-2 rounded-full pl-3 pr-1 text-right transition-colors hover:bg-inset focus-visible:outline-2 focus-visible:outline-accent"
+                            whileTap={reduce ? undefined : press}
+                            transition={spring.snappy}
+                            onClick={() => ask(row.label, row.value)}
+                          >
+                            {row.value}
+                            <ArrowBendUpLeft
+                              aria-hidden
+                              className="size-3.5 shrink-0 text-ink-subtle"
+                            />
+                          </motion.button>
+                        )}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
 
-          {(!offer.basis || offer.category !== "credit") && (
-            <p className="text-footnote text-ink-subtle">{priceScopeNote(offer.category).detail}</p>
-          )}
-
-          {offer.highlight && (
-            <p className="flex items-start gap-2.5 text-body text-ink-muted">
-              <Check aria-hidden className="mt-1 size-4 shrink-0 text-verify" weight="bold" />
-              <span>{keepMoneyTogether(offer.highlight)}</span>
-            </p>
-          )}
-
-          <div className="flex flex-col gap-2">
-            <Button
-              variant="ghost"
-              fullWidth
-              className="rounded-full bg-inset text-ink hover:bg-line/70"
-              size="sm"
-              onClick={() => void shareSummary()}
-              icon={<Copy aria-hidden className="size-4" />}
-            >
-              Copy plan summary
-            </Button>
-            {shared?.productId === offer.productId && shared.state === "copied" && (
-              <p role="status" className="text-center text-footnote text-ink-muted">
-                Summary copied. Private notes and household details are not included.
+            {(!offer.basis || offer.category !== "credit") && (
+              <p className="text-footnote text-ink-subtle">
+                {priceScopeNote(offer.category).detail}
               </p>
             )}
-            {shared?.productId === offer.productId && shared.state === "failed" && (
-              <p role="status" className="text-center text-footnote text-catch">
-                Copy did not work on this device. Select the plan details and copy them.
+
+            {offer.highlight && (
+              <p className="flex items-start gap-2.5 text-body text-ink-muted">
+                <Check aria-hidden className="mt-1 size-4 shrink-0 text-verify" weight="bold" />
+                <span>{keepMoneyTogether(offer.highlight)}</span>
               </p>
             )}
-          </div>
-          <div className="review-tools divide-y divide-line/60 border-y border-line/60 empty:hidden">
-            <WhyThisPrice productId={offer.productId} offer={offer} />
-            <ProviderQuestions
-              productId={offer.productId}
-              category={offer.category}
-              finePrintCatch={offer.finePrintCatch}
-            />
-            <KnownGaps productId={offer.productId} category={offer.category} />
-          </div>
-          <div className="flex flex-col gap-1.5 pb-2">
-            {offer.source && (
-              <p className="text-footnote text-ink-subtle">Source · {offer.source}</p>
-            )}
-            <RateCardNote productId={offer.productId} />
-            <ReportFigure productId={offer.productId} />
-          </div>
+
+            <div className="flex flex-col gap-2">
+              <Button
+                variant="ghost"
+                fullWidth
+                className="rounded-full bg-inset text-ink hover:bg-line/70"
+                size="sm"
+                onClick={() => void shareSummary()}
+                icon={<Copy aria-hidden className="size-4" />}
+              >
+                Copy plan summary
+              </Button>
+              {shared?.productId === offer.productId && shared.state === "copied" && (
+                <p role="status" className="text-center text-footnote text-ink-muted">
+                  Summary copied. Private notes and household details are not included.
+                </p>
+              )}
+              {shared?.productId === offer.productId && shared.state === "failed" && (
+                <p role="status" className="text-center text-footnote text-catch">
+                  Copy did not work on this device. Select the plan details and copy them.
+                </p>
+              )}
+            </div>
+            <div className="review-tools divide-y divide-line/60 border-y border-line/60 empty:hidden">
+              <WhyThisPrice productId={offer.productId} offer={offer} />
+              <ProviderQuestions
+                productId={offer.productId}
+                category={offer.category}
+                finePrintCatch={offer.finePrintCatch}
+              />
+              <KnownGaps productId={offer.productId} category={offer.category} />
+            </div>
+            <div className="flex flex-col gap-1.5 pb-2">
+              {offer.source && (
+                <p className="text-footnote text-ink-subtle">Source, {offer.source}</p>
+              )}
+              <RateCardNote productId={offer.productId} />
+              <ReportFigure productId={offer.productId} />
+            </div>
+          </motion.div>
         </motion.div>
       )}
     </Sheet>

@@ -3,15 +3,8 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import { X } from "@phosphor-icons/react";
 import * as Dialog from "@radix-ui/react-dialog";
-import {
-  AnimatePresence,
-  animate,
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useReducedMotionConfig,
-  useTransform,
-} from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import {
   DISMISS_OFFSET_PX,
   DISMISS_VELOCITY_PX_S,
@@ -21,13 +14,6 @@ import {
   projectMomentum,
   spring,
 } from "@/lib/motion";
-
-function readScrollEdges(el: HTMLElement): { top: boolean; bottom: boolean } {
-  return {
-    top: el.scrollTop <= 1,
-    bottom: el.scrollTop + el.clientHeight >= el.scrollHeight - 2,
-  };
-}
 
 /**
  * Modal sheet. Rises from the bottom edge on phones and centres on desktop.
@@ -78,7 +64,9 @@ export function Sheet({
 }) {
   const slideFromSide =
     sidebar && typeof window !== "undefined" && window.matchMedia?.("(min-width: 640px)")?.matches;
-  const travel = slideFromSide ? { x: "100%" } : { y: "12%" };
+  const isMobile =
+    typeof window !== "undefined" && window.matchMedia?.("(max-width: 639.98px)")?.matches;
+  const travel = slideFromSide ? { x: "100%" } : { y: isMobile ? "100%" : "10%" };
   const gesture = useRef<{
     id: number;
     start: number;
@@ -87,18 +75,36 @@ export function Sheet({
     velocity: number;
   } | null>(null);
   const dragY = useMotionValue(0);
-  const reducedConfig = useReducedMotionConfig();
-  const reducedMedia = useReducedMotion();
-  const reduced = Boolean(reducedConfig || reducedMedia);
+  const reduced = useAppReducedMotion();
+  const [contentOverflows, setContentOverflows] = useState(false);
   // The sheet may travel all the way off-screen, so the drag itself has no
   // bottom stop; release physics decides whether it returns or leaves.
   const viewportHeight = typeof window === "undefined" ? 800 : window.innerHeight;
-  const scrimOpacity = useTransform(dragY, [0, 320], [1, 0.15]);
+  const scrimOpacity = useTransform(dragY, [0, 320], [1, 0.12]);
   const dragScale = useTransform(dragY, [0, 320], [1, 0.965]);
   const startedRef = useRef(false);
   const lastScroll = useRef(0);
   const openerRef = useRef<HTMLElement | null>(null);
-  const [scrollEdges, setScrollEdges] = useState({ top: true, bottom: true });
+
+  // Publish drag progress (0 at rest, 1 at dismissal) to the root CSS
+  // variable so the background <main> scales back smoothly with the thumb on
+  // phones instead of snapping between two static CSS scales.
+  useEffect(() => {
+    if (!open || reduced || !isMobile) {
+      document.documentElement.style.removeProperty("--sheet-progress");
+      return;
+    }
+    const update = (latest: number) => {
+      const progress = Math.max(0, Math.min(1, latest / Math.max(280, viewportHeight * 0.6)));
+      document.documentElement.style.setProperty("--sheet-progress", progress.toFixed(3));
+    };
+    update(dragY.get());
+    const unsub = dragY.on("change", update);
+    return () => {
+      unsub();
+      document.documentElement.style.removeProperty("--sheet-progress");
+    };
+  }, [open, reduced, isMobile, dragY, viewportHeight]);
 
   // These sheets are controlled (context state), so no Radix Trigger exists
   // for focus restore to return to: close would drop focus on <body> and a
@@ -137,36 +143,17 @@ export function Sheet({
     }
   }, [open, dragY]);
 
-  // Put the reader back where they were if the sheet was dismissed and
-  // reopened, and track whether more content remains below the fold. The ref
-  // callback (not a mount effect) is the hook that sees the scroller: Radix's
-  // portal mounts its content one commit after `open` flips, so an effect on
-  // `open` alone would run once against a null node.
+  // Restore the reader's position after reopening and measure overflow for footer chrome.
   const attachScroller = useCallback(
     (el: HTMLDivElement | null) => {
       if (!el || !open) return;
-      const syncEdges = () => {
-        const next = readScrollEdges(el);
-        setScrollEdges((previous) =>
-          previous.top === next.top && previous.bottom === next.bottom ? previous : next,
-        );
-      };
+
       const frame = window.requestAnimationFrame(() => {
         // Each offer must open on its conditions, even after reading a different offer.
         el.scrollTop = compactHeader ? 0 : lastScroll.current;
-        syncEdges();
+        setContentOverflows(el.scrollHeight - el.scrollTop - el.clientHeight > 6);
       });
-      const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(syncEdges) : null;
-      if (observer) {
-        observer.observe(el);
-        for (const child of Array.from(el.children)) {
-          if (child instanceof Element) observer.observe(child);
-        }
-      }
-      return () => {
-        window.cancelAnimationFrame(frame);
-        observer?.disconnect();
-      };
+      return () => window.cancelAnimationFrame(frame);
     },
     [open, compactHeader],
   );
@@ -315,12 +302,7 @@ export function Sheet({
                       onScroll={(event) => {
                         const el = event.currentTarget;
                         lastScroll.current = el.scrollTop;
-                        const next = readScrollEdges(el);
-                        setScrollEdges((previous) =>
-                          previous.top === next.top && previous.bottom === next.bottom
-                            ? previous
-                            : next,
-                        );
+                        setContentOverflows(el.scrollHeight - el.scrollTop - el.clientHeight > 6);
                       }}
                       className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-8"
                       data-sheet-scroll=""
@@ -392,17 +374,14 @@ export function Sheet({
                         {children}
                       </div>
                     </div>
-                    <div
-                      aria-hidden
-                      data-scroll-fade=""
-                      className={`pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-shell to-transparent transition-opacity duration-short ease-ui ${
-                        scrollEdges.bottom ? "opacity-0" : "opacity-100"
-                      }`}
-                    />
                   </div>
                   {footer && (
                     <div
-                      className={`shrink-0 border-t border-line/60 bg-shell px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-6 ${compactHeader ? "relative shadow-[0_-8px_24px_rgb(0_0_0/0.03)]" : ""}`}
+                      className={`relative shrink-0 bg-shell px-5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 transition-colors duration-micro ease-ui sm:px-6 ${
+                        contentOverflows
+                          ? "border-t border-line/70 shadow-[0_-8px_24px_rgb(0_0_0/0.04)]"
+                          : "border-t border-transparent"
+                      }`}
                     >
                       {footer}
                     </div>

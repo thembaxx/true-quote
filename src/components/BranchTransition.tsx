@@ -143,7 +143,7 @@ export function BranchBar({
             {parent && (
               <p className="truncate text-caption text-ink-muted">
                 From {parent.name}
-                {current.turn ? ` · reply ${current.turn}` : ""}
+                {current.turn ? `, reply ${current.turn}` : ""}
               </p>
             )}
           </div>

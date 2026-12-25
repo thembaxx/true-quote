@@ -127,7 +127,7 @@ describe("GP session", () => {
       }),
     );
     fireEvent.click(screen.getByText("Reset to 4 visits"));
-    expect(screen.getByText("GP visits per year · 4")).toBeTruthy();
+    expect(screen.getByText("GP visits per year, 4")).toBeTruthy();
   });
   it("restores the chosen pair and draft after reopening", () => {
     mount();
@@ -143,7 +143,7 @@ describe("GP session", () => {
     expect((within(inlinePair()).getByLabelText("GP plan 2") as HTMLSelectElement).value).toBe(
       plans[2].productId,
     );
-    expect(screen.getByText("GP visits per year · 5")).toBeTruthy();
+    expect(screen.getByText("GP visits per year, 5")).toBeTruthy();
   });
   it("shares standard-control state without activating the adaptive pilot", () => {
     const send = mount(true, true, false);

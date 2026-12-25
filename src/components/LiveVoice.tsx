@@ -183,7 +183,7 @@ export function LiveInlineTurns({ snapshot }: { snapshot: LiveSnapshot }) {
           >
             <div className="flex items-center gap-2 text-ink-muted">
               <Waveform aria-hidden weight="bold" />
-              {note?.interrupted ? "Voice · interrupted" : "Voice"}
+              {note?.interrupted ? "Voice, interrupted" : "Voice"}
             </div>
             {showText && <HighlightedCaption text={text} />}
             {note?.comparison && (
@@ -771,7 +771,7 @@ export default function LiveVoice({
         </div>
         {!error && (
           <p className="text-center text-footnote text-ink-muted">
-            Up to {callDuration / 60000} minutes · Interrupt anytime
+            Up to {callDuration / 60000} minutes, Interrupt anytime
           </p>
         )}
       </motion.div>

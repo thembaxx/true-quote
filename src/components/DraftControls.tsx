@@ -81,7 +81,7 @@ export function DraftControls({
         changes.map((c) => (
           <div key={c.label} className="flex flex-wrap items-center gap-x-2">
             <span>
-              {c.label} · {c.previous} in your profile, {c.next} in this draft
+              {c.label}, {c.previous} in your profile, {c.next} in this draft
             </span>
             <button className={tap} type="button" onClick={() => fill(c.restore)}>
               Use profile value
@@ -158,67 +158,63 @@ export function DraftControls({
         </div>
       ) : (
         <div className="flex min-w-0 flex-col gap-1">
-          {preview && (
-            <div
-              className="flex min-w-0 flex-wrap items-center gap-1 rounded-input bg-inset px-2 py-1"
-              role="status"
-              aria-label="What this draft will price"
-            >
-              <span className="inline-flex items-center gap-1 text-caption font-semibold text-ink-muted">
-                <Lightning aria-hidden className="size-3.5" />
-                Will price
-              </span>
-              <span className="text-caption font-medium text-ink">{preview.product}</span>
-              {preview.chips.map((chip) => (
-                <button
-                  key={chip.key}
-                  type="button"
-                  className={tap + " text-caption"}
-                  aria-label={`${chip.label}. Edit in the draft`}
-                  onClick={() => {
-                    if (chip.amount === undefined) return;
-                    // Match the value and the unit: an amount chip must not
-                    // open the editor for a people or term count of the same
-                    // number, and vice versa.
-                    const money = chip.key.endsWith("Zar");
-                    const index = fields.findIndex(
-                      (f) => f.amount === chip.amount && (money ? f.unit === "R" : f.unit !== "R"),
-                    );
-                    if (index === -1) return;
-                    start(text);
-                    select(index);
-                    set(String(chip.amount));
-                  }}
-                >
-                  · {chip.label}
-                </button>
-              ))}
-            </div>
-          )}
-          <div className="flex min-w-0 items-center">
-            <div className="flex min-w-0 flex-1 gap-1 overflow-x-auto">
-              {hint && (
-                <button type="button" className={tap} onClick={() => fill(hint)}>
-                  <ArrowUpLeft aria-hidden />
-                  {hint}
-                </button>
-              )}
-              {fields.map((f, i) => (
-                <button
-                  key={f.start}
-                  type="button"
-                  className={tap}
-                  onClick={() => {
-                    start(text);
-                    select(i);
-                    set(String(f.amount));
-                  }}
-                >
-                  <PencilSimple aria-hidden />
-                  {f.money ? formatZar(f.amount) : text.slice(f.start, f.end)}
-                </button>
-              ))}
-            </div>
+          <div
+            className="flex min-w-0 flex-wrap items-center gap-1 rounded-input bg-inset px-2 py-1"
+            {...(preview ? { role: "status", "aria-label": "What this draft will price" } : {})}
+          >
+            {preview && (
+              <>
+                <span className="inline-flex items-center gap-1 text-caption font-semibold text-ink-muted">
+                  <Lightning aria-hidden className="size-3.5" />
+                  Will price
+                </span>
+                <span className="text-caption font-medium text-ink">{preview.product}</span>
+              </>
+            )}
+            {preview
+              ? preview.chips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    className={tap}
+                    onClick={() => {
+                      if (chip.amount === undefined) return;
+                      const money = chip.key.endsWith("Zar");
+                      const fieldIndex = fields.findIndex(
+                        (f) =>
+                          f.amount === chip.amount && (money ? f.unit === "R" : f.unit !== "R"),
+                      );
+                      if (fieldIndex === -1) return;
+                      start(text);
+                      select(fieldIndex);
+                      set(String(chip.amount));
+                    }}
+                  >
+                    <PencilSimple aria-hidden />
+                    {chip.label}
+                  </button>
+                ))
+              : fields.map((f, i) => (
+                  <button
+                    key={f.start}
+                    type="button"
+                    className={tap}
+                    onClick={() => {
+                      start(text);
+                      select(i);
+                      set(String(f.amount));
+                    }}
+                  >
+                    <PencilSimple aria-hidden />
+                    {f.money ? formatZar(f.amount) : text.slice(f.start, f.end)}
+                  </button>
+                ))}
+            {hint && (
+              <button type="button" className={tap} onClick={() => fill(hint)}>
+                <ArrowUpLeft aria-hidden />
+                {hint}
+              </button>
+            )}
             <button
               type="button"
               className={tap}

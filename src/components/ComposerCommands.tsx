@@ -50,7 +50,7 @@ export default function ComposerCommands({
           >
             {option.kind === "command" ? (
               <span lang={language}>
-                <strong className="text-ink">/{option.key}</strong> · {option.label}
+                <strong className="text-ink">/{option.key}</strong>, {option.label}
               </span>
             ) : (
               <span>{option.label}</span>

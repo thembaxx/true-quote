@@ -16,7 +16,7 @@ import { dispatchFillIntent } from "@/lib/refine-event";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 
-const nameOf = (offer: InlineOffer) => offer.provider + " · " + offer.name;
+const nameOf = (offer: InlineOffer) => offer.provider + ", " + offer.name;
 const amount = (value?: number) => (value == null ? "Unavailable" : formatZar(value));
 
 export function OfferPair({
@@ -85,11 +85,11 @@ export function OfferPair({
     (row) => row.catch || row.values.some((value) => value !== "Unavailable"),
   );
   const summary = [
-    "QuoteDesk · " + label,
+    "QuoteDesk, " + label,
     ...pair.map((offer, i) =>
-      [nameOf(offer), ...rows.map((row) => row.title + " · " + row.values[i])].join("\n"),
+      [nameOf(offer), ...rows.map((row) => row.title + ", " + row.values[i])].join("\n"),
     ),
-    "Source · " + productSource(first.category, first.productId),
+    "Source, " + productSource(first.category, first.productId),
     "Indicative amounts. Check current terms with the provider.",
   ].join("\n\n");
   return (

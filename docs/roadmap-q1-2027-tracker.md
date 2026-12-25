@@ -100,6 +100,24 @@ branch creation; manage to the segmented number, not the blend.
   AF ages extraction, corpus completeness gate, health `contactConfigured`,
   ops-audit rolling warning.
 
+## 2026-12-23 — the renewal wedge (10x-cheaper rewrite)
+
+Operator direction: build capacity is no longer the constraint; user attention
+and accountable review are. So the queue is cut to one wedge and one register.
+
+| Item                                        | What shipped                                                                                                                                                                                                                    | Evidence                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| January renewal check                       | `src/lib/renewal-check.ts` (pure, integer cents, reads only `MEDICAL_PLANS` and `householdPremiumCents`), `src/components/RenewalCheck.tsx`, `/renewal` page, sitemap entry, desk entry link in `src/components/EmptyState.tsx` | Every rand names its published 2027 table and source URL. Catch first. A stale card is refused (`status: "stale"`), never shown as 2027. A plan not in the tables gets `not-in-tables` plus the same-household table rows, never an invented increase. No switch cut-off date is stated because the tables hold none; the result asks the scheme. `tests/unit/renewal-check.test.ts`, `tests/unit/renewal-check-flow.test.tsx` |
+| Switch pack, no account and no phone number | `renewalShareText` (catch first, source, questions, "not a quote") + copy button; `buildRenewalWhatsAppUrl` `wa.me` deep link behind `NEXT_PUBLIC_BET_WHATSAPP`                                                                 | Nothing uploaded, stored or emailed; the pack names no phone number and no quote id                                                                                                                                                                                                                                                                                                                                            |
+| One live bet, not nine                      | `experiments/register.json` holds ten decisions with test, success bar, constraint class (`real` / `inherited` / `verification`), kill date and verdict; `scripts/experiment-check.mjs` is part of `pnpm check`                 | An open experiment past its kill date fails the build until a verdict is recorded, so "if there is no verdict by the kill date, it is killed" is executable. Postgres/multi-instance is already recorded as killed (no traffic forecast exists). Fixtures cover the predicates: `pnpm check:experiments`                                                                                                                       |
+
+Decisions taken by this change, not by more planning:
+
+- The whole-product launch gate is replaced in the register by `one-flow-gate`: legal/POPIA, contact channel, screen-reader pass and `/api/health` for the one flow being opened. Other categories stay closed.
+- Nine bets are reduced to the renewal wedge plus the engineering checks it needs; duel, voice, cross-category, network feed and PDF extraction stay as register rows with their kill dates, not as build work.
+- Postgres stays killed until a written traffic forecast exists.
+- `pnpm check` stays the contract: the new check is the tenth script check and runs before Vitest.
+
 ## Verification
 
 - `pnpm check` on this branch is the completion gate (see branch history);

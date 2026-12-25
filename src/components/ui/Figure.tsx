@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion, useReducedMotionConfig } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { duration, ease } from "@/lib/motion";
 
 export type FigureSize = "hero" | "figure" | "row" | "control" | "caption";
@@ -43,6 +44,7 @@ export function Figure({
   tone = "ink",
   post,
   className = "",
+  announce = true,
 }: {
   value: string;
   size?: FigureSize;
@@ -50,10 +52,10 @@ export function Figure({
   /** Unit text set on the same baseline, e.g. "/ month". */
   post?: string;
   className?: string;
+  /** Skip the extra live region when a surrounding result region already announces. */
+  announce?: boolean;
 }) {
-  const reducedConfig = useReducedMotionConfig();
-  const reducedMedia = useReducedMotion();
-  const reduced = Boolean(reducedConfig || reducedMedia);
+  const reduced = useAppReducedMotion();
   // Kept for the life of this figure so a change can be announced once to
   // assistive tech without reading the initial value as an update.
   const [initialValue] = useState(value);
@@ -117,7 +119,7 @@ export function Figure({
     }
     const delay = Math.min((changedAt.get(slot) ?? 0) * 0.035, 0.14);
     return (
-      <span key={`slot${slot}`} className="relative inline-block">
+      <span key={`slot${slot}`} className="relative inline-block overflow-hidden align-bottom">
         <AnimatePresence mode="popLayout">
           <motion.span
             key={`${fromRight}-${ch}`}
@@ -140,14 +142,16 @@ export function Figure({
         {rendered}
       </span>
       <span className="sr-only">{value}</span>
-      <span
-        role="status"
-        aria-live="polite"
-        data-figure-updated={changed ? "" : undefined}
-        className="sr-only"
-      >
-        {changed ? `Updated to ${value}` : ""}
-      </span>
+      {announce && (
+        <span
+          role="status"
+          aria-live="polite"
+          data-figure-updated={changed ? "" : undefined}
+          className="sr-only"
+        >
+          {changed ? `Updated to ${value}` : ""}
+        </span>
+      )}
       {post && <span className="font-sans text-footnote text-ink-subtle">{post}</span>}
     </span>
   );

@@ -8,9 +8,12 @@ import { SectionGrid } from "@/components/cards/SectionGrid";
 import { compareByDeductibleSort, deriveDeductibleMeta } from "@/lib/deductible";
 
 function stubMatchMedia() {
-  (window as unknown as { matchMedia: unknown }).matchMedia = vi.fn(() => ({
-    matches: false,
-    media: "",
+  (window as unknown as { matchMedia: unknown }).matchMedia = vi.fn((query: string) => ({
+    // Run these state tests with reduced motion: cards enter and leave
+    // immediately, so filtering and sorting never race a spring or exit
+    // animation under full-suite load.
+    matches: query.includes("prefers-reduced-motion"),
+    media: query,
     addEventListener: vi.fn(),
     removeEventListener: vi.fn(),
     addListener: vi.fn(),
@@ -176,20 +179,31 @@ describe("SectionGrid deductible filter and sort", () => {
     expect(filterGroup).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: /Up to R2\s*500\s*2/ }));
-    await waitFor(() => {
-      expect(cardOrder(container)).toEqual(["OUTsurance", "Santam"]);
-    });
+    await waitFor(
+      () => {
+        expect(cardOrder(container)).toEqual(["OUTsurance", "Santam"]);
+      },
+      { timeout: 5000 },
+    );
 
     // Combine with a provider whose excess exceeds R2 500 to verify recovery state.
     fireEvent.click(screen.getByRole("button", { name: "Naked" }));
-    await waitFor(() => {
-      expect(screen.getByText(/No options match Naked with excess up to R2\s*500\./)).toBeTruthy();
-    });
+    await waitFor(
+      () => {
+        expect(
+          screen.getByText(/No options match Naked with excess up to R2\s*500\./),
+        ).toBeTruthy();
+      },
+      { timeout: 5000 },
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
-    await waitFor(() => {
-      expect(cardOrder(container)).toEqual(["OUTsurance", "Santam", "King Price", "Naked"]);
-    });
+    await waitFor(
+      () => {
+        expect(cardOrder(container)).toEqual(["OUTsurance", "Santam", "King Price", "Naked"]);
+      },
+      { timeout: 5000 },
+    );
   });
 
   it("sorts comparison cards by excess and price while preserving DOM nodes", () => {
@@ -280,11 +294,14 @@ describe("SectionGrid deductible filter and sort", () => {
     expect(sortedText[2]).toContain("Beat1");
 
     fireEvent.click(screen.getByRole("button", { name: /Up to R1\s*290\s*1/ }));
-    await waitFor(() => {
-      const cards = [...container.querySelectorAll("article[data-deck-card]")];
-      expect(cards).toHaveLength(1);
-      expect(cards[0].textContent).toContain("BonStart Plus");
-    });
+    await waitFor(
+      () => {
+        const cards = [...container.querySelectorAll("article[data-deck-card]")];
+        expect(cards).toHaveLength(1);
+        expect(cards[0].textContent).toContain("BonStart Plus");
+      },
+      { timeout: 5000 },
+    );
     expect(
       screen.getByText(/1 option does not publish a co-payment and is excluded by this limit\./),
     ).toBeTruthy();

@@ -365,9 +365,9 @@ export function AnnualResult({
         <>
           {pair.pair.map((o) => (
             <p key={o.productId}>
-              <strong>{offerSeriesLabel(o)}</strong> ·{" "}
-              <span className="text-catch">{o.finePrintCatch}</span> ·{" "}
-              {formatZar(o.annualTotalZar!)} per year
+              <strong>{offerSeriesLabel(o)}</strong>,{" "}
+              <span className="text-catch">{o.finePrintCatch}</span>, {formatZar(o.annualTotalZar!)}{" "}
+              per year
             </p>
           ))}
           <OrderNote pair={pair.pair} count={request.visits} />

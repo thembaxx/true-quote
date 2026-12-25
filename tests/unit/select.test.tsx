@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { Select } from "@/components/ui/Select";
 
@@ -69,7 +69,7 @@ describe("Select pointer alignment and drag", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("picks an option when the opening press drags to it and releases", () => {
+  it("picks an option when the opening press drags to it and releases", async () => {
     const onChange = vi.fn();
     render(
       <Select
@@ -97,6 +97,8 @@ describe("Select pointer alignment and drag", () => {
     });
 
     expect(onChange).toHaveBeenCalledWith("Gauteng");
-    expect(screen.queryByRole("listbox", { name: "Province" })).toBeNull();
+    await waitFor(() => {
+      expect(screen.queryByRole("listbox", { name: "Province" })).toBeNull();
+    });
   });
 });

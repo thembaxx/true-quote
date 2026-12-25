@@ -16,7 +16,7 @@ export class ReplyRecovery extends Component<Props, { failed: boolean }> {
     const { question, close, pending } = this.props;
     const action = "min-h-11 text-left font-medium text-accent";
     return (
-      <section className="space-y-2 border-l-2 border-line-strong bg-shell p-3 text-body text-ink">
+      <section className="space-y-2 bg-shell p-3 text-body text-ink">
         <p role="alert">
           {pending
             ? "Loading the full comparison…"

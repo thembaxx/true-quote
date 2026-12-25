@@ -2,7 +2,7 @@
 import { AdjustedMonthly } from "@/components/inline/AdjustedMonthly";
 import { ChipGroup } from "@/components/ui/ChipGroup";
 import { BalanceChart } from "../BalanceChart";
-import { useState } from "react";
+import { useTurnValue } from "@/components/turn-state-context";
 import type { InlineAdjustmentContext, InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
 import { terms } from "@/lib/entry-values";
@@ -16,7 +16,7 @@ export function InlineLoanAdjustment({
   inputs: Extract<InlineAdjustmentContext, { kind: "credit" | "home-loan" }>;
   offer: InlineOffer;
 }) {
-  const [termMonths, setTerm] = useState(inputs.termMonths);
+  const [termMonths, setTerm] = useTurnValue<number>("termMonths", inputs.termMonths);
   const home = inputs.kind === "home-loan";
   const choices = [
     ...new Set([...(home ? terms.home : terms.personal).choices, inputs.termMonths]),

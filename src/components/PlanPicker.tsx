@@ -39,7 +39,7 @@ export function PlanPicker({
         ref={trigger}
         aria-haspopup="dialog"
         aria-expanded={open}
-        aria-label={label + " · " + selected.provider + " · " + selected.name}
+        aria-label={label + ", " + selected.provider + ", " + selected.name}
         className={
           compact
             ? "flex h-full min-h-12 w-full flex-col gap-2 rounded-input bg-inset p-2.5 text-left text-callout wrap-anywhere focus-visible:outline-accent"
@@ -65,7 +65,7 @@ export function PlanPicker({
           <>
             <span className="min-w-0">
               <span className="block text-ink-muted">{label}</span>
-              <strong>{selected.provider}</strong> · {selected.name}
+              <strong>{selected.provider}</strong>, {selected.name}
             </span>
             <CaretDown className="size-5 shrink-0" aria-hidden />
           </>
@@ -101,7 +101,7 @@ export function PlanPicker({
                 disabled={exclude === o.productId}
                 label={
                   <>
-                    <strong>{o.provider}</strong> · {o.name}
+                    <strong>{o.provider}</strong>, {o.name}
                   </>
                 }
                 description={

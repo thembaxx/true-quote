@@ -25,7 +25,6 @@ import {
   useMemo,
   useSyncExternalStore,
   useRef,
-  type PointerEvent,
   type ReactNode,
   type RefObject,
 } from "react";
@@ -465,48 +464,6 @@ export const MobileDeckCard = forwardRef<HTMLDivElement, MobileDeckCardProps>(
 );
 
 /* ------------------------------------------------------------------ *
- * CatchPulseBadge: one-time settle on the catch callout.
- * ------------------------------------------------------------------ */
-
-export interface CatchPulseBadgeProps extends Omit<
-  HTMLMotionProps<"div">,
-  "initial" | "animate" | "transition"
-> {
-  /**
-   * Identity of the result the badge belongs to. Changing it remounts the
-   * pulse, so new comparison results settle once and never loop.
-   */
-  pulseKey?: string | number;
-  /** Seconds before the settle starts (usually the card's own beat). */
-  delay?: number;
-  children?: ReactNode;
-}
-
-export const CatchPulseBadge = forwardRef<HTMLDivElement, CatchPulseBadgeProps>(
-  function CatchPulseBadge({ pulseKey, delay = 0, children, ...props }, ref) {
-    const reduce = useAppReducedMotion();
-    return (
-      <motion.div
-        key={pulseKey}
-        ref={ref}
-        data-motion="catch-pulse-badge"
-        data-catch-pulse=""
-        initial={{ opacity: reduce ? 0 : 0.7, scale: reduce ? 1 : 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{
-          duration: reduce ? duration.micro : duration.short,
-          ease: EASE_EDITORIAL,
-          delay: reduce ? 0 : delay,
-        }}
-        {...props}
-      >
-        {children}
-      </motion.div>
-    );
-  },
-);
-
-/* ------------------------------------------------------------------ *
  * EditorialWords: per-word blur + drift entrance (Motion Primitives).
  * Spaces stay normal text nodes so screen readers and role-name queries
  * read the exact phrase cleanly.
@@ -622,43 +579,3 @@ export const AnimatedListItem = forwardRef<
     </motion.div>
   );
 });
-
-/* ------------------------------------------------------------------ *
- * PointerSheen: fine-pointer hairline highlight (Cult UI / Aceternity).
- * Sets `--mx` and `--my` directly on the target style on pointermove —
- * zero React state updates, zero layout reads on touch/reduced motion.
- * ------------------------------------------------------------------ */
-
-export function usePointerSheen(disabled = false) {
-  const reduce = useAppReducedMotion();
-  const inactive = disabled || Boolean(reduce);
-  const canHoverRef = useRef<boolean | null>(null);
-
-  const onPointerMove = (event: PointerEvent<HTMLElement>) => {
-    if (inactive || event.pointerType !== "mouse") return;
-    if (canHoverRef.current === null) {
-      try {
-        canHoverRef.current = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-      } catch {
-        canHoverRef.current = false;
-      }
-    }
-    if (!canHoverRef.current) return;
-    const el = event.currentTarget;
-    const rect = el.getBoundingClientRect();
-    el.style.setProperty("--mx", `${Math.round(event.clientX - rect.left)}px`);
-    el.style.setProperty("--my", `${Math.round(event.clientY - rect.top)}px`);
-  };
-
-  return inactive ? {} : { onPointerMove };
-}
-
-export function PointerSheen({ className = "" }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      data-pointer-sheen=""
-      className={`pointer-sheen pointer-events-none absolute inset-0 rounded-[inherit] ${className}`}
-    />
-  );
-}

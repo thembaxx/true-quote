@@ -51,27 +51,21 @@ export function LegalPage({
           Back to the quote desk
         </Link>
 
-        <div aria-hidden className="mt-6 h-1 w-10 rounded-full bg-accent" />
+        <div aria-hidden className="h-1" />
         <h1 className="mt-4 text-balance text-title-1 font-semibold text-ink">{title}</h1>
         <p className="mt-2 text-caption text-ink-subtle">Last updated {updated}</p>
         <p className="mt-5 max-w-wide text-body text-ink-muted">{intro}</p>
 
         {toc && toc.length > 0 && (
-          <nav
-            aria-label="Contents"
-            className="mt-8 rounded-sheet border border-line/60 bg-shell p-4"
-          >
+          <nav aria-label="Contents" className="mt-8">
             <h2 className="text-caption font-semibold text-ink-subtle">Contents</h2>
             <ol className="mt-2 grid gap-x-3 sm:grid-cols-2">
-              {toc.map((item, index) => (
+              {toc.map((item) => (
                 <li key={item.id}>
                   <a
                     href={`#${item.id}`}
                     className="flex min-h-11 items-center gap-3 rounded-row px-3 text-callout text-ink transition-colors duration-short ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
-                    <span aria-hidden className="tabular-nums text-caption text-accent">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
                     {item.label}
                     <CaretRight
                       aria-hidden
@@ -90,7 +84,7 @@ export function LegalPage({
             <h2 id="defined-terms" className="scroll-mt-4 text-title-3 text-ink">
               Defined terms
             </h2>
-            <dl className="mt-4 flex flex-col gap-5 border-l-2 border-accent-soft pl-4">
+            <dl className="mt-4 flex flex-col gap-5">
               {terms.map((entry) => (
                 <div key={entry.term}>
                   <dt className="font-semibold text-ink">{entry.term}</dt>

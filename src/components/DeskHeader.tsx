@@ -1,20 +1,19 @@
 "use client";
 
-import { useRef, useState, type ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
-import { ClockCounterClockwise, List, Plus, Scales } from "@phosphor-icons/react";
-import { motion } from "motion/react";
+import { List, Plus, Scales } from "@phosphor-icons/react";
+import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Brand, Wordmark } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
-import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import { DeskMenu } from "@/components/DeskMenu";
 import { NotificationBell } from "@/components/NotificationBell";
 import { SettingsDrawer } from "@/components/SettingsDrawer";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Sheet";
 import { Tooltip } from "@/components/ui/Tooltip";
-import { press, spring } from "@/lib/motion";
+import { duration, ease, press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
 
 const control =
@@ -39,12 +38,38 @@ export function DeskHeader({
   onReplayOnboarding?: () => void;
   conversationTools?: Omit<ComponentProps<typeof ConversationTools>, "afterClose">;
 }) {
-  const [historyOpen, setHistoryOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [condensedTitle, setCondensedTitle] = useState("");
   const reduce = useAppReducedMotion();
   const next = useRef<(() => void) | null>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 8);
+      if (!hasMessages || y <= 32) {
+        setCondensedTitle("");
+        return;
+      }
+      const headings = document.querySelectorAll<HTMLElement>(
+        "[data-answer-comparison] .quote-section-title, [data-answer-comparison] h2",
+      );
+      let current = "";
+      for (const node of headings) {
+        const rect = node.getBoundingClientRect();
+        if (rect.top < 64 && node.textContent) {
+          current = node.textContent.trim();
+        }
+      }
+      setCondensedTitle(current);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [hasMessages]);
   function afterClose(action: () => void) {
     next.current = action;
     setMenuOpen(false);
@@ -58,40 +83,36 @@ export function DeskHeader({
   return (
     <header
       data-material="chrome"
-      className={`sticky top-0 z-40 border-b bg-page/95 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-md transition-colors duration-short ease-ui ${
-        hasMessages ? "border-line/70" : "border-transparent"
+      className={`desk-header-vt sticky top-0 z-40 border-b bg-page/75 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-xl saturate-150 transition-colors duration-short ease-ui ${
+        hasMessages && scrolled ? "border-line/70" : "border-transparent"
       }`}
     >
       <div className="mx-auto flex min-h-14 w-full max-w-[52rem] items-center justify-between gap-2 px-4 sm:px-6">
         <Link
           href="/"
           aria-label="QuoteDesk home"
-          className="group inline-flex min-h-11 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="group inline-flex min-h-11 shrink-0 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {hasMessages ? <Brand crowded /> : <Wordmark className="text-title-3" />}
         </Link>
-        <div
-          className={`flex shrink-0 items-center gap-0.5 ${
-            hasMessages
-              ? "rounded-full border border-line/70 bg-shell/90 p-0.5 shadow-rest"
-              : "gap-1"
-          }`}
-        >
-          {!hasMessages && (
-            <Tooltip label="Comparison history">
-              <motion.button
-                type="button"
-                aria-label="Open comparison history"
-                aria-haspopup="dialog"
-                onClick={() => setHistoryOpen(true)}
-                whileTap={reduce ? undefined : press}
-                transition={spring.snappy}
-                className={control}
+        <div className="min-w-0 flex-1 overflow-hidden px-1 sm:hidden">
+          <AnimatePresence initial={false} mode="wait">
+            {hasMessages && scrolled && condensedTitle && (
+              <motion.span
+                key={condensedTitle}
+                data-header-condensed-title=""
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: reduce ? 0 : duration.micro, ease: ease.out }}
+                className="block truncate text-center text-callout font-semibold tracking-tight text-ink"
               >
-                <ClockCounterClockwise aria-hidden className="size-5" />
-              </motion.button>
-            </Tooltip>
-          )}
+                {condensedTitle}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </div>
+        <div className="flex shrink-0 items-center gap-1">
           {savedCount > 0 && onCompare && (
             <Tooltip label="Compare saved quotes">
               <motion.button
@@ -160,14 +181,6 @@ export function DeskHeader({
             Start new
           </Button>
         </div>
-      </Sheet>
-      <Sheet
-        open={historyOpen}
-        onClose={() => setHistoryOpen(false)}
-        title="Comparison history"
-        sidebar
-      >
-        <ComparisonLibrary onReturn={() => setHistoryOpen(false)} />
       </Sheet>
       <DeskMenu
         open={menuOpen}

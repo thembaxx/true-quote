@@ -113,30 +113,171 @@ const summary = { base: BASE, checks: [], failures: [] };
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await seedPage(context, INTAKE);
 
-  const bodyText = await page.locator("body").innerText();
-  check(/Step 1 of/.test(bodyText) || /Optional/.test(bodyText), "intake: step progress stated");
+  // State-based: wait for the intake card itself (a labelled section that
+  // carries the focusable step heading) rather than racing the home screen.
+  const card = page.locator('section[aria-labelledby]:has(h3[tabindex="-1"])').first();
+  await card.waitFor({ timeout: 20000 });
+
+  const progress = await card.evaluate((el) => {
+    const bar = el.querySelector('[role="progressbar"]');
+    return {
+      bar: Boolean(bar),
+      now: bar?.getAttribute("aria-valuenow") ?? "",
+      max: bar?.getAttribute("aria-valuemax") ?? "",
+      steps: /Step \d+ of \d+/.test(el.textContent ?? ""),
+      optional: /Optional/.test(el.textContent ?? ""),
+    };
+  });
   check(
-    /Used for this comparison only\. Nothing is sent to a provider\./.test(bodyText),
+    progress.bar || progress.steps || progress.optional,
+    `intake: step progress stated (${
+      progress.bar
+        ? `progressbar ${progress.now}/${progress.max}`
+        : progress.steps
+          ? "step counter"
+          : "optional tag"
+    })`,
+  );
+  if (progress.bar) {
+    const now = Number(progress.now);
+    const max = Number(progress.max);
+    check(
+      max > 1 && now >= 1 && now <= max,
+      `intake: progressbar value within range (${progress.now} of ${progress.max})`,
+    );
+  }
+
+  const trustLine = card.locator("[data-intake-trust]").first();
+  const trustText = (await trustLine.count()) > 0 ? await trustLine.innerText() : "";
+  check(
+    /Nothing is sent to a provider|Nothing goes to a provider/.test(trustText),
     "intake: trust line present",
   );
 
-  const controlCount = await page
-    .locator(
-      'section button, section input, section select, section textarea, section [role="combobox"], section [role="spinbutton"]',
-    )
+  const controlCount = await card
+    .locator('button, input, select, textarea, [role="combobox"], [role="spinbutton"]')
     .count();
   check(controlCount > 0, `intake: labelled controls present (${controlCount})`);
 
   // The step heading is programmatically focusable (the flow moves focus
   // there on step change for screen-reader users).
-  const focusableHeading = await page.evaluate(() => {
-    const h = document.querySelector('section h3[tabindex="-1"]');
-    return Boolean(h);
-  });
+  const focusableHeading = (await card.locator('h3[tabindex="-1"]').count()) > 0;
   check(focusableHeading, "intake: step heading takes focus on step change");
 
   await page.screenshot({ path: join(OUT, "intake-390.png"), fullPage: false });
   summary.checks.push("intake");
+  await context.close();
+}
+
+// --- Renewal check: landmarks, reading order, keyboard, copy controls ------
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", (error) => errors.push(String(error).slice(0, 160)));
+  await page.goto(`${BASE}/renewal?from=desk`, { waitUntil: "networkidle", timeout: 30000 });
+  await page
+    .getByRole("heading", { name: "Check your medical aid renewal" })
+    .waitFor({ timeout: 20000 });
+
+  check((await page.locator("main").count()) === 1, "renewal: exactly one main landmark");
+  check((await page.locator("html").getAttribute("lang")) === "en-ZA", "renewal: html lang en-ZA");
+  const unnamed = await page.evaluate(() => {
+    const names = [];
+    for (const btn of document.querySelectorAll("button")) {
+      const name = (btn.getAttribute("aria-label") ?? btn.innerText ?? "").trim();
+      if (!name) names.push(btn.className.slice(0, 40));
+    }
+    return names;
+  });
+  check(unnamed.length === 0, `renewal: every button named (${unnamed.length} unnamed)`);
+
+  let selectFocused = false;
+  let selectOutline = "";
+  for (let i = 0; i < 20 && !selectFocused; i++) {
+    await page.keyboard.press("Tab");
+    const state = await page.evaluate(() => {
+      const el = document.activeElement;
+      const cs = el ? getComputedStyle(el) : null;
+      return {
+        label: el?.getAttribute("aria-label") ?? "",
+        outline: cs ? `${cs.outlineStyle} ${cs.outlineWidth}` : "",
+      };
+    });
+    if (state.label === "Your current medical plan") {
+      selectFocused = true;
+      selectOutline = state.outline;
+    }
+  }
+  check(selectFocused, "renewal: keyboard Tab reaches the plan control");
+  check(!/^none 0px$/.test(selectOutline), `renewal: plan focus is visible (${selectOutline})`);
+
+  const pick = async (label, steps) => {
+    await page.getByRole("button", { name: label, exact: true }).click();
+    const list = page.getByRole("listbox", { name: label });
+    await list.waitFor();
+    for (let step = 0; step < steps; step++) await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await list.waitFor({ state: "hidden" });
+  };
+  await pick("Your current medical plan", 0);
+  await pick("Adults on the policy", 1);
+  await pick("Child dependants", 1);
+  await page.getByLabel("What you pay now a month (R)").fill("4000");
+  await page.getByRole("button", { name: "Check my renewal" }).click();
+  await page.getByRole("heading", { name: "Bonitas BonStart Plus in 2027" }).waitFor();
+
+  const resultText = await page.locator('section[aria-live="polite"]').innerText();
+  const catchIndex = resultText.search(/the catch/i);
+  const priceIndex = resultText.search(/R5[\s\u00a0\u202f]236/);
+  check(catchIndex >= 0, "renewal: result states the catch");
+  check(priceIndex > catchIndex, "renewal: catch precedes the 2027 figure in reading order");
+  check(
+    resultText.includes("How this premium is built"),
+    "renewal: premium arithmetic breakdown is rendered",
+  );
+  check(
+    /Late-joiner penalty not included/.test(resultText),
+    "renewal: omitted late-joiner penalty caveat is stated",
+  );
+  const copyCount = await page
+    .getByRole("button", { name: /Copy (switch pack|questions checklist)/ })
+    .count();
+  check(copyCount === 2, `renewal: copy controls present (${copyCount})`);
+  check(errors.length === 0, `renewal: no page errors (${errors.join("; ")})`);
+  await page.screenshot({ path: join(OUT, "renewal-390.png"), fullPage: false });
+  await context.close();
+}
+// --- Renewal check at 320px: no overflow, 44px targets ---------------------
+{
+  const context = await browser.newContext({ viewport: { width: 320, height: 568 } });
+  const page = await context.newPage();
+  await page.goto(`${BASE}/renewal?from=desk`, { waitUntil: "networkidle", timeout: 30000 });
+  await page
+    .getByRole("heading", { name: "Check your medical aid renewal" })
+    .waitFor({ timeout: 20000 });
+  const metrics = await page.evaluate(() => {
+    const small = [];
+    for (const node of document.querySelectorAll("button, input, textarea")) {
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+      const style = getComputedStyle(node);
+      if (style.visibility === "hidden" || style.display === "none") continue;
+      if (rect.height < 44 || rect.width < 44) {
+        const label =
+          node.getAttribute("aria-label") ?? node.textContent?.trim().slice(0, 40) ?? node.tagName;
+        small.push(`${label}: ${Math.round(rect.width)}x${Math.round(rect.height)}`);
+      }
+    }
+    return { overflow: document.documentElement.scrollWidth - window.innerWidth, small };
+  });
+  check(metrics.overflow <= 1, `renewal 320: no horizontal overflow (${metrics.overflow}px)`);
+  check(
+    metrics.small.length === 0,
+    `renewal 320: controls meet 44px targets (${metrics.small.join(", ")})`,
+  );
+  await page.screenshot({ path: join(OUT, "renewal-320.png"), fullPage: false });
+  summary.checks.push("renewal");
   await context.close();
 }
 

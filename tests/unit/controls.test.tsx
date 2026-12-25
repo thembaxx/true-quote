@@ -83,7 +83,7 @@ describe("date of birth intake", () => {
     expect(onChange).toHaveBeenLastCalledWith("1990-05-12");
 
     const age = new Date().getFullYear() - 1990;
-    expect(screen.getByText(`Age ${age} · born 12 May 1990`)).toBeTruthy();
+    expect(screen.getByText(`Age ${age}, born 12 May 1990`)).toBeTruthy();
   });
 
   it("shows the priced age limits and an example before anything is typed", () => {

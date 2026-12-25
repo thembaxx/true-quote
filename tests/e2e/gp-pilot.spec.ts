@@ -67,7 +67,7 @@ test.describe("GP pilot", () => {
 
     await expect(first).toHaveValue(firstId);
     await expect(second).toHaveValue(id);
-    await expect(page.getByText("Showing 5 visits · recorded 4")).toBeVisible();
+    await expect(page.getByText("Showing 5 visits, recorded 4")).toBeVisible();
   });
   test("expanded controls edit the inline preview", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
@@ -82,7 +82,7 @@ test.describe("GP pilot", () => {
     await expandedCounts.fill("9");
     await expandedCounts.press("Tab");
 
-    await expect(page.getByText("Showing 9 visits · recorded 4")).toBeVisible();
+    await expect(page.getByText("Showing 9 visits, recorded 4")).toBeVisible();
     await expect(page.getByRole("slider", { name: /Explore annual difference/ })).toHaveValue("9");
   });
   for (const width of [320, 390, 1280]) {

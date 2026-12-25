@@ -16,7 +16,13 @@ import { WhyThisPrice } from "@/components/RateCardNote";
 import { productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { duration, ease, spring } from "@/lib/motion";
+import {
+  cardEntranceAnimate,
+  cardEntranceInitial,
+  cardEntranceTransition,
+  duration,
+  ease,
+} from "@/lib/motion";
 import { InlineInsuranceAdjustment } from "./inline/InlineInsuranceAdjustment";
 import { InlineCardAdjustment } from "./inline/InlineCardAdjustment";
 import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
@@ -87,7 +93,9 @@ function OptionSpreadStrip({
       </div>
       <p className="mt-1.5 flex items-baseline justify-between gap-2 text-caption tabular-nums text-ink-subtle">
         <span>{formatZar(min)}</span>
-        <span className="text-ink-muted">
+        {/* Quiet on phones so the low and high figures carry the strip; still
+            announced to screen readers. */}
+        <span className="text-ink-muted max-[399px]:sr-only">
           {offers.length} priced {annual ? "/ yr" : "/ mo"}
         </span>
         <span>{formatZar(max)}</span>
@@ -131,9 +139,6 @@ export function InlineResult({
   budgetZar?: number;
 }) {
   const reduce = useAppReducedMotion();
-
-  const enter = reduce ? { opacity: 0 } : { opacity: 0, y: 10 };
-  const settled = reduce ? { opacity: 1 } : { opacity: 1, y: 0 };
   const hasAnnual = Boolean(
     summary.best?.annualTotalZar !== undefined &&
     summary.offers.every((offer) => offer.annualTotalZar !== undefined),
@@ -159,10 +164,11 @@ export function InlineResult({
     return (
       <motion.section
         data-inline-result=""
+        data-entrance-delay={0}
         aria-label="Short answer"
-        initial={enter}
-        animate={settled}
-        transition={spring.gentle}
+        initial={cardEntranceInitial(reduce)}
+        animate={cardEntranceAnimate(reduce)}
+        transition={cardEntranceTransition(0, reduce)}
         className="flex w-full max-w-[34rem] flex-col gap-4 rounded-card border border-line/55 bg-shell p-5 shadow-rest sm:p-6"
       >
         {summary.metrics.length > 0 ? (
@@ -188,7 +194,7 @@ export function InlineResult({
             <ProviderTile name={summary.scenario.plan.split(/\s+/)[0]} size="hero" />
             <div>
               <p className="text-caption text-ink-subtle">
-                {summary.scenario.plan} · {summary.scenario.scenario}
+                {summary.scenario.plan}, {summary.scenario.scenario}
               </p>
               <div className="mt-2.5 flex flex-wrap items-baseline gap-x-2 gap-y-1">
                 <Figure value={formatZar(summary.scenario.outOfPocketZar)} size="figure" />
@@ -212,7 +218,6 @@ export function InlineResult({
   const price =
     view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
-  const rank = best.rank ?? 1;
   const medicalAdjustment =
     context?.kind === "medical" && best.category === "medical" && summary.offers.length > 1 ? (
       <InlineGpAdjustment
@@ -253,26 +258,16 @@ export function InlineResult({
   return (
     <motion.section
       data-inline-result=""
+      data-entrance-delay={0}
       aria-label="Short answer"
-      initial={enter}
-      animate={settled}
-      transition={spring.gentle}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(0, reduce)}
       data-surface="reply"
       className="relative flex w-full max-w-[34rem] flex-col gap-5 rounded-card border border-line/55 bg-shell p-5 shadow-rest max-[379px]:gap-3 sm:p-6 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-5"
     >
       <div className="relative z-10 flex min-w-0 flex-col gap-3 @min-[48rem]:col-start-1 @min-[48rem]:row-start-1">
-        <QuoteLead offer={best}>
-          {summary.count > 1 && (
-            <div data-rank-caption="" className="shrink-0 self-start text-right">
-              <span className="inline-flex items-center gap-1.5 text-caption font-medium text-ink-muted">
-                {summary.basis === "rank" ? "Top ranked" : "Lowest price"}
-              </span>
-              <span className="block text-caption font-semibold tabular-nums text-ink">
-                {rank} of {summary.count}
-              </span>
-            </div>
-          )}
-        </QuoteLead>
+        <QuoteLead offer={best} />
       </div>
 
       <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1">

@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "motion/react";
 import { z } from "zod";
 import { CatchBlock } from "@/components/cards/CardExtras";
 import { DecisionBudget } from "@/components/DecisionBudget";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Select } from "@/components/ui/Select";
 import { formatZar } from "@/lib/engine/money";
+import { cardEntranceAnimate, cardEntranceInitial, cardEntranceTransition } from "@/lib/motion";
 import type { HouseholdChoices, prepareHouseholdSwitches } from "@/lib/household-switching";
 
 const category = z.enum(["medical", "insurance", "credit"]);
@@ -53,6 +56,7 @@ export function HouseholdDecision({
   turnId: string;
   onRecheck?: () => void;
 }) {
+  const reduce = useAppReducedMotion();
   const [switches, setSwitches] = useState<SwitchState>({ status: "idle" });
   const [choices, setChoices] = useState<HouseholdChoices>({});
   async function loadAlternatives() {
@@ -79,7 +83,14 @@ export function HouseholdDecision({
     "min-h-11 rounded-control px-2 font-medium text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:text-ink-muted aria-disabled:no-underline";
 
   return (
-    <section aria-label="Household affordability" className="space-y-4 text-body">
+    <motion.section
+      aria-label="Household affordability"
+      data-entrance-delay={0}
+      initial={cardEntranceInitial(reduce)}
+      animate={cardEntranceAnimate(reduce)}
+      transition={cardEntranceTransition(0, reduce)}
+      className="space-y-4 text-body"
+    >
       <h2 className="text-title-3 font-semibold text-ink">Household affordability</h2>
       {partial && (
         <div className="space-y-1 text-catch">
@@ -154,7 +165,7 @@ export function HouseholdDecision({
             <li key={part.category} className="space-y-2 py-3">
               <h3 className="font-semibold text-ink">
                 {labels[part.category]}
-                {options.length > 1 ? "" : ` · ${part.provider} ${part.name}`}
+                {options.length > 1 ? "" : `, ${part.provider} ${part.name}`}
               </h3>
               {options.length > 1 && (
                 <Select
@@ -162,7 +173,7 @@ export function HouseholdDecision({
                   value={part.productId}
                   options={options.map((option) => ({
                     value: option.productId,
-                    label: `${option.provider} · ${option.name}`,
+                    label: `${option.provider}, ${option.name}`,
                   }))}
                   onChange={(productId) =>
                     setChoices((current) => ({ ...current, [part.category]: productId }))
@@ -177,12 +188,12 @@ export function HouseholdDecision({
                 name={part.name}
               />
               <p className="tabular-nums">
-                {formatZar(part.monthlyZar)} a month · {formatZar(part.annualZar)} over the next 12
+                {formatZar(part.monthlyZar)} a month, {formatZar(part.annualZar)} over the next 12
                 months
               </p>
               {part.productId !== originalPart.productId && (
                 <p className="text-ink-muted">
-                  Originally: {originalPart.provider} {originalPart.name} ·{" "}
+                  Originally: {originalPart.provider} {originalPart.name},{" "}
                   {formatZar(originalPart.monthlyZar)} a month
                 </p>
               )}
@@ -208,8 +219,8 @@ export function HouseholdDecision({
         {adjusted && (
           <p className="text-ink-muted">
             {partial ? "Original priced subtotal" : "Original totals"}:{" "}
-            {formatZar(output.monthlyTotalZar)} a month · {formatZar(output.annualTotalZar)} over
-            the next 12 months
+            {formatZar(output.monthlyTotalZar)} a month, {formatZar(output.annualTotalZar)} over the
+            next 12 months
           </p>
         )}
       </div>
@@ -235,6 +246,6 @@ export function HouseholdDecision({
         partial={partial}
         turnId={turnId}
       />
-    </section>
+    </motion.section>
   );
 }

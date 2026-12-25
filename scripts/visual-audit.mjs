@@ -20,6 +20,7 @@ const TRANSCRIPT = JSON.parse(readFileSync("tests/fixtures/medical-transcript.js
 const INTAKE = JSON.parse(readFileSync("tests/fixtures/intake-transcript.json", "utf8"));
 const ROUTES = [
   { path: "/data-usage", slug: "data-usage" },
+  { path: "/renewal", slug: "renewal" },
   { path: "/", slug: "intake", seed: "intake" },
   { path: "/", slug: "home" },
   { path: "/", slug: "results", seed: true },

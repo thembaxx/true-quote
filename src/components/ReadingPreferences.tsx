@@ -2,8 +2,10 @@
 import { deskCopy } from "@/lib/desk-language";
 import { useSyncExternalStore } from "react";
 import { dispatchFillIntent } from "@/lib/refine-event";
+import { useSettings, useDisplaySettings } from "@/lib/settings";
 import { Select } from "./ui/Select";
-import { Checkbox } from "./ui/Checkbox";
+import { Toggle } from "./ui/Toggle";
+import { FieldHint } from "./ui/FieldHint";
 const languages = {
   "en-ZA": [
     "English",
@@ -82,54 +84,90 @@ function writeStored(value: string) {
     /* In memory only. */
   }
 }
+type SaveDataConnection = EventTarget & { saveData?: boolean };
+
+function saveDataConnection(): SaveDataConnection | undefined {
+  try {
+    return (navigator as Navigator & { connection?: SaveDataConnection }).connection;
+  } catch {
+    return undefined;
+  }
+}
+
+function subscribeSaveData(onChange: () => void): () => void {
+  const connection = saveDataConnection();
+  if (!connection?.addEventListener) return () => {};
+  connection.addEventListener("change", onChange);
+  return () => connection.removeEventListener("change", onChange);
+}
+
+function readSaveData(): boolean {
+  return Boolean(saveDataConnection()?.saveData);
+}
+
+function serverSaveData(): boolean {
+  return false;
+}
+
 export function useReading() {
   const raw = useSyncExternalStore(listen, snapshot, () => "");
+  const saveData = useSyncExternalStore(subscribeSaveData, readSaveData, serverSaveData);
+  const { prefs, setPref } = useSettings();
   const [code, mode, size, contrast] = raw.split("/");
   const language = Object.hasOwn(languages, code) ? (code as keyof typeof languages) : "en-ZA";
+  const large = prefs.largeText || size === "large";
+  const high = prefs.highContrast || contrast === "high";
+  // Honour the browser/OS data-saver signal alongside this page's own
+  // toggle, so slow connections get the text-first desk without having to
+  // find the setting first.
+  const lite = prefs.reducedMotion || mode === "lite" || saveData;
   return {
     language,
     copy: deskCopy[language],
-    large: size === "large",
-    contrast: contrast === "high",
+    large,
+    contrast: high,
     words: languages[language],
-    lite: mode === "lite",
-    change: (lang: string, lite: boolean, large = size === "large", high = contrast === "high") => {
+    lite,
+    change: (lang: string, nextLite: boolean, nextLarge = large, nextHigh = high) => {
+      setPref("reducedMotion", nextLite);
+      setPref("largeText", nextLarge);
+      setPref("highContrast", nextHigh);
       writeStored(
         lang +
           "/" +
-          (lite ? "lite" : "full") +
+          (nextLite ? "lite" : "full") +
           "/" +
-          (large ? "large" : "normal") +
+          (nextLarge ? "large" : "normal") +
           "/" +
-          (high ? "high" : "normal"),
+          (nextHigh ? "high" : "normal"),
       );
       window.dispatchEvent(new Event(event));
     },
   };
 }
 export function ReadingPreferences() {
-  const { language, words, lite, change, large, contrast } = useReading();
+  const { language, lite, change, large, contrast } = useReading();
+  useDisplaySettings();
   return (
     <section aria-labelledby="menu-reading" className="flex flex-col gap-3">
       <div>
-        <h3 id="menu-reading" className="font-sans text-title-3 font-semibold text-ink">
+        <h3
+          id="menu-reading"
+          className="flex items-center gap-1 font-sans text-title-3 font-semibold text-ink"
+        >
           Reading &amp; language
+          <FieldHint
+            label="Reading and language"
+            text="Saved in this browser only. Verified terms and explanations stay in English."
+          />
         </h3>
-        <p className="mt-1 text-footnote text-ink-muted">
-          Saved in this browser only. Verified terms and explanations stay in English.
-        </p>
       </div>
-      <div className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-inset">
-        <label className="flex min-h-14 flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <span className="inline-flex items-center gap-2 text-callout font-medium text-ink">
-            Writing language
-            <span className="rounded-full bg-shell px-2 py-0.5 text-caption font-normal text-ink-muted">
-              This browser
-            </span>
-          </span>
+      <div className="divide-y divide-line overflow-hidden rounded-row bg-inset px-4">
+        <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2.5">
+          <span className="text-callout font-medium text-ink">Writing language</span>
           <Select
             label="Writing language"
-            className="min-w-32"
+            className="min-w-36"
             value={language}
             onChange={(value) => change(value, lite)}
             options={Object.entries(languages).map(([code, labels]) => ({
@@ -137,41 +175,29 @@ export function ReadingPreferences() {
               label: labels[0],
             }))}
           />
-        </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-          <Checkbox
-            checked={large}
-            onCheckedChange={(checked) => change(language, lite, checked)}
-          />
-          <span className="flex-1 text-callout font-medium text-ink">Larger text</span>
-        </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-          <Checkbox
-            checked={contrast}
-            onCheckedChange={(checked) => change(language, lite, large, checked)}
-          />
-          <span className="flex-1 text-callout font-medium text-ink">Stronger contrast</span>
-        </label>
-        <label className="flex min-h-14 cursor-pointer items-center gap-3 px-4 py-3">
-          <Checkbox checked={lite} onCheckedChange={(checked) => change(language, checked)} />
-          <span className="flex-1 text-callout font-medium text-ink">
-            Save data and reduce motion
-          </span>
-        </label>
-      </div>
-      <p className="text-footnote text-ink-muted">
-        Changes writing prompts, shortcuts and key comparison controls. Use text-first comparisons
-        and ask before downloading the scan reader. PDF text extraction still loads a PDF reader.
-      </p>
-      {language !== "en-ZA" && (
-        <div
-          lang={language}
-          className="rounded-row border border-line bg-shell/60 px-4 py-3 text-footnote text-ink-muted"
-        >
-          <p>{words[3]} · Monthly payment</p>
-          <p>{words[4]} · Total cost</p>
         </div>
-      )}
+        <div className="py-1">
+          <Toggle
+            checked={large}
+            onChange={(checked) => change(language, lite, checked)}
+            label="Larger text"
+          />
+        </div>
+        <div className="py-1">
+          <Toggle
+            checked={contrast}
+            onChange={(checked) => change(language, lite, large, checked)}
+            label="Stronger contrast"
+          />
+        </div>
+        <div className="py-1">
+          <Toggle
+            checked={lite}
+            onChange={(checked) => change(language, checked)}
+            label="Save data and reduce motion"
+          />
+        </div>
+      </div>
     </section>
   );
 }

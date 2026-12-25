@@ -1,8 +1,6 @@
-import { useId, type CSSProperties, type Ref } from "react";
+import type { Ref } from "react";
 
-/** The same contour motif on the welcome and voice surfaces.
- * When `reactive` is true, the caller drives `--voice-level` (0..1) from a real
- * Web Audio AnalyserNode; otherwise the phase reflects recogniser state only. */
+/** A simple sound-level indicator for the dictation and voice controls. */
 export function VoiceBloom({
   phase = "idle",
   reactive = false,
@@ -12,36 +10,27 @@ export function VoiceBloom({
   reactive?: boolean;
   svgRef?: Ref<SVGSVGElement>;
 }) {
-  const id = useId();
+  const heights = [12, 22, 34, 48, 62, 76, 62, 48, 34, 22, 12];
   return (
     <svg
       ref={svgRef}
-      viewBox="-100 -100 200 200"
+      viewBox="0 0 120 90"
       aria-hidden
-      className="voice-bloom"
+      className="voice-bloom text-ink-muted"
       data-phase={phase}
       data-reactive={reactive || undefined}
-      style={reactive ? ({ "--voice-level": "0" } as CSSProperties) : undefined}
     >
-      <defs>
-        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-          <stop stopColor="#4f6d7a" />
-          <stop offset=".5" stopColor="#2c4257" />
-          <stop offset="1" stopColor="#6c757d" />
-        </linearGradient>
-      </defs>
-      <g fill="none" stroke={`url(#${id})`} strokeWidth="1.6">
-        {Array.from({ length: 32 }, (_, i) => (
-          <ellipse
-            key={i}
-            rx={56 + i * 0.74}
-            ry={32 + i * 0.85}
-            cx={i * 0.32 - 4}
-            transform={`rotate(${i * 4.8 - 60})`}
-            opacity={0.48 + i * 0.016}
-          />
-        ))}
-      </g>
+      {heights.map((height, index) => (
+        <line
+          key={index}
+          x1={10 + index * 10}
+          x2={10 + index * 10}
+          y1={45 - height / 2}
+          y2={45 + height / 2}
+          stroke="currentColor"
+          strokeWidth="3"
+        />
+      ))}
     </svg>
   );
 }

@@ -116,7 +116,7 @@ export function ScenarioStudio({
   const existing = saved.findIndex((t) => t.name.toLowerCase() === draft.name.trim().toLowerCase());
   return (
     <Disclosure
-      label={<>Scenario Studio · {saved.length} saved</>}
+      label={<>Scenario Studio, {saved.length} saved</>}
       triggerClassName={action}
       className="border-t border-line"
       contentClassName="pb-0"
@@ -157,7 +157,7 @@ export function ScenarioStudio({
             className={action}
             onClick={() => edit({ ...draft, limit: work.limit })}
           >
-            Load working limit · {money(Number(work.limit))}
+            Load working limit, {money(Number(work.limit))}
           </button>
         )}
         {scope &&
@@ -206,13 +206,13 @@ export function ScenarioStudio({
                   <Select
                     label={k === "limit" ? copy.budget : k === "extra" ? copy.other : "Claims"}
                     value=""
-                    placeholder={`Keep current value · ${draft[k]}`}
+                    placeholder={`Keep current value, ${draft[k]}`}
                     onChange={(value) => {
                       if (value !== "") edit({ ...draft, name: "", [k]: saved[Number(value)][k] });
                     }}
                     options={saved.map((t, i) => ({
                       value: String(i),
-                      label: `${t.name} · ${t[k]}`,
+                      label: `${t.name}, ${t[k]}`,
                     }))}
                   />
                 </div>
@@ -225,12 +225,12 @@ export function ScenarioStudio({
             className={action}
             onClick={() => edit({ ...draft, limit: values.baseline })}
           >
-            Use reviewed payment as budget · {money(Number(values.baseline))}
+            Use reviewed payment as budget, {money(Number(values.baseline))}
           </button>
         )}
         {insurance && (
           <label className="block">
-            Covered claims · {draft.claims}
+            Covered claims, {draft.claims}
             <input
               type="range"
               min={0}
@@ -246,11 +246,11 @@ export function ScenarioStudio({
           {live.map(({ o, left, monthly, events, annual }) => (
             <div key={o.productId} className="space-y-1 py-3">
               <strong>
-                {o.provider} · {o.name}
+                {o.provider}, {o.name}
               </strong>
               <p className="text-catch">{o.finePrintCatch}</p>
               <p className="tabular-nums">
-                {money(monthly)} monthly ·{" "}
+                {money(monthly)} monthly,{" "}
                 <strong>
                   {money(left)} {left < 0 ? copy.over : copy.left}
                 </strong>
@@ -347,12 +347,12 @@ export function ScenarioStudio({
           <section key={t.name} className="space-y-2 border-t border-line pt-3">
             <strong>{t.name}</strong>
             <p>
-              {money(readRand(t.limit)!)} budget · {money(readRand(t.extra)!)} other costs
-              {insurance ? " · " + t.claims + " claims" : ""}
+              {money(readRand(t.limit)!)} budget, {money(readRand(t.extra)!)} other costs
+              {insurance ? ", " + t.claims + " claims" : ""}
             </p>
             {!!t.versions?.length && (
               <Disclosure
-                label={<>Earlier versions · {t.versions.length}</>}
+                label={<>Earlier versions, {t.versions.length}</>}
                 triggerClassName={action}
                 contentClassName="pb-0"
               >
@@ -366,9 +366,9 @@ export function ScenarioStudio({
                     className={action + " block"}
                     onClick={() => edit({ ...v, name: t.name })}
                   >
-                    Load {j + 1} {j === 0 ? "change" : "changes"} ago · {money(readRand(v.limit)!)}{" "}
-                    budget · {money(readRand(v.extra)!)} costs
-                    {insurance ? " · " + v.claims + " claims" : ""}
+                    Load {j + 1} {j === 0 ? "change" : "changes"} ago, {money(readRand(v.limit)!)}{" "}
+                    budget, {money(readRand(v.extra)!)} costs
+                    {insurance ? ", " + v.claims + " claims" : ""}
                   </button>
                 ))}
               </Disclosure>
@@ -377,10 +377,10 @@ export function ScenarioStudio({
               const delta = live[j] ? toZar(toCents(live[j].left) - toCents(left)) : 0;
               return (
                 <p key={o.productId}>
-                  {o.name} · {money(left)} {left < 0 ? "over" : "left"}
-                  {annual !== null ? " · " + money(annual) + " yearly" : ""}
+                  {o.name}, {money(left)} {left < 0 ? "over" : "left"}
+                  {annual !== null ? ", " + money(annual) + " yearly" : ""}
                   {delta !== 0
-                    ? " · Preview leaves " + money(delta) + (delta > 0 ? " more" : " less")
+                    ? ", Preview leaves " + money(delta) + (delta > 0 ? " more" : " less")
                     : ""}
                 </p>
               );

@@ -1,0 +1,116 @@
+{
+  "updated": "2026-12-23",
+  "principle": "Build capacity is no longer the constraint; user attention and accountable review are. Every open experiment names what it tests, the bar it must clear, its binding constraint class and the date it is killed if no verdict is recorded. One user-facing test runs at a time; each uses fresh participants.",
+  "experiments": [
+    {
+      "id": "renewal-wedge",
+      "decision": "Lead with a medical aid renewal check instead of a general five-category comparison.",
+      "test": "Concierge the renewal check for five families holding real January 2027 medical aid renewal letters. Produce each answer by hand or through the published-table check. Fresh participants, one flow only.",
+      "success": "At least 4 of 5 state the 2027 increase, the annual cost and the catch unprompted. At least 3 of 5 ask for the switch pack.",
+      "constraint": "real",
+      "killDate": "2027-01-15",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "one-flow-gate",
+      "decision": "Release one gated flow per set of necessary checks instead of blocking every category until every category passes.",
+      "test": "Run the USER_TESTING comprehension protocol on the renewal flow, a legal and POPIA review of that one flow, and one screen-reader pass. Contact channel live.",
+      "success": "Protocol pass bar met, legal says yes, contact channel set and a screen-reader pass recorded. Then open a capped medical-only beta; other categories stay closed.",
+      "constraint": "inherited",
+      "killDate": "2027-01-22",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "renewal-letter-import",
+      "decision": "Match a renewal letter or medical aid card to a table row instead of making people retype details.",
+      "test": "Wizard-of-Oz extraction of ten real renewal letters or cards from five people. Compare against blank intake.",
+      "success": "At least 8 of 10 documents match the right plan row and the check finishes faster than blank intake.",
+      "constraint": "verification",
+      "killDate": "2027-01-29",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "fast-path-model-free",
+      "decision": "Keep the model out of the hot path for plain renewal and comparison asks.",
+      "test": "Run the deterministic routing corpus and measure median time on throttled mid-range Android.",
+      "success": "At least 95 percent of the EN/AF/Zu corpus routes without the model and the median answer is under 2 seconds.",
+      "constraint": "verification",
+      "killDate": "2027-02-12",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "whatsapp-share-completion",
+      "decision": "A one-link switch pack sent on WhatsApp brings another completed check without an account or phone number.",
+      "test": "Five senders share the renewal link with twenty recipients each. Count recipients who complete the check.",
+      "success": "At least 25 percent of recipients complete their own check with no phone number and no account.",
+      "constraint": "real",
+      "killDate": "2027-02-12",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "network-question-demand",
+      "decision": "Hospital network answers are a must-have or a refusal-card question.",
+      "test": "Log unprompted network asks across twenty beta users and answer them manually from scheme documents.",
+      "success": "At least 30 percent ask unprompted and the existing refusal leaves them stuck.",
+      "constraint": "real",
+      "killDate": "2027-02-26",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "voice-surface",
+      "decision": "Voice input earns a first-class surface.",
+      "test": "Speech recognition over fifteen EN/AF/Zu corpus tasks, compared with typing the same tasks.",
+      "success": "Task completion is at least the text baseline and routing stays within five points.",
+      "constraint": "verification",
+      "killDate": "2027-03-12",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "cross-category-ranking",
+      "decision": "Rank across categories instead of showing each category on its own terms.",
+      "test": "Only if at least 30 percent of beta users ask unprompted: test a stated-objective mock with five fresh users.",
+      "success": "At least 4 of 5 state the trade-off back correctly.",
+      "constraint": "verification",
+      "killDate": "2027-03-26",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "pdf-extraction-2028",
+      "decision": "Start the 2028 rate refresh from extracted scheme documents.",
+      "test": "Extract real 2027 scheme PDFs and have a person catch every field error.",
+      "success": "At least 99 percent field accuracy and every error caught before publication.",
+      "constraint": "verification",
+      "killDate": "2027-03-26",
+      "status": "open",
+      "verdict": null,
+      "verdictDate": null
+    },
+    {
+      "id": "postgres-multi-instance",
+      "decision": "Move to multi-instance Postgres serving before user demand forces it.",
+      "test": "No user-facing test. A written traffic forecast and 3x that load breaking one instance plus its lock.",
+      "success": "Forecast exists and one instance breaks at 3x forecast before any migration work starts.",
+      "constraint": "inherited",
+      "killDate": "2026-12-23",
+      "status": "kill",
+      "verdict": "No written traffic forecast exists and no load test breaks the single instance. Build work is paused until a demand trigger does.",
+      "verdictDate": "2026-12-23"
+    }
+  ]
+}

@@ -1,8 +1,5 @@
 // @vitest-environment jsdom
-// The onboarding "Your brief" aside restates only what is already chosen on
-// screen, so it updates as the reader walks the setup and never promises a
-// price or sends anything early.
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { OnboardingFlow } from "@/components/OnboardingFlow";
 
@@ -23,23 +20,22 @@ afterEach(() => {
   window.sessionStorage.clear();
 });
 
-describe("OnboardingFlow live brief", () => {
-  it("tracks category, priority and catches across the steps", async () => {
+describe("OnboardingFlow", () => {
+  it("keeps each choice in its question without a duplicate brief", async () => {
     stubMatchMedia();
     render(<OnboardingFlow initial={null} onComplete={() => {}} onDismiss={() => {}} />);
 
-    const brief = screen.getByRole("complementary", { name: "Your brief" });
-    expect(within(brief).getByText("Not chosen yet")).toBeTruthy();
-    expect(within(brief).getByText("Pick a category to see the catches.")).toBeTruthy();
-
+    expect(screen.queryByRole("complementary", { name: "Your brief" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Medical aid/ }));
-
-    expect(within(brief).getByText("Medical aid")).toBeTruthy();
-    expect(within(brief).getByText("Medical aid · 2 adults · 2 children")).toBeTruthy();
-    expect(within(brief).getByText("Lowest monthly premium")).toBeTruthy();
-    expect(
-      within(brief).getByText("None picked yet. Every card still shows its catch first."),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Medical aid/ }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    expect(screen.queryByText("Not chosen yet")).toBeNull();
+    await waitFor(() =>
+      expect((screen.getByRole("button", { name: "Continue" }) as HTMLButtonElement).disabled).toBe(
+        false,
+      ),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
@@ -47,17 +43,17 @@ describe("OnboardingFlow live brief", () => {
         screen.getByRole("heading", { name: "Which catch matters most to you?" }),
       ).toBeTruthy(),
     );
-
     fireEvent.click(screen.getByRole("button", { name: "Network hospital restrictions" }));
-    expect(within(brief).getByText("Network hospital restrictions")).toBeTruthy();
+    expect(
+      screen
+        .getByRole("button", { name: "Network hospital restrictions" })
+        .getAttribute("aria-pressed"),
+    ).toBe("true");
 
     fireEvent.click(screen.getByRole("button", { name: "Continue" }));
     await waitFor(() =>
       expect(screen.getByRole("heading", { name: "Check your details" })).toBeTruthy(),
     );
-    expect(within(brief).getByText("Network hospital restrictions")).toBeTruthy();
-    expect(
-      within(brief).getByText(/Nothing is sent until you tap Show side-by-side quotes/),
-    ).toBeTruthy();
+    expect(screen.queryByText(/Nothing is sent until you tap/)).toBeNull();
   });
 });

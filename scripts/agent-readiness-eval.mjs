@@ -62,7 +62,14 @@ check("site", "no em-dash in description", !SITE_DESCRIPTION.includes("—"));
 section("Sitemap (src/app/sitemap.ts)");
 const urls = sitemap();
 const paths = urls.map((u) => u.url.replace(SITE_URL, "") || "/");
-check("sitemap", "exactly the five content routes", paths.length === 5, paths.join(", "));
+// The same list tests/unit/agent-readiness.test.ts asserts, in sitemap order.
+const CONTENT_ROUTES = ["/", "/renewal", "/help", "/data-usage", "/privacy", "/accessibility"];
+check(
+  "sitemap",
+  "the content routes, in order, with no extras",
+  paths.join(",") === CONTENT_ROUTES.join(","),
+  paths.join(", "),
+);
 check("sitemap", "home first at priority 1", paths[0] === "/" && urls[0].priority === 1);
 check(
   "sitemap",

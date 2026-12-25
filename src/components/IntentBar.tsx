@@ -740,7 +740,7 @@ export function IntentBar({
       ? "Reply in progress. You can draft your next question."
       : "Matching figures"
     : value.trim()
-      ? "Enter to send · Shift + Enter for a new line"
+      ? "Enter to send, Shift + Enter for a new line"
       : "";
 
   // Voice feedback rides the same status line: an error or the listening state
@@ -900,7 +900,7 @@ export function IntentBar({
                                 {check.label}
                               </span>
                               <span className="truncate text-caption tabular-nums text-ink-muted">
-                                {check.detail} · {savedCheckAgeLabel(check.savedAt, mountedAt)}
+                                {check.detail}, {savedCheckAgeLabel(check.savedAt, mountedAt)}
                               </span>
                               {due && (
                                 <span className="text-caption font-medium text-warn">{due}</span>
@@ -960,7 +960,7 @@ export function IntentBar({
           )}
           {queue.length > 0 && (
             <Disclosure
-              label={<>{queue.length} queued · review before sending</>}
+              label={<>{queue.length} queued, review before sending</>}
               triggerClassName="py-2 text-ink"
               className="bg-shell text-body"
               contentClassName="pb-0"
@@ -1002,17 +1002,13 @@ export function IntentBar({
               className="rounded-input bg-shell px-3 shadow-rest"
             >
               <div className="flex items-center gap-2">
-                <div
-                  id={referenceId}
-                  role="status"
-                  className="min-w-0 flex-1 border-l-2 border-line-strong pl-2 my-2"
-                >
+                <div id={referenceId} role="status" className="my-2 min-w-0 flex-1">
                   <p className="truncate text-callout font-medium text-ink">
-                    {reply.provider} · {reply.name}
+                    {reply.provider}, {reply.name}
                   </p>
                   <p className="line-clamp-2 text-callout text-ink-muted">
                     {reply.field}
-                    {reply.value && " · " + reply.value}
+                    {reply.value && ", " + reply.value}
                   </p>
                 </div>
                 <button
@@ -1134,7 +1130,7 @@ export function IntentBar({
                     profile.monthlyIncomeZar ? "Income on file" : "",
                   ]
                     .filter(Boolean)
-                    .join(" · ")}
+                    .join(", ")}
                 </p>
                 <label className="flex min-h-11 items-center gap-2">
                   <Checkbox checked={once} onCheckedChange={onlyOnce} />

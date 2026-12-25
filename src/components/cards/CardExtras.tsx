@@ -9,7 +9,7 @@ import { TIER_LABEL } from "@/lib/compare-attributes";
 import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
 import { duration, ease } from "@/lib/motion";
-import { CatchPulseBadge, useAppReducedMotion } from "@/components/motion/primitives";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 
 /**
  * Shared extras for the priced offer cards: budget flag, structured
@@ -19,12 +19,8 @@ import { CatchPulseBadge, useAppReducedMotion } from "@/components/motion/primit
  */
 
 export function WithinBudgetPill({ withinBudget }: { withinBudget?: boolean }) {
-  if (withinBudget === undefined) return null;
-  return (
-    <Pill tone={withinBudget ? "verify" : "catch"} dot>
-      {withinBudget ? "Within budget" : "Over budget"}
-    </Pill>
-  );
+  if (withinBudget !== false) return null;
+  return <Pill tone="catch">Over budget</Pill>;
 }
 
 export function ProvenanceLine({
@@ -39,7 +35,7 @@ export function ProvenanceLine({
   const { meta, published } = source;
   return (
     <p data-card-provenance className={`text-caption text-ink-subtle ${className}`}>
-      {published ? "Rate card" : "Indicative rates, not a live quote from this provider"} ·{" "}
+      {published ? "Rate card" : "Indicative rates, not a live quote from this provider"},{" "}
       {published ? "effective" : "revalidated"}{" "}
       <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>
     </p>
@@ -65,7 +61,7 @@ export function CoverLine({ cover }: { cover: CoverShares }) {
   if (parts.length === 0) return null;
   return (
     <p className="text-footnote text-ink-muted">
-      Scheme pays: <span className="tabular-nums">{parts.join(" · ")}</span>
+      Scheme pays: <span className="tabular-nums">{parts.join(", ")}</span>
     </p>
   );
 }
@@ -184,7 +180,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   }
   if (rows.length === 0) return null;
   return (
-    <dl className="mt-3 grid divide-y divide-line/45 border-t border-line/50">
+    <dl className="mt-3 grid gap-1">
       {rows.map((row) =>
         row.stack ? (
           <div key={row.label} className="flex flex-col gap-0.5 py-2 last:pb-0">
@@ -322,9 +318,9 @@ export function CatchBlock({
   }
 
   return (
-    <CatchPulseBadge pulseKey={text} data-card-catch="">
+    <div data-card-catch="">
       <div
-        className="quote-conditions mb-4 rounded-2xl bg-inset/80 px-4 py-3.5"
+        className="quote-conditions mb-4 rounded-card-sm bg-catch-soft/65 px-4 py-3.5 dark:bg-catch-soft/75"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -362,6 +358,6 @@ export function CatchBlock({
           </p>
         </div>
       </div>
-    </CatchPulseBadge>
+    </div>
   );
 }

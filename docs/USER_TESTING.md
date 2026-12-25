@@ -25,6 +25,12 @@ Think-aloud, no coaching, no leading questions. The facilitator only says
 "keep talking" and "what would you do next?". Record task success and every
 verbatim misunderstanding. Do not explain the interface mid-task.
 
+For the single-flow January renewal test, use the dedicated facilitator kit:
+`docs/RENEWAL_WEDGE_FACILITATOR_KIT.md`. It keeps the consent, privacy,
+observation and verdict rules for the five-family renewal-wedge experiment
+(kill 2027-01-15, gate 2027-01-22) in one place so other flows are not mixed
+into the same session.
+
 ## Tasks
 
 1. **Medical:** "Compare medical aid for your family." Complete the intake

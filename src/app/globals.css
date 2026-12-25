@@ -96,12 +96,12 @@
   --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.65rem);
   --text-title-1--line-height: 1.22;
   --text-title-1--letter-spacing: -0.035em;
-  --text-title-2: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
-  --text-title-2--line-height: 1.4;
-  --text-title-2--letter-spacing: -0.035em;
-  --text-title-3: 1.375rem;
+  --text-title-2: clamp(1.375rem, 1.25rem + 0.5vw, 1.5rem);
+  --text-title-2--line-height: 1.35;
+  --text-title-2--letter-spacing: -0.03em;
+  --text-title-3: 1.25rem;
   --text-title-3--line-height: 1.4;
-  --text-title-3--letter-spacing: -0.035em;
+  --text-title-3--letter-spacing: -0.03em;
   --text-provider: 1.25rem;
   --text-provider--line-height: 1.25;
   --text-provider--letter-spacing: -0.02em;
@@ -197,7 +197,9 @@
   --ease-bounce-link: cubic-bezier(0.34, 1.36, 0.64, 1);
   --duration-micro: 200ms; /* spec duration-fast */
   --duration-short: 200ms;
-  --duration-medium: 500ms; /* spec duration-base */
+  --duration-standard: 240ms; /* working-change: feedback, UIKit standard */
+  --duration-enter: 320ms; /* entries and panels */
+  --duration-medium: 500ms; /* orchestrated entrance only */
   --duration-long: 1500ms; /* spec duration-slow: orchestrated sequences */
   --spacing-field: 3.375rem;
 }
@@ -487,12 +489,14 @@
     font-weight: 700;
     letter-spacing: -0.025em;
     text-wrap: balance;
+    hanging-punctuation: first allow-end;
   }
 
   p {
     text-wrap: pretty;
     orphans: 2;
     widows: 2;
+    hanging-punctuation: first allow-end;
   }
 
   ::selection {
@@ -947,13 +951,7 @@
     margin-inline: -1rem;
     padding-inline: 1.25rem;
     scroll-padding-inline: 1.25rem;
-    /* A short fade at the trailing edge guarantees the affordance the peek
-       cannot: cumulative pill widths can land the next pill flush with the
-       screen edge, leaving nothing visible to hint at the rest. At scroll
-       end the fade falls in the 24px padding past the last pill, so no
-       pill itself is ever faded there. */
-    mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
-    -webkit-mask-image: linear-gradient(to right, black calc(100% - 20px), transparent);
+    /* The next pill peeking into view is the cue for horizontal scrolling. */
   }
 
   .filter-row::-webkit-scrollbar {
@@ -1273,114 +1271,14 @@
     background-color var(--duration-short) var(--ease-ui);
 }
 
-.composer-focus-ring::before {
-  content: "";
-  position: absolute;
-  inset: -3px;
-  border-radius: inherit;
-  box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-accent) 9%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transform: scale(0.992);
-  transition:
-    opacity var(--duration-short) var(--ease-ui),
-    transform var(--duration-short) var(--ease-ui);
+.composer-focus-ring:focus-within {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
 }
 
-.composer-focus-ring::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow:
-    0 0 0 2px color-mix(in srgb, var(--color-ink) 45%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-ink) 6%, transparent);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--duration-micro) var(--ease-ui);
+.composer-focus-ring[data-listening] {
+  border-color: var(--color-accent);
 }
-
-.composer-focus-ring:focus-within::after {
-  opacity: 1;
-}
-
-.composer-focus-ring[data-listening],
-.desk-stage .composer-focus-ring[data-listening]:focus-within {
-  border-color: color-mix(in srgb, var(--color-accent) 48%, var(--color-line-strong));
-}
-
-.composer-focus-ring[data-listening]::after {
-  box-shadow:
-    inset 0 0 14px -2px color-mix(in srgb, var(--color-accent) 12%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 22%, transparent),
-    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 42%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-accent) 7%, transparent);
-  opacity: 1;
-}
-
-.composer-focus-ring[data-listening]::before {
-  box-shadow: 0 0 16px 2px color-mix(in srgb, var(--color-accent) 8%, transparent);
-  opacity: 0.65;
-  transform: scale(1);
-}
-
-[data-theme="dark"] .composer-focus-ring[data-listening]::after {
-  box-shadow:
-    inset 0 0 18px -2px color-mix(in srgb, var(--color-accent) 18%, transparent),
-    inset 0 0 0 1px color-mix(in srgb, var(--color-accent) 30%, transparent),
-    0 0 0 1.5px color-mix(in srgb, var(--color-accent) 50%, transparent),
-    0 0 0 6px color-mix(in srgb, var(--color-accent) 12%, transparent);
-}
-
-[data-theme="dark"] .composer-focus-ring[data-listening]::before {
-  box-shadow: 0 0 20px 2px color-mix(in srgb, var(--color-accent) 13%, transparent);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .composer-focus-ring[data-listening]::after {
-    animation: composer-dictate-ring 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-  }
-  .composer-focus-ring[data-listening]::before {
-    animation: composer-dictate-halo 2.4s cubic-bezier(0.37, 0, 0.63, 1) -0.35s infinite;
-  }
-}
-
-@keyframes composer-dictate-ring {
-  0%,
-  100% {
-    opacity: 0.58;
-    transform: scale(1);
-  }
-  45% {
-    opacity: 0.96;
-    transform: scale(1.003);
-  }
-  70% {
-    opacity: 0.78;
-    transform: scale(1.001);
-  }
-}
-
-@keyframes composer-dictate-halo {
-  0%,
-  100% {
-    opacity: 0.24;
-    transform: scale(0.996);
-  }
-  40% {
-    opacity: 0.72;
-    transform: scale(1.009);
-  }
-  68% {
-    opacity: 0.48;
-    transform: scale(1.004);
-  }
-  85% {
-    opacity: 0.62;
-    transform: scale(1.011);
-  }
-}
-
 .composer-field {
   caret-color: var(--color-ink);
 }
@@ -1442,87 +1340,17 @@
 [data-surface="card"] {
   box-shadow: var(--shadow-card);
 }
+[data-theme="dark"] [data-surface="card"] {
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    var(--shadow-card);
+}
 
 /* No hover lift on .card-specular: cards are not controls (their footer
    buttons are), so a hover shadow would signpost a click target that does
    nothing — and it snapped on with no transition while siblings sprang. */
 
-/* Subtle horizontal sweep used only while a live rate-table query is running. */
-@keyframes audit-sweep {
-  0% {
-    transform: translateX(-100%);
-  }
-  100% {
-    transform: translateX(220%);
-  }
-}
-
-.audit-sweep {
-  animation: audit-sweep 1.8s linear infinite;
-}
-
-/* ---- Skeleton shimmer (plans/016, Squint sk-shimmer) ----------------------
- * One shared CSS sweep instead of a JS animation loop per block. The global
- * reduced-motion block collapses this to its settled (empty) state. */
-@keyframes skeleton-shimmer {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-.skeleton-shimmer {
-  animation: skeleton-shimmer 1.6s linear infinite;
-}
-
-/* ---- Receipt paper grain and sheen (plans/016) ----------------------------
- * The taste-slab finish adapted to paper: inline SVG turbulence grain (no
- * asset download) at low opacity, plus a pointer sheen whose position the
- * Receipt component sets as --sx/--sy custom properties. Decorative only. */
-.receipt-grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 180px 180px;
-  mix-blend-mode: overlay;
-  opacity: 0.35;
-}
-
-/* The sheen element itself is translated to the pointer (Receipt.tsx writes
-   its transform directly): a radial gradient riding a movable 320px disc.
-   Writing inherited CSS variables on the container instead would recalc
-   every child of the receipt on each pointer frame. */
-.receipt-sheen {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 320px;
-  height: 320px;
-  margin: -160px 0 0 -160px;
-  background: radial-gradient(circle, rgb(255 255 255 / 0.16), transparent 70%);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-
-/* ---- Looping indicators (CSS, off the main thread) -------------------------
- * Working dots, the streaming caret, the thinking shimmer and the orb are
- * predetermined loops: CSS animations stay smooth while JS (token streaming)
- * owns the main thread, where Motion rAF loops drop frames. The global
- * reduced-motion block collapses each to its settled state. */
-@keyframes dot-breathe {
-  0%,
-  100% {
-    opacity: 0.35;
-    transform: scale(0.85);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.dots-breathe {
-  animation: dot-breathe 1.4s var(--ease-inout) infinite;
-}
+/* Skeletons match the finished layout without shimmer or placeholder copy. */
 
 @keyframes caret-blink {
   0%,
@@ -1537,76 +1365,18 @@
   animation: caret-blink 1.1s var(--ease-inout) infinite;
 }
 
-@keyframes text-shimmer-pulse {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.85;
-  }
-}
-.text-shimmer-pulse {
-  animation: text-shimmer-pulse 1.8s var(--ease-inout) infinite;
-}
-
-@keyframes orb-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-.orb-spin {
-  animation: orb-spin 7s linear infinite;
-}
-
-@keyframes loading-bar-pulse {
-  0%,
-  100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.loading-bar-pulse {
-  animation: loading-bar-pulse 1.6s var(--ease-inout) infinite;
-}
-
 @utility graph-frame {
-  background-image:
-    repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px),
-    repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px),
-    repeating-linear-gradient(to right, var(--graph-frame) 0 2px, transparent 2px 7px),
-    repeating-linear-gradient(to bottom, var(--graph-frame) 0 2px, transparent 2px 7px);
-  background-repeat: repeat-x, repeat-y, repeat-x, repeat-y;
-  background-position:
-    0 0,
-    100% 0,
-    0 100%,
-    0 0;
-  background-size:
-    100% 1px,
-    1px 100%,
-    100% 1px,
-    1px 100%;
+  border: 1px solid var(--graph-frame);
 }
 
 @utility graph-rule {
   height: 1px;
-  background-image: repeating-linear-gradient(
-    to right,
-    var(--graph-frame) 0 2px,
-    transparent 2px 7px
-  );
+  background: var(--graph-frame);
 }
 
 @utility graph-rule-y {
   width: 1px;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    var(--graph-frame) 0 2px,
-    transparent 2px 7px
-  );
+  background: var(--graph-frame);
 }
 
 @utility text-micro {
@@ -1684,36 +1454,7 @@
   }
 }
 
-/* Pointer-reactive hairline sheen (Cult UI / Aceternity spotlight tuned for
- * quiet Swiss paper). Active only on hover-capable fine pointers with motion
- * allowed; GPU opacity transition only, zero box-shadow transitions. */
-.pointer-sheen {
-  opacity: 0;
-  background: radial-gradient(
-    280px circle at var(--mx, -999px) var(--my, -999px),
-    color-mix(in srgb, var(--color-accent) 5.5%, transparent),
-    transparent 70%
-  );
-  transition: opacity var(--duration-short) var(--ease-ui);
-}
-
-[data-theme="dark"] .pointer-sheen {
-  background: radial-gradient(
-    300px circle at var(--mx, -999px) var(--my, -999px),
-    rgb(255 255 255 / 0.045),
-    transparent 70%
-  );
-}
-
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :is([data-surface="card"], [data-surface="reply"], [data-sheen-host]):hover > .pointer-sheen {
-    opacity: 1;
-  }
-}
-
-[data-lite] .pointer-sheen {
-  display: none;
-}
+/* Pointer effects are not used on result surfaces. */
 @media (max-width: 359px) {
   .welcome-body {
     padding-inline: 0.75rem;
@@ -1754,11 +1495,6 @@
   .reply-activity,
   .reply-prose[aria-busy="true"] > div {
     animation: draft-reveal var(--duration-short) var(--ease-strong-out);
-  }
-  .reply-sweep {
-    background: linear-gradient(105deg, transparent 25%, var(--color-page) 50%, transparent 75%);
-    opacity: 0.65;
-    animation: skeleton-shimmer 1.8s var(--ease-inout) infinite;
   }
 }
 [data-lite] .reply-sweep {
@@ -1849,7 +1585,7 @@
   }
 }
 [data-cold] .launch-mark {
-  animation: q-launch-out var(--duration-short) var(--ease-ui) 3s forwards;
+  animation: q-launch-out var(--duration-short) var(--ease-ui) 1.2s forwards;
 }
 
 /* Returning tabs reserve the same reading column before hydration. */
@@ -1952,7 +1688,7 @@ html:has([data-contrast]) :focus-visible {
 }
 @media (prefers-reduced-motion: no-preference) {
   .working-change {
-    animation: working-change var(--duration-medium) var(--ease-ui);
+    animation: working-change var(--duration-standard) var(--ease-ui);
   }
   .comparison-canvas {
     animation: canvas-enter var(--duration-micro) var(--ease-ui);
@@ -2077,32 +1813,29 @@ html:has([data-lite]) .working-change {
   transform: rotate(180deg);
 }
 
-@keyframes accordion-down {
-  from {
-    height: 0;
-  }
-  to {
-    height: var(--radix-accordion-content-height);
-  }
+.accordion-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-rows var(--duration-short) var(--ease-ui),
+    opacity var(--duration-micro) var(--ease-ui);
 }
-@keyframes accordion-up {
-  from {
-    height: var(--radix-accordion-content-height);
-  }
-  to {
-    height: 0;
-  }
+.accordion-grid[data-state="open"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
 }
-
-[data-slot="accordion-content"][data-state="open"] {
-  animation: accordion-down var(--duration-short) var(--ease-ui);
+.accordion-grid[data-state="closed"] {
+  grid-template-rows: 0fr;
+  opacity: 0;
 }
-[data-slot="accordion-content"][data-state="closed"] {
-  animation: accordion-up var(--duration-short) var(--ease-ui);
+.accordion-grid-inner {
+  min-height: 0;
+  overflow: hidden;
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-slot="accordion-content"][data-state] {
-    animation: none;
+  .accordion-grid {
+    transition: opacity 120ms ease;
   }
 }
 
@@ -2279,10 +2012,27 @@ html:has([data-lite]) .working-change {
   isolation: isolate;
   background: var(--color-ground);
 }
-.desk-stage > div > header,
+.desk-stage > div > header {
+  background-color: color-mix(in srgb, var(--color-page) 75%, transparent);
+}
 .desk-stage .conversation-dock {
-  background-color: color-mix(in srgb, var(--color-ground) 82%, transparent);
-  border-color: transparent;
+  background-color: color-mix(in srgb, var(--color-page) 75%, transparent);
+  border-color: color-mix(in srgb, var(--color-line) 50%, transparent);
+}
+@media (max-width: 639.98px) {
+  .desk-stage .conversation-dock::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 100%;
+    height: 1.5rem;
+    pointer-events: none;
+    background: linear-gradient(
+      to top,
+      color-mix(in srgb, var(--color-page) 80%, transparent),
+      transparent
+    );
+  }
 }
 .desk-stage[data-welcome] header {
   background-color: transparent;
@@ -2308,16 +2058,6 @@ html:has([data-lite]) .working-change {
 @media (prefers-reduced-motion: no-preference) {
   [data-answer-comparison] {
     animation: desk-expand 260ms var(--ease-ui) both;
-  }
-  .desk-stage:has([data-listening]) header a[href="/"] svg,
-  [data-phase="reading"] .reply-mark {
-    animation: desk-pulse 880ms ease-in-out infinite alternate;
-  }
-  [data-phase="checking"] .reply-mark {
-    animation: desk-check 1.25s cubic-bezier(0.5, 0, 0.25, 1) infinite;
-  }
-  [data-phase="writing"] .reply-mark {
-    animation: desk-write 1.15s ease-in-out infinite;
   }
   [data-phase="ready"] .reply-mark,
   [data-save-confirmation] svg:first-child {
@@ -2346,8 +2086,11 @@ html:has([data-lite]) .working-change {
       transition: scale 250ms var(--ease-editorial);
       transform-origin: top center;
     }
+    html[style*="--sheet-progress"] .desk-stage:not([data-lite]) main {
+      transition: none;
+    }
     body:has([role="dialog"][data-snap][data-state="open"]) .desk-stage:not([data-lite]) main {
-      scale: 0.98;
+      scale: calc(0.975 + var(--sheet-progress, 0) * 0.025);
     }
   }
   .desk-stage .composer-focus-ring button {
@@ -2372,42 +2115,6 @@ html:has([data-lite]) .working-change {
     scale: 0.75;
   }
 }
-@keyframes desk-pulse {
-  from {
-    rotate: -12deg;
-    scale: 0.91;
-  }
-  to {
-    rotate: 9deg;
-    scale: 1.09;
-  }
-}
-
-@keyframes desk-check {
-  0%,
-  100% {
-    rotate: 0deg;
-  }
-  45% {
-    rotate: -42deg;
-    scale: 0.87;
-  }
-  72% {
-    rotate: 6deg;
-  }
-}
-@keyframes desk-write {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  35% {
-    translate: 0 -3px;
-  }
-  65% {
-    translate: 0 1px;
-  }
-}
 
 [data-phase="stopped"] .reply-mark {
   color: var(--color-catch);
@@ -2424,7 +2131,7 @@ html:has([data-lite]) .working-change {
 }
 .desk-stage [data-inline-figure] .figure {
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.032em;
   font-weight: 580;
 }
 .desk-stage [data-inline-result] [data-rank-caption] {
@@ -2438,13 +2145,17 @@ html:has([data-lite]) .working-change {
   border-color: var(--color-line-strong);
 }
 @media (max-width: 34rem) {
+  /* Keep the field on its own full-width row once the composer has more
+     than a send button. Without a mic (WebKit, or a browser without voice)
+     the bookmark and options buttons otherwise squeeze the field to a sliver
+     and wrap its placeholder. */
   .desk-stage .composer-focus-ring[data-long-draft],
-  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic) {
+  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch) {
     flex-wrap: wrap;
     border-radius: 1.5rem;
   }
   .desk-stage .composer-focus-ring[data-long-draft] .intent-content,
-  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic) .intent-content {
+  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch) .intent-content {
     order: -1;
     flex-basis: 100%;
     padding-inline: 0.25rem;
@@ -2458,7 +2169,7 @@ html:has([data-lite]) .working-change {
 }
 [data-theme="dark"] .desk-stage:not([data-welcome]) > div > header,
 [data-theme="dark"] .desk-stage .conversation-dock {
-  background: color-mix(in srgb, var(--color-page) 92%, transparent);
+  background: color-mix(in srgb, var(--color-page) 78%, transparent);
 }
 [data-theme="dark"] .desk-stage .composer-focus-ring {
   box-shadow:
@@ -2472,11 +2183,22 @@ html:has([data-lite]) .working-change {
 .desk-welcome {
   display: flex;
   flex-direction: column;
-  gap: 0.35rem;
-  padding-top: clamp(0.5rem, calc(13svh - 4.8rem), 5rem);
+  gap: 0;
+  padding-top: clamp(1rem, calc(16svh - 4rem), 4.5rem);
 }
+@media (max-width: 639.98px) and (min-height: 740px) {
+  .desk-stage[data-welcome]:not([data-in-call]) .desk-welcome {
+    min-height: calc(100svh - 5.5rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    justify-content: flex-end;
+    padding-top: 1.5rem;
+    padding-bottom: clamp(1rem, 6svh, 3.25rem);
+  }
+}
+/* One focal column on an 8px grid: intro -> examples 20px, examples ->
+   composer 16px (composer margin), composer -> recent 16px. */
 .welcome-intro {
   text-align: center;
+  margin-bottom: 1.25rem;
 }
 .voice-bloom {
   display: block;
@@ -2486,8 +2208,8 @@ html:has([data-lite]) .working-change {
 }
 .welcome-title {
   font: 570 clamp(1.9rem, 7.75vw, 2.8rem)/1.06 var(--font-display);
-  letter-spacing: -0.055em;
-  margin: 0.65rem 0 1rem;
+  letter-spacing: -0.02em;
+  margin: 0;
   text-wrap: balance;
 }
 .welcome-title em {
@@ -2497,7 +2219,8 @@ html:has([data-lite]) .working-change {
 .welcome-composer {
   position: relative;
   z-index: 10;
-  padding-block: 0.4rem 0.65rem;
+  margin-top: 1rem;
+  padding-block: 0;
 }
 .desk-stage[data-in-call][data-welcome] .desk-welcome > :not(.welcome-composer) {
   display: none;
@@ -2731,21 +2454,10 @@ html:has([data-lite]) .working-change {
     flex-basis: 10rem;
   }
 }
-@media (max-height: 700px) {
-  .welcome-intro .voice-bloom {
-    width: 3.8rem;
-  }
-  .welcome-title {
-    margin: 0 0 0.5rem;
-  }
-  .desk-stage .entry-categories {
-    margin-top: 0.75rem;
-  }
-}
 @media (prefers-reduced-motion: no-preference) {
   .desk-stage:not([data-lite])
     :is(.starter-list > div, [data-scenario-explorer], .welcome-composer, .voice-bloom) {
-    animation: desk-expand 300ms var(--ease-editorial) backwards;
+    animation: desk-expand var(--duration-enter) var(--ease-editorial) backwards;
   }
   .starter-list > div:nth-child(2) {
     animation-delay: 35ms;
@@ -2784,19 +2496,6 @@ html:has([data-lite]) .working-change {
   }
   [data-scenario-explorer] section {
     animation: desk-expand 240ms var(--ease-editorial) backwards;
-  }
-}
-@keyframes bloom-turn {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes bloom-breathe {
-  from {
-    scale: 0.91;
-  }
-  to {
-    scale: 1.07;
   }
 }
 @media (prefers-reduced-transparency: reduce) {
@@ -2862,9 +2561,6 @@ html:has([data-lite]) .working-change {
   transform: scaleY(0.85);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .composer-mic-halo {
-    animation: dictate-mic-halo 2.4s cubic-bezier(0.37, 0, 0.63, 1) infinite;
-  }
   .dictate-wave[data-phase="listening"] > span {
     animation: dictate-bar-mid 0.9s cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
   }
@@ -2909,21 +2605,6 @@ html:has([data-lite]) .working-change {
     animation-delay: 0.56s;
   }
 }
-@keyframes dictate-mic-halo {
-  0%,
-  100% {
-    opacity: 0.28;
-    transform: scale(0.98);
-  }
-  45% {
-    opacity: 0.72;
-    transform: scale(1.1);
-  }
-  75% {
-    opacity: 0.44;
-    transform: scale(1.04);
-  }
-}
 @keyframes dictate-bar-outer {
   0% {
     transform: scaleY(0.24);
@@ -2965,5 +2646,75 @@ html:has([data-lite]) .working-change {
   to {
     transform: scaleY(0.62);
     opacity: 1;
+  }
+}
+
+@view-transition {
+  navigation: auto;
+}
+.desk-header-vt {
+  view-transition-name: desk-header;
+}
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: vt-fade-out 150ms var(--ease-ui) both;
+  }
+  ::view-transition-new(root) {
+    animation: vt-fade-in 220ms var(--ease-editorial) both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+}
+@keyframes vt-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-fade-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+/* Low-data font fallback: under data-saver or lite mode the mono face is not
+   requested at all; mono-role labels fall back to the system monospace stack. */
+html[data-low-data] {
+  --font-mono:
+    ui-monospace, SFMono-Regular, Roboto Mono, Menlo, Monaco, Liberation Mono, DejaVu Sans Mono,
+    "Courier New", monospace;
+}
+[data-lite] {
+  --font-mono:
+    ui-monospace, SFMono-Regular, Roboto Mono, Menlo, Monaco, Liberation Mono, DejaVu Sans Mono,
+    "Courier New", monospace;
+}
+
+/* Renewal switch pack print / PDF: hide the interactive screen chrome and
+   print the clean catch-first switch pack and question checklist instead. */
+.renewal-print-sheet {
+  display: none;
+}
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+  .renewal-print-sheet {
+    display: block;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
   }
 }

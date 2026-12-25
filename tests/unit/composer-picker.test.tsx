@@ -120,10 +120,10 @@ describe("composer picker interaction", () => {
     const { input } = renderComposer();
     fireEvent.change(input, { target: { value: "@bon" } });
     const list = await screen.findByRole("listbox", { name: "Follow-up tools" });
-    fireEvent.click(within(list).getByRole("option", { name: /Bonitas · BonStart Plus/ }));
+    fireEvent.click(within(list).getByRole("option", { name: /Bonitas.*BonStart Plus/ }));
     expect(input.value).toBe("");
     expect(screen.queryByRole("listbox")).toBeNull();
-    expect(screen.getAllByText(/Bonitas · BonStart Plus/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Bonitas.*BonStart Plus/).length).toBeGreaterThan(0);
   });
 
   it("shows the no-match state and clears the trigger with Dismiss", async () => {

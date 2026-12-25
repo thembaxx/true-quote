@@ -49,7 +49,10 @@ import { VerifiedScope } from "@/components/verify-context";
 import { IntakeProvider, useIntake } from "@/components/quote-context";
 import type { IntakeAnswers } from "@/lib/intake";
 import type { Profile } from "@/lib/profile";
-import { readableText, specHasIntake } from "@/lib/reply-text";
+import { readableText, replyTextWithBlocks, specHasIntake } from "@/lib/reply-text";
+import { parseReplyBlocks, type ReplyBlockPart } from "@/lib/reply-blocks";
+import { TurnStateProvider } from "@/components/turn-state-context";
+import { InlineReplyBlock } from "@/components/InlineReplyBlock";
 
 export { specHasIntake };
 const ScenarioExplorer = dynamic(() => import("./ScenarioExplorer"), {
@@ -122,7 +125,12 @@ export function AssistantReply({
 }) {
   const intake = useIntake();
   const reduceMotion = useAppReducedMotion();
-  const text = readableText(getTextFromParts(message.parts));
+  const rawReplyText = getTextFromParts(message.parts);
+  const text = readableText(rawReplyText);
+  const interactiveText = replyTextWithBlocks(rawReplyText);
+  const composedBlocks = parseReplyBlocks(interactiveText, streaming).filter(
+    (part): part is ReplyBlockPart => part.kind === "block",
+  );
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
   // spec build and the evidence projection below run once per finished turn
@@ -489,7 +497,7 @@ export function AssistantReply({
   // A settled turn that streamed nothing (no text, no spec, no tool activity)
   // shows only the badge and an empty column. It is never a checked turn, so
   // it does not belong on the verified path — it gets the retry affordance.
-  const emptyTurn = !pending && !text && !spec && !renderedSpec;
+  const emptyTurn = !pending && !text && !interactiveText && !spec && !renderedSpec;
 
   const activity = pending
     ? hasToolActivity
@@ -516,89 +524,90 @@ export function AssistantReply({
       inputs={annualInputs}
       send={onAnnualRequest}
     >
-      <OfferDetailProvider>
-        <article className="assistant-turn relative flex flex-col gap-4">
-          {!awaitingDetails && (
-            <ReplyByline
-              activity={activity}
-              phase={
-                halted
-                  ? "stopped"
-                  : !pending
-                    ? "ready"
-                    : hasToolActivity
-                      ? "checking"
-                      : text
-                        ? "writing"
-                        : "reading"
-              }
-              category={showInline ? inline?.best?.category : undefined}
-            />
-          )}
-          {hasToolActivity && (
-            <AuditFeed
-              parts={message.parts}
-              pending={pending}
-              toolCalls={toolCalls.map<AuditToolCall>((call) => ({
-                tool: call.tool,
-                inputs: call.inputs,
-                verified: !blocked.has("*") && !blocked.has(call.tool),
-                blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
-              }))}
-              verified={checked}
-              report={report}
-              className="-mt-2"
-            />
-          )}
-          {showInline &&
-            inline?.best?.category === "credit" &&
-            /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
-              <p className="max-w-[34rem] text-callout text-catch">
-                This estimate uses personal loan rates. We don’t have vehicle finance rates.
+      <TurnStateProvider turnId={message.id} persistDraft>
+        <OfferDetailProvider>
+          <article className="assistant-turn relative flex flex-col gap-4">
+            {!awaitingDetails && (
+              <ReplyByline
+                activity={activity}
+                phase={
+                  halted
+                    ? "stopped"
+                    : !pending
+                      ? "ready"
+                      : hasToolActivity
+                        ? "checking"
+                        : text
+                          ? "writing"
+                          : "reading"
+                }
+                category={showInline ? inline?.best?.category : undefined}
+              />
+            )}
+            {hasToolActivity && (
+              <AuditFeed
+                parts={message.parts}
+                pending={pending}
+                toolCalls={toolCalls.map<AuditToolCall>((call) => ({
+                  tool: call.tool,
+                  inputs: call.inputs,
+                  verified: !blocked.has("*") && !blocked.has(call.tool),
+                  blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
+                }))}
+                verified={checked}
+                report={report}
+                className="-mt-2"
+              />
+            )}
+            {showInline &&
+              inline?.best?.category === "credit" &&
+              /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
+                <p className="max-w-[34rem] text-callout text-catch">
+                  This estimate uses personal loan rates. We don’t have vehicle finance rates.
+                </p>
+              )}
+            {changed.length > 0 && (
+              <p role="status" className="text-body text-catch">
+                Rate source changed, {changed.join(", ")}. These figures belong to an earlier
+                comparison. Ask again for current terms before choosing.
               </p>
             )}
-          {changed.length > 0 && (
-            <p role="status" className="text-body text-catch">
-              Rate source changed · {changed.join(", ")}. These figures belong to an earlier
-              comparison. Ask again for current terms before choosing.
-            </p>
-          )}
-          {!pending && halted ? (
-            <p role="status" className="flex items-center gap-2 text-body text-catch">
-              <WarningCircle aria-hidden className="size-4" />
-              Stopped early
-            </p>
-          ) : awaitingDetails ? (
-            <p role="status" className="sr-only">
-              A few details are needed
-            </p>
-          ) : null}
+            {!pending && halted ? (
+              <p role="status" className="flex items-center gap-2 text-body text-catch">
+                <WarningCircle aria-hidden className="size-4" />
+                Stopped early
+              </p>
+            ) : awaitingDetails ? (
+              <p role="status" className="sr-only">
+                A few details are needed
+              </p>
+            ) : null}
 
-          {report && !report.ok && (
-            <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />
-          )}
+            {report && !report.ok && (
+              <VerificationPill report={report} onRetry={onRetry} retrying={retrying} />
+            )}
 
-          {emptyTurn && onRetry ? (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-l-2 border-catch pl-4">
-              <p className="text-body text-ink-muted">The reply came back empty.</p>
-              <motion.button
-                type="button"
-                onClick={onRetry}
-                disabled={retrying}
-                whileTap={reduceMotion || retrying ? undefined : press}
-                transition={spring.snappy}
-                className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-inset disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <ArrowClockwise aria-hidden className="size-4" />
-                {retrying ? "Generating answer…" : "Generate answer again"}
-              </motion.button>
-            </div>
-          ) : null}
+            {emptyTurn && onRetry ? (
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-body text-ink-muted">The reply came back empty.</p>
+                <motion.button
+                  type="button"
+                  onClick={onRetry}
+                  disabled={retrying}
+                  whileTap={reduceMotion || retrying ? undefined : press}
+                  transition={spring.snappy}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-inset disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <ArrowClockwise aria-hidden className="size-4" />
+                  {retrying ? "Generating answer…" : "Generate answer again"}
+                </motion.button>
+              </div>
+            ) : null}
 
-          <VerifiedScope blocked={blocked} turnId={message.id}>
-            <WidgetStageScope streaming={streaming} hasToolResults={hasToolActivity}>
-              <StreamingScope streaming={streaming}>
-                {/* The reply column is the container the short-answer panel
+            <VerifiedScope blocked={blocked} turnId={message.id}>
+              <WidgetStageScope streaming={streaming} hasToolResults={hasToolActivity}>
+                <StreamingScope streaming={streaming}>
+                  {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
                 <div className="reply-column space-y-4 empty:hidden">
                   {checked && policy.rerun && (
@@ -712,209 +721,212 @@ export function AssistantReply({
                   {/* The derived next moves sit inside the answer's flow, under
                   the buttons the model emitted: a finished, checked turn on
                   the desk only, never on a turn that failed its check. */}
-                  {!composed &&
-                    checked &&
-                    isLatest &&
-                    !working &&
-                    showInline &&
-                    inline &&
-                    !blocked.has("*") && <NextMoves summary={inline} />}
-                  {checked &&
-                    isLatest &&
-                    presentationPlan.plan?.intent === "quote_checklist" &&
-                    inline?.best &&
-                    !specHasQuoteCheck && (
-                      <QuoteChecklist
-                        productId={inline.best.productId}
-                        category={inline.best.category}
-                        finePrintCatch={inline.best.finePrintCatch}
-                      />
-                    )}
-                </div>
+                    {!composed &&
+                      checked &&
+                      isLatest &&
+                      !working &&
+                      showInline &&
+                      inline &&
+                      !blocked.has("*") && <NextMoves summary={inline} />}
+                    {checked &&
+                      isLatest &&
+                      presentationPlan.plan?.intent === "quote_checklist" &&
+                      inline?.best &&
+                      !specHasQuoteCheck && (
+                        <QuoteChecklist
+                          productId={inline.best.productId}
+                          category={inline.best.category}
+                          finePrintCatch={inline.best.finePrintCatch}
+                        />
+                      )}
+                  </div>
 
-                {/* Reserve room for a priced answer, never for an intake form. */}
-                <DeckSlot
-                  skeleton={
-                    pending && !hasIntake && (spec || hasToolActivity) ? <ResultSkeleton /> : null
-                  }
-                >
-                  {!pending &&
-                    !halted &&
-                    (showDeck || composed) &&
-                    (!collapsibleDeck || comparisonOpen) &&
-                    renderedSpec && (
-                      <ResultDetails
-                        label={
-                          household
-                            ? "See the original household breakdown"
-                            : comparison
-                              ? "See all offer details"
-                              : undefined
-                        }
-                      >
-                        <div
-                          id={deckId}
-                          data-answer-comparison={collapsibleDeck ? "" : undefined}
-                          tabIndex={-1}
-                          className="scroll-mt-20 focus-visible:outline-accent"
+                  {/* Reserve room for a priced answer, never for an intake form. */}
+                  <DeckSlot
+                    skeleton={
+                      pending && !hasIntake && (spec || hasToolActivity) ? <ResultSkeleton /> : null
+                    }
+                  >
+                    {!pending &&
+                      !halted &&
+                      (showDeck || composed) &&
+                      (!collapsibleDeck || comparisonOpen) &&
+                      renderedSpec && (
+                        <ResultDetails
+                          label={
+                            household
+                              ? "See the original household breakdown"
+                              : comparison
+                                ? "See all offer details"
+                                : undefined
+                          }
                         >
-                          <IntakeProvider
-                            chatId={intake.chatId}
-                            messageId={message.id}
-                            onSubmit={intake.onSubmit}
-                            onDecline={intake.onDecline}
-                            profile={intake.profile}
-                            busy={intake.busy}
-                            stated={stated}
-                            refillText={refillText}
+                          <div
+                            id={deckId}
+                            data-answer-comparison={collapsibleDeck ? "" : undefined}
+                            tabIndex={-1}
+                            className="scroll-mt-20 focus-visible:outline-accent"
                           >
-                            <ReplyRecovery pending={streaming} question={refillText}>
-                              <InlineAnswerProvider
-                                value={{ hasCadence: inlineHasCadence, stacked: collapsibleDeck }}
-                              >
-                                <JSONUIProvider
-                                  registry={registry}
-                                  initialState={renderedSpec.state}
-                                >
-                                  <Renderer
-                                    spec={renderedSpec}
-                                    registry={registry}
-                                    loading={streaming}
-                                  />
-                                </JSONUIProvider>
-                              </InlineAnswerProvider>
-                            </ReplyRecovery>
-                          </IntakeProvider>
-                          {comparisonOpen && (
-                            <button
-                              type="button"
-                              className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full border border-line bg-shell text-body font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
-                              onClick={() => {
-                                setOpenTurn(null);
-                                comparisonTrigger.current?.focus({ preventScroll: true });
-                                comparisonTrigger.current?.scrollIntoView({
-                                  block: "center",
-                                  behavior: reduceMotion ? "instant" : "smooth",
-                                });
-                              }}
+                            <IntakeProvider
+                              chatId={intake.chatId}
+                              messageId={message.id}
+                              onSubmit={intake.onSubmit}
+                              onDecline={intake.onDecline}
+                              profile={intake.profile}
+                              busy={intake.busy}
+                              stated={stated}
+                              refillText={refillText}
                             >
-                              <CaretDown aria-hidden className="size-4 rotate-180" />
-                              Back to the short answer
-                            </button>
-                          )}
-                        </div>
-                      </ResultDetails>
-                    )}
-                </DeckSlot>
-              </StreamingScope>
-            </WidgetStageScope>
-            {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
-              <div className="w-full max-w-[34rem] rounded-2xl border border-line/70 bg-shell px-4 py-0.5 text-body shadow-rest">
-                <button
-                  type="button"
-                  aria-expanded={exploring}
-                  onClick={() => setExploring(!exploring)}
-                  className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-medium text-ink"
-                >
-                  <ChartBarHorizontal aria-hidden className="size-5 shrink-0 text-ink-muted" />
-                  {termsOnly
-                    ? "Compare offer terms"
-                    : scenario.kind === "medical"
-                      ? "Explore care costs"
-                      : scenario.kind === "insurance"
-                        ? "Explore claim costs"
-                        : "Compare repayment scenarios"}
-                  <CaretRight
-                    aria-hidden
-                    className={`ml-auto shrink-0 ${exploring ? "rotate-90" : ""}`}
-                  />
-                </button>
-                {exploring && (
-                  <ScenarioExplorer key={message.id} input={scenario} offers={inline.offers} />
-                )}
-              </div>
-            )}
-            {checked &&
-              !failedCheck &&
-              inline?.best &&
-              inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
-                <ResultDetails
-                  label={composed || collapsibleDeck ? "More comparison tools" : undefined}
-                >
-                  {comparison && isLatest && <NextMoves summary={inline} />}
-                  <DecisionTools
-                    priority={
-                      suggestion[1] === "Side by side"
-                        ? "pair"
-                        : suggestion[1] === "Can GP visits change the ranking?"
-                          ? "gp"
-                          : "budget"
-                    }
-                    key={message.id + inline.offers.map((o) => o.productId).join("|")}
-                    storageKey={
-                      intake.chatId ? "truequote.gp." + intake.chatId + "." + message.id : undefined
-                    }
-                    offers={inline.offers}
-                    comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
-                    inputs={chips.map((chip) => chip.label)}
-                    caveats={caveats.flatMap((c) => c.items)}
-                  />
-                </ResultDetails>
-              )}
-            {!pending &&
-              !failedCheck &&
-              !changed.length &&
-              Boolean(text || inline?.offers.length) &&
-              (!renderedCheckable || checked) && (
-                <ReadAloud
-                  id={message.id}
-                  text={replySpeech(
-                    text,
-                    showInline && inline ? inline.offers : [],
-                    caveats.flatMap((c) => c.items),
+                              <ReplyRecovery pending={streaming} question={refillText}>
+                                <InlineAnswerProvider
+                                  value={{ hasCadence: inlineHasCadence, stacked: collapsibleDeck }}
+                                >
+                                  <JSONUIProvider
+                                    registry={registry}
+                                    initialState={renderedSpec.state}
+                                  >
+                                    <Renderer
+                                      spec={renderedSpec}
+                                      registry={registry}
+                                      loading={streaming}
+                                    />
+                                  </JSONUIProvider>
+                                </InlineAnswerProvider>
+                              </ReplyRecovery>
+                            </IntakeProvider>
+                            {comparisonOpen && (
+                              <button
+                                type="button"
+                                className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full border border-line bg-shell text-body font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+                                onClick={() => {
+                                  setOpenTurn(null);
+                                  comparisonTrigger.current?.focus({ preventScroll: true });
+                                  comparisonTrigger.current?.scrollIntoView({
+                                    block: "center",
+                                    behavior: reduceMotion ? "instant" : "smooth",
+                                  });
+                                }}
+                              >
+                                <CaretDown aria-hidden className="size-4 rotate-180" />
+                                Back to the short answer
+                              </button>
+                            )}
+                          </div>
+                        </ResultDetails>
+                      )}
+                  </DeckSlot>
+                </StreamingScope>
+              </WidgetStageScope>
+              {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
+                <div className="w-full max-w-[34rem] rounded-2xl border border-line/70 bg-shell px-4 py-0.5 text-body shadow-rest">
+                  <button
+                    type="button"
+                    aria-expanded={exploring}
+                    onClick={() => setExploring(!exploring)}
+                    className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-medium text-ink"
+                  >
+                    <ChartBarHorizontal aria-hidden className="size-5 shrink-0 text-ink-muted" />
+                    {termsOnly
+                      ? "Compare offer terms"
+                      : scenario.kind === "medical"
+                        ? "Explore care costs"
+                        : scenario.kind === "insurance"
+                          ? "Explore claim costs"
+                          : "Compare repayment scenarios"}
+                    <CaretRight
+                      aria-hidden
+                      className={`ml-auto shrink-0 ${exploring ? "rotate-90" : ""}`}
+                    />
+                  </button>
+                  {exploring && (
+                    <ScenarioExplorer key={message.id} input={scenario} offers={inline.offers} />
                   )}
-                />
+                </div>
               )}
+              {checked &&
+                !failedCheck &&
+                inline?.best &&
+                inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
+                  <ResultDetails
+                    label={composed || collapsibleDeck ? "More comparison tools" : undefined}
+                  >
+                    {comparison && isLatest && <NextMoves summary={inline} />}
+                    <DecisionTools
+                      priority={
+                        suggestion[1] === "Side by side"
+                          ? "pair"
+                          : suggestion[1] === "Can GP visits change the ranking?"
+                            ? "gp"
+                            : "budget"
+                      }
+                      key={message.id + inline.offers.map((o) => o.productId).join("|")}
+                      storageKey={
+                        intake.chatId
+                          ? "truequote.gp." + intake.chatId + "." + message.id
+                          : undefined
+                      }
+                      offers={inline.offers}
+                      comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
+                      inputs={chips.map((chip) => chip.label)}
+                      caveats={caveats.flatMap((c) => c.items)}
+                    />
+                  </ResultDetails>
+                )}
+              {!pending &&
+                !failedCheck &&
+                !changed.length &&
+                Boolean(text || inline?.offers.length) &&
+                (!renderedCheckable || checked) && (
+                  <ReadAloud
+                    id={message.id}
+                    text={replySpeech(
+                      text,
+                      showInline && inline ? inline.offers : [],
+                      caveats.flatMap((c) => c.items),
+                    )}
+                  />
+                )}
 
-            <OfferDetailSheet />
-          </VerifiedScope>
+              <OfferDetailSheet />
+            </VerifiedScope>
 
-          {caveats.map((props, index) => (
-            <CaveatsCard key={index} title={props.title} items={props.items} />
-          ))}
-          {report?.ok && (
-            <VerificationPill
-              report={report}
-              onRetry={onRetry}
-              retrying={retrying}
-              stale={changed.length > 0}
-              offers={household?.parts ?? inline?.offers ?? []}
-            />
-          )}
-          {chips.length > 0 && (
-            <ResultDetails label="Inputs used">
-              <AssumptionBar
-                call={
-                  checked && !halted && isLatest && singleCall?.tool !== "planHousehold"
-                    ? singleCall
-                    : undefined
-                }
-                chips={chips}
-                onChange={onChangeDetails}
-                offers={inline?.offers}
+            {caveats.map((props, index) => (
+              <CaveatsCard key={index} title={props.title} items={props.items} />
+            ))}
+            {report?.ok && (
+              <VerificationPill
+                report={report}
+                onRetry={onRetry}
+                retrying={retrying}
+                stale={changed.length > 0}
+                offers={household?.parts ?? inline?.offers ?? []}
               />
-            </ResultDetails>
-          )}
-          <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
-            <LiveTuner
-              message={message}
-              profile={profile}
-              latest={isLatest}
-              verified={checked && !blocked.has("*")}
-            />
-          </div>
-        </article>
-      </OfferDetailProvider>
+            )}
+            {chips.length > 0 && (
+              <ResultDetails label="Inputs used">
+                <AssumptionBar
+                  call={
+                    checked && !halted && isLatest && singleCall?.tool !== "planHousehold"
+                      ? singleCall
+                      : undefined
+                  }
+                  chips={chips}
+                  onChange={onChangeDetails}
+                  offers={inline?.offers}
+                />
+              </ResultDetails>
+            )}
+            <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
+              <LiveTuner
+                message={message}
+                profile={profile}
+                latest={isLatest}
+                verified={checked && !blocked.has("*")}
+              />
+            </div>
+          </article>
+        </OfferDetailProvider>
+      </TurnStateProvider>
     </GpSession>
   );
 }
