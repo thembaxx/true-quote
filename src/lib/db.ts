@@ -45,6 +45,19 @@ const SCHEMA = `
     PRIMARY KEY (id, type)
   );
   CREATE UNIQUE INDEX IF NOT EXISTS decisions_reference ON decisions (reference);
+
+  CREATE TABLE IF NOT EXISTS annual_requests (
+    chat_id TEXT NOT NULL,
+    source_turn TEXT NOT NULL,
+    request_id TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    pair_a TEXT NOT NULL,
+    pair_b TEXT NOT NULL,
+    result_turn TEXT,
+    PRIMARY KEY (chat_id, source_turn, revision),
+    UNIQUE (chat_id, request_id)
+  );
+  CREATE INDEX IF NOT EXISTS annual_requests_result_turn ON annual_requests(result_turn);
 `;
 
 let database: DatabaseSync | null = null;
