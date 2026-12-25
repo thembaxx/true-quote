@@ -2708,6 +2708,10 @@ html[data-low-data] {
 
 /* Renewal switch pack print / PDF: hide the interactive screen chrome and
    print the clean catch-first switch pack and question checklist instead. */
+@page {
+  size: A4;
+  margin: 16mm;
+}
 .renewal-print-sheet {
   display: none;
 }
@@ -2717,6 +2721,13 @@ html[data-low-data] {
   }
   .renewal-print-sheet {
     display: block;
+    max-width: none;
+    color: #000000;
+    line-height: 1.5;
+  }
+  .renewal-print-sheet pre {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   body {
     background: #ffffff;

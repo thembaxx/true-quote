@@ -9,7 +9,6 @@ import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-com
 import { useTurnId } from "./verify-context";
 import { validVisits } from "@/lib/scenario-state";
 import type { InlineOffer } from "@/lib/inline-result";
-import { useTurnValue } from "@/components/turn-state-context";
 import { useGpSession } from "./GpSession";
 import { annualCare, type AnnualRerunInputs, type AnnualRerunRequest } from "@/lib/annual-handoff";
 import { annualDraftFor } from "./annual-request";

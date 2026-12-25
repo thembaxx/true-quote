@@ -2,6 +2,7 @@
 
 import { ReplyByline } from "@/components/ReplyByline";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { ChartBarHorizontal, CaretRight } from "@phosphor-icons/react";
 import { ReadAloud } from "./Voice";
 import { replySpeech } from "@/lib/speech";
@@ -50,9 +51,7 @@ import { IntakeProvider, useIntake } from "@/components/quote-context";
 import type { IntakeAnswers } from "@/lib/intake";
 import type { Profile } from "@/lib/profile";
 import { readableText, replyTextWithBlocks, specHasIntake } from "@/lib/reply-text";
-import { parseReplyBlocks, type ReplyBlockPart } from "@/lib/reply-blocks";
 import { TurnStateProvider } from "@/components/turn-state-context";
-import { InlineReplyBlock } from "@/components/InlineReplyBlock";
 
 export { specHasIntake };
 const ScenarioExplorer = dynamic(() => import("./ScenarioExplorer"), {
@@ -128,9 +127,6 @@ export function AssistantReply({
   const rawReplyText = getTextFromParts(message.parts);
   const text = readableText(rawReplyText);
   const interactiveText = replyTextWithBlocks(rawReplyText);
-  const composedBlocks = parseReplyBlocks(interactiveText, streaming).filter(
-    (part): part is ReplyBlockPart => part.kind === "block",
-  );
   // Memoised on the parts identity: during streaming the parts array is a
   // new reference per token, but a finished turn's parts are stable, so the
   // spec build and the evidence projection below run once per finished turn
@@ -739,6 +735,27 @@ export function AssistantReply({
                           finePrintCatch={inline.best.finePrintCatch}
                         />
                       )}
+                    {checked && !halted && inline?.best?.category === "medical" && (
+                      <Link
+                        href={`/renewal?from=desk&plan=${encodeURIComponent(inline.best.productId)}`}
+                        data-inline-renewal-card=""
+                        className="group mt-3 flex min-h-12 w-full items-center justify-between gap-3 rounded-card-sm bg-inset/80 px-4 py-2.5 text-left transition-[transform,background-color] duration-micro ease-ui active:scale-[0.99] active:bg-line/60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      >
+                        <span className="min-w-0">
+                          <span className="block text-caption font-semibold text-ink">
+                            Check 2027 renewal increase
+                          </span>
+                          <span className="block truncate text-micro text-ink-muted">
+                            Compare {inline.best.provider} {inline.best.name} against what you pay
+                            now
+                          </span>
+                        </span>
+                        <ArrowUpRight
+                          aria-hidden
+                          className="size-4 shrink-0 text-ink-muted transition-transform duration-micro ease-ui group-active:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
+                        />
+                      </Link>
+                    )}
                   </div>
 
                   {/* Reserve room for a priced answer, never for an intake form. */}

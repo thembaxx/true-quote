@@ -20,6 +20,7 @@ import { useSearchParams } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
 import { ArrowLeft, Eye, ShieldCheck, UsersThree } from "@phosphor-icons/react";
 import { LivePartner } from "@/components/LivePartner";
+import { PageHeader } from "@/components/PageHeader";
 import {
   decodeComparisonHash,
   sharedComparisonBasis,
@@ -351,11 +352,13 @@ function PartnerContent() {
 
 export default function PartnerPage() {
   return (
-    <main className="mx-auto w-full max-w-[38rem] space-y-6 px-5 py-8 text-ink">
-      <p className="font-medium text-ink">QuoteDesk</p>
-      <Suspense fallback={<p className="min-h-12">Opening…</p>}>
-        <PartnerContent />
-      </Suspense>
-    </main>
+    <div className="min-h-dvh bg-page text-ink">
+      <PageHeader title="Shared view" maxWidth="max-w-[38rem]" />
+      <main className="mx-auto w-full max-w-[38rem] space-y-6 px-5 pb-20 pt-6 text-ink sm:px-8 sm:pt-8">
+        <Suspense fallback={<p className="min-h-12">Opening…</p>}>
+          <PartnerContent />
+        </Suspense>
+      </main>
+    </div>
   );
 }

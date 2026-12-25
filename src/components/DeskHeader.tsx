@@ -11,6 +11,7 @@ import { DeskMenu } from "@/components/DeskMenu";
 import { NotificationBell } from "@/components/NotificationBell";
 import { SettingsDrawer } from "@/components/SettingsDrawer";
 import { Button } from "@/components/ui/Button";
+import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { Sheet } from "@/components/ui/Sheet";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { duration, ease, press, spring } from "@/lib/motion";
@@ -164,6 +165,7 @@ export function DeskHeader({
           </Tooltip>
         </div>
       </div>
+      <ScrollProgressBar visible={hasMessages && scrolled} />
       <Sheet open={confirmNew} onClose={() => setConfirmNew(false)} title="Start a new comparison?">
         <p className="text-body text-ink-muted">
           Start a fresh conversation in this tab. Quotes you kept stay on this device.

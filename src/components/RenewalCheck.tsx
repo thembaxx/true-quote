@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Check, Copy } from "@phosphor-icons/react";
+import { Check, Copy, WarningCircle } from "@phosphor-icons/react";
+import { motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { BET_WHATSAPP } from "@/lib/bets";
+import { triggerHaptic } from "@/lib/haptics";
+import { duration, ease } from "@/lib/motion";
+import { Disclosure } from "@/components/ui/Accordion";
 import { CatchText } from "@/components/ui/CatchText";
+import { EditorialSpot } from "@/components/ui/EditorialSpot";
 import { Button } from "@/components/ui/Button";
 import { Figure } from "@/components/ui/Figure";
 import { Input } from "@/components/ui/Input";
@@ -46,6 +52,14 @@ const getIncomingFrom = () => {
     return null;
   }
 };
+const getIncomingPlan = () => {
+  try {
+    const candidate = new URLSearchParams(window.location.search).get("plan");
+    return candidate && MEDICAL_PLANS.some((plan) => plan.id === candidate) ? candidate : null;
+  } catch {
+    return null;
+  }
+};
 const getServerIncomingFrom = () => null;
 const getCanNativeShare = () =>
   typeof navigator !== "undefined" && typeof navigator.share === "function";
@@ -53,7 +67,7 @@ const getServerCanNativeShare = () => false;
 const fieldLabel = "block text-callout font-medium text-ink";
 const panel = "rounded-card border border-line bg-shell px-4 py-4 sm:px-5";
 const smallAction =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-control border border-line bg-surface px-4 text-footnote font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 text-footnote font-medium text-ink transition-[transform,background-color,border-color] duration-micro ease-ui active:scale-[0.97] active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 function changeWords(monthlyZar: number, annualZar: number): string {
   if (monthlyZar === 0) return "No change against what you pay now.";
@@ -103,6 +117,8 @@ function letterSummary(parsed: RenewalLetterParse): { label: string; value: stri
 
 export function RenewalCheck() {
   const headingId = useId();
+  const reduce = useAppReducedMotion();
+  const resultRef = useRef<HTMLElement | null>(null);
   const [planChoice, setPlanChoice] = useState("");
   const [adults, setAdults] = useState("1");
   const [children, setChildren] = useState("0");
@@ -113,7 +129,10 @@ export function RenewalCheck() {
   const [result, setResult] = useState<RenewalOutcome | null>(null);
   const [origin, setOrigin] = useState("");
   const incomingFrom = useSyncExternalStore(noopSubscribe, getIncomingFrom, getServerIncomingFrom);
+  const incomingPlan = useSyncExternalStore(noopSubscribe, getIncomingPlan, getServerIncomingFrom);
   const incomingSource = useMemo(() => parseRenewalSource(incomingFrom), [incomingFrom]);
+  const [userEditedPlan, setUserEditedPlan] = useState(false);
+  const resolvedPlanChoice = userEditedPlan ? planChoice : planChoice || incomingPlan || "";
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState<"pack" | "questions" | "">("");
   const [showPreview, setShowPreview] = useState(false);
@@ -152,7 +171,7 @@ export function RenewalCheck() {
   function check() {
     setNotice("");
     setCopied("");
-    if (!planChoice) {
+    if (!resolvedPlanChoice) {
       setResult({
         status: "invalid",
         message: "Choose your current plan from the list, or say it is not in these tables.",
@@ -197,7 +216,7 @@ export function RenewalCheck() {
       parsedCover = Number(coverText);
     }
     const outcome = renewalCheck({
-      planId: planChoice === NOT_IN_TABLES ? null : planChoice,
+      planId: resolvedPlanChoice === NOT_IN_TABLES ? null : resolvedPlanChoice,
       currentMonthlyZar: amount,
       adults: Number(adults),
       children: childCount,
@@ -208,6 +227,15 @@ export function RenewalCheck() {
     });
     setOrigin(typeof window === "undefined" ? "" : window.location.origin);
     setResult(outcome);
+    if (outcome.status === "priced" || outcome.status === "not-in-tables") {
+      triggerHaptic("confirm");
+      window.requestAnimationFrame(() => {
+        resultRef.current?.scrollIntoView?.({
+          behavior: reduce ? "auto" : "smooth",
+          block: "start",
+        });
+      });
+    }
   }
 
   function previewLetter(parsed: RenewalLetterParse, source: "paste" | "file") {
@@ -252,11 +280,15 @@ export function RenewalCheck() {
   function applyImport() {
     if (!pendingImport) return;
     edited();
-    if (pendingImport.parsed.planId) setPlanChoice(pendingImport.parsed.planId);
+    if (pendingImport.parsed.planId) {
+      setUserEditedPlan(true);
+      setPlanChoice(pendingImport.parsed.planId);
+    }
     if (pendingImport.parsed.monthlyZar !== null) {
       setPremium(String(pendingImport.parsed.monthlyZar));
     }
     setPendingImport(null);
+    triggerHaptic("tick");
     setLetterNote("Details applied from your letter. Check them, then press Check my renewal.");
   }
 
@@ -264,6 +296,7 @@ export function RenewalCheck() {
     try {
       await navigator.clipboard.writeText(text);
       setCopied("pack");
+      triggerHaptic("tick");
       setNotice("Copied. Paste it into a message.");
     } catch {
       setNotice("Copying failed. Select the text from the box below instead.");
@@ -290,6 +323,7 @@ export function RenewalCheck() {
     try {
       await navigator.clipboard.writeText(checklist);
       setCopied("questions");
+      triggerHaptic("tick");
       setNotice("Copied questions checklist. Paste it into a message or call script.");
     } catch {
       setNotice("Copying failed. Select the questions above and copy them instead.");
@@ -300,15 +334,23 @@ export function RenewalCheck() {
   const shareable = result?.status === "priced" || result?.status === "not-in-tables";
   const packText = shareText && origin ? renewalPackText(shareText, origin, "pack") : shareText;
   const steps = [
-    { label: "Current plan", done: Boolean(planChoice) },
+    { label: "Current plan", done: Boolean(resolvedPlanChoice) },
     { label: "Who is covered", done: true },
     { label: "What you pay now", done: parseRandInput(premium) !== null },
   ];
   const childCount = Math.min(Number(children) || 0, RENEWAL_MAX_CHILDREN);
   const selectedPlan =
-    planChoice && planChoice !== NOT_IN_TABLES
-      ? MEDICAL_PLANS.find((plan) => plan.id === planChoice)
+    resolvedPlanChoice && resolvedPlanChoice !== NOT_IN_TABLES
+      ? MEDICAL_PLANS.find((plan) => plan.id === resolvedPlanChoice)
       : undefined;
+  const adjustPremium = (delta: number) => {
+    const current = parseRandInput(premium);
+    if (current === null) return;
+    const next = Math.max(0, Math.round((current + delta) * 100) / 100);
+    edited();
+    setPremium(String(next));
+    triggerHaptic("tick");
+  };
   const priced = result?.status === "priced" ? result : null;
   const breakdown = priced ? priced.breakdown : null;
   const shareResult = result && shareable ? result : null;
@@ -316,102 +358,108 @@ export function RenewalCheck() {
   return (
     <div className="renewal-check" data-renewal-source={incomingSource ?? undefined}>
       <div data-print-hide className="flex flex-col gap-6">
-        <div className={panel + " flex flex-col gap-3"}>
-          <h2 className="text-callout font-semibold text-ink">
-            Start from your renewal letter or card
-          </h2>
-          <p className="text-footnote text-ink-muted">
-            Paste the text or choose a photo, PDF, TXT or CSV. Everything is read on this device and
-            nothing is applied until you confirm it below.
-          </p>
-          <div className="flex flex-col gap-1.5">
-            <label className={fieldLabel} htmlFor={headingId + "-letter"}>
-              Renewal letter or card text
-            </label>
-            <Textarea
-              id={headingId + "-letter"}
-              rows={3}
-              value={letterText}
-              onChange={(event) => {
-                setLetterText(event.target.value);
-                setLetterNote("");
-                setPendingImport(null);
-              }}
-              placeholder="Paste the scheme, plan name and monthly contribution from your letter"
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="secondary" size="sm" onClick={readPastedLetter}>
-              Match pasted text
-            </Button>
-            <label className={fieldLabel + " min-h-11 items-center"}>
-              <span className="sr-only">Renewal letter or card file</span>
-              <input
-                type="file"
-                aria-label="Renewal letter or card file"
-                className="block min-h-11 w-full max-w-full text-footnote file:mr-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:text-footnote file:font-medium file:text-ink"
-                accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp,.bmp,image/*"
-                disabled={letterReading}
+        <div className={panel + " py-2"}>
+          <Disclosure
+            label="Start from your renewal letter or card"
+            triggerClassName="text-callout font-semibold text-ink"
+            contentClassName="flex flex-col gap-3 pt-1 pb-2"
+          >
+            <p className="text-footnote text-ink-muted">
+              Paste the text or choose a photo, PDF, TXT or CSV. Everything is read on this device
+              and nothing is applied until you confirm it below.
+            </p>
+            <div className="flex flex-col gap-1.5">
+              <label className={fieldLabel} htmlFor={headingId + "-letter"}>
+                Renewal letter or card text
+              </label>
+              <Textarea
+                id={headingId + "-letter"}
+                rows={3}
+                value={letterText}
                 onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) void readLetterFile(file);
+                  setLetterText(event.target.value);
+                  setLetterNote("");
+                  setPendingImport(null);
                 }}
+                placeholder="Paste the scheme, plan name and monthly contribution from your letter"
               />
-            </label>
-          </div>
-          {letterReading && (
-            <p aria-live="polite" className="text-footnote text-ink-muted">
-              Reading on this device...
-            </p>
-          )}
-          {letterNote && (
-            <p aria-live="polite" className="text-footnote text-ink-muted">
-              {letterNote}
-            </p>
-          )}
-          {pendingImport && (
-            <div
-              role="region"
-              aria-label="Confirm letter details"
-              className="flex flex-col gap-2 rounded-row border border-line-strong bg-inset px-3 py-3"
-            >
-              <p className="text-callout font-medium text-ink">
-                Check these details against your letter
-              </p>
-              <dl className="flex flex-col gap-1 text-callout">
-                {letterSummary(pendingImport.parsed).map((row) => (
-                  <div key={row.label} className="flex flex-col gap-0.5">
-                    <dt className="text-ink-muted">{row.label}</dt>
-                    <dd className="text-ink">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={
-                    !pendingImport.parsed.planId && pendingImport.parsed.monthlyZar === null
-                  }
-                  onClick={applyImport}
-                >
-                  Use these details
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setPendingImport(null);
-                    setLetterNote("Letter match dismissed. Nothing was filled.");
-                  }}
-                >
-                  Dismiss
-                </Button>
-              </div>
             </div>
-          )}
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="button" variant="secondary" size="sm" onClick={readPastedLetter}>
+                Match pasted text
+              </Button>
+              <label className={fieldLabel + " min-h-11 items-center"}>
+                <span className="sr-only">Renewal letter or card file</span>
+                <input
+                  type="file"
+                  aria-label="Renewal letter or card file"
+                  className="block min-h-11 w-full max-w-full text-footnote file:mr-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:text-footnote file:font-medium file:text-ink"
+                  accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp,.bmp,image/*"
+                  disabled={letterReading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void readLetterFile(file);
+                  }}
+                />
+              </label>
+            </div>
+            {letterReading && (
+              <p aria-live="polite" className="text-footnote text-ink-muted">
+                Reading on this device...
+              </p>
+            )}
+            {letterNote && (
+              <p aria-live="polite" className="text-footnote text-ink-muted">
+                {letterNote}
+              </p>
+            )}
+            {pendingImport && (
+              <motion.div
+                role="region"
+                aria-label="Confirm letter details"
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduce ? 0 : duration.short, ease: ease.out }}
+                className="flex flex-col gap-2 rounded-row border border-line-strong bg-inset px-3.5 py-3.5"
+              >
+                <p className="text-callout font-medium text-ink">
+                  Check these details against your letter
+                </p>
+                <dl className="flex flex-col gap-1 text-callout">
+                  {letterSummary(pendingImport.parsed).map((row) => (
+                    <div key={row.label} className="flex flex-col gap-0.5">
+                      <dt className="text-ink-muted">{row.label}</dt>
+                      <dd className="text-ink">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={
+                      !pendingImport.parsed.planId && pendingImport.parsed.monthlyZar === null
+                    }
+                    onClick={applyImport}
+                  >
+                    Use these details
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setPendingImport(null);
+                      setLetterNote("Letter match dismissed. Nothing was filled.");
+                    }}
+                  >
+                    Dismiss
+                  </Button>
+                </div>
+              </motion.div>
+            )}
+          </Disclosure>
         </div>
 
         <form
@@ -447,9 +495,10 @@ export function RenewalCheck() {
             <span className={fieldLabel}>Your current medical plan</span>
             <Select
               label="Your current medical plan"
-              value={planChoice || undefined}
+              value={resolvedPlanChoice || undefined}
               onChange={(value) => {
                 edited();
+                setUserEditedPlan(true);
                 setPlanChoice(value);
               }}
               options={[
@@ -599,23 +648,66 @@ export function RenewalCheck() {
                 setPremium(event.target.value);
               }}
             />
+            {parseRandInput(premium) !== null && (
+              <div
+                className="flex flex-wrap items-center gap-2 pt-1"
+                role="group"
+                aria-label="Adjust monthly amount"
+              >
+                <button
+                  type="button"
+                  onClick={() => adjustPremium(-500)}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  -R500
+                </button>
+                <button
+                  type="button"
+                  onClick={() => adjustPremium(-100)}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  -R100
+                </button>
+                <button
+                  type="button"
+                  onClick={() => adjustPremium(100)}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  +R100
+                </button>
+                <button
+                  type="button"
+                  onClick={() => adjustPremium(500)}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  +R500
+                </button>
+              </div>
+            )}
             <p className="text-footnote text-ink-muted">
               Use the figure on your renewal letter or latest statement. Type it with or without a
               comma: 5200, R5 200 and R5,200 all work. Nothing is uploaded or saved.
             </p>
           </div>
 
-          <div>
-            <Button type="submit" size="md">
+          <div
+            className={
+              !shareable
+                ? "sticky bottom-0 z-20 -mx-5 border-t border-line/50 bg-page/80 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl saturate-150 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+                : ""
+            }
+          >
+            <Button type="submit" size="md" className="w-full rounded-full sm:w-auto">
               Check my renewal
             </Button>
           </div>
         </form>
 
         <section
+          ref={resultRef}
           aria-live="polite"
           aria-labelledby={headingId + "-result"}
-          className="flex flex-col gap-5"
+          className="flex scroll-mt-20 flex-col gap-5"
         >
           {result?.status === "invalid" && (
             <p className={panel} role="alert">
@@ -629,7 +721,13 @@ export function RenewalCheck() {
           )}
 
           {priced && breakdown && (
-            <div className="flex flex-col gap-5">
+            <motion.div
+              key={`${priced.plan.id}-${priced.nextMonthlyZar}-${priced.currentMonthlyZar}`}
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : duration.short, ease: ease.out }}
+              className="flex flex-col gap-5"
+            >
               <div className="flex flex-col gap-2">
                 <h2
                   id={headingId + "-result"}
@@ -637,9 +735,12 @@ export function RenewalCheck() {
                 >
                   {priced.plan.scheme} {priced.plan.plan} in 2027
                 </h2>
-                <div className={panel}>
-                  <p className="text-caption font-semibold uppercase text-warn">The catch</p>
-                  <p className="mt-1 text-body text-ink">
+                <div className="rounded-card-sm bg-catch-soft/65 px-4 py-3.5 dark:bg-catch-soft/75">
+                  <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
+                    <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+                    The catch
+                  </p>
+                  <p className="mt-1.5 text-pretty text-body text-ink">
                     <CatchText text={priced.plan.finePrintCatch} />
                   </p>
                 </div>
@@ -674,7 +775,7 @@ export function RenewalCheck() {
 
               <div className={panel + " flex flex-col gap-2"}>
                 <h3 className="text-callout font-semibold text-ink">How this premium is built</h3>
-                <dl className="flex flex-col gap-2 text-callout">
+                <dl className="flex flex-col gap-2 text-callout tabular-nums">
                   <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
                     <dt className="text-ink-muted">Principal member</dt>
                     <dd className="text-ink">{formatZar(toZar(breakdown.principalCents))}</dd>
@@ -813,7 +914,7 @@ export function RenewalCheck() {
                       <h4 className="text-body font-semibold text-ink">
                         {alt.scheme} {alt.plan}
                       </h4>
-                      <p className="mt-1 text-body text-ink">
+                      <p className="mt-1 text-body tabular-nums text-ink">
                         {formatZar(alt.monthlyZar)} a month in 2027,{" "}
                         {alternativeDelta(alt.monthlyChangeCents)}.
                       </p>
@@ -824,11 +925,17 @@ export function RenewalCheck() {
                   ))}
                 </ul>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {result?.status === "not-in-tables" && (
-            <div className="flex flex-col gap-5">
+            <motion.div
+              key="not-in-tables"
+              initial={reduce ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: reduce ? 0 : duration.short, ease: ease.out }}
+              className="flex flex-col gap-5"
+            >
               <div className="flex flex-col gap-2">
                 <h2
                   id={headingId + "-result"}
@@ -836,12 +943,15 @@ export function RenewalCheck() {
                 >
                   Your plan is not in these tables
                 </h2>
-                <p className={panel + " text-body text-ink"}>
-                  So the desk cannot state the 2027 increase for your plan. You said you pay{" "}
-                  {formatZar(result.currentMonthlyZar)} a month for{" "}
-                  {renewalHouseholdLabel(result.adults, result.children)}. What it can do is show
-                  the published 2027 tables it holds for the same household.
-                </p>
+                <div className={panel + " flex flex-col gap-2.5"}>
+                  <EditorialSpot variant="not-found" />
+                  <p className="text-body text-ink">
+                    So the desk cannot state the 2027 increase for your plan. You said you pay{" "}
+                    {formatZar(result.currentMonthlyZar)} a month for{" "}
+                    {renewalHouseholdLabel(result.adults, result.children)}. What it can do is show
+                    the published 2027 tables it holds for the same household.
+                  </p>
+                </div>
               </div>
               {result.children > 0 && result.childAges === undefined && (
                 <p className="text-footnote text-ink-muted">
@@ -863,7 +973,7 @@ export function RenewalCheck() {
                       <h4 className="text-body font-semibold text-ink">
                         {alt.scheme} {alt.plan}
                       </h4>
-                      <p className="mt-1 text-body text-ink">
+                      <p className="mt-1 text-body tabular-nums text-ink">
                         {formatZar(alt.monthlyZar)} a month in 2027,{" "}
                         {alternativeDelta(alt.monthlyChangeCents)}.
                       </p>
@@ -896,7 +1006,7 @@ export function RenewalCheck() {
                   </button>
                 </div>
               </div>
-            </div>
+            </motion.div>
           )}
 
           {shareable && packText && shareResult && (
@@ -956,13 +1066,16 @@ export function RenewalCheck() {
                 {notice}
               </p>
               {showPreview && (
-                <pre
+                <motion.pre
                   aria-label="Switch pack text"
                   tabIndex={0}
+                  initial={reduce ? false : { opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: reduce ? 0 : duration.micro, ease: ease.out }}
                   className="max-h-64 overflow-auto whitespace-pre-wrap rounded-row border border-line bg-inset px-3 py-2.5 text-callout text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {packText}
-                </pre>
+                </motion.pre>
               )}
             </div>
           )}
@@ -979,6 +1092,33 @@ export function RenewalCheck() {
             </p>
           )}
         </section>
+
+        {shareable && packText && shareResult && (
+          <div
+            data-print-hide
+            className="sticky bottom-0 z-20 -mx-5 flex items-center gap-2 border-t border-line/50 bg-page/80 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl saturate-150 sm:hidden print:hidden"
+          >
+            <button
+              type="button"
+              onClick={() => void copyShareText(packText)}
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full bg-ink px-4 text-footnote font-semibold text-canvas transition-transform duration-micro ease-ui active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {copied === "pack" ? (
+                <Check aria-hidden className="size-4" />
+              ) : (
+                <Copy aria-hidden className="size-4" />
+              )}
+              {copied === "pack" ? "Copied pack" : "Copy pack"}
+            </button>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })}
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-inset px-4 text-footnote font-medium text-ink transition-transform duration-micro ease-ui active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Edit inputs
+            </button>
+          </div>
+        )}
       </div>
 
       {printing && shareable && packText && shareResult && (

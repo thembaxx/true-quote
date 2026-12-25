@@ -4,7 +4,6 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { MotionConfig } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompareTableCard } from "@/components/cards/CompareTableCard";
-import { STAGGER_FAST } from "@/lib/motion";
 
 function stubMatchMedia() {
   vi.stubGlobal("matchMedia", (query: string) => ({
@@ -74,7 +73,7 @@ describe("CompareTableCard deductible and co-payment comparison", () => {
     expect(within(region).getAllByText("Excess per claim").length).toBeGreaterThan(0);
     expect(within(region).getAllByText(/R2\s*500/).length).toBeGreaterThan(0);
     expect(within(region).getAllByText(/R2\s*000/).length).toBeGreaterThan(0);
-    const lowest = within(region).getAllByText("Lowest");
+    expect(within(region).getAllByText("Lowest").length).toBeGreaterThan(0);
     expect(region.querySelectorAll("[data-charge-row]")).toHaveLength(1);
   });
 
