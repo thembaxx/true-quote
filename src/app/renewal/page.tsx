@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CreditLine } from "@/components/CreditLine";
+import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { RenewalCheck } from "@/components/RenewalCheck";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
+import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Medical aid renewal check",
@@ -11,16 +13,26 @@ export const metadata: Metadata = {
     "What the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.",
   alternates: { canonical: "/renewal" },
   openGraph: {
-    title: "Medical aid renewal check",
+    type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_NAME,
+    title: "Medical aid renewal check: QuoteDesk",
     description:
       "What the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.",
     url: "/renewal",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Medical aid renewal check: QuoteDesk",
+    description:
+      "What the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.",
   },
 };
 
 export default function RenewalPage() {
   return (
     <div className="min-h-dvh bg-page text-ink">
+      <JsonLd data={breadcrumbSchema([{ name: "Medical aid renewal check", path: "/renewal" }])} />
       <PageHeader title="Renewal check" />
       <main className="mx-auto w-full max-w-[48rem] px-5 pb-24 pt-6 sm:px-8 sm:pb-20 sm:pt-10 print:max-w-none print:p-0">
         <div data-print-hide className="print:hidden">

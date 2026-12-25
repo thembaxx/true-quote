@@ -3,8 +3,10 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ContactNote } from "@/components/ContactNote";
 import { CreditLine } from "@/components/CreditLine";
+import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { datasetFreshnessLine, datasetScopeLine } from "@/lib/dataset-scope";
+import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
 import HelpFaq from "./faq.mdx";
 
 export const metadata: Metadata = {
@@ -12,11 +14,75 @@ export const metadata: Metadata = {
   description: "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
   alternates: { canonical: "/help" },
   openGraph: {
+    type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_NAME,
     title: "Help & frequently asked questions: QuoteDesk",
     description:
       "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
     url: "/help",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Help & frequently asked questions: QuoteDesk",
+    description:
+      "How QuoteDesk compares, where its prices come from, and what locking a quote does.",
+  },
+};
+
+const HELP_FAQ_SCHEMA: Record<string, unknown> = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: [
+    {
+      "@type": "Question",
+      name: "Do I need an account or a phone number to compare?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "No. We only ask for details that affect the price, such as age, province or household size. Skip those questions and you can still get a general answer. We never ask for an ID number, bank details or medical records.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Where do the prices come from?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Every rand on a card matches a line in the dataset behind it: published scheme rate cards for medical aid and clearly labelled indicative datasets elsewhere. The same match runs on the server before a quote can be shortlisted. A figure the datasets cannot back is refused before it reaches the screen.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "What does shortlisting a quote do?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "It saves a dated record of the comparison you saw. It is not an application. Shortlisting stores the comparison with a server-issued reference and the date, and lets you download a PDF schedule. Underwriting and final acceptance still sit with the provider, and credit comparisons still need an affordability assessment.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Will a provider contact me?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Only if you tick the callback box. It is unchecked by default. Nothing is sent to a provider unless you ask for a callback. Leaving the box unticked means no provider ever receives your details.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Where is my information kept?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "In this tab, on this device, and on the server, tied to a random comparison id, not your name. The conversation and intake draft live in session storage until you close the tab. Saved quotes and your theme stay on this device until you clear them. Income figures are redacted from the server record.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How do I delete my saved quotes?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Remove them in the compare shelf, or clear site data in your browser. Starting a new comparison clears this tab's conversation but keeps your shelf; clearing site data removes the shelf and your theme choice as well.",
+      },
+    },
+  ],
 };
 
 /**
@@ -30,6 +96,8 @@ export const metadata: Metadata = {
 export default function HelpPage() {
   return (
     <div className="min-h-dvh bg-page text-ink">
+      <JsonLd data={breadcrumbSchema([{ name: "Help", path: "/help" }])} />
+      <JsonLd data={HELP_FAQ_SCHEMA} />
       <PageHeader title="Help" />
       <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
         <h1 className="text-balance text-title-1 font-semibold text-ink">How QuoteDesk works</h1>
