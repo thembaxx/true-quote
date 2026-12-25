@@ -636,6 +636,9 @@ try {
         .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle").catch(() => {});
+      // The heading can stream before the desk's click handlers hydrate.
+      // Use the same interactive readiness signal as the other desk journeys.
+      await deskReady(page);
 
       const openSettings = page.getByRole("button", { name: "Open settings and history" });
       await openSettings.click();
