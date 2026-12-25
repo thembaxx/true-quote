@@ -60,6 +60,7 @@ test.describe("renewal check", () => {
   test("matches a pasted renewal letter only after confirmation", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openRenewal(page, "letter");
+    await page.getByRole("button", { name: "Start from your renewal letter or card" }).click();
     await page
       .getByLabel("Renewal letter or card text")
       .fill(

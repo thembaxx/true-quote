@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { CreditLine } from "@/components/CreditLine";
 import { RenewalCheck } from "@/components/RenewalCheck";
+import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 
 export const metadata: Metadata = {
@@ -21,15 +22,26 @@ export const metadata: Metadata = {
 export default function RenewalPage() {
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <ArrowLeft aria-hidden className="size-4" weight="bold" />
-          Back to the quote desk
-        </Link>
-        <h1 className="mt-6 text-balance text-title-1 font-semibold text-ink">
+      <header className="desk-header-vt sticky top-0 z-40 border-b border-line/60 bg-page/75 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-xl saturate-150">
+        <div className="mx-auto flex min-h-14 w-full max-w-[48rem] items-center justify-between gap-3 px-4 sm:px-8">
+          <Link
+            href="/"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <ArrowLeft aria-hidden className="size-4" weight="bold" />
+            Back to the quote desk
+          </Link>
+          <span
+            aria-hidden
+            className="truncate text-caption font-semibold tracking-tight text-ink-muted"
+          >
+            Renewal check
+          </span>
+        </div>
+        <ScrollProgressBar />
+      </header>
+      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
+        <h1 className="text-balance text-title-1 font-semibold text-ink">
           Check your medical aid renewal
         </h1>
         <p className="mt-4 max-w-[38rem] text-pretty text-body text-ink-muted">

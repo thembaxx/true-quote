@@ -85,6 +85,7 @@ describe("RenewalCheck extras", () => {
 
   it("matches a pasted renewal letter only after the person confirms it", () => {
     render(<RenewalCheck />);
+    fireEvent.click(screen.getByRole("button", { name: "Start from your renewal letter or card" }));
     fireEvent.change(screen.getByLabelText("Renewal letter or card text"), {
       target: {
         value:

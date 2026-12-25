@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import { ArrowRight, DownloadSimple, Scales, Trash, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowRight, DownloadSimple, Trash, WarningCircle, X } from "@phosphor-icons/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { PartnerReview } from "./PartnerReview";
 import { ComparisonSnapshot } from "./ComparisonSnapshot";
@@ -11,6 +11,7 @@ import { Figure } from "@/components/ui/Figure";
 import { Pill } from "@/components/ui/Pill";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchText } from "@/components/ui/CatchText";
+import { EditorialSpot } from "@/components/ui/EditorialSpot";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
 import { triggerHaptic } from "@/lib/haptics";
@@ -644,9 +645,12 @@ export function CompareSavedSheet({
         )}
 
         {groups.length === 0 && (
-          <div className="flex flex-col items-start gap-2 rounded-row border border-dashed border-line-strong px-5 py-10 text-left">
-            <Scales aria-hidden className="size-6 text-ink-subtle" weight="duotone" />
+          <div className="flex flex-col items-start gap-2.5 rounded-card bg-inset/75 px-5 py-8 text-left">
+            <EditorialSpot variant="saved" />
             <p className="text-callout font-medium text-ink">Nothing saved yet</p>
+            <p className="max-w-narrow text-footnote text-ink-muted">
+              Keep offers from any comparison to weigh them side by side here.
+            </p>
             <Button variant="secondary" size="sm" onClick={onClose} className="mt-1">
               Back to the comparison
             </Button>

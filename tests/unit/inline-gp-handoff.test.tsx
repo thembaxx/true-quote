@@ -110,7 +110,7 @@ describe("GP session", () => {
     });
     expect(screen.queryByText("Review full-year inputs")).toBeNull();
     fireEvent.click(inlineCounts().getByRole("button", { name: "Increase gp visits a year" }));
-    expect(screen.getByText("GP visits per year · 5")).toBeTruthy();
+    expect(screen.getByText("GP visits per year, 5")).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "Recalculate the full year" })[1]!);
     expect(send).toHaveBeenCalledWith(
       expect.objectContaining({
