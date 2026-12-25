@@ -586,7 +586,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
                     const Heading = `h${Math.min(b.level + 2, 6)}` as "h3" | "h4" | "h5" | "h6";
                     return wrap(
                       <Heading
-                        className={`${size} text-balance font-sans font-semibold tracking-tight text-ink`}
+                        className={`${size} text-balance font-sans font-semibold tracking-normal text-ink`}
                       >
                         {renderInline(b.text)}
                         {caret}
@@ -692,7 +692,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
             const Heading = `h${Math.min(b.level + 2, 6)}` as "h3" | "h4" | "h5" | "h6";
             return wrap(
               <Heading
-                className={`${size} text-balance font-sans font-semibold tracking-tight text-ink`}
+                className={`${size} text-balance font-sans font-semibold tracking-normal text-ink`}
               >
                 {renderInline(b.text)}
                 {caret}

@@ -25,7 +25,7 @@ export function NextMoves({ summary }: { summary: InlineSummary | null }) {
 
   return (
     <div className="w-full max-w-wide" role="group" aria-label="Decision questions">
-      <span className="block pb-2 text-callout font-semibold tracking-tight text-ink">
+      <span className="block pb-2 text-callout font-semibold tracking-normal text-ink">
         Questions from this comparison
       </span>
       <div className="divide-y divide-line border-y border-line">

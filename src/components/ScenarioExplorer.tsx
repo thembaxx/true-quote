@@ -296,7 +296,7 @@ function Headline({ label, value }: { label: string; value: number }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-2 font-semibold">
       <span>{label}</span>
-      <span className="figure text-2xl tracking-tight tabular-nums">{money(value)}</span>
+      <span className="figure text-2xl tracking-normal tabular-nums">{money(value)}</span>
     </div>
   );
 }

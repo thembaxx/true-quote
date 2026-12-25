@@ -246,7 +246,7 @@ export function OfferDetailSheet() {
             {rows.length > 0 && (
               <section aria-label="Offer breakdown" className="offer-breakdown">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-2 pb-2.5">
-                  <h3 className="text-callout font-semibold tracking-tight text-ink">Breakdown</h3>
+                  <h3 className="text-callout font-semibold tracking-normal text-ink">Breakdown</h3>
                   {!blocked && (
                     <span className="text-footnote text-ink-subtle">Tap a figure to ask</span>
                   )}

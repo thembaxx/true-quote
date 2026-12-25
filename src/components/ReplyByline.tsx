@@ -4,7 +4,7 @@ import { Dots } from "@/components/ui/Dots";
 /** The mark tile and name that head a QuoteDesk turn. */
 export function BylineBrand({ markClassName = "" }: { markClassName?: string }) {
   return (
-    <span className="inline-flex items-center gap-2 font-semibold tracking-tight text-ink">
+    <span className="inline-flex items-center gap-2 font-semibold tracking-normal text-ink">
       <span className="grid size-8 shrink-0 place-items-center rounded-[10px] border border-line/80 bg-shell shadow-[0_1px_2px_rgb(17_17_19_/_0.06)]">
         <BrandMark className={markClassName ? `size-5 ${markClassName}` : "size-5"} />
       </span>

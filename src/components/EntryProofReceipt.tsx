@@ -40,7 +40,7 @@ export function EntryProofReceipt({ className = "" }: { className?: string }) {
           </div>
 
           <div className="rounded-row border border-catch/25 bg-catch-soft px-4 py-3">
-            <p className="text-caption font-semibold uppercase tracking-[0.08em] text-catch">
+            <p className="text-caption font-semibold uppercase tracking-normal text-catch">
               The catch
             </p>
             <p className="mt-1.5 text-pretty text-callout font-medium text-catch">
@@ -50,7 +50,7 @@ export function EntryProofReceipt({ className = "" }: { className?: string }) {
 
           <div className="border-t border-line pt-4">
             <p className="text-caption text-ink-muted">Principal member rate</p>
-            <p className="mt-1 text-figure font-semibold tabular-nums tracking-tight text-ink">
+            <p className="mt-1 text-figure font-semibold tabular-nums tracking-normal text-ink">
               {formatZar(ENTRY_PROOF.monthlyZar)}
               <span className="ml-1.5 text-footnote font-normal tracking-normal text-ink-muted">
                 / month

@@ -38,7 +38,7 @@ export default function GlobalError({
             <svg viewBox="0 0 100 100" fill="none" aria-hidden="true" className="size-7 shrink-0">
               <path d={BRAND_MARK_PATH} fill="currentColor" fillRule="evenodd" clipRule="evenodd" />
             </svg>
-            <span className="font-display text-title-3 font-semibold tracking-tight">
+            <span className="font-display text-title-3 font-semibold tracking-normal">
               QuoteDesk
             </span>
           </div>

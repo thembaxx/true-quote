@@ -39,10 +39,16 @@ export default defineConfig({
   },
   test: {
     include: ["tests/unit/**/*.test.{ts,tsx,js}"],
+    setupFiles: ["tests/unit/setup.ts"],
     environment: "node",
     // Keep isolation on: the store-backed suites (fault-consistency and
     // friends) share the sqlite file, so reusing a worker across files makes
     // failures depend on scheduling order. Measured ~62s with isolate:false
     // vs ~115s with it, but only the isolated run is deterministic.
+    // Heavy jsdom suites (duel.test.tsx and friends) can take more than the
+    // 5s default when every file gets its own freshly imported worker; CI
+    // runners are slower still. Give tests room without hiding real hangs.
+    testTimeout: 20000,
+    hookTimeout: 20000,
   },
 });

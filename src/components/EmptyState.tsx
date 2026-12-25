@@ -40,7 +40,7 @@ export function EmptyState({
           data-renewal-entry
           className="mx-auto mb-4 mt-5 w-full rounded-card border border-line/80 bg-shell px-4 py-4 text-left shadow-rest"
         >
-          <p className="text-caption font-semibold uppercase tracking-wide text-ink-muted">
+          <p className="text-caption font-semibold uppercase tracking-normal text-ink-muted">
             January medical aid renewal?
           </p>
           <p className="mt-1 text-body text-ink">

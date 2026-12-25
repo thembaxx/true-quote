@@ -35,7 +35,7 @@ export function PageHeader({
         {title && (
           <span
             aria-hidden
-            className="inline-flex min-w-0 items-center gap-1.5 truncate text-caption font-semibold tracking-tight text-ink-muted"
+            className="inline-flex min-w-0 items-center gap-1.5 truncate text-caption font-semibold tracking-normal text-ink-muted"
           >
             <BrandMark className="size-5" />
             <span className="truncate">{title}</span>

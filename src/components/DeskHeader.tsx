@@ -106,7 +106,7 @@ export function DeskHeader({
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
                 transition={{ duration: reduce ? 0 : duration.micro, ease: ease.out }}
-                className="block truncate text-center text-callout font-semibold tracking-tight text-ink"
+                className="block truncate text-center text-callout font-semibold tracking-normal text-ink"
               >
                 {condensedTitle}
               </motion.span>

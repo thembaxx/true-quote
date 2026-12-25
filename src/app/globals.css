@@ -80,9 +80,9 @@
   --color-brand-900: #061333;
 
   --font-sans:
-    -apple-system, BlinkMacSystemFont, var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    "Geist Smart", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-display:
-    -apple-system, BlinkMacSystemFont, var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+    "Geist Smart", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --font-weight-normal: 400;
@@ -218,7 +218,7 @@
   src: url("/fonts/GeistSmart-2.0.0.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: optional;
 }
 
 /* Six named palettes for the all-eight mix.
@@ -251,8 +251,10 @@
 
 :root {
   color-scheme: light;
-  font-family: "Geist Smart", var(--font-sans);
-  font-feature-settings: "ss01" 1, "ss02" 1;
+  font-family: var(--font-sans);
+  font-feature-settings:
+    "ss01" 1,
+    "ss02" 1;
   font-palette: --smart-light;
   --graph-accent: var(--color-accent);
   --graph-accent-2: var(--graph-accent);
@@ -2750,10 +2752,18 @@ html:has([data-lite]) .working-change {
  * the default light/dark palettes already mask secrets on their own.
  * Example: <span class="smart-exposed">API_KEY=abc</span> or
  * <kbd class="smart-tomato">⌘K</kbd>. */
-.smart-exposed { font-palette: --smart-shown-light; }
-html[data-theme="dark"] .smart-exposed { font-palette: --smart-shown-dark; }
-.smart-cream { font-palette: --smart-cream; }
-.smart-tomato { font-palette: --smart-tomato; }
+.smart-exposed {
+  font-palette: --smart-shown-light;
+}
+html[data-theme="dark"] .smart-exposed {
+  font-palette: --smart-shown-dark;
+}
+.smart-cream {
+  font-palette: --smart-cream;
+}
+.smart-tomato {
+  font-palette: --smart-tomato;
+}
 
 html[data-low-data] {
   --font-mono:

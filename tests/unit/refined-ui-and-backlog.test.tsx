@@ -72,12 +72,12 @@ describe("householdShareText", () => {
 });
 
 describe("sitemap", () => {
-  // 0d5fd84 dropped /limits from the sitemap and updated
-  // scripts/agent-readiness-eval.mjs and tests/unit/agent-readiness.test.ts to the
-  // six remaining content routes; this duplicate expectation was missed and fails on main.
-  it("does not list the /limits route", () => {
+  // 7b54fc4 restored /limits to src/app/sitemap.ts along with
+  // scripts/agent-readiness-eval.mjs and tests/unit/agent-readiness.test.ts; this
+  // duplicate expectation still said absent and fails on main.
+  it("includes the public /limits route", () => {
     const entries = sitemap();
-    expect(entries.some((entry) => entry.url.endsWith("/limits"))).toBe(false);
+    expect(entries.some((entry) => entry.url.endsWith("/limits"))).toBe(true);
   });
 });
 

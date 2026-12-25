@@ -3,20 +3,11 @@ import { headers } from "next/headers";
 import { type ReactNode } from "react";
 import localFont from "next/font/local";
 
-// Geist Sans is the geist package's own localFont definition with
-// `display: "optional"`: the size-adjusted fallback already matches
-// Geist's metrics closely, but at slow-connection arrival times the
-// swap still flipped line breaks on text-heavy pages and shoved
-// everything below the paragraph down a line (measured CLS 0.012–0.032
-// on privacy/help/data-usage under Slow 3G). Optional keeps the first
-// load on the fallback instead of moving the page; the preload means
-// fast and repeat loads (font cached) still get Geist immediately.
-const GeistSans = localFont({
-  src: "../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2",
-  variable: "--font-geist-sans",
-  weight: "100 900",
-  display: "optional",
-});
+// Geist Smart (the all-eight-features mix of blakecyze/smart-fonts) is the
+// global sans face and is declared in globals.css from public/fonts, so the
+// standalone build copies it with the public directory. It is preloaded in
+// the head below. The old Geist Sans webfont is no longer loaded: keeping it
+// would ship a second ~70KB sans face that nothing uses.
 
 // Geist Mono is the geist package's own localFont definition with
 // preloading turned off: nothing above the fold on any route renders in
@@ -42,10 +33,7 @@ const GeistMono = localFont({
   weight: "100 900",
   preload: false,
 });
-<<<<<<< HEAD
 import { OG_IMAGE } from "@/lib/seo";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_OPERATOR, SITE_URL } from "@/lib/site";
-=======
 import {
   SITE_COUNTRY,
   SITE_DESCRIPTION,
@@ -54,22 +42,14 @@ import {
   SITE_TAGLINE,
   SITE_URL,
 } from "@/lib/site";
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 import "./globals.css";
 
-// Geist only (see the font tokens in globals.css): the spec's
-// UberMove/UberMoveText are proprietary, so Geist stands in (the
-// spec's fallback stack names system fonts only; Geist is the
-// self-hosted cut already bundled here, at the spec's 700 display
-// weight and 400/500 text weights; normal tracking
-// throughout). Geist Sans carries display, prose, labels and
-// figures; Geist Mono only where a fixed advance matters: the quote
-// reference, code, the audit timestamps and the graph frames. Both are
-// variable fonts self-hosted by next/font (both cuts defined above from
-// the geist package files: mono so it is not preloaded, sans so it is
-// `optional`), so no request leaves for Google Fonts at runtime and the
-// low-bandwidth cost is one file per cut, with only the sans on the
-// critical path.
+// Fonts (see the font tokens in globals.css): Geist Smart carries display,
+// prose, labels and figures, with all eight smart-fonts features on.
+// Geist Mono is kept only where a fixed advance matters (reference codes,
+// code blocks, timestamps, graph frames), loaded through next/font/local so
+// it is self-hosted and not preloaded. No request leaves for a font CDN at
+// runtime.
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -114,11 +94,6 @@ export const metadata: Metadata = {
   },
   keywords: [
     "medical aid comparison South Africa",
-<<<<<<< HEAD
-    "medical aid renewal 2027",
-    "car insurance comparison South Africa",
-    "personal loan comparison South Africa",
-=======
     "hospital plan South Africa",
     "medical aid renewal 2027",
     "car insurance comparison South Africa",
@@ -126,7 +101,6 @@ export const metadata: Metadata = {
     "personal loan comparison South Africa",
     "credit card comparison South Africa",
     "home loan affordability South Africa",
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
     "indicative rates",
     "QuoteDesk",
     "ClearCompare SA",
@@ -136,27 +110,15 @@ export const metadata: Metadata = {
     locale: "en_ZA",
     url: "/",
     siteName: SITE_NAME,
-<<<<<<< HEAD
-    title: "QuoteDesk: Ask once. Compare side by side.",
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
     images: [{ ...OG_IMAGE }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "QuoteDesk: Ask once. Compare side by side.",
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
     images: [{ ...OG_IMAGE }],
-=======
-    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
-    description:
-      "Ask once. Compare side by side. South African medical aid, car cover and personal loans, with the catch and rate-table line behind every rand.",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
-    description:
-      "Ask once. Compare side by side. South African rates, with the fine print attached and no sign-up.",
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
   },
 };
 
@@ -268,9 +230,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
     <html
       lang="en-ZA"
       suppressHydrationWarning
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className={`${GeistMono.variable} h-full antialiased`}
     >
       <head>
+        <link
+          rel="preload"
+          href="/fonts/GeistSmart-2.0.0.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
+        />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DISPLAY_SETTINGS_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DRAFT_CAPTURE_SCRIPT }} />

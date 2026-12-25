@@ -5,35 +5,9 @@ import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { RenewalCheck } from "@/components/RenewalCheck";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
-<<<<<<< HEAD
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = pageMetadata("/renewal");
-=======
-import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
-
-export const metadata: Metadata = {
-  title: "Medical aid renewal check",
-  description:
-    "What the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.",
-  alternates: { canonical: "/renewal" },
-  openGraph: {
-    type: "website",
-    locale: SITE_LOCALE,
-    siteName: SITE_NAME,
-    title: "Medical aid renewal check: QuoteDesk",
-    description:
-      "What the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.",
-    url: "/renewal",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "Medical aid renewal check: QuoteDesk",
-    description:
-      "What the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.",
-  },
-};
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 export default function RenewalPage() {
   return (

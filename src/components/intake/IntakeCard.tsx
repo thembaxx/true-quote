@@ -494,7 +494,7 @@ export function IntakeCard({
               <h3
                 ref={headingRef}
                 tabIndex={-1}
-                className="scroll-mt-24 text-balance text-title-3 font-semibold tracking-tight text-ink outline-none"
+                className="scroll-mt-24 text-balance text-title-3 font-semibold tracking-normal text-ink outline-none"
               >
                 {FIELDS[currentId].question}
               </h3>
@@ -601,7 +601,7 @@ export function IntakeCard({
               <h3
                 ref={headingRef}
                 tabIndex={-1}
-                className="scroll-mt-24 text-balance text-title-3 font-semibold tracking-tight text-ink outline-none"
+                className="scroll-mt-24 text-balance text-title-3 font-semibold tracking-normal text-ink outline-none"
               >
                 Check your details
               </h3>

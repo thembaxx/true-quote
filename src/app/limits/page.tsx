@@ -6,39 +6,11 @@ import { CreditLine } from "@/components/CreditLine";
 import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { parseImpossible } from "@/lib/impossible-page";
-<<<<<<< HEAD
 import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-static";
 
 export const metadata: Metadata = pageMetadata("/limits");
-=======
-import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
-
-export const dynamic = "force-static";
-
-export const metadata: Metadata = {
-  title: "What QuoteDesk cannot answer yet",
-  description:
-    "Questions the desk cannot price honestly from dated rate tables, and what it can still do instead.",
-  alternates: { canonical: "/limits" },
-  openGraph: {
-    type: "website",
-    locale: SITE_LOCALE,
-    siteName: SITE_NAME,
-    title: "What QuoteDesk cannot answer yet: QuoteDesk",
-    description:
-      "Questions the desk cannot price honestly from dated rate tables, and what it can still do instead.",
-    url: "/limits",
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: "What QuoteDesk cannot answer yet: QuoteDesk",
-    description:
-      "Questions the desk cannot price honestly from dated rate tables, and what it can still do instead.",
-  },
-};
->>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 function readLimits() {
   try {

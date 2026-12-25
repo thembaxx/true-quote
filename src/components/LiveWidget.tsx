@@ -287,7 +287,7 @@ export function LiveWidget({
   return (
     <section aria-label="Live comparison" className="grid min-w-0 gap-3">
       <div className="flex items-start justify-between gap-2">
-        <h3 className="min-w-0 text-title-2 font-semibold tracking-tight">{result.title}</h3>
+        <h3 className="min-w-0 text-title-2 font-semibold tracking-normal">{result.title}</h3>
         <div className="flex shrink-0 items-center gap-1.5">
           {rows.length > 1 && (
             <button
