@@ -110,6 +110,10 @@ describe("GP session", () => {
     });
     expect(screen.queryByText("Review full-year inputs")).toBeNull();
     fireEvent.click(inlineCounts().getByRole("button", { name: "Increase gp visits a year" }));
+    const expanded = screen.getByRole("region", { name: "GP scenario comparison" });
+    expect(within(expanded).getByRole("region", { name: "What changed" }).textContent).toContain(
+      "GP visits: 4 visits → 5 visits",
+    );
     expect(screen.getByText("GP visits per year, 5")).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: "Recalculate the full year" })[1]!);
     expect(send).toHaveBeenCalledWith(
@@ -126,7 +130,7 @@ describe("GP session", () => {
         },
       }),
     );
-    fireEvent.click(screen.getByText("Reset to 4 visits"));
+    fireEvent.click(inlineCounts().getByText("Reset to 4 visits"));
     expect(screen.getByText("GP visits per year, 4")).toBeTruthy();
   });
   it("restores the chosen pair and draft after reopening", () => {

@@ -5,7 +5,7 @@
  * engine result into the words both surfaces use, so the inline stepper and
  * the deeper comparison can never drift in wording, units or labels.
  */
-import { compareGp, MAX_GP_VISITS, visitCurve } from "@/lib/engine/explore";
+import { compareGp, gpBreakdown, MAX_GP_VISITS, visitCurve } from "@/lib/engine/explore";
 import { eventShareCents } from "@/lib/engine/medical";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
@@ -26,6 +26,61 @@ export function gpPairCohort(a: InlineOffer, b: InlineOffer, visits = 0): GpPair
     : outcome.kind === "missing"
       ? "incomplete_base"
       : "complete_known_base";
+}
+
+export interface GpCostChange {
+  productId: string;
+  label: string;
+  premiumZar: number;
+  beforeCareZar: number;
+  afterCareZar: number;
+  beforeTotalZar: number;
+  afterTotalZar: number;
+  deltaCents: number;
+}
+
+export interface GpScenarioChange {
+  beforeVisits: number;
+  afterVisits: number;
+  rows: [GpCostChange, GpCostChange];
+}
+
+/**
+ * Compare the same ordered pair at two visit counts. A new pair starts a new
+ * change; this function cannot combine source rows from different products.
+ * Every amount comes from the shared GP engine, including the unchanged
+ * premium. Integer cents are used for the delta so a two-part cost summary
+ * cannot drift from the total shown beside it.
+ */
+export function compareGpScenario(
+  a: InlineOffer,
+  b: InlineOffer,
+  beforeVisits: number,
+  afterVisits: number,
+): GpScenarioChange | null {
+  if (a.productId === b.productId || beforeVisits === afterVisits) return null;
+  const rows = [a, b].map((offer) => {
+    const before = gpBreakdown(offer, beforeVisits);
+    const after = gpBreakdown(offer, afterVisits);
+    if (!before || !after) return null;
+    return {
+      productId: offer.productId,
+      label: offerSeriesLabel(offer),
+      premiumZar: before.premium,
+      beforeCareZar: before.care,
+      afterCareZar: after.care,
+      beforeTotalZar: toZar(toCents(before.premium) + toCents(before.care)),
+      afterTotalZar: toZar(toCents(after.premium) + toCents(after.care)),
+      deltaCents:
+        toCents(after.premium) +
+        toCents(after.care) -
+        toCents(before.premium) -
+        toCents(before.care),
+    };
+  });
+  return rows.every((row) => row !== null)
+    ? { beforeVisits, afterVisits, rows: rows as [GpCostChange, GpCostChange] }
+    : null;
 }
 
 export type GpOutcomeKind =

@@ -36,7 +36,7 @@ test("a dropped quote stays local and preserves draft", async ({ page }) => {
   await dialog.getByRole("button", { name: "Return to draft" }).click();
   await expect(box).toHaveValue("Keep my question");
 });
-test("chart and exact visits stay in sync", async ({ page }) => {
+test("chart and visit counts stay in sync", async ({ page }) => {
   await page.goto("/");
   await page.evaluate(({ chatId, messages }) => {
     sessionStorage.setItem("truequote.chat", chatId);
@@ -46,13 +46,11 @@ test("chart and exact visits stay in sync", async ({ page }) => {
   await openReady(page);
   await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByText("Can GP visits change which plan costs less?").click();
-  const gp = page.getByRole("region", {
-    name: "Can GP visits change which plan costs less?",
-    exact: true,
-  });
-  const visits = gp.getByRole("textbox", { name: "GP visits per year", exact: true });
   const chart = page.getByRole("slider", { name: /Explore annual difference/ });
   await chart.press("End");
+  const visits = page
+    .getByRole("region", { name: "GP scenario comparison" })
+    .getByLabel("GP visits per year");
   await expect(visits).toHaveValue("24");
   await visits.fill("5");
   await expect(chart).toHaveValue("5");

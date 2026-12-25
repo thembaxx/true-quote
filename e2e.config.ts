@@ -80,6 +80,18 @@ export default {
             }
           : {
               ...pnpmCommand("dev"),
+              // The package script pins port 3000. Forward an explicit PORT
+              // for a worktree or another app already using that port.
+              args: [
+                ...(process.platform === "win32" ? ["/c", "pnpm"] : []),
+                "exec",
+                "next",
+                "dev",
+                "-p",
+                process.env.PORT ?? "3000",
+                "-H",
+                "0.0.0.0",
+              ],
               reuseExisting: true,
               startupTimeout: 120_000,
               log: ".e2e/logs/app.log",

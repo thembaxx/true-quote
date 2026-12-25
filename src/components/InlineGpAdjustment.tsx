@@ -5,7 +5,13 @@ import { Disclosure } from "./ui/Accordion";
 import { GpAnnualCounts, GpPairPicker, type GpAnnualCare } from "./GpComparisonControls";
 import { gpBreakdown } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
-import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-comparison";
+import {
+  describeGpOutcome,
+  offerSeriesLabel,
+  resolveGpPair,
+  compareGpScenario,
+} from "@/lib/gp-comparison";
+import { GpChangeSummary } from "./GpChangeSummary";
 import { useTurnId } from "./verify-context";
 import { validVisits } from "@/lib/scenario-state";
 import type { InlineOffer } from "@/lib/inline-result";
@@ -35,7 +41,12 @@ export function InlineGpAdjustment({
 }) {
   const source = useTurnId();
   const session = useGpSession();
-  const original = validVisits(recorded) ? recorded : validVisits(initial) ? initial : 0;
+  const recordedOriginal = validVisits(recorded) ? recorded : undefined;
+  // `initial` is the current controlled count when no count is recorded.
+  // Keep this pair's starting value separate or its first edit disappears
+  // from the before/after narrative.
+  const [startingVisits, setStartingVisits] = useState(() => (validVisits(initial) ? initial : 0));
+  const original = recordedOriginal ?? startingVisits;
   const [local, setLocal] = useState(validVisits(initial) ? initial : 0);
   const [localPair, setLocalPair] = useState<[string, string] | null>(null);
   const [localSpecialist, setLocalSpecialist] = useState(annual?.specialistVisitsPerYear ?? 0);
@@ -59,6 +70,7 @@ export function InlineGpAdjustment({
     if (session) {
       session.setPair(next);
     } else {
+      setStartingVisits(original);
       onVisitsChange?.(original);
       setLocalPair(next);
       setLocal(original);
@@ -137,22 +149,14 @@ export function InlineGpAdjustment({
           Live estimate
         </span>
         {!adaptive && delta !== 0 && (
-          <span className="inline-flex flex-wrap items-center gap-x-2 text-caption tabular-nums text-ink-muted">
-            {recordedValid && (
-              <span>
-                {delta > 0 ? "+" : ""}
-                {delta} {Math.abs(delta) === 1 ? "visit" : "visits"} vs recorded {original}
-              </span>
-            )}
-            <button
-              type="button"
-              onClick={reset}
-              aria-label={`Reset GP visits to ${original}`}
-              className="min-h-11 rounded-xs px-1 font-medium text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
-            >
-              Reset
-            </button>
-          </span>
+          <button
+            type="button"
+            onClick={reset}
+            aria-label={`Reset GP visits to ${original}`}
+            className="min-h-11 rounded-xs px-1 font-medium text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+          >
+            Reset
+          </button>
         )}
       </div>
       {picker && <div className="mt-2">{picker}</div>}
@@ -227,6 +231,10 @@ export function InlineGpAdjustment({
               })}
             </dl>
           )}
+          <GpChangeSummary
+            change={compareGpScenario(first, second, original, visits)}
+            recorded={recordedValid}
+          />
           {/* Neutral ink: "cheaper" is a fact about these plans, not an endorsement. */}
           <p role="status" className="mt-2 text-body font-medium text-ink">
             {outcome.statusText}
