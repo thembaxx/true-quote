@@ -364,101 +364,101 @@ export function RenewalCheck() {
             triggerClassName="text-callout font-semibold text-ink"
             contentClassName="flex flex-col gap-3 pt-1 pb-2"
           >
-          <p className="text-footnote text-ink-muted">
-            Paste the text or choose a photo, PDF, TXT or CSV. Everything is read on this device and
-            nothing is applied until you confirm it below.
-          </p>
-          <div className="flex flex-col gap-1.5">
-            <label className={fieldLabel} htmlFor={headingId + "-letter"}>
-              Renewal letter or card text
-            </label>
-            <Textarea
-              id={headingId + "-letter"}
-              rows={3}
-              value={letterText}
-              onChange={(event) => {
-                setLetterText(event.target.value);
-                setLetterNote("");
-                setPendingImport(null);
-              }}
-              placeholder="Paste the scheme, plan name and monthly contribution from your letter"
-            />
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="button" variant="secondary" size="sm" onClick={readPastedLetter}>
-              Match pasted text
-            </Button>
-            <label className={fieldLabel + " min-h-11 items-center"}>
-              <span className="sr-only">Renewal letter or card file</span>
-              <input
-                type="file"
-                aria-label="Renewal letter or card file"
-                className="block min-h-11 w-full max-w-full text-footnote file:mr-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:text-footnote file:font-medium file:text-ink"
-                accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp,.bmp,image/*"
-                disabled={letterReading}
+            <p className="text-footnote text-ink-muted">
+              Paste the text or choose a photo, PDF, TXT or CSV. Everything is read on this device
+              and nothing is applied until you confirm it below.
+            </p>
+            <div className="flex flex-col gap-1.5">
+              <label className={fieldLabel} htmlFor={headingId + "-letter"}>
+                Renewal letter or card text
+              </label>
+              <Textarea
+                id={headingId + "-letter"}
+                rows={3}
+                value={letterText}
                 onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (file) void readLetterFile(file);
+                  setLetterText(event.target.value);
+                  setLetterNote("");
+                  setPendingImport(null);
                 }}
+                placeholder="Paste the scheme, plan name and monthly contribution from your letter"
               />
-            </label>
-          </div>
-          {letterReading && (
-            <p aria-live="polite" className="text-footnote text-ink-muted">
-              Reading on this device...
-            </p>
-          )}
-          {letterNote && (
-            <p aria-live="polite" className="text-footnote text-ink-muted">
-              {letterNote}
-            </p>
-          )}
-          {pendingImport && (
-            <motion.div
-              role="region"
-              aria-label="Confirm letter details"
-              initial={reduce ? false : { opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: reduce ? 0 : duration.short, ease: ease.out }}
-              className="flex flex-col gap-2 rounded-row border border-line-strong bg-inset px-3.5 py-3.5"
-            >
-              <p className="text-callout font-medium text-ink">
-                Check these details against your letter
-              </p>
-              <dl className="flex flex-col gap-1 text-callout">
-                {letterSummary(pendingImport.parsed).map((row) => (
-                  <div key={row.label} className="flex flex-col gap-0.5">
-                    <dt className="text-ink-muted">{row.label}</dt>
-                    <dd className="text-ink">{row.value}</dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="flex flex-wrap items-center gap-3">
-                <Button
-                  type="button"
-                  size="sm"
-                  disabled={
-                    !pendingImport.parsed.planId && pendingImport.parsed.monthlyZar === null
-                  }
-                  onClick={applyImport}
-                >
-                  Use these details
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setPendingImport(null);
-                    setLetterNote("Letter match dismissed. Nothing was filled.");
+            </div>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button type="button" variant="secondary" size="sm" onClick={readPastedLetter}>
+                Match pasted text
+              </Button>
+              <label className={fieldLabel + " min-h-11 items-center"}>
+                <span className="sr-only">Renewal letter or card file</span>
+                <input
+                  type="file"
+                  aria-label="Renewal letter or card file"
+                  className="block min-h-11 w-full max-w-full text-footnote file:mr-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:text-footnote file:font-medium file:text-ink"
+                  accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp,.bmp,image/*"
+                  disabled={letterReading}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    event.target.value = "";
+                    if (file) void readLetterFile(file);
                   }}
-                >
-                  Dismiss
-                </Button>
-              </div>
-            </motion.div>
-          )}
+                />
+              </label>
+            </div>
+            {letterReading && (
+              <p aria-live="polite" className="text-footnote text-ink-muted">
+                Reading on this device...
+              </p>
+            )}
+            {letterNote && (
+              <p aria-live="polite" className="text-footnote text-ink-muted">
+                {letterNote}
+              </p>
+            )}
+            {pendingImport && (
+              <motion.div
+                role="region"
+                aria-label="Confirm letter details"
+                initial={reduce ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: reduce ? 0 : duration.short, ease: ease.out }}
+                className="flex flex-col gap-2 rounded-row border border-line-strong bg-inset px-3.5 py-3.5"
+              >
+                <p className="text-callout font-medium text-ink">
+                  Check these details against your letter
+                </p>
+                <dl className="flex flex-col gap-1 text-callout">
+                  {letterSummary(pendingImport.parsed).map((row) => (
+                    <div key={row.label} className="flex flex-col gap-0.5">
+                      <dt className="text-ink-muted">{row.label}</dt>
+                      <dd className="text-ink">{row.value}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button
+                    type="button"
+                    size="sm"
+                    disabled={
+                      !pendingImport.parsed.planId && pendingImport.parsed.monthlyZar === null
+                    }
+                    onClick={applyImport}
+                  >
+                    Use these details
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      setPendingImport(null);
+                      setLetterNote("Letter match dismissed. Nothing was filled.");
+                    }}
+                  >
+                    Dismiss
+                  </Button>
+                </div>
+              </motion.div>
+            )}
           </Disclosure>
         </div>
 
@@ -649,7 +649,11 @@ export function RenewalCheck() {
               }}
             />
             {parseRandInput(premium) !== null && (
-              <div className="flex flex-wrap items-center gap-2 pt-1" role="group" aria-label="Adjust monthly amount">
+              <div
+                className="flex flex-wrap items-center gap-2 pt-1"
+                role="group"
+                aria-label="Adjust monthly amount"
+              >
                 <button
                   type="button"
                   onClick={() => adjustPremium(-500)}
@@ -1092,7 +1096,7 @@ export function RenewalCheck() {
         {shareable && packText && shareResult && (
           <div
             data-print-hide
-            className="sticky bottom-0 z-20 -mx-5 flex items-center gap-2 border-t border-line/50 bg-page/80 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl saturate-150 sm:hidden"
+            className="sticky bottom-0 z-20 -mx-5 flex items-center gap-2 border-t border-line/50 bg-page/80 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl saturate-150 sm:hidden print:hidden"
           >
             <button
               type="button"

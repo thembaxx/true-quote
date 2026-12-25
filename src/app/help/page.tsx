@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-// Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
-import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { ContactNote } from "@/components/ContactNote";
 import { CreditLine } from "@/components/CreditLine";
+import { PageHeader } from "@/components/PageHeader";
 import { datasetFreshnessLine, datasetScopeLine } from "@/lib/dataset-scope";
 import HelpFaq from "./faq.mdx";
 
@@ -31,18 +30,9 @@ export const metadata: Metadata = {
 export default function HelpPage() {
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <ArrowLeft aria-hidden className="size-4" weight="bold" />
-          Back to the quote desk
-        </Link>
-
-        <h1 className="mt-6 text-balance text-title-1 font-semibold text-ink">
-          How QuoteDesk works
-        </h1>
+      <PageHeader title="Help" />
+      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
+        <h1 className="text-balance text-title-1 font-semibold text-ink">How QuoteDesk works</h1>
 
         <div className="mt-8">
           <h2 className="sr-only">Frequently asked questions</h2>

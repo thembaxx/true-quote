@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 // Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
-import { ArrowLeft, CaretRight } from "@phosphor-icons/react/ssr";
+import { CaretRight } from "@phosphor-icons/react/ssr";
 import { CreditLine } from "@/components/CreditLine";
+import { PageHeader } from "@/components/PageHeader";
 
 export interface LegalTocItem {
   id: string;
@@ -38,21 +39,13 @@ export function LegalPage({
 }) {
   return (
     <div className="min-h-dvh bg-page text-ink">
+      <PageHeader title={title} />
       <main
         id="start"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10"
+        className="mx-auto w-full max-w-[48rem] scroll-mt-20 px-5 pb-20 pt-6 sm:px-8 sm:pt-10"
       >
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <ArrowLeft aria-hidden className="size-4" weight="bold" />
-          Back to the quote desk
-        </Link>
-
-        <div aria-hidden className="h-1" />
-        <h1 className="mt-4 text-balance text-title-1 font-semibold text-ink">{title}</h1>
+        <h1 className="text-balance text-title-1 font-semibold text-ink">{title}</h1>
         <p className="mt-2 text-caption text-ink-subtle">Last updated {updated}</p>
         <p className="mt-5 max-w-wide text-body text-ink-muted">{intro}</p>
 
@@ -81,7 +74,7 @@ export function LegalPage({
 
         {terms && terms.length > 0 && (
           <section aria-labelledby="defined-terms" className="mt-10">
-            <h2 id="defined-terms" className="scroll-mt-4 text-title-3 text-ink">
+            <h2 id="defined-terms" className="scroll-mt-20 text-title-3 text-ink">
               Defined terms
             </h2>
             <dl className="mt-4 flex flex-col gap-5">
@@ -95,7 +88,7 @@ export function LegalPage({
           </section>
         )}
 
-        <div className="mt-8 flex max-w-wide flex-col gap-4 text-body text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-10 [&_h2]:scroll-mt-4 [&_h2]:border-t [&_h2]:border-line [&_h2]:pt-6 [&_h2]:font-semibold [&_h2]:text-title-2 [&_h2]:text-ink [&_h3]:mt-8 [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
+        <div className="mt-8 flex max-w-wide flex-col gap-4 text-body text-ink-muted [&_a]:rounded-mini [&_a]:text-ink [&_a]:underline [&_a]:underline-offset-4 [&_a]:focus-visible:outline-2 [&_a]:focus-visible:outline-offset-2 [&_a]:focus-visible:outline-accent [&_h2]:mt-10 [&_h2]:scroll-mt-20 [&_h2]:border-t [&_h2]:border-line [&_h2]:pt-6 [&_h2]:font-semibold [&_h2]:text-title-2 [&_h2]:text-ink [&_h3]:mt-8 [&_li]:pl-1 [&_strong]:font-semibold [&_strong]:text-ink [&_ul]:flex [&_ul]:list-disc [&_ul]:flex-col [&_ul]:gap-1.5 [&_ul]:pl-5">
           {children}
         </div>
 

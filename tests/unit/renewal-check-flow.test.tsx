@@ -178,4 +178,39 @@ describe("RenewalCheck", () => {
     fireEvent.click(screen.getByRole("button", { name: "Hide switch pack preview" }));
     expect(screen.queryByLabelText("Switch pack text")).toBeNull();
   });
+
+  it("prefills a valid ?plan query param, rejects unknown ids, and tags ?from=desk", () => {
+    const originalUrl = window.location.href;
+    try {
+      window.history.replaceState({}, "", `/renewal?from=desk&plan=${bonitas.id}`);
+      const view = render(<RenewalCheck />);
+      expect(
+        view.container.querySelector("[data-renewal-source]")?.getAttribute("data-renewal-source"),
+      ).toBe("desk");
+      expect(
+        screen.getByRole("button", { name: "Your current medical plan" }).textContent,
+      ).toContain("Bonitas BonStart Plus");
+      view.unmount();
+
+      window.history.replaceState({}, "", "/renewal?plan=not-a-real-plan");
+      render(<RenewalCheck />);
+      expect(
+        screen.getByRole("button", { name: "Your current medical plan" }).textContent,
+      ).toContain("Choose your plan");
+    } finally {
+      window.history.replaceState({}, "", originalUrl);
+    }
+  });
+
+  it("shows arithmetic rand step chips only after the user enters an amount", () => {
+    render(<RenewalCheck />);
+    expect(screen.queryByRole("group", { name: "Adjust monthly amount" })).toBeNull();
+
+    const premium = screen.getByLabelText("What you pay now a month (R)") as HTMLInputElement;
+    fireEvent.change(premium, { target: { value: "4000" } });
+    fireEvent.click(screen.getByRole("button", { name: "+R500" }));
+    expect(premium.value).toBe("4500");
+    fireEvent.click(screen.getByRole("button", { name: "-R100" }));
+    expect(premium.value).toBe("4400");
+  });
 });

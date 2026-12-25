@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { CreditLine } from "@/components/CreditLine";
+import { PageHeader } from "@/components/PageHeader";
 import { parseImpossible } from "@/lib/impossible-page";
 
 export const dynamic = "force-static";
@@ -34,15 +34,9 @@ export default function LimitsPage() {
   const entries = readLimits();
   return (
     <div className="min-h-dvh bg-page text-ink">
-      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-8 sm:px-8 sm:pt-10">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 rounded-control text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <ArrowLeft aria-hidden className="size-4" weight="bold" />
-          Back to the quote desk
-        </Link>
-        <h1 className="mt-6 text-balance text-title-1 font-semibold text-ink">
+      <PageHeader title="Limits" />
+      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
+        <h1 className="text-balance text-title-1 font-semibold text-ink">
           What QuoteDesk cannot answer yet
         </h1>
         <p className="mt-4 text-pretty text-body text-ink-muted">

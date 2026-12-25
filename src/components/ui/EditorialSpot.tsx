@@ -96,13 +96,72 @@ export function EditorialSpot({
         stroke="currentColor"
         strokeWidth="1.5"
       />
-      <line x1="14" y1="24" x2="68" y2="24" stroke="currentColor" strokeWidth="1.25" opacity="0.45" />
-      <line x1="36" y1="24" x2="36" y2="52" stroke="currentColor" strokeWidth="1.25" opacity="0.35" />
-      <line x1="22" y1="33" x2="30" y2="33" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
-      <line x1="22" y1="42" x2="30" y2="42" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity="0.55" />
-      <line x1="43" y1="33" x2="58" y2="33" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeDasharray="3 3" opacity="0.6" />
-      <circle cx="64" cy="40" r="10" fill="var(--color-page)" stroke="currentColor" strokeWidth="1.5" />
-      <line x1="71.2" y1="47.2" x2="77" y2="53" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" />
+      <line
+        x1="14"
+        y1="24"
+        x2="68"
+        y2="24"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        opacity="0.45"
+      />
+      <line
+        x1="36"
+        y1="24"
+        x2="36"
+        y2="52"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        opacity="0.35"
+      />
+      <line
+        x1="22"
+        y1="33"
+        x2="30"
+        y2="33"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+      <line
+        x1="22"
+        y1="42"
+        x2="30"
+        y2="42"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        opacity="0.55"
+      />
+      <line
+        x1="43"
+        y1="33"
+        x2="58"
+        y2="33"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeDasharray="3 3"
+        opacity="0.6"
+      />
+      <circle
+        cx="64"
+        cy="40"
+        r="10"
+        fill="var(--color-page)"
+        stroke="currentColor"
+        strokeWidth="1.5"
+      />
+      <line
+        x1="71.2"
+        y1="47.2"
+        x2="77"
+        y2="53"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+      />
       <circle cx="64" cy="40" r="2" fill="currentColor" opacity="0.6" />
     </svg>
   );

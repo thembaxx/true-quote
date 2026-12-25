@@ -2150,12 +2150,17 @@ html:has([data-lite]) .working-change {
      the bookmark and options buttons otherwise squeeze the field to a sliver
      and wrap its placeholder. */
   .desk-stage .composer-focus-ring[data-long-draft],
-  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch) {
+  .desk-stage
+    .conversation-dock
+    .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch) {
     flex-wrap: wrap;
     border-radius: 1.5rem;
   }
   .desk-stage .composer-focus-ring[data-long-draft] .intent-content,
-  .desk-stage .conversation-dock .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch) .intent-content {
+  .desk-stage
+    .conversation-dock
+    .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch)
+    .intent-content {
     order: -1;
     flex-basis: 100%;
     padding-inline: 0.25rem;
@@ -2703,6 +2708,10 @@ html[data-low-data] {
 
 /* Renewal switch pack print / PDF: hide the interactive screen chrome and
    print the clean catch-first switch pack and question checklist instead. */
+@page {
+  size: A4;
+  margin: 16mm;
+}
 .renewal-print-sheet {
   display: none;
 }
@@ -2712,6 +2721,13 @@ html[data-low-data] {
   }
   .renewal-print-sheet {
     display: block;
+    max-width: none;
+    color: #000000;
+    line-height: 1.5;
+  }
+  .renewal-print-sheet pre {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   body {
     background: #ffffff;
