@@ -3,15 +3,25 @@ import Link from "next/link";
 // Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
 import { ArrowRight, Check } from "@phosphor-icons/react/ssr";
 import { LegalPage } from "@/components/LegalPage";
+import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
+import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Data Usage",
   description: "How QuoteDesk uses your question and details to build a checked comparison.",
   alternates: { canonical: "/data-usage" },
   openGraph: {
+    type: "website",
+    locale: SITE_LOCALE,
+    siteName: SITE_NAME,
     title: "Data Usage: QuoteDesk",
     description: "How QuoteDesk uses your question and details to build a checked comparison.",
     url: "/data-usage",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Data Usage: QuoteDesk",
+    description: "How QuoteDesk uses your question and details to build a checked comparison.",
   },
 };
 
@@ -86,8 +96,10 @@ function SourceGraphic() {
 
 export default function DataUsagePage() {
   return (
-    <LegalPage
-      title="Data Usage"
+    <>
+      <JsonLd data={breadcrumbSchema([{ name: "Data Usage", path: "/data-usage" }])} />
+      <LegalPage
+        title="Data Usage"
       updated="December 2026"
       intro="This page follows one question from the moment you type it to the quote you see: what the AI model does with it, what QuoteDesk computes itself, and how long each copy lasts."
       toc={[
@@ -284,6 +296,7 @@ export default function DataUsagePage() {
         does, the behaviour you can see wins, and we want to hear about it through the contact
         details provided with your quote.
       </p>
-    </LegalPage>
+      </LegalPage>
+    </>
   );
 }

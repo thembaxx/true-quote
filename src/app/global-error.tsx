@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { BRAND_MARK_PATH } from "@/lib/brand-mark";
 import "./globals.css";
 
 /**
@@ -33,6 +34,19 @@ export default function GlobalError({
           role="alert"
           className="w-full max-w-xl space-y-4 rounded-sheet border border-line bg-shell p-6"
         >
+          <div className="inline-flex items-center gap-2 text-ink">
+            <svg viewBox="0 0 100 100" fill="none" aria-hidden="true" className="size-7 shrink-0">
+              <path
+                d={BRAND_MARK_PATH}
+                fill="currentColor"
+                fillRule="evenodd"
+                clipRule="evenodd"
+              />
+            </svg>
+            <span className="font-display text-title-3 font-semibold tracking-tight">
+              QuoteDesk
+            </span>
+          </div>
           <h1 className="text-title-2 font-semibold text-ink">Something went wrong</h1>
           <p className="text-body text-ink-muted">
             QuoteDesk hit an unexpected error loading this page. Your saved comparisons stay in this

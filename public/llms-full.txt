@@ -41,6 +41,7 @@ On every card the material terms come before the price: the fine-print catch, th
 ## Key pages
 
 - Desk: https://true-quote-ten.vercel.app/
+- Medical aid renewal check: https://true-quote-ten.vercel.app/renewal
 - Help and FAQ: https://true-quote-ten.vercel.app/help
 - Data Usage: https://true-quote-ten.vercel.app/data-usage
 - Privacy Policy: https://true-quote-ten.vercel.app/privacy

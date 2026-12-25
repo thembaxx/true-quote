@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react";
+import { BrandMark } from "@/components/brand";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 
 /**
@@ -34,9 +35,10 @@ export function PageHeader({
         {title && (
           <span
             aria-hidden
-            className="truncate text-caption font-semibold tracking-tight text-ink-muted"
+            className="inline-flex min-w-0 items-center gap-1.5 truncate text-caption font-semibold tracking-tight text-ink-muted"
           >
-            {title}
+            <BrandMark className="size-5" />
+            <span className="truncate">{title}</span>
           </span>
         )}
       </div>
