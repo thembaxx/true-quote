@@ -153,11 +153,15 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   });
   await page.goto("/");
   await openReady(page);
-  // Chromium always runs the whole call. A non-Chromium engine whose Web Audio
-  // graph never delivers a frame cannot run it at all, and would wait on a mic
-  // that never speaks. A click first: browsers gate an AudioContext on user
-  // activation, and the probe builds one to see whether this build delivers.
+  // Chromium always runs the whole call. WebKit's headless build never starts
+  // the realtime session, so it would wait on a mic that never speaks; other
+  // non-Chromium engines run it when the Web Audio probe delivers a frame.
+  // A click first: browsers gate an AudioContext on user activation.
   if (browserName !== "chromium") {
+    test.skip(
+      browserName === "webkit",
+      "WebKit's headless build does not start the realtime capture session.",
+    );
     await page.locator("#intent").click();
     test.skip(
       !(await canRouteAudio(page)),
