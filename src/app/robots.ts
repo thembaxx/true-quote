@@ -6,7 +6,8 @@ import { SITE_URL } from "@/lib/site";
  * AI answer/citation crawlers are explicitly welcome on the content pages
  * (the llms.txt briefing at /llms.txt is written for them). The `/api/*`
  * machine endpoints are excluded for every agent, named or not: they are
- * conversation plumbing, not content.
+ * conversation plumbing, not content. `/partner` share rooms stay crawlable
+ * so their `noindex` metadata can be read and social previews still work.
  */
 const AI_CRAWLERS = [
   "GPTBot",

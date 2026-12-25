@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/LegalPage";
 import { ContactNote } from "@/components/ContactNote";
+<<<<<<< HEAD
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata("/accessibility");
+=======
 import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
 
@@ -22,6 +27,7 @@ export const metadata: Metadata = {
     description: "The accessibility features QuoteDesk supports, and what is still being tested.",
   },
 };
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 export default function AccessibilityPage() {
   return (

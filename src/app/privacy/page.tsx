@@ -2,6 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LegalPage } from "@/components/LegalPage";
 import { ContactNote } from "@/components/ContactNote";
+<<<<<<< HEAD
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata("/privacy");
+=======
 import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
 
@@ -23,6 +28,7 @@ export const metadata: Metadata = {
     description: "What QuoteDesk collects, where it is kept, and the choices you have.",
   },
 };
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 export default function PrivacyPage() {
   return (

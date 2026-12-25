@@ -1,13 +1,24 @@
 import type { MetadataRoute } from "next";
+import { SEO_ROUTES } from "@/lib/seo";
 import { SITE_URL } from "@/lib/site";
 
 /**
- * The indexable content routes. `/quote` redirects to the desk and the
- * `/api/*` machine endpoints are excluded (see robots.ts), so neither
- * appears here. Static pages carry the December 2026 review date their
- * legal pages state; the desk carries today's metadata refresh.
+ * Generated from the shared route registry in `src/lib/seo.ts`: every
+ * indexable page appears once, with the same canonical path its metadata
+ * declares. `/quote` redirects to `/` and `/api/*` machine endpoints are
+ * excluded (see robots.ts); `/partner` share rooms are noindex.
  */
 export default function sitemap(): MetadataRoute.Sitemap {
+<<<<<<< HEAD
+  return SEO_ROUTES.map((route) => ({
+    // No trailing slash: the rendered canonical for "/" drops it, and every
+    // sitemap loc should match its canonical byte for byte.
+    url: route.path === "/" ? SITE_URL : `${SITE_URL}${route.path}`,
+    lastModified: new Date(route.lastModified),
+    changeFrequency: route.changeFrequency,
+    priority: route.priority,
+  }));
+=======
   const reviewed = new Date("2026-12-01");
   return [
     {
@@ -55,4 +66,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.5,
     },
   ];
+>>>>>>> 296901d1998dd723c1ff4fe2ba27d2d124dabd1b
 }

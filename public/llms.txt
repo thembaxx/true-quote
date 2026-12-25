@@ -7,8 +7,13 @@ QuoteDesk is operated by ClearCompare SA. This file is the agent-readable index 
 ## Pages
 
 - [QuoteDesk desk](https://true-quote-ten.vercel.app/): Ask a comparison question in plain language and compare priced options side by side, with the catch on every card.
+<<<<<<< HEAD
+- [Medical aid renewal check](https://true-quote-ten.vercel.app/renewal): See what the published 2027 medical scheme rates mean for your household against what you pay now.
+=======
 - [Medical aid renewal check](https://true-quote-ten.vercel.app/renewal): Check what the published 2027 medical scheme tables say your household will pay, set against what you pay now, with the catch first.
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 - [Help and frequently asked questions](https://true-quote-ten.vercel.app/help): How QuoteDesk compares, where its prices come from, and what shortlisting a quote does.
+- [What QuoteDesk cannot answer yet](https://true-quote-ten.vercel.app/limits): Questions the dated rate tables cannot price honestly yet, and what the desk can still do instead.
 - [Data Usage](https://true-quote-ten.vercel.app/data-usage): How your question and details are used to build a checked comparison, step by step.
 - [Privacy Policy](https://true-quote-ten.vercel.app/privacy): What QuoteDesk collects, where it is kept, and the choices you have.
 - [Accessibility](https://true-quote-ten.vercel.app/accessibility): The accessibility features QuoteDesk supports, and what is still being tested.

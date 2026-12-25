@@ -3,6 +3,11 @@ import Link from "next/link";
 // Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
 import { ArrowRight, Check } from "@phosphor-icons/react/ssr";
 import { LegalPage } from "@/components/LegalPage";
+<<<<<<< HEAD
+import { pageMetadata } from "@/lib/seo";
+
+export const metadata: Metadata = pageMetadata("/data-usage");
+=======
 import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
 
@@ -24,6 +29,7 @@ export const metadata: Metadata = {
     description: "How QuoteDesk uses your question and details to build a checked comparison.",
   },
 };
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 /**
  * Miniature card anatomies for the check trio below. Decorative only

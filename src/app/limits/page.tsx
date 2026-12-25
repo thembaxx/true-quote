@@ -6,6 +6,13 @@ import { CreditLine } from "@/components/CreditLine";
 import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
 import { parseImpossible } from "@/lib/impossible-page";
+<<<<<<< HEAD
+import { pageMetadata } from "@/lib/seo";
+
+export const dynamic = "force-static";
+
+export const metadata: Metadata = pageMetadata("/limits");
+=======
 import { SITE_LOCALE, SITE_NAME } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -31,6 +38,7 @@ export const metadata: Metadata = {
       "Questions the desk cannot price honestly from dated rate tables, and what it can still do instead.",
   },
 };
+>>>>>>> 38c9b94e810ea4053f9ffce21f145407b3d28022
 
 function readLimits() {
   try {

@@ -81,8 +81,10 @@ check(
 check("sitemap", "home first at priority 1", paths[0] === "/" && urls[0].priority === 1);
 check(
   "sitemap",
-  "no api or redirect routes",
-  urls.every((u) => !u.url.includes("/api/") && !u.url.endsWith("/quote")),
+  "no api, redirect or noindex partner routes",
+  urls.every(
+    (u) => !u.url.includes("/api/") && !u.url.endsWith("/quote") && !u.url.endsWith("/partner"),
+  ),
 );
 check(
   "sitemap",
@@ -179,11 +181,54 @@ for (const type of ["Organization", "WebSite", "SoftwareApplication"]) {
 }
 check("metadata", "no invented aggregateRating", !layout.includes("aggregateRating"));
 
-for (const route of ["help", "privacy", "data-usage", "accessibility"]) {
-  const src = read(`src/app/${route}/page.tsx`);
-  check("metadata", `/${route} declares its own canonical`, src.includes(`canonical: "/${route}"`));
-  check("metadata", `/${route} declares its own og url`, src.includes(`url: "/${route}"`));
+const { pageMetadata, OG_IMAGE } = await import("../src/lib/seo.ts");
+for (const route of ["/renewal", "/help", "/limits", "/data-usage", "/privacy", "/accessibility"]) {
+  const meta = pageMetadata(route);
+  check("metadata", `${route} declares its own canonical`, meta.alternates?.canonical === route);
+  check("metadata", `${route} declares its own og url`, meta.openGraph?.url === route);
+  check(
+    "metadata",
+    `${route} description fits a search snippet`,
+    typeof meta.description === "string" &&
+      meta.description.length <= 160 &&
+      !meta.description.includes("—"),
+    `${meta.description?.length ?? 0} chars`,
+  );
+  const images = [meta.openGraph?.images].flat().filter(Boolean);
+  check(
+    "metadata",
+    `${route} OG card carries the generated image with dimensions`,
+    images.some(
+      (img) =>
+        typeof img === "object" &&
+        "url" in img &&
+        img.url === OG_IMAGE.url &&
+        img.width === 1200 &&
+        img.height === 630,
+    ),
+  );
+  const twitterImages = [meta.twitter?.images].flat().filter(Boolean);
+  check(
+    "metadata",
+    `${route} Twitter card carries the image`,
+    meta.twitter?.card === "summary_large_image" &&
+      twitterImages.some(
+        (img) =>
+          typeof img === "object" &&
+          "url" in img &&
+          img.url === OG_IMAGE.url &&
+          img.width === 1200 &&
+          img.height === 630,
+      ),
+  );
 }
+const partnerLayout = read("src/app/partner/layout.tsx");
+check(
+  "metadata",
+  "/partner share rooms are noindex",
+  partnerLayout.includes("index: false") && partnerLayout.includes("follow: false"),
+);
+check("metadata", "root OG card carries the generated image", layout.includes("OG_IMAGE"));
 
 section("Facts drift (same story on every surface)");
 // The rates year comes from the canonical dataset vintage, not a UI footer:
