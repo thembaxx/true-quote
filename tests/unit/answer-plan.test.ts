@@ -55,6 +55,7 @@ describe("selectAnswerPlan GP pair view", () => {
       ...base,
       question: "Can GP visits change which plan costs less?",
       gpOutcome: "tie_then_reversal",
+      gpCohort: "known_base_reversal",
     });
     expect(result.reason).toBe("explicit_gp_crossover");
     expect(result.plan).toMatchObject({
@@ -74,6 +75,16 @@ describe("selectAnswerPlan GP pair view", () => {
     "Do specialist visits change the ranking?",
   ])("keeps the standard view for %s", (question) => {
     expect(selectAnswerPlan({ ...base, question }).plan).toBeNull();
+  });
+
+  it("keeps the standard view outside the reversal-only pilot", () => {
+    expect(
+      selectAnswerPlan({
+        ...base,
+        question: "Can GP visits change which plan costs less?",
+        gpCohort: "complete_known_base",
+      }).plan,
+    ).toBeNull();
   });
 
   it("does not let a side-by-side or budget ask take the pair view", () => {

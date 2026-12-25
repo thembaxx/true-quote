@@ -38,6 +38,7 @@ import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { replyToOffer } from "@/lib/refine-event";
 import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
+import { GpPairPicker, GpAnnualCounts } from "./GpComparisonControls";
 import { Textarea } from "./ui/Textarea";
 
 const action =
@@ -210,7 +211,7 @@ function VisitChart({
         >
           <path d="M8 52 H292" stroke="currentColor" strokeDasharray="3 4" opacity=".65" />
           <polyline
-            points={series.map((v, i) => x(i) + "," + y(v)).join(" ")}
+            points={series.map((v, i) => x(i) + "," + y(v)).join(",")}
             fill="none"
             stroke="currentColor"
             strokeWidth="2"
@@ -242,6 +243,7 @@ function VisitChart({
     </div>
   );
 }
+
 import { useGpSession } from "./GpSession";
 export function GpComparison({
   offers,
@@ -258,14 +260,17 @@ export function GpComparison({
     active?.pair ?? [offers[0].productId, offers[1].productId],
   );
   const [localVisits, setLocalVisits] = useState(active?.visits ?? 0);
-  const pair = session?.ids ?? localPair;
+  const pair: [string, string] = session?.ids ?? [localPair[0] ?? "", localPair[1] ?? ""];
   const visits = session?.visits ?? localVisits;
-  const setPair = session?.setPair ?? setLocalPair;
+  const setPair = (next: [string, string]) => {
+    if (session) session.setPair(next);
+    else setLocalPair(next);
+  };
   const setVisits = session?.setVisits ?? setLocalVisits;
   const [removed, undo] = useState<{ row: Scenario; index: number } | null>(null);
   function restoreScenario(item: Scenario) {
     setTyped(null);
-    setPair(item.pair);
+    setPair([item.pair[0] ?? "", item.pair[1] ?? ""]);
     setVisits(item.visits);
     setSaved(saved.map((row) => ({ ...row, active: row === item })));
   }
@@ -329,44 +334,16 @@ export function GpComparison({
         only. Other care and benefit limits are excluded. Each visit uses a{" "}
         {formatZar(SCENARIOS.gp_visit.typicalCostZar)} benchmark ({SCENARIOS.gp_visit.note}).
       </p>
-      {[a, b].map((o, i) => (
-        <div key={i}>
-          <PlanPicker
-            label={"Plan " + (i + 1)}
-            selected={o}
-            offers={offers}
-            exclude={pair[1 - i]}
-            choose={(id) => setPair(pair.map((v, j) => (j === i ? id : v)))}
-          />
-          <p className="mt-1 text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
-        </div>
-      ))}
-      {lite ? (
-        <label>
-          GP visits
-          <input
-            type="range"
-            min={0}
-            max={MAX_GP_VISITS}
-            value={visits}
-            className="block min-h-11 w-full accent-accent"
-            onChange={(e) => {
-              setTyped(null);
-              setVisits(e.target.valueAsNumber);
-            }}
-          />
-        </label>
-      ) : (
-        <VisitChart
-          a={a}
-          b={b}
-          visits={visits}
-          choose={(n) => {
-            setTyped(null);
-            setVisits(n);
-          }}
-        />
-      )}
+      <GpPairPicker offers={offers} ids={pair} onChange={setPair} legend="GP comparison pair" />
+      <GpAnnualCounts
+        onlyGp
+        care={{ visits, specialistVisits: 0, chronicMonthlyZar: 0, admissionsPerYear: 0 }}
+        onChange={(next) => {
+          setTyped(null);
+          setVisits(next.visits);
+        }}
+      />
+      {!lite && <VisitChart a={a} b={b} visits={visits} choose={setVisits} />}
       {result.switchAt !== null && (
         <button
           type="button"
@@ -381,53 +358,6 @@ export function GpComparison({
       )}
       <p>GP visits per year, {visits}</p>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          className="size-11 rounded-control bg-inset transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          disabled={visits === 0}
-          aria-label="One fewer visit"
-          onClick={() => {
-            setTyped(null);
-            setVisits(visits - 1);
-          }}
-        >
-          −
-        </button>
-        <input
-          inputMode="numeric"
-          className="min-h-11 w-16 rounded-input border border-line-strong bg-shell text-center tabular-nums"
-          aria-label="Exact visits per year"
-          value={typed ?? visits}
-          onChange={(e) => {
-            const raw = e.target.value;
-            if (!/^\d*$/.test(raw)) return;
-            setTyped(raw);
-            if (raw !== "" && Number(raw) <= MAX_GP_VISITS) setVisits(Number(raw));
-          }}
-          onBlur={() => {
-            if (typed !== "" && Number(typed) <= MAX_GP_VISITS) setTyped(null);
-          }}
-        />
-        <button
-          className="size-11 rounded-control bg-inset transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          type="button"
-          disabled={visits >= MAX_GP_VISITS}
-          aria-label="One more visit"
-          onClick={() => {
-            setTyped(null);
-            setVisits(visits + 1);
-          }}
-        >
-          +
-        </button>{" "}
-        visits per year
-      </div>
-      {typed !== null && (!typed || Number(typed) > MAX_GP_VISITS) && (
-        <p role="alert">
-          Use 0 to {MAX_GP_VISITS} visits. The comparison still uses {visits}.
-        </p>
-      )}
       <div aria-live="polite" className="space-y-3">
         {[result.first, result.second].map((amount, i) => (
           <div key={pair[i]}>

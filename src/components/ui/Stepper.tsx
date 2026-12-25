@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Minus, Plus } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
@@ -29,6 +29,8 @@ export function Stepper({
   inline = false,
   format = defaultFormat,
   displayFormatted = false,
+  inputLabel,
+  disabled = false,
 }: {
   label: string;
   value: number;
@@ -39,10 +41,19 @@ export function Stepper({
   inline?: boolean;
   format?: (value: number) => string;
   displayFormatted?: boolean;
+  inputLabel?: string;
+  disabled?: boolean;
 }) {
   const reduce = useAppReducedMotion();
   const text = format(value);
   const [draft, setDraft] = useState<string | null>(null);
+  const emitted = useRef(value);
+  useEffect(() => {
+    // Keep the intermediate digits emitted by a normal edit, but let a reset
+    // or restored scenario replace them even while the input is focused.
+    if (value !== emitted.current) setDraft(null);
+    emitted.current = value;
+  }, [value]);
   const buttonClass =
     "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
@@ -56,7 +67,7 @@ export function Stepper({
         <motion.button
           type="button"
           aria-label={`Decrease ${label.toLowerCase()}`}
-          disabled={value <= min}
+          disabled={disabled || value <= min}
           onClick={() => onChange(Math.max(min, value - step))}
           whileTap={reduce ? undefined : press}
           transition={spring.snappy}
@@ -70,13 +81,15 @@ export function Stepper({
           enterKeyHint="next"
           autoComplete="off"
           placeholder={String(min)}
-          aria-label={label}
+          aria-label={inputLabel ?? label}
           value={draft ?? (displayFormatted ? text : String(value))}
+          disabled={disabled}
           onFocus={(event) => {
             // Select the editable digits. Replacing a formatted value after
             // selection would move the caret to the end on the first edit.
             if (displayFormatted) event.currentTarget.value = String(value);
             setDraft(String(value));
+            emitted.current = value;
             event.currentTarget.select();
           }}
           onBlur={() => setDraft(null)}
@@ -86,15 +99,20 @@ export function Stepper({
             if (!digits) return;
             const parsed = Number(digits);
             if (!Number.isFinite(parsed)) return;
-            if (parsed > max) onChange(max);
-            else if (parsed >= min) onChange(parsed);
+            if (parsed > max) {
+              emitted.current = max;
+              onChange(max);
+            } else if (parsed >= min) {
+              emitted.current = parsed;
+              onChange(parsed);
+            }
           }}
           className="figure min-h-11 min-w-0 flex-1 rounded-input bg-transparent text-center text-figure-row font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         />
         <motion.button
           type="button"
           aria-label={`Increase ${label.toLowerCase()}`}
-          disabled={value >= max}
+          disabled={disabled || value >= max}
           onClick={() => onChange(Math.min(max, value + step))}
           whileTap={reduce ? undefined : press}
           transition={spring.snappy}

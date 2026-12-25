@@ -10,6 +10,7 @@ import { ProviderTile } from "@/components/ui/ProviderMark";
 import { QuoteLead } from "./QuoteLead";
 import { CatchComparison } from "@/components/CatchComparison";
 import { InlineGpAdjustment } from "@/components/InlineGpAdjustment";
+import type { AnnualRerunInputs, AnnualRerunRequest } from "@/lib/annual-handoff";
 import { BudgetMarkerBar } from "@/components/BudgetMarkerBar";
 import { WhyThisPrice } from "@/components/RateCardNote";
 import { productSource } from "@/lib/categories";
@@ -112,6 +113,8 @@ function OptionSpreadStrip({
  * name, then the catch, then the amount, in the same order.
  */
 export function InlineResult({
+  annual,
+  onAnnualRequest,
   summary,
   adjustmentContext: context,
   primaryAction,
@@ -120,6 +123,8 @@ export function InlineResult({
   adaptiveGp,
   budgetZar,
 }: {
+  annual?: AnnualRerunInputs | null;
+  onAnnualRequest?: (request: AnnualRerunRequest) => boolean;
   summary: InlineSummary;
   adjustmentContext?: InlineAdjustmentContext;
   /** The one primary action for this answer, placed after the figure. */
@@ -223,6 +228,8 @@ export function InlineResult({
         best={best}
         turnId={turnId}
         adaptive={adaptiveGp}
+        annual={annual}
+        onAnnualRequest={onAnnualRequest}
       />
     ) : null;
   const adjustment =

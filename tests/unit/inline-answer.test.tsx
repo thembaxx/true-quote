@@ -52,10 +52,51 @@ describe("short answer", () => {
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(card.querySelectorAll("[data-inline-adjustment] dt.truncate")).toHaveLength(0);
     expect(card.querySelector("[data-rank-caption] .text-verify")).toBeNull();
-    expect((screen.getByLabelText("GP visits a year") as HTMLInputElement).value).toBe("4");
-    const before = card.querySelector("[data-inline-adjustment] dl")!.textContent;
+    expect((screen.getByLabelText("GP visits per year") as HTMLInputElement).value).toBe("4");
+    const before = card.querySelector("[data-inline-adjustment] [data-gp-breakdown]")!.textContent;
     fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
-    expect(card.querySelector("[data-inline-adjustment] dl")!.textContent).not.toBe(before);
+    expect(
+      card.querySelector("[data-inline-adjustment] [data-gp-breakdown]")!.textContent,
+    ).not.toBe(before);
+  });
+  it("keeps a standard comparison's full-care submission on its typed request", () => {
+    const standard = structuredClone(message) as UIMessage;
+    standard.parts.unshift({
+      type: "data-view-policy",
+      data: { adaptiveGp: true, builderOnly: false },
+    } as never);
+    const onAnnualRequest = vi.fn().mockReturnValue(true);
+    const { container } = render(
+      <AssistantReply
+        isLatest
+        message={standard}
+        streaming={false}
+        profile={DEFAULT_PROFILE}
+        onAnnualRequest={onAnnualRequest}
+      />,
+    );
+    const original = container.querySelector("[data-inline-figure]")!.textContent;
+    const second = screen.getByLabelText("GP plan 2", { exact: true }) as HTMLSelectElement;
+    const first = (screen.getByLabelText("GP plan 1", { exact: true }) as HTMLSelectElement).value;
+    fireEvent.change(second, { target: { value: second.options[2].value } });
+    fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
+    fireEvent.click(screen.getByText("Review full-year inputs"));
+    fireEvent.click(screen.getByRole("button", { name: "Recalculate the full year" }));
+
+    const request = onAnnualRequest.mock.calls[0][0];
+    expect(container.querySelector("[data-inline-figure]")!.textContent).toBe(original);
+    expect(request.source).toBe(standard.id);
+    expect(request.ids).toEqual([first, second.options[2].value]);
+    expect(request.visits).toBe(5);
+    expect(request.requestId).toMatch(
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+    expect(request.care).toEqual({
+      gpVisitsPerYear: 5,
+      specialistVisitsPerYear: 2,
+      admissionsPerYear: 0,
+    });
+    expect(request.care).not.toHaveProperty("childAges");
   });
   it("measures the short answer against a stated budget and stays silent without one", () => {
     const withBudget = structuredClone(message) as unknown as {

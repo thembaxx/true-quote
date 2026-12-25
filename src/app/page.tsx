@@ -117,6 +117,8 @@ import { inferCategory, writeLastIntent } from "@/lib/last-intent";
 import { ONBOARDING_DRAFT_KEY } from "@/lib/onboarding";
 import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
+import { annualRequestIsComplete } from "@/components/annual-request";
+import type { GpRequest } from "@/lib/annual-handoff";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { press, spring } from "@/lib/motion";
 import type { SavedQuote } from "@/lib/saved-quotes";
@@ -161,6 +163,7 @@ let cachedChatId: string | null = null;
 // A new conversation cannot have a journal yet. A late empty reconnect
 // would mark a reply ready while its first request was still streaming.
 let unsubmittedChatId: string | null = null;
+let pendingAnnualRequest: GpRequest | undefined;
 
 /** Stands in for the id for the one render before the browser has one. */
 const CHAT_PLACEHOLDER = "pending";
@@ -286,6 +289,20 @@ function saveMessages(chatId: string, messages: UIMessage[]): boolean {
 }
 
 class DeskTransport extends DefaultChatTransport<UIMessage> {
+  override sendMessages(
+    options: Parameters<DefaultChatTransport<UIMessage>["sendMessages"]>[0],
+  ): ReturnType<DefaultChatTransport<UIMessage>["sendMessages"]> {
+    const request = pendingAnnualRequest;
+    pendingAnnualRequest = undefined;
+    const last = options.messages.at(-1);
+    if (!request || last?.role !== "user") return super.sendMessages(options);
+    const messages = [
+      ...options.messages.slice(0, -1),
+      { ...last, metadata: { ...(last.metadata as object | undefined), gpRequest: request } },
+    ];
+    return super.sendMessages({ ...options, messages });
+  }
+
   override reconnectToStream(
     options: Parameters<DefaultChatTransport<UIMessage>["reconnectToStream"]>[0],
   ) {
@@ -1625,17 +1642,26 @@ function DeskSession({
                                             ? (gpRequest) => {
                                                 if (
                                                   !navigator.onLine ||
-                                                  gpRequest.source !== message.id
+                                                  gpRequest.source !== message.id ||
+                                                  !annualRequestIsComplete(gpRequest)
                                                 )
                                                   return false;
                                                 shouldScroll.current = true;
                                                 setStoppedTurn(false);
                                                 setWhatIfOpen(false);
+                                                pendingAnnualRequest = gpRequest;
                                                 void sendMessage({
-                                                  text:
-                                                    "Recalculate the full medical aid year with " +
-                                                    gpRequest.visits +
-                                                    " GP visits.",
+                                                  id: gpRequest.requestId,
+                                                  role: "user",
+                                                  parts: [
+                                                    {
+                                                      type: "text",
+                                                      text:
+                                                        "Recalculate the full medical aid year with " +
+                                                        gpRequest.visits +
+                                                        " GP visits.",
+                                                    },
+                                                  ],
                                                   metadata: { gpRequest },
                                                 });
                                                 return true;

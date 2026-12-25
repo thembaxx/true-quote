@@ -89,7 +89,8 @@ export interface AnswerPlanInput {
   offerCount: number;
   /** Whether a comparable GP pair could be resolved for this turn. */
   pairResolvable?: boolean;
-  /** The resolved GP outcome kind, when a pair is being described. */
+  /** The evaluated GP-first cohort; other known pairs stay on the standard view. */
+  gpCohort?: "known_base_reversal" | "complete_known_base" | "incomplete_base";
   gpOutcome?: GpOutcomeKind;
   canReprice?: boolean;
   /** A budget was stated for this turn, so spend can be measured against it. */
@@ -182,8 +183,13 @@ export function selectAnswerPlan(input: AnswerPlanInput): AnswerPlanResult {
   if (NETWORK.test(question)) return { plan: null, reason: "network_question" };
   const pairEligible =
     input.category === "medical" && input.offerCount >= 2 && input.pairResolvable === true;
-  if (pairEligible && GP_CROSSOVER.test(question) && CHANGE.test(question))
+  const gpComparison =
+    GP_CROSSOVER.test(question) &&
+    (CHANGE.test(question) || /\b(?:compare|comparison)\b/i.test(question));
+  if (pairEligible && gpComparison) {
+    if (input.gpCohort !== "known_base_reversal") return { plan: null, reason: "default" };
     return { plan: gpPlan(input, "explicit_gp_crossover"), reason: "explicit_gp_crossover" };
+  }
   if (pairEligible && SIDE_BY_SIDE.test(question)) return { plan: null, reason: "side_by_side" };
   // A stated budget turns an affordability ask into a spend-against-budget
   // view for any category, even a single offer: the marker bar needs only

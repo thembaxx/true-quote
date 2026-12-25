@@ -63,8 +63,9 @@ import { readAnswerEvidence } from "@/lib/answer-evidence";
 import { selectAnswerPlan } from "@/lib/answer-plan";
 import { sendGpTelemetry } from "@/lib/gp-telemetry";
 import { confirmedAnnualInputs } from "@/lib/annual-handoff";
+import type { AnnualRerunRequest } from "@/lib/annual-handoff";
 import { viewPolicy } from "@/lib/view-flags";
-import type { GpRequest } from "@/lib/annual-handoff";
+import { gpPairCohort, resolveGpPair } from "@/lib/gp-comparison";
 import { GpSession, AnnualResult } from "./GpSession";
 
 function ResultDetails({ label, children }: { label?: string; children: ReactNode }) {
@@ -119,7 +120,7 @@ export function AssistantReply({
   stated?: IntakeAnswers;
   /** The person's ask for this turn, so an empty deck can refill the composer with it. */
   refillText?: string;
-  onAnnualRequest?: (request: GpRequest) => boolean;
+  onAnnualRequest?: (request: AnnualRerunRequest) => boolean;
   onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
 }) {
   const intake = useIntake();
@@ -265,11 +266,19 @@ export function AssistantReply({
       ? budgetValue
       : undefined;
   const [gpRequested, requestGp] = useState(false);
+  const selectedGpPair = resolveGpPair(inline?.offers ?? [], {
+    blocked,
+    firstId: inline?.best?.productId,
+  });
+  const selectedGpCohort = selectedGpPair.ok
+    ? gpPairCohort(selectedGpPair.pair[0], selectedGpPair.pair[1])
+    : "incomplete_base";
   const gpPlan = selectAnswerPlan({
     question: gpRequested ? "Compare GP visits" : (refillText ?? null),
     category: inline?.best?.category ?? null,
     offerCount: inline?.offers.length ?? 0,
-    pairResolvable: medical && (inline?.offers.length ?? 0) > 1,
+    pairResolvable: selectedGpPair.ok,
+    gpCohort: selectedGpCohort,
     blocked: blocked.has("*"),
     pending: pendingEarly,
     halted,
@@ -277,6 +286,7 @@ export function AssistantReply({
     canReprice: !!annualInputs,
     flagEnabled:
       policy.adaptiveGp &&
+      selectedGpCohort === "known_base_reversal" &&
       !!singleCall &&
       ["planMedicalYear", "searchMedicalPlans"].includes(singleCall.tool) &&
       !!inline?.offers.every(
@@ -501,12 +511,17 @@ export function AssistantReply({
 
   return (
     <GpSession
-      enabled={adaptiveGp}
+      // The adaptive view is cohort-gated; sharing a pair draft and its guarded
+      // typed handoff is not. Give both surfaces the same session whenever a
+      // complete annual observation and a resolvable pair are available.
+      enabled={Boolean(
+        annualInputs && (adaptiveGp || policy.rerun !== undefined || selectedGpPair.ok),
+      )}
       turnId={message.id}
       offers={inline?.offers ?? []}
       recorded={annualInputs?.gpVisitsPerYear ?? initialVisits ?? 0}
       request={policy.rerun}
-      inputs={gpPlan.plan?.primary === "review_annual_inputs" ? annualInputs : null}
+      inputs={annualInputs}
       send={onAnnualRequest}
     >
       <TurnStateProvider turnId={message.id} persistDraft>
@@ -594,99 +609,75 @@ export function AssistantReply({
                 <StreamingScope streaming={streaming}>
                   {/* The reply column is the container the short-answer panel
                 measures, so its wide form follows the column, not the window. */}
-                  <div className="reply-column space-y-4 empty:hidden">
-                    {checked && policy.rerun && (
-                      <AnnualResult
-                        request={policy.rerun}
-                        offers={inline?.offers ?? []}
-                        count={annualInputs?.gpVisitsPerYear}
-                      />
-                    )}
-                    {household ? (
-                      <HouseholdDecision
-                        key={message.id}
-                        output={household}
-                        turnId={message.id}
-                        onRecheck={isLatest && !retrying ? onRetry : undefined}
-                      />
-                    ) : comparison ? (
-                      <DecisionAnswer
-                        key={message.id}
-                        {...comparison}
-                        turnId={message.id}
-                        gp={
-                          singleCall?.tool === "searchMedicalPlans" &&
-                          (adaptiveGp || (!checkBudget && !comparePair))
-                        }
-                        initialVisits={initialVisits}
-                        adaptiveGp={adaptiveGp}
-                        pair={comparePair}
-                        loan={!checkBudget && !comparePair ? loan : undefined}
-                        insurance={
-                          adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
-                        }
-                        budget={budget}
-                        checkBudget={checkBudget && !comparePair}
-                        onSelectedOffer={onSelectedOffer}
-                      />
-                    ) : null}
-                    {composed && !awaitingDetails && composedBlocks.length > 0 && (
-                      <div className="flex flex-col gap-3" data-composed-blocks="">
-                        {composedBlocks.map((part) => (
-                          <InlineReplyBlock key={part.id} part={part} />
-                        ))}
-                      </div>
-                    )}
-                    {composed && text ? (
-                      <Accordion
-                        type="single"
-                        collapsible
-                        className="review-disclosure -mt-4 border-t border-line"
-                      >
-                        <AccordionItem value="written">
-                          <AccordionTrigger className="py-2 text-body text-ink">
-                            Read the written reply
-                          </AccordionTrigger>
-                          <AccordionContent>
-                            <AIResponse
-                              content={keepMoneyTogether(text)}
-                              status="complete"
-                              className="min-w-0"
-                              onRegenerate={onRetry && !retrying ? onRetry : undefined}
-                            >
-                              <AIResponseContent />
-                              <AIResponseActions />
-                            </AIResponse>
-                          </AccordionContent>
-                        </AccordionItem>
-                      </Accordion>
-                    ) : !composed && interactiveText ? (
-                      <AIResponse
-                        content={keepMoneyTogether(interactiveText)}
-                        status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
-                        className="min-w-0"
-                        onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
-                      >
-                        <AIResponseContent
-                          renderBlock={(part) => <InlineReplyBlock part={part} />}
-                        />
-                        {showInline && inline && (
-                          <InlineResult
-                            summary={inline}
-                            adjustmentContext={adjustmentContext}
-                            primaryAction={compareAllAction}
-                            secondaryAction={inlineSecondaryAction}
-                            turnId={message.id}
-                            adaptiveGp={adaptiveGp}
-                            budgetZar={budget}
-                          />
-                        )}
-                        {!pending && <AIResponseActions />}
-                      </AIResponse>
-                    ) : (
-                      !composed &&
-                      showInline &&
-                      inline && (
+                <div className="reply-column space-y-4 empty:hidden">
+                  {checked && policy.rerun && (
+                    <AnnualResult
+                      request={policy.rerun}
+                      offers={inline?.offers ?? []}
+                      count={annualInputs?.gpVisitsPerYear}
+                      inputs={annualInputs}
+                    />
+                  )}
+                  {household ? (
+                    <HouseholdDecision
+                      key={message.id}
+                      output={household}
+                      turnId={message.id}
+                      onRecheck={isLatest && !retrying ? onRetry : undefined}
+                    />
+                  ) : comparison ? (
+                    <DecisionAnswer
+                      key={message.id}
+                      {...comparison}
+                      turnId={message.id}
+                      gp={
+                        singleCall?.tool === "searchMedicalPlans" &&
+                        (adaptiveGp || (!checkBudget && !comparePair))
+                      }
+                      initialVisits={initialVisits}
+                      adaptiveGp={adaptiveGp}
+                      pair={comparePair}
+                      loan={!checkBudget && !comparePair ? loan : undefined}
+                      insurance={
+                        adjustmentContext?.kind === "insurance" ? adjustmentContext : undefined
+                      }
+                      budget={budget}
+                      checkBudget={checkBudget && !comparePair}
+                      onSelectedOffer={onSelectedOffer}
+                    />
+                  ) : null}
+                  {composed && text ? (
+                    <Accordion
+                      type="single"
+                      collapsible
+                      className="review-disclosure -mt-4 border-t border-line"
+                    >
+                      <AccordionItem value="written">
+                        <AccordionTrigger className="py-2 text-body text-ink">
+                          Read the written reply
+                        </AccordionTrigger>
+                        <AccordionContent>
+                          <AIResponse
+                            content={keepMoneyTogether(text)}
+                            status="complete"
+                            className="min-w-0"
+                            onRegenerate={onRetry && !retrying ? onRetry : undefined}
+                          >
+                            <AIResponseContent />
+                            <AIResponseActions />
+                          </AIResponse>
+                        </AccordionContent>
+                      </AccordionItem>
+                    </Accordion>
+                  ) : !composed && text ? (
+                    <AIResponse
+                      content={keepMoneyTogether(text)}
+                      status={streaming ? "streaming" : halted ? "cancelled" : "complete"}
+                      className="min-w-0"
+                      onRegenerate={onRetry && !streaming && !retrying ? onRetry : undefined}
+                    >
+                      <AIResponseContent />
+                      {showInline && inline && (
                         <InlineResult
                           summary={inline}
                           adjustmentContext={adjustmentContext}
@@ -694,20 +685,40 @@ export function AssistantReply({
                           secondaryAction={inlineSecondaryAction}
                           turnId={message.id}
                           adaptiveGp={adaptiveGp}
+                          annual={annualInputs}
+                          onAnnualRequest={onAnnualRequest}
                           budgetZar={budget}
                         />
-                      )
-                    )}
-                    {gpPlan.reason === "default" && isLatest && annualInputs && !checkBudget && (
-                      <button
-                        type="button"
-                        onClick={() => requestGp(true)}
-                        className="min-h-11 text-body font-medium text-ink"
-                      >
-                        Choose plans for a GP comparison
-                      </button>
-                    )}
-                    {/* The derived next moves sit inside the answer's flow, under
+                      )}
+                      {!pending && <AIResponseActions />}
+                    </AIResponse>
+                  ) : (
+                    !composed &&
+                    showInline &&
+                    inline && (
+                      <InlineResult
+                        summary={inline}
+                        adjustmentContext={adjustmentContext}
+                        primaryAction={compareAllAction}
+                        secondaryAction={inlineSecondaryAction}
+                        turnId={message.id}
+                        adaptiveGp={adaptiveGp}
+                        annual={annualInputs}
+                        onAnnualRequest={onAnnualRequest}
+                        budgetZar={budget}
+                      />
+                    )
+                  )}
+                  {gpPlan.reason === "default" && isLatest && annualInputs && !checkBudget && (
+                    <button
+                      type="button"
+                      onClick={() => requestGp(true)}
+                      className="min-h-11 text-body font-medium text-ink"
+                    >
+                      Choose plans for a GP comparison
+                    </button>
+                  )}
+                  {/* The derived next moves sit inside the answer's flow, under
                   the buttons the model emitted: a finished, checked turn on
                   the desk only, never on a turn that failed its check. */}
                     {!composed &&

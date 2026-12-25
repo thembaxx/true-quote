@@ -5,12 +5,22 @@ import { tmpdir } from "node:os";
 import type { UIMessage } from "ai";
 import { readUIMessageStream, type UIMessageChunk } from "ai";
 import { searchMedicalYear } from "@/lib/engine/medical";
-import { openRunJournal, readTurn } from "@/lib/runs";
+import { openRunJournal, readTurn, type TurnRecord } from "@/lib/runs";
 import { proposeDecision, confirmDecision, quoteSchema } from "@/lib/decisions";
 import { readAnswerEvidence } from "@/lib/answer-evidence";
 import { viewPolicy } from "@/lib/view-flags";
 import { closeStore } from "@/lib/db";
+import { verifiedAnnualRequest } from "@/lib/annual-proof";
 import { createGenerateHandler } from "@/app/api/generate-ui/route";
+import { gpPairCohort } from "@/lib/gp-comparison";
+import { annualProvenance } from "@/lib/annual-revisions";
+import type { CheckPart } from "@/lib/verify/grounding";
+import {
+  annualCare,
+  gpRequestSchema,
+  type GpRequest,
+  type AnnualRerunInputs,
+} from "@/lib/annual-handoff";
 
 const dir = await mkdtemp(join(tmpdir(), "gp-replay-"));
 vi.stubEnv("DATA_DIR", dir);
@@ -23,7 +33,7 @@ afterAll(async () => {
   await rm(dir, { recursive: true, force: true });
 });
 const chatId = "gp-test";
-const inputs = {
+const inputs: AnnualRerunInputs = {
   adults: 2,
   children: 0,
   chronicMonthlyZar: 1234.56,
@@ -41,6 +51,18 @@ const part = {
   input: inputs,
   output,
 };
+type SourceMessage = { parts: CheckPart[] };
+// The exact observations captured before redaction. No fixture writes a claim:
+// the real POST route must prove and claim every origin and descendant.
+const sources = new Map<string, SourceMessage>();
+const pending: Promise<void>[] = [];
+const post = createGenerateHandler(
+  () => {
+    throw Error("Unexpected model call");
+  },
+  (task) => pending.push(task()),
+);
+
 async function record(turnId: string, abort = false) {
   const journal = await openRunJournal(chatId, { builderOnly: true, startRetention: false });
   await journal.push({ type: "start", messageId: turnId });
@@ -52,74 +74,107 @@ async function record(turnId: string, abort = false) {
   await journal.push({ type: "tool-output-available", toolCallId: "test", output });
   await journal.push({ type: abort ? "abort" : "finish" });
   await journal.end();
+  sources.set(turnId, { parts: [part] });
   return (await readTurn(turnId))!;
 }
-const pending: Promise<void>[] = [];
-const post = createGenerateHandler(
-  () => {
-    throw Error("Unexpected model call");
-  },
-  (task) => pending.push(task()),
-);
-async function rerun(source: string, ids: string[], input = inputs, chat = chatId) {
-  const body = {
-    id: chat,
-    messages: [
-      {
-        role: "user",
-        parts: [{ type: "text", text: "Old request\n- adults: 5\n- chronicMonthlyZar: R765" }],
+function eligibleIds(source: TurnRecord) {
+  const offers = source.rows
+    .filter((row) => row.category === "medical")
+    .map((row) => ({ ...row, category: "medical" as const }));
+  const pair = offers
+    .flatMap((a) => offers.map((b) => [a, b] as const))
+    .find(([a, b]) => gpPairCohort(a, b) === "known_base_reversal");
+  if (!pair) throw Error("Fixture needs an evaluated GP reversal");
+  return [pair[0].productId, pair[1].productId] as [string, string];
+}
+async function streamMessage(response: Response) {
+  if (response.status !== 200) throw Error(await response.text());
+  const frames = (await response.text())
+    .split("\n")
+    .filter((line) => line.startsWith("data: {"))
+    .map((line) => JSON.parse(line.slice(6)) as UIMessageChunk);
+  let message: UIMessage | undefined;
+  for await (const item of readUIMessageStream({
+    stream: new ReadableStream({
+      start(controller) {
+        for (const frame of frames) controller.enqueue(frame);
+        controller.close();
       },
-      { role: "assistant", id: source, parts: [{ ...part, output: { ...output, inputs: input } }] },
-      {
-        role: "user",
-        parts: [{ type: "text", text: "Recalculate the full medical aid year with 7 GP visits." }],
-        metadata: {
-          gpRequest: { source, ids, visits: 7, revision: 2, requestId: crypto.randomUUID() },
-        },
-      },
-    ],
+    }),
+  }))
+    message = item;
+  // The scheduled journal write, not only the browser stream, is the receipt.
+  await Promise.all(pending);
+  if (!message) throw Error("A response message is required");
+  sources.set(message.id, { parts: message.parts as CheckPart[] });
+  return message;
+}
+async function rerun(
+  source: string,
+  ids: string[],
+  edit: Partial<GpRequest["care"]> = {},
+  chat = chatId,
+  replayId?: string,
+) {
+  const original = await readTurn(source);
+  const sourceMessage = sources.get(source);
+  if (!original || !sourceMessage) throw Error("Missing authenticated source fixture");
+  const provenance = annualProvenance(source);
+  const care = {
+    ...annualCare(inputs, 7),
+    ...edit,
   };
-  return post(
+  const candidate = {
+    source,
+    ids,
+    visits: 7,
+    revision: provenance ? provenance.revision + 1 : 0,
+    requestId: replayId ?? crypto.randomUUID(),
+    care,
+  };
+  const parsed = gpRequestSchema.safeParse(candidate);
+  if (!parsed.success) throw Error("Invalid request fixture");
+  const checked = verifiedAnnualRequest(chat, parsed.data, original, sourceMessage.parts);
+  const response = await post(
     new Request("http://localhost/api/generate-ui", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify({
+        id: chat,
+        messages: [
+          { role: "assistant", id: source, parts: sourceMessage.parts },
+          { role: "user", id: candidate.requestId, metadata: { gpRequest: candidate } },
+        ],
+      }),
     }),
   );
+  return { response, candidate: parsed.data, checked };
 }
+
 describe("recorded GP adjustments", () => {
-  it("replays a real annual turn through the route, journal and decision checks", async () => {
+  it("replays a real annual turn and its descendant through route, journal and decisions", async () => {
     const source = await record("original");
     expect(source.ok).toBe(true);
-    const ids = [source.rows[0].productId, source.rows[2].productId];
-    const res = await rerun(source.turnId, ids);
-    expect(res.status).toBe(200);
-    const frames = (await res.text())
-      .split("\n")
-      .filter((l) => l.startsWith("data: {"))
-      .map((l) => JSON.parse(l.slice(6)) as UIMessageChunk);
-    await Promise.all(pending);
-    let message: UIMessage | undefined;
-    for await (const item of readUIMessageStream({
-      stream: new ReadableStream({
-        start(c) {
-          for (const f of frames) c.enqueue(f);
-          c.close();
-        },
-      }),
-    }))
-      message = item;
-    expect(message).toBeDefined();
-    const policy = viewPolicy(message!.parts);
+    const ids = eligibleIds(source);
+    const first = await rerun(source.turnId, ids);
+    if (!first.checked) throw Error("The fixture did not preserve the original source observation");
+    const message = await streamMessage(first.response);
+    const policy = viewPolicy(message.parts);
     expect(policy).toMatchObject({
       builderOnly: true,
       adaptiveGp: true,
-      rerun: { ids, visits: 7, revision: 2, source: "original" },
+      rerun: { ids, visits: 7, revision: 0, source: "original" },
     });
-    const browser = readAnswerEvidence({ parts: message!.parts, modelSpec: null });
+    const browser = readAnswerEvidence({ parts: message.parts, modelSpec: null });
     expect(browser.singleCall?.inputs).toEqual({ ...inputs, gpVisitsPerYear: 7 });
-    const recorded = (await readTurn(message!.id))!;
+    const recorded = (await readTurn(message.id))!;
     expect(recorded.ok).toBe(true);
+    expect(recorded.annual).toMatchObject({
+      chatId,
+      source: source.turnId,
+      revision: 0,
+      pair: ids,
+    });
     expect(browser.verified).toBe(true);
     expect(browser.offers.length).toBeGreaterThan(1);
     for (const offer of browser.offers)
@@ -134,33 +189,85 @@ describe("recorded GP adjustments", () => {
     expect(await confirmDecision({ decisionId: proposal.decisionId, consent: true })).toMatchObject(
       { status: "bound", callbackRequested: false },
     );
+
+    expect(
+      (await rerun(source.turnId, ids, {}, chatId, first.candidate.requestId)).response.status,
+    ).toBe(409);
+    expect(first.candidate.revision).toBe(0);
+    const descendant = await rerun(recorded.turnId, ids);
+    expect(descendant.checked).not.toBeNull();
+    const descendantMessage = await streamMessage(descendant.response);
+    expect(viewPolicy(descendantMessage.parts).rerun).toMatchObject({
+      source: recorded.turnId,
+      requestId: descendant.candidate.requestId,
+      revision: 1,
+    });
+    expect((await readTurn(descendantMessage.id))?.annual).toMatchObject({
+      chatId,
+      source: recorded.turnId,
+      revision: 1,
+      pair: ids,
+    });
+
     const { readEvents } = await import("@/lib/event-store");
     const verified = (await readEvents()).filter(
       (event) => event.name === "gp_rerun" && event.reason === "verified",
     );
-    expect(verified).toHaveLength(1);
+    expect(verified).toHaveLength(2);
     expect(verified[0]).toMatchObject({ chatId, turnId: "original", visits: 7 });
-    const raw = JSON.stringify(verified[0]);
+    const raw = JSON.stringify(verified);
     expect(raw).not.toContain("chronicMonthlyZar");
     expect(raw).not.toContain("1234.56");
   });
-  it("rejects wrong chat, modified assumptions, dropped identity, aborts and rollback", async () => {
+  it("rejects forged assumptions, omitted fields, foreign sources and reused identities", async () => {
     const source = await record("original2");
-    const ids = source.rows.slice(0, 2).map((o) => o.productId);
-    expect((await rerun(source.turnId, ids, inputs, "different")).status).toBe(409);
-    expect((await rerun(source.turnId, ids, { ...inputs, adults: 3 })).status).toBe(409);
-    expect((await rerun(source.turnId, [ids[0], "unknown"])).status).toBe(409);
+    const ids = eligibleIds(source);
+    const original = sources.get(source.turnId)!;
+    const altered = original.parts.map((entry) =>
+      entry.type === "tool-planMedicalYear"
+        ? {
+            ...entry,
+            output: { ...(entry.output as object), inputs: { ...inputs, adults: 3 } },
+          }
+        : entry,
+    );
+    const valid: GpRequest = {
+      source: source.turnId,
+      ids,
+      visits: 7,
+      revision: 0,
+      requestId: crypto.randomUUID(),
+      care: annualCare(inputs, 7),
+    };
+    expect(verifiedAnnualRequest(chatId, valid, source, altered)).toBeNull();
+    expect((await rerun(source.turnId, ids, {}, "different")).response.status).toBe(409);
+    expect((await rerun(source.turnId, ids, { chronicMonthlyZar: 1234.55 })).response.status).toBe(
+      409,
+    );
+    expect(
+      (await rerun(source.turnId, ids, { chronicMonthlyZar: undefined })).response.status,
+    ).toBe(409);
+    expect((await rerun(source.turnId, [ids[0], "unknown"])).response.status).toBe(409);
     const aborted = await record("aborted", true);
     expect(aborted.ok).toBe(false);
-    expect((await rerun(aborted.turnId, ids)).status).toBe(409);
+    expect((await rerun(aborted.turnId, ids)).response.status).toBe(409);
     vi.stubEnv("ADAPTIVE_GP_PERCENT", "0");
-    expect((await rerun(source.turnId, ids)).status).toBe(409);
+    expect((await rerun(source.turnId, ids)).response.status).toBe(409);
     vi.stubEnv("ADAPTIVE_GP_PERCENT", "100");
     vi.stubEnv("ADAPTIVE_GP_VIEW", "0");
-    expect((await rerun(source.turnId, ids)).status).toBe(409);
+    expect((await rerun(source.turnId, ids)).response.status).toBe(409);
     const { readEvents } = await import("@/lib/event-store");
     const rejected = (await readEvents()).filter((event) => event.name === "gp_rerun");
-    expect(rejected.filter((event) => event.reason === "rejected-unverified")).toHaveLength(4);
+    expect(
+      rejected.filter(
+        (event) => event.reason === "rejected-unverified" && event.turnId === source.turnId,
+      ),
+    ).toHaveLength(4);
+    expect(
+      rejected.filter(
+        (event) => event.reason === "rejected-unverified" && event.turnId === "aborted",
+      ),
+    ).toHaveLength(1);
     expect(rejected.filter((event) => event.reason === "rejected-unavailable")).toHaveLength(2);
   });
 });

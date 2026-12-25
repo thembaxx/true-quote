@@ -2,16 +2,17 @@
 import { useState } from "react";
 import { CaretDown, PaperPlaneRight } from "@phosphor-icons/react";
 import { Disclosure } from "./ui/Accordion";
-import { Stepper } from "@/components/ui/Stepper";
-import { ChipGroup } from "@/components/ui/ChipGroup";
-import { gpBreakdown, MAX_GP_VISITS } from "@/lib/engine/explore";
+import { GpAnnualCounts, GpPairPicker, type GpAnnualCare } from "./GpComparisonControls";
+import { gpBreakdown } from "@/lib/engine/explore";
 import { formatZar } from "@/lib/engine/money";
 import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-comparison";
+import { useTurnId } from "./verify-context";
 import { validVisits } from "@/lib/scenario-state";
 import type { InlineOffer } from "@/lib/inline-result";
 import { useTurnValue } from "@/components/turn-state-context";
 import { useGpSession } from "./GpSession";
-import type { AnnualRerunInputs } from "@/lib/annual-handoff";
+import { annualCare, type AnnualRerunInputs, type AnnualRerunRequest } from "@/lib/annual-handoff";
+import { annualDraftFor } from "./annual-request";
 
 export function InlineGpAdjustment({
   offers,
@@ -20,6 +21,8 @@ export function InlineGpAdjustment({
   recorded,
   onVisitsChange,
   adaptive = false,
+  annual = null,
+  onAnnualRequest,
 }: {
   initial?: number;
   recorded?: number;
@@ -28,48 +31,55 @@ export function InlineGpAdjustment({
   best: InlineOffer;
   turnId?: string;
   adaptive?: boolean;
+  annual?: AnnualRerunInputs | null;
+  onAnnualRequest?: (request: AnnualRerunRequest) => boolean;
 }) {
+  const source = useTurnId();
   const session = useGpSession();
   const original = validVisits(recorded) ? recorded : validVisits(initial) ? initial : 0;
-  const [local, setLocal] = useTurnValue<number>("gpVisits", validVisits(initial) ? initial : 0);
+  const [local, setLocal] = useState(validVisits(initial) ? initial : 0);
+  const [localPair, setLocalPair] = useState<[string, string] | null>(null);
+  const [localSpecialist, setLocalSpecialist] = useState(annual?.specialistVisitsPerYear ?? 0);
   const [split, setSplit] = useState(false);
   const visits = session?.visits ?? (onVisitsChange && validVisits(initial) ? initial : local);
   const change = session?.setVisits ?? onVisitsChange ?? setLocal;
-  const reset = session?.reset ?? (() => change(original));
-  const ids = session?.ids;
+  const specialistSource = annual?.specialistVisitsPerYear ?? 0;
+  const reset =
+    session?.reset ??
+    (() => {
+      change(original);
+      setLocalSpecialist(specialistSource);
+    });
+  const ids: [string, string] = session?.ids ??
+    localPair ?? [
+      best.productId,
+      offers.find((offer) => offer.productId !== best.productId)?.productId ?? "",
+    ];
+  const changePair = (next: [string, string]) => {
+    const specialistSource = annual?.specialistVisitsPerYear ?? 0;
+    if (session) {
+      session.setPair(next);
+    } else {
+      onVisitsChange?.(original);
+      setLocalPair(next);
+      setLocal(original);
+      setLocalSpecialist(specialistSource);
+    }
+  };
+  const care: GpAnnualCare = {
+    visits,
+    specialistVisits: session?.specialistVisits ?? localSpecialist,
+    chronicMonthlyZar: annual?.chronicMonthlyZar ?? 0,
+    admissionsPerYear: annual?.admissionsPerYear ?? 0,
+  };
+  const changeCare = (next: GpAnnualCare) => {
+    change(next.visits);
+    if (session) session.setSpecialistVisits(next.specialistVisits);
+    else setLocalSpecialist(next.specialistVisits);
+  };
   const pair = resolveGpPair(offers, { firstId: ids?.[0] ?? best.productId, secondId: ids?.[1] });
-  const picker = session && (
-    <fieldset className="grid min-w-0 gap-2 text-body">
-      <legend>Choose two plans for the GP preview</legend>
-      {session.ids.map((id, i) => {
-        const selected = offers.find((o) => o.productId === id);
-        return (
-          <label key={i} className="min-w-0">
-            Plan {i + 1}
-            <select
-              aria-label={"GP plan " + (i + 1)}
-              value={selected ? id : ""}
-              className="block min-h-11 w-full rounded-input bg-shell px-2 text-ink"
-              onChange={(event) =>
-                session.setPair(session.ids.map((v, j) => (i === j ? event.target.value : v)))
-              }
-            >
-              <option value="" disabled>
-                Choose a plan
-              </option>
-              {offers
-                .filter((o) => o.productId !== session.ids[1 - i])
-                .map((o) => (
-                  <option key={o.productId} value={o.productId}>
-                    {offerSeriesLabel(o)}
-                  </option>
-                ))}
-            </select>
-            {selected && <span className="block text-catch">{selected.finePrintCatch}</span>}
-          </label>
-        );
-      })}
-    </fieldset>
+  const picker = (session || annual) && (
+    <GpPairPicker offers={offers} ids={ids} onChange={changePair} legend="Plans to compare" />
   );
   if (!pair.ok || (ids && !ids[1]))
     return (
@@ -88,7 +98,22 @@ export function InlineGpAdjustment({
   const [first, second] = pair.pair;
   const outcome = describeGpOutcome(first, second, visits);
   const largest = Math.max(outcome.first ?? 0, outcome.second ?? 0);
-  const handoff = session?.handoff;
+  const sourceTurn = session?.source ?? source;
+  const handoff =
+    session?.handoff ??
+    (annual && pair.ok && onAnnualRequest
+      ? {
+          source: session?.source ?? source,
+          inputs: annualCare(annual, visits, care.specialistVisits) as AnnualRerunInputs,
+          problem: "",
+          submit() {
+            if (!sourceTurn) return false;
+            return onAnnualRequest(
+              annualDraftFor(sourceTurn, annual, ids, visits, care.specialistVisits),
+            );
+          },
+        }
+      : null);
   const delta = visits - original;
   const recordedValid = validVisits(recorded);
   const caption = adaptive
@@ -125,31 +150,19 @@ export function InlineGpAdjustment({
       {picker && <div className="mt-2">{picker}</div>}
       <div className="@min-[48rem]:mt-2 @min-[48rem]:grid @min-[48rem]:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] @min-[48rem]:items-start @min-[48rem]:gap-x-6">
         <div className="mt-2 flex min-w-0 flex-col gap-2 @min-[48rem]:mt-0">
-          <Stepper
-            inline
-            label={onVisitsChange ? "GP visits per year" : "GP visits a year"}
-            value={visits}
-            min={0}
-            max={MAX_GP_VISITS}
-            onChange={change}
-          />
-          <ChipGroup
-            label="GP visit quick choices"
-            value={visits}
-            options={[0, 2, 4, 6, 12]
-              .filter((n) => n <= MAX_GP_VISITS)
-              .map((n) => ({
-                value: n,
-                label: `${n}`,
-                ariaLabel: `${n} ${n === 1 ? "visit" : "visits"}`,
-              }))}
-            onChange={change}
-          />
+          <GpAnnualCounts care={care} onChange={changeCare} onlyGp={!annual} />
         </div>
         <div className="mt-2 flex min-w-0 flex-col gap-1 @min-[48rem]:mt-0">
           <span className="text-body text-ink-muted">{caption}</span>
+          {adaptive && (
+            <p className="text-callout text-ink-muted">
+              Specialist visits {care.specialistVisits}; chronic medicine{" "}
+              {formatZar(care.chronicMonthlyZar)} a month; hospital admissions{" "}
+              {care.admissionsPerYear}.
+            </p>
+          )}
           {outcome.first !== null && outcome.second !== null && (
-            <dl className="mt-1 grid min-w-0 gap-4 border-t border-line pt-3">
+            <dl data-gp-breakdown="" className="mt-1 grid min-w-0 gap-4 border-t border-line pt-3">
               {[
                 { offer: first, amount: outcome.first },
                 { offer: second, amount: outcome.second },
@@ -235,7 +248,7 @@ export function InlineGpAdjustment({
           )}
         </div>
       </div>
-      {adaptive && visits !== original && (
+      {handoff && visits !== original && (
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line/70 pt-2 text-body text-ink-muted">
           <span>
             Showing {visits} {visits === 1 ? "visit" : "visits"}

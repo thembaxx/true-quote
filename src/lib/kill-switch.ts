@@ -73,8 +73,17 @@ export function parseAdaptiveGpView(
 }
 
 /** Stable per-chat sampling. Use an isolated staff deployment for internal trials. */
-export function gpPilotEnabled(chatId: string, percent = process.env.ADAPTIVE_GP_PERCENT ?? "100") {
-  if (!parseAdaptiveGpView() || !/^(?:100|[1-9]?\d)$/.test(percent)) return false;
+export function gpPilotEnabled(
+  chatId: string,
+  percent = process.env.ADAPTIVE_GP_PERCENT ?? "100",
+  cohort = process.env.ADAPTIVE_GP_COHORT ?? "known_base_reversal",
+) {
+  if (
+    !parseAdaptiveGpView() ||
+    cohort !== "known_base_reversal" ||
+    !/^(?:100|[1-9]?\d)$/.test(percent)
+  )
+    return false;
   let bucket = 0;
   for (const char of chatId) bucket = (Math.imul(bucket, 31) + char.charCodeAt(0)) >>> 0;
   return bucket % 100 < Number(percent);

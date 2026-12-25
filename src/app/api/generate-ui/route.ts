@@ -46,6 +46,8 @@ import { readEvents, recordEvent } from "@/lib/event-store";
 import { dobRedactions, incomeRedactions } from "@/lib/redact";
 import { gpRequestSchema, type GpRequest } from "@/lib/annual-handoff";
 import { verifiedAnnualRequest } from "@/lib/annual-proof";
+import { claimAnnualRevision, bindAnnualTurn, releaseAnnualRevision } from "@/lib/annual-revisions";
+import { gpPairCohort, resolveGpPair } from "@/lib/gp-comparison";
 import { gpPilotEnabled } from "@/lib/kill-switch";
 import { waitForTurn, isSafeId, journalRun, openRunJournal, type RunChunk } from "@/lib/runs";
 import { tools } from "@/lib/tools";
@@ -210,6 +212,7 @@ export function createGenerateHandler(
     if (!isSafeId(body.id)) {
       return Response.json({ error: "A chat id is required." }, { status: 400 });
     }
+    const chatId = body.id;
     // Normalise once: every message carries a parts array from here on, so the
     // text reads below cannot throw on a part-less message. Client-supplied system
     // messages are dropped: only the server speaks as system, or a caller could steer
@@ -240,8 +243,31 @@ export function createGenerateHandler(
       last?.role === "user"
         ? (last.metadata as { gpRequest?: unknown } | undefined)?.gpRequest
         : undefined;
-    const adaptiveGp = gpPilotEnabled(body.id);
     const rerun = gpRequestSchema.safeParse(rawRequest);
+    const source = messages.at(-2);
+    const recorded =
+      rawRequest !== undefined &&
+      rerun.success &&
+      source?.role === "assistant" &&
+      source.id === rerun.data.source
+        ? await waitForTurn(source.id)
+        : null;
+    const availablePair = recorded
+      ? resolveGpPair(
+          recorded.rows.flatMap((row) =>
+            row.category === "medical" ? [{ ...row, category: "medical" as const }] : [],
+          ),
+          rerun.success ? { firstId: rerun.data.ids[0], secondId: rerun.data.ids[1] } : {},
+        )
+      : null;
+    const pairEligible =
+      availablePair?.ok === true &&
+      gpPairCohort(availablePair.pair[0], availablePair.pair[1]) === "known_base_reversal";
+    const adaptiveGp = gpPilotEnabled(
+      body.id,
+      undefined,
+      pairEligible ? "known_base_reversal" : undefined,
+    );
     let verifiedArgs = null;
     if (rawRequest !== undefined) {
       if (!adaptiveGp || !rerun.success) {
@@ -251,12 +277,10 @@ export function createGenerateHandler(
           { status: 409 },
         );
       }
-      const source = messages.at(-2);
-      const recorded =
-        source?.role === "assistant" && source.id === rerun.data.source
-          ? await waitForTurn(source.id)
-          : null;
       verifiedArgs = verifiedAnnualRequest(body.id, rerun.data, recorded, source?.parts ?? []);
+      if (!last || last.id !== rerun.data.requestId) verifiedArgs = null;
+      const claimed = verifiedArgs ? claimAnnualRevision(body.id, rerun.data) : false;
+      if (!claimed) verifiedArgs = null;
       if (!verifiedArgs) {
         recordRerun(body.id, rerun.data, "rejected-unverified");
         return Response.json(
@@ -412,6 +436,20 @@ export function createGenerateHandler(
           })
         : "model";
     const builderOnly = !gateCard && (surface === "builder-only" || !!verifiedArgs);
+    const claimedRevision = verifiedArgs !== null;
+    let claimedTurnId: string | undefined;
+    const bindTurnToClaim = (messageId: unknown) => {
+      if (
+        typeof messageId !== "string" ||
+        !rerun.success ||
+        !claimedRevision ||
+        claimedTurnId !== undefined
+      )
+        return;
+      const turnId: string = messageId;
+      if (bindAnnualTurn(turnId, { ...rerun.data, chatId, pair: rerun.data.ids }))
+        claimedTurnId = turnId;
+    };
 
     const intent =
       verifiedArgs && !gateCard
@@ -484,6 +522,8 @@ export function createGenerateHandler(
     try {
       modelMessages = await convertToModelMessages(messages);
     } catch {
+      if (rerun.success && claimedRevision && !claimedTurnId)
+        releaseAnnualRevision(chatId, rerun.data);
       return Response.json({ error: "Malformed comparison request." }, { status: 400 });
     }
 
@@ -588,6 +628,8 @@ export function createGenerateHandler(
       new TransformStream({
         transform(chunk, controller) {
           controller.enqueue(chunk);
+          if (chunk.type === "start" && typeof chunk.messageId === "string")
+            bindTurnToClaim(String(chunk.messageId));
           if (chunk.type === "start" && (policy.builderOnly || policy.adaptiveGp)) {
             controller.enqueue({ type: "data-view-policy", data: policy });
           }
@@ -595,6 +637,8 @@ export function createGenerateHandler(
       }),
     );
     if (!journal) {
+      if (rerun.success && claimedRevision && !claimedTurnId)
+        releaseAnnualRevision(chatId, rerun.data);
       return createUIMessageStreamResponse({ stream: rendered });
     }
 
@@ -604,7 +648,9 @@ export function createGenerateHandler(
       try {
         await recording;
       } catch (error) {
-        console.error("run journal failed", error);
+        if (rerun.success && claimedRevision && !claimedTurnId)
+          releaseAnnualRevision(chatId, rerun.data);
+        console.error("run journal failed", error instanceof Error ? error.message : String(error));
       }
     });
 

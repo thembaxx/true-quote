@@ -1,4 +1,5 @@
 import { annualProof } from "./annual-proof";
+import { annualProvenance, releaseAnnualTurn } from "./annual-revisions";
 import { mkdir, open, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
@@ -49,6 +50,7 @@ export interface TurnRecord {
   /** The rate-table rows the turn carried, so a lock can be checked later. */
   rows: RateRow[];
   annualProof?: string;
+  annual?: ReturnType<typeof annualProvenance>;
   /** True when the reply was cut short, so its figures are not evidence of anything. */
   aborted?: boolean;
   /** Desk category the turn priced, when it priced exactly one (plan 037 signals). */
@@ -74,6 +76,8 @@ export interface RunChunk {
   toolCallId?: string;
   toolName?: string;
   output?: unknown;
+  /** Raw input is never persisted; journalChunkForDisk replaces it with {}. */
+  input?: unknown;
   data?: unknown;
   errorText?: string;
 }
@@ -212,6 +216,7 @@ function turnFrom(
     rows: [...grounding.rows.values()],
     annualProof:
       report.ok && !evidence.aborted ? annualProof(evidence.turnId, evidence.parts) : undefined,
+    annual: annualProvenance(evidence.turnId) ?? undefined,
     aborted: evidence.aborted,
     category: meta.category ?? categoryFromEvidence(evidence),
     path: meta.path,
@@ -468,6 +473,9 @@ function journalChunkForDisk(chunk: RunChunk): unknown {
   if (typeof copy.output === "object" && copy.output !== null && !Array.isArray(copy.output)) {
     const output: Record<string, unknown> = { ...(copy.output as Record<string, unknown>) };
     delete output.inputs;
+    // Engine assumption prose restates the person's care mix and spend. Numeric
+    // option rows are sufficient for independent journal replay.
+    delete output.assumptions;
     copy.output = output;
   }
   return redactSensitiveValues(copy, 0);
@@ -554,7 +562,8 @@ export async function openRunJournal(
 
       const turn = turnFrom(chatId, evidence, options.now?.() ?? Date.now(), options);
       if (!turn) return null;
-
+      // The live route binds the claimed request to the generated message id.
+      // Replaying its disk journal must never claim or rebind a revision.
       commitTurn(turn);
       return turn;
     },
@@ -577,6 +586,7 @@ export async function openRunJournal(
       // chat was erased mid-run (the inode check end() uses): an erased chat
       // stays erased, turn row included.
       if (!wasClosed && evidence.turnId !== null) {
+        releaseAnnualTurn(evidence.turnId, chatId);
         let erased = false;
         try {
           const now = await stat(file);

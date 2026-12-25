@@ -1,6 +1,33 @@
 import { test, expect } from "@playwright/test";
 import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
+import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
+import { gpPairCohort } from "@/lib/gp-comparison";
+import type { InlineOffer } from "@/lib/inline-result";
+
+// Keep this pilot fixture in its actual graded cohort. Merely setting the view
+// flag cannot make an ordinary pair adaptive on either the client or server.
+const pilotFixture = structuredClone(fixture);
+const call = pilotFixture.messages[1].parts.find(
+  (part) => part.type === "tool-planMedicalYear" && "output" in part,
+) as { output: { options: { planId: string }[] } };
+const asOffer = (id: string): InlineOffer => {
+  const plan = MEDICAL_PLANS.find((row) => row.id === id)!;
+  return {
+    productId: id,
+    category: "medical",
+    provider: plan.scheme,
+    name: plan.plan,
+    monthlyZar: plan.principalMonthlyZar,
+    finePrintCatch: plan.finePrintCatch,
+  };
+};
+const options = call.output.options;
+const reversal = options
+  .flatMap((a, index) => options.slice(index + 1).map((b) => [a, b] as const))
+  .find(([a, b]) => gpPairCohort(asOffer(a.planId), asOffer(b.planId)) === "known_base_reversal");
+if (!reversal) throw new Error("The GP pilot fixture needs a priced reversal pair.");
+call.output.options = [...reversal, ...options.filter((option) => !reversal.includes(option))];
 
 test.describe("GP pilot", () => {
   test.beforeEach(async ({ page }) => {
@@ -24,7 +51,7 @@ test.describe("GP pilot", () => {
           },
         ]),
       );
-    }, fixture);
+    }, pilotFixture);
     await page.reload();
     await openReady(page);
     await page.getByLabel("GP plan 2", { exact: true }).waitFor();
@@ -49,8 +76,11 @@ test.describe("GP pilot", () => {
     await page
       .getByRole("button", { name: "Can GP visits change which plan costs less?", exact: true })
       .click();
-    await page.getByLabel("Exact visits per year").fill("9");
-    await page.getByLabel("Exact visits per year").press("Tab");
+    const expandedCounts = page
+      .getByRole("region", { name: "Can GP visits change which plan costs less?", exact: true })
+      .getByRole("textbox", { name: "GP visits per year", exact: true });
+    await expandedCounts.fill("9");
+    await expandedCounts.press("Tab");
 
     await expect(page.getByText("Showing 9 visits, recorded 4")).toBeVisible();
     await expect(page.getByRole("slider", { name: /Explore annual difference/ })).toHaveValue("9");

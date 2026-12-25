@@ -33,6 +33,7 @@ import {
   useScenarioDraft,
 } from "./live/useLiveDraft";
 import { OfferPair } from "./OfferPair";
+import type { AnnualRerunInputs, AnnualRerunRequest } from "@/lib/annual-handoff";
 
 const InlineInsuranceAdjustment = dynamic(() =>
   import("./inline/InlineInsuranceAdjustment").then((module) => module.InlineInsuranceAdjustment),
@@ -59,6 +60,8 @@ export function DecisionAnswer({
   checkBudget,
   onSelectedOffer,
   adaptiveGp,
+  annual: annualInputs,
+  onAnnualRequest,
 }: {
   offers: InlineOffer[];
   first: InlineOffer;
@@ -73,6 +76,8 @@ export function DecisionAnswer({
   budget?: number;
   checkBudget?: boolean;
   onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
+  annual?: AnnualRerunInputs;
+  onAnnualRequest?: (request: AnnualRerunRequest) => boolean;
 }) {
   const reduce = useAppReducedMotion();
   const optionGroup = useId();
@@ -230,6 +235,8 @@ export function DecisionAnswer({
           recorded={initialVisits}
           turnId={turnId}
           adaptive={adaptiveGp}
+          annual={annualInputs}
+          onAnnualRequest={onAnnualRequest}
           onVisitsChange={(next) => {
             if (next !== visits) signal("decision-gp-changed");
             setVisits(next);
