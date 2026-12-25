@@ -104,8 +104,11 @@ test.describe("Verified decisions", () => {
   test("saved GP scenarios compare like for like and support undo", async ({ page }) => {
     await page.getByText("More comparison tools", { exact: true }).click();
     await page.getByText("Can GP visits change which plan costs less?").click();
+    const visits = page
+      .getByRole("region", { name: "Can GP visits change which plan costs less?", exact: true })
+      .getByRole("textbox", { name: "GP visits per year", exact: true });
     for (const n of ["1", "8"]) {
-      await page.getByLabel("Exact visits per year").fill(n);
+      await visits.fill(n);
       await page.getByLabel("Scenario name").fill("Test " + n);
       await page.getByRole("button", { name: "Keep scenario" }).click();
     }
