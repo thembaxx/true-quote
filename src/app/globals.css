@@ -251,7 +251,11 @@
 
 :root {
   color-scheme: light;
+<<<<<<< HEAD
   font-family: var(--font-sans);
+=======
+  font-family: "Geist Smart", var(--font-sans);
+>>>>>>> 87be67a58227ab325a7685cde510bcc2f25ed8e0
   font-feature-settings:
     "ss01" 1,
     "ss02" 1;

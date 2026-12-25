@@ -17,7 +17,7 @@ test.beforeEach(async ({ page }) => {
 test("connects the working budget, answer and canvas without a model", async ({ page }) => {
   await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByRole("button", { name: "Composer options" }).click();
-  await page.getByRole("button", { name: "Adjust +", exact: true }).click();
+  await page.getByRole("button", { name: "Adjust monthly budget", exact: true }).click();
   await page.getByRole("textbox", { name: "Monthly budget (R)", exact: true }).fill("4000");
   await page.getByRole("button", { name: "Use in this answer" }).click();
   await expect(page.getByText("Check each gap", { exact: true })).toBeVisible();

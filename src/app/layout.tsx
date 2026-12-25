@@ -54,7 +54,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "QuoteDesk: Ask once. Compare side by side.",
+    default: `${SITE_NAME}: ${SITE_TAGLINE}`,
     template: "%s: QuoteDesk",
   },
   description: SITE_DESCRIPTION,
