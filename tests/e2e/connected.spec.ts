@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
+import { settledClick } from "./settle";
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/generate-ui", (r) => r.abort());
   await page.goto("/");
@@ -36,8 +37,10 @@ test("journal stays private in text and CSV downloads", async ({ page }) => {
   await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByText("Review decision", { exact: true }).click();
   await page.getByText("Decision journal", { exact: true }).click();
-  await page.getByRole("button", { name: "Preferred offer", exact: true }).click();
-  await page.getByRole("listbox", { name: "Preferred offer" }).getByRole("option").nth(1).click();
+  await settledClick(page.getByRole("button", { name: "Preferred offer", exact: true }));
+  await settledClick(
+    page.getByRole("listbox", { name: "Preferred offer" }).getByRole("option").nth(1),
+  );
   await page.getByLabel(/Why I prefer/).fill("Private detail");
   await page.getByLabel("Review or renewal date").fill("2030-05-01");
   await page.getByRole("button", { name: "Save decision", exact: true }).click();
@@ -76,8 +79,10 @@ test("reading mode preserves restrictions and allows a different comparison lens
   await page.getByText("More comparison tools", { exact: true }).click();
   await page.getByRole("button", { name: "Reading mode", exact: true }).first().click();
   const reader = page.getByRole("dialog", { name: "Reading mode" });
-  await reader.getByRole("button", { name: "Compare by" }).click();
-  await reader.getByRole("listbox", { name: "Compare by" }).getByRole("option").nth(1).click();
+  await settledClick(reader.getByRole("button", { name: "Compare by" }));
+  await settledClick(
+    reader.getByRole("listbox", { name: "Compare by" }).getByRole("option").nth(1),
+  );
   await expect(reader.getByText(/Indicative amounts/)).toBeVisible();
   await expect(reader.getByRole("button", { name: /Read aloud/ })).toBeVisible();
   await page.keyboard.press("Escape");

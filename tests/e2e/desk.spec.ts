@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { openReady } from "./open-ready";
+import { settledBox } from "./settle";
 
 // No agent steps here: exact locators and assertions only, so the suite needs no model
 // key and gives the same result on every run.
@@ -1033,7 +1034,9 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
 
   await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Composer options" }).click();
+  // The saved-checks bookmark is its own control in the composer row; the
+  // options menu that also lists it only appears where voice or what-if is
+  // available, which this interaction does not need.
   await page.getByRole("button", { name: "Saved checks" }).click();
   await expect(page.getByRole("menuitem", { name: /Medical aid for a year/ })).toBeVisible();
   await page.getByRole("menuitem", { name: /Medical aid for a year/ }).click();
@@ -1071,7 +1074,7 @@ test("settings sheet swipes down to dismiss", async ({ page }) => {
   await page.getByRole("button", { name: "Open settings and history" }).click();
   await expect(page.getByRole("dialog", { name: "Desk menu" })).toBeVisible();
   const handle = page.locator('[role="dialog"] .touch-none').first();
-  const box = await handle.boundingBox();
+  const box = await settledBox(handle);
   if (!box) throw new Error("sheet drag handle has no box");
   await dragPointer(
     page,
@@ -1126,7 +1129,7 @@ test("saved shelf card swipes right to remove", async ({ page }, testInfo) => {
   await page.getByRole("button", { name: /Compare 2 saved/ }).click();
   await expect(page.getByRole("heading", { name: "Saved quotes" })).toBeVisible();
   const card = page.locator("article", { hasText: "BonStart Plus" }).first();
-  const box = await card.boundingBox();
+  const box = await settledBox(card);
   if (!box) throw new Error("saved card has no box");
   await dragPointer(page, { x: box.x + 36, y: box.y + 28 }, { x: box.x + 320, y: box.y + 28 });
   await expect(page.getByText("Removed Bonitas BonStart Plus.")).toBeVisible();

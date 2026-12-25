@@ -76,7 +76,15 @@ test.describe("Answer grammar", () => {
         );
         const m = await reply.evaluate((el) => {
           const rect = (s: string) => el.querySelector(s)!.getBoundingClientRect();
-          const field = document.querySelector("textarea[data-composer-field]")!;
+          const field = document.querySelector<HTMLTextAreaElement>(
+            "textarea[data-composer-field]",
+          )!;
+          // WebKit counts a wrapped placeholder in scrollHeight; the draft is
+          // what must fit, so measure the field with the placeholder blanked.
+          const placeholder = field.placeholder;
+          field.placeholder = "";
+          const fieldOverflow = field.scrollHeight - field.clientHeight;
+          field.placeholder = placeholder;
           const button = rect("[data-primary-action]");
           const style = getComputedStyle(el);
           return {
@@ -88,7 +96,7 @@ test.describe("Answer grammar", () => {
             gap:
               field.closest("form")!.getBoundingClientRect().top -
               Math.max(rect("[data-secondary-action]").bottom, button.bottom),
-            field: field.scrollHeight - field.clientHeight,
+            field: fieldOverflow,
             catchHeight: rect("[data-catch-block]").height,
             bottom: button.bottom,
             composerTop: field.closest("form")!.getBoundingClientRect().top,

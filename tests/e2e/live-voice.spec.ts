@@ -1,5 +1,47 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { openReady } from "./open-ready";
+
+/**
+ * Headless Firefox and WebKit can expose AudioContext and mediaDevices yet
+ * never run a capture graph: the SDK's ScriptProcessorNode gets no frames, so
+ * the call connects and then sends no audio. Probe the graph the SDK builds
+ * (a 16 kHz AudioContext over a MediaStreamDestination) instead of trusting
+ * feature detection. Call it after the page has been interacted with, so an
+ * autoplay-gated context is allowed to run.
+ */
+async function canRouteAudio(page: Page) {
+  return page.evaluate(async () => {
+    if (!navigator.mediaDevices || !window.AudioContext) return false;
+    const contexts: AudioContext[] = [];
+    try {
+      const mic = new AudioContext();
+      contexts.push(mic);
+      const stream = mic.createMediaStreamDestination().stream;
+      const capture = new AudioContext({ sampleRate: 16000 });
+      contexts.push(capture);
+      const source = capture.createMediaStreamSource(stream);
+      const processor = capture.createScriptProcessor(1024, 1, 1);
+      const heard = await new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => resolve(false), 5000);
+        processor.onaudioprocess = () => {
+          clearTimeout(timer);
+          resolve(true);
+        };
+        source.connect(processor);
+        processor.connect(capture.destination);
+        void capture.resume();
+      });
+      processor.onaudioprocess = null;
+      source.disconnect();
+      processor.disconnect();
+      return heard;
+    } catch {
+      return false;
+    } finally {
+      for (const ctx of contexts) void ctx.close().catch(() => {});
+    }
+  });
+}
 
 test("explores medical events and claim costs from a saved voice comparison", async ({
   page,
@@ -63,7 +105,11 @@ test("keeps text available without a browser audio stack", async ({ page }) => {
 
 test("live voice shares a scenario across speech, interruptions and touch, then releases the mic", async ({
   page,
+  browserName,
 }, info) => {
+  // Two live sessions, a reconnect and a reload of four live widgets: on a
+  // non-Chromium engine that can route audio this overruns the 60s default.
+  test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 840 });
   await page.addInitScript(() => {
     if (!navigator.mediaDevices || !window.AudioContext) return;
@@ -107,10 +153,17 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   });
   await page.goto("/");
   await openReady(page);
-  test.skip(
-    !(await page.evaluate(() => !!(navigator.mediaDevices && window.AudioContext))),
-    "This browser build lacks Web Audio or media devices.",
-  );
+  // Chromium always runs the whole call. A non-Chromium engine whose Web Audio
+  // graph never delivers a frame cannot run it at all, and would wait on a mic
+  // that never speaks. A click first: browsers gate an AudioContext on user
+  // activation, and the probe builds one to see whether this build delivers.
+  if (browserName !== "chromium") {
+    await page.locator("#intent").click();
+    test.skip(
+      !(await canRouteAudio(page)),
+      "This browser build cannot route audio frames through Web Audio.",
+    );
+  }
   await page.getByRole("button", { name: "Open voice comparison" }).click();
   const room = page.getByRole("dialog", { name: "Voice comparison" });
   await room.getByRole("button", { name: "Live conversation" }).click();
