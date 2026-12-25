@@ -800,6 +800,7 @@ export function SectionGrid({
   return (
     <DeckRegistrationProvider
       registerCard={registerCard}
+      rows={sourceRows}
       cadence={showingAnnual ? "annual" : "monthly"}
       layoutTransitions={desktopGrid}
     >

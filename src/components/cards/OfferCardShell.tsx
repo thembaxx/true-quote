@@ -22,6 +22,7 @@ import {
   useDeckEntranceDelay,
   useDeckLayoutTransitions,
   useDeckRegistration,
+  useDeckRows,
 } from "@/components/deck-context";
 import { productSource } from "@/lib/categories";
 import { MoneyPair } from "@/components/ui/MoneyPair";
@@ -186,7 +187,29 @@ export function OfferCardShell({
   const annualFigure = annualZar ?? annualPremiumZar;
   const source = productSource(category, productId);
   const cadenceMode = useDeckCadence();
+  const deckRows = useDeckRows();
   const showAnnual = cadenceMode === "annual" && annualFigure !== undefined;
+  const priceDeltaLine = (() => {
+    const peers = deckRows.filter((row) => row.category === category);
+    if (peers.length < 2) return null;
+    const comparableAnnual = showAnnual && peers.every((row) => row.annualFigureZar !== undefined);
+    const valueOf = (row: (typeof peers)[number]) =>
+      comparableAnnual ? (row.annualFigureZar as number) : row.monthlyZar;
+    const selfValue = comparableAnnual ? (annualFigure as number) : monthlyZar;
+    const period = comparableAnnual ? "year" : "month";
+    const sorted = peers.map(valueOf).sort((a, b) => a - b);
+    const lowest = sorted[0];
+    const diffFromLowest = Math.round((selfValue - lowest) * 100) / 100;
+    if (diffFromLowest > 0) {
+      return `${formatZar(diffFromLowest)} / ${period} more than lowest here`;
+    }
+    const nextHigher = sorted.find((value) => value > lowest);
+    if (nextHigher !== undefined) {
+      const gap = Math.round((nextHigher - lowest) * 100) / 100;
+      return `Lowest here · ${formatZar(gap)} / ${period} less than next`;
+    }
+    return `Same ${comparableAnnual ? "annual" : "monthly"} price across options`;
+  })();
   // Widgets the row earned: figures they already show are not repeated as
   // attribute rows beneath them (the detail sheet still lists every row).
   const kinds = cardWidgetKinds(card);
@@ -326,6 +349,9 @@ export function OfferCardShell({
             cadence={showAnnual ? "/ year" : "/ month"}
             caption={heroCaption}
           />
+          {priceDeltaLine && (
+            <p className="mt-1.5 text-caption text-ink-muted tabular-nums">{priceDeltaLine}</p>
+          )}
         </div>
         {/* The budget verdict sits with the figure it judges, before the
             widgets and cost rows, so the phone glance is catch, figure,

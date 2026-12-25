@@ -44,15 +44,18 @@ interface DeckContextValue {
 }
 
 const DeckContext = createContext<DeckContextValue | null>(null);
+const DeckRowsContext = createContext<readonly DeckCardRow[]>([]);
 const DeckSlotStaggerContext = createContext<number | null>(null);
 
 export function DeckRegistrationProvider({
   registerCard,
+  rows = [],
   cadence = "monthly",
   layoutTransitions = false,
   children,
 }: {
   registerCard: (row: DeckCardRow) => () => void;
+  rows?: readonly DeckCardRow[];
   cadence?: DeckCadence;
   layoutTransitions?: boolean;
   children: ReactNode;
@@ -61,7 +64,16 @@ export function DeckRegistrationProvider({
     () => ({ registerCard, cadence, layoutTransitions }),
     [registerCard, cadence, layoutTransitions],
   );
-  return <DeckContext value={value}>{children}</DeckContext>;
+  return (
+    <DeckContext value={value}>
+      <DeckRowsContext value={rows}>{children}</DeckRowsContext>
+    </DeckContext>
+  );
+}
+
+/** Sibling card rows published to the nearest SectionGrid. Empty outside a section. */
+export function useDeckRows(): readonly DeckCardRow[] {
+  return useContext(DeckRowsContext);
 }
 
 /** Supplies the visual slot index inside SectionGrid so cards stagger cleanly during streaming and filtering. */

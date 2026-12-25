@@ -49,16 +49,19 @@ export default function LimitsPage() {
             The limits list could not be read right now. Try another comparison, or come back later.
           </p>
         ) : (
-          <ul className="mt-8 flex flex-col gap-6">
+          <ul className="mt-8 divide-y divide-line border-y border-line">
             {entries.map((entry) => (
-              <li key={entry.id} className="rounded-card border border-line bg-shell px-5 py-4">
-                <div className="flex flex-wrap items-center gap-2">
+              <li key={entry.id} className="py-5">
+                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
                   <h2 className="text-title-3 font-semibold text-ink">{entry.title}</h2>
+                  <span aria-hidden className="text-caption text-ink-subtle">
+                    ·
+                  </span>
                   <span
                     className={
                       entry.status === "resolved"
-                        ? "rounded-full bg-verify-soft px-2.5 py-0.5 text-caption font-semibold text-verify"
-                        : "rounded-full bg-warn-soft px-2.5 py-0.5 text-caption font-semibold text-warn"
+                        ? "text-caption font-semibold text-verify"
+                        : "text-caption font-semibold text-warn"
                     }
                   >
                     {entry.status === "resolved" ? "Available" : "Not available yet"}
