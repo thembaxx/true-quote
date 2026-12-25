@@ -30,7 +30,7 @@ test("connects the working budget, answer and canvas without a model", async ({ 
   await expect(explorer.getByText(/Both axes start/)).toBeVisible();
   await explorer.getByText(/Scenario Studio/).click();
   await expect(explorer.getByLabel("Monthly budget (R)", { exact: true })).toHaveValue("4000");
-  await expect(explorer.getByText("Check each gap", { exact: true })).toBeVisible();
+  await expect(explorer.getByText(/R2\s*201 over budget/)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 test("journal stays private in text and CSV downloads", async ({ page }) => {
