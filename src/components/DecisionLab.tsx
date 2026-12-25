@@ -1,6 +1,5 @@
 "use client";
 import TradeOff from "./TradeOff";
-import { LimitInsight } from "./WorkingArea";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
 import { useReading } from "./ReadingPreferences";
 import { PaymentPreview } from "./PaymentPreview";
@@ -341,7 +340,6 @@ export function DecisionLab({
           })
         )}
       </Disclosure>
-      <LimitInsight scope={scope} offers={offers} />
       {mode !== "Quick answer" && <TradeOff offers={offers} scope={scope} prioritise={change} />}
       <ScenarioStudio offers={offers} scope={scope} close={close} />
       <ol className="divide-y divide-line">

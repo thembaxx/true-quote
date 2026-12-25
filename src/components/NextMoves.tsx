@@ -11,11 +11,10 @@ import { useDeskBusy, useStreaming } from "@/components/streaming-context";
 import { duration, ease, press } from "@/lib/motion";
 
 /**
- * The chips a finished comparison invites: a derived catch-gap or price-race
- * question (see lib/next-moves). Pressing one sends its figure-free prompt
- * through the same refine channel a RefineButton uses, so the follow-up runs
- * the intake guard and tool routing like anything typed. The row is hidden
- * entirely when the shown figures support no next move.
+ * Questions a finished comparison invites: a derived catch-gap or price-race
+ * question (see lib/next-moves). A click follows the same intake guard and
+ * routing as the typed follow-up. These stay hidden when the figures support
+ * no meaningful next question.
  */
 export function NextMoves({ summary }: { summary: InlineSummary | null }) {
   const moves = useMemo(() => nextMoves(summary), [summary]);
@@ -25,9 +24,9 @@ export function NextMoves({ summary }: { summary: InlineSummary | null }) {
   if (moves.length === 0) return null;
 
   return (
-    <div className="w-full max-w-wide" role="group" aria-label="Next moves">
+    <div className="w-full max-w-wide" role="group" aria-label="Decision questions">
       <span className="block pb-2 text-callout font-semibold tracking-tight text-ink">
-        Ask a follow-up
+        Questions from this comparison
       </span>
       <div className="divide-y divide-line border-y border-line">
         {moves.map((move, index) => (

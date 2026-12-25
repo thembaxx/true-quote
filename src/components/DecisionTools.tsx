@@ -1,5 +1,5 @@
 "use client";
-import { LimitInsight } from "./WorkingArea";
+import { GpChangeSummary } from "./GpChangeSummary";
 import { cn } from "@/lib/utils";
 import { signal } from "@/lib/quality";
 
@@ -31,7 +31,7 @@ import { type InlineOffer } from "@/lib/inline-result";
 import { productSource, productLabel } from "@/lib/categories";
 import { SCENARIOS } from "@/lib/data/medical-schemes";
 import { compareGp, visitCurve, monthlyGap, MAX_GP_VISITS } from "@/lib/engine/explore";
-import { describeGpOutcome } from "@/lib/gp-comparison";
+import { describeGpOutcome, compareGpScenario } from "@/lib/gp-comparison";
 import { keepMoneyTogether } from "@/lib/keep-money";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
@@ -260,19 +260,42 @@ export function GpComparison({
     active?.pair ?? [offers[0].productId, offers[1].productId],
   );
   const [localVisits, setLocalVisits] = useState(active?.visits ?? 0);
+  const [localBaseline, setLocalBaseline] = useState(() => ({
+    pair: active?.pair ?? [offers[0].productId, offers[1].productId],
+    visits: active?.visits ?? 0,
+  }));
   const pair: [string, string] = session?.ids ?? [localPair[0] ?? "", localPair[1] ?? ""];
   const visits = session?.visits ?? localVisits;
   const setPair = (next: [string, string]) => {
+    if (!session) {
+      // A different pair starts a new comparison for this visit count, not a
+      // cost delta across pairs. Preserve the user's selected care assumption.
+      setLocalBaseline({ pair: next, visits: localVisits });
+    }
     if (session) session.setPair(next);
     else setLocalPair(next);
   };
   const setVisits = session?.setVisits ?? setLocalVisits;
+  const baseline = session
+    ? session.baseline
+    : { ids: localBaseline.pair, visits: localBaseline.visits };
+  const reset = () => {
+    if (session) session.reset();
+    else if (baseline.ids[0] === pair[0] && baseline.ids[1] === pair[1]) {
+      setVisits(baseline.visits);
+    }
+  };
   const [removed, undo] = useState<{ row: Scenario; index: number } | null>(null);
   function restoreScenario(item: Scenario) {
     setTyped(null);
     setPair([item.pair[0] ?? "", item.pair[1] ?? ""]);
     setVisits(item.visits);
     setSaved(saved.map((row) => ({ ...row, active: row === item })));
+    if (!session) {
+      setLocalBaseline({ pair: [item.pair[0] ?? "", item.pair[1] ?? ""], visits: item.visits });
+      setLocalPair(item.pair);
+      setLocalVisits(item.visits);
+    }
   }
   const [typed, setTyped] = useState<string | null>(null);
   const [scope, setScope] = useState(() => {
@@ -326,9 +349,13 @@ export function GpComparison({
   // the two surfaces cannot drift in words, units or the selected count.
   const outcome = describeGpOutcome(a, b, visits);
   if (!result) return <p>{outcome.statement}</p>;
+  const change =
+    baseline.ids[0] === pair[0] && baseline.ids[1] === pair[1]
+      ? compareGpScenario(a, b, baseline.visits, visits)
+      : null;
   const max = Math.max(result.first, result.second);
   return (
-    <div className="space-y-3">
+    <section className="space-y-3" aria-label="GP scenario comparison">
       <p>
         Compare 0 to {MAX_GP_VISITS} visits a year. Annual premiums plus your share of GP visits
         only. Other care and benefit limits are excluded. Each visit uses a{" "}
@@ -344,6 +371,12 @@ export function GpComparison({
         }}
       />
       {!lite && <VisitChart a={a} b={b} visits={visits} choose={setVisits} />}
+      <GpChangeSummary change={change} recorded={!!session} />
+      {change && (
+        <button type="button" className={action} onClick={reset}>
+          Reset to {baseline.visits} {baseline.visits === 1 ? "visit" : "visits"}
+        </button>
+      )}
       {result.switchAt !== null && (
         <button
           type="button"
@@ -492,7 +525,7 @@ export function GpComparison({
           </div>
         );
       })}
-    </div>
+    </section>
   );
 }
 
@@ -937,12 +970,6 @@ export function DecisionTools({
   );
   return (
     <div className="review-tools min-w-0 divide-y divide-line text-body text-ink">
-      {comparable && (
-        <LimitInsight
-          offers={offers}
-          scope={storageKey?.replace("truequote.gp.", "truequote.canvas.")}
-        />
-      )}
       {comparable && (
         <div className="flex flex-wrap items-center gap-2 py-3">
           {turnId && offers.length > 1 && (

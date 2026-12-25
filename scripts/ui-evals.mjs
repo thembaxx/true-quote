@@ -636,6 +636,9 @@ try {
         .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle").catch(() => {});
+      // The heading can stream before the desk's click handlers hydrate.
+      // Use the same interactive readiness signal as the other desk journeys.
+      await deskReady(page);
 
       const openSettings = page.getByRole("button", { name: "Open settings and history" });
       await openSettings.click();
@@ -1042,8 +1045,8 @@ try {
       await page.getByText("More comparison tools", { exact: true }).click();
       await page.getByText("Can GP visits change which plan costs less?").click();
       const visits = page
-        .getByRole("region", { name: "Can GP visits change which plan costs less?", exact: true })
-        .getByRole("textbox", { name: "GP visits per year", exact: true });
+        .getByRole("region", { name: "GP scenario comparison" })
+        .getByLabel("GP visits per year");
       await visits.waitFor({ timeout: 15000 });
       await visits.fill("7");
       await page.getByText("GP visits per year, 7").waitFor({ timeout: 10000 });

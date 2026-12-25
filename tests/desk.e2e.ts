@@ -94,7 +94,7 @@ describe("desk", () => {
     await seedTranscript({ app, browser });
     await screen.getByLabel("Ask a follow-up").fill("What if we visit the GP more often?");
     await screen.getByRole("button", "Send and compare").click();
-    await screen.getByLabel("Exact visits per year").fill("7");
+    await screen.getByLabel("GP visits per year").fill("7");
     await expect(screen.getByText(/GP visits per year · 7/)).toBeVisible();
     await screen.getByRole("button", /^Plan 1 ·/).click();
     await expect(screen.getByText("Already selected alongside this plan")).toBeVisible();

@@ -5,6 +5,9 @@ import { tabOnly } from "@/lib/branches";
 import type { UIMessage } from "ai";
 import dynamic from "next/dynamic";
 const WorkingArea = dynamic(() => import("./WorkingArea"));
+const BudgetFeedback = dynamic(() =>
+  import("./WorkingArea").then((module) => module.BudgetFeedback),
+);
 import type { LiveSnapshot } from "./LiveVoice";
 const LiveVoice = dynamic(() => import("./LiveVoice"), {
   ssr: false,
@@ -1802,6 +1805,15 @@ export function IntentBar({
               </motion.div>
             )}
           </AnimatePresence>
+
+          {chatId && history && (
+            <BudgetFeedback
+              key={history.at(-1)?.id}
+              chatId={chatId}
+              history={history}
+              halted={halted}
+            />
+          )}
 
           {BET_PHOTO && photoOpen && (
             <div className="flex flex-col gap-2 rounded-input border border-line-strong bg-shell p-3 shadow-rest">

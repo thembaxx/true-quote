@@ -61,6 +61,8 @@ yarn-error.log*
 
 # local demo signals
 /.data/
+# Local SQLite store when DATA_DIR resolved to the string "undefined"
+undefined/
 next-env.d.ts
 
 # local agent settings (machine-specific, never commit)
