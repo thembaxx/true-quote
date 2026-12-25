@@ -49,7 +49,7 @@ export function Card({
       role={role}
       tabIndex={tabIndex}
       aria-label={ariaLabel}
-      className={`rounded-card border border-line bg-shell ${className}`}
+      className={`rounded-card border border-line bg-shell hover-lift ${className}`}
     >
       {children}
     </Tag>

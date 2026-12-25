@@ -4,7 +4,7 @@ import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { CircleNotch } from "@phosphor-icons/react";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
-import { duration, ease, press, spring } from "@/lib/motion";
+import { duration, ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outline" | "brand";
@@ -72,6 +72,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
 ) {
   const blocked = disabled || loading;
   const reduceMotion = useAppReducedMotion();
+  const pressScale = reduceMotion ? 1 : 0.97;
   // The leading slot crossfades icon <-> spinner under a 2px blur mask, so
   // the swap reads as one surface morphing instead of two glyphs trading
   // places. Reduced motion drops the blur and keeps the opacity fade.
@@ -82,10 +83,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type={type}
       disabled={blocked}
       aria-busy={loading || undefined}
-      whileTap={blocked || reduceMotion ? undefined : press}
+      whileTap={blocked || reduceMotion ? undefined : { scale: pressScale }}
       transition={spring.snappy}
       className={cn(
-        "relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[background-color,border-color,color] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[transform] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         SIZE[size],
         VARIANT[variant],
         fullWidth && "w-full",
