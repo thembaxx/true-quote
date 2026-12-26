@@ -103,15 +103,15 @@
   --text-provider--line-height: 1.2941;
   --text-provider--letter-spacing: normal;
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.2941;
+  --text-body--line-height: 1.47;
   --text-body--letter-spacing: normal;
-  --text-callout: 0.9375rem;
+  --text-callout: 1rem;
   --text-callout--line-height: 1.3333;
   --text-callout--letter-spacing: 0;
-  --text-footnote: 0.8125rem;
+  --text-footnote: 1rem;
   --text-footnote--line-height: 1.3846;
   --text-footnote--letter-spacing: 0;
-  --text-caption: 0.9375rem;
+  --text-caption: 1rem;
   --text-caption--line-height: 1.3333;
   --text-caption--letter-spacing: 0;
   --text-micro: 0.8125rem;
@@ -330,9 +330,9 @@
 
 [data-large-text="true"] {
   --text-body: 1.0625rem;
-  --text-callout: 0.9375rem;
-  --text-footnote: 0.8125rem;
-  --text-caption: 0.9375rem;
+  --text-callout: 1rem;
+  --text-footnote: 1rem;
+  --text-caption: 1rem;
   --text-micro: 0.8125rem;
 }
 
@@ -1182,33 +1182,6 @@
   border-radius: 9999px;
 }
 
-/* ---- Field error shake (Link CodePuncherErrorShake, docs/05 §2) ----------
- * Applied when a field becomes invalid; the node never remounts, so focus
- * and caret survive. The global reduced-motion block collapses this to
- * its settled state. The error text always accompanies it. */
-@keyframes field-error-shake {
-  0% {
-    transform: translateX(0);
-  }
-  20% {
-    transform: translateX(8px);
-  }
-  45% {
-    transform: translateX(-6px);
-  }
-  70% {
-    transform: translateX(4px);
-  }
-  100% {
-    transform: translateX(0);
-  }
-}
-
-.field-error-shake {
-  animation: field-error-shake var(--duration-short) var(--ease-ui);
-}
-
-/* ---- Reduced motion: drop movement, keep state feedback ----------------- */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1384,33 +1357,6 @@
   white-space: pre-wrap;
 }
 
-[data-choices] > :first-child .choice-symbol {
-  background: #ffebee;
-  color: #be214f;
-}
-[data-choices] > :nth-child(3) .choice-symbol {
-  background: #e0f7ed;
-  color: #087555;
-}
-[data-choices] > :nth-child(4) .choice-symbol {
-  background: #eee8ff;
-  color: #6535bb;
-}
-/* Dark mode keeps the same three category tints but lowers their luminance
-   and lifts the glyph, so the tiles sit in the near-black canvas instead of
-   reading like light-mode assets dropped onto it. */
-[data-theme="dark"] [data-choices] > :first-child .choice-symbol {
-  background: #3a1f2a;
-  color: #ffa3bb;
-}
-[data-theme="dark"] [data-choices] > :nth-child(3) .choice-symbol {
-  background: #123027;
-  color: #6fe0b3;
-}
-[data-theme="dark"] [data-choices] > :nth-child(4) .choice-symbol {
-  background: #282345;
-  color: #c9b8ff;
-}
 @media (min-width: 720px) {
   .entry-field :is(textarea, .composer-typed-fill) {
     font-size: 1.125rem;
@@ -2160,42 +2106,19 @@ html:has([data-lite]) .working-change {
   text-align: center;
   margin-bottom: clamp(1.25rem, 3.5svh, 2rem);
 }
-.welcome-cape {
-  height: clamp(3rem, 8svh, 4.75rem);
-  margin: 0 auto 1rem;
-  color: var(--color-accent);
-}
-@media (max-height: 680px) {
-  .welcome-cape {
-    display: none;
-  }
-}
-.welcome-title span {
-  color: var(--color-accent);
-}
 .desk-stage .welcome-composer .entry-field {
   box-shadow:
-    0 2px 4px rgb(15 47 99 / 4%),
-    0 12px 36px rgb(15 47 99 / 8%);
+    none;
 }
 .desk-stage .welcome-composer .entry-field:not(:focus-within) {
   border-color: color-mix(in srgb, var(--color-accent) 20%, var(--color-line));
 }
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-low-data]) .welcome-cape {
-    animation: cape-rise 440ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
   :root:not([data-low-data]) [data-new-chat-suggestions] svg {
     transition: transform 180ms ease-out;
   }
   [data-new-chat-suggestions] button:active svg {
     transform: scale(0.9);
-  }
-}
-@keyframes cape-rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
   }
 }
 [data-new-chat-suggestions] {
@@ -2207,24 +2130,15 @@ html:has([data-lite]) .working-change {
 [data-new-chat-suggestions] button {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
-  min-height: 3.5rem;
-  padding: 0.625rem clamp(0.5rem, 3vw, 1rem);
+  gap: .5rem;
+  padding: .5rem;
+  min-height: 44px;
   border-radius: var(--radius-control);
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  font-size: max(1rem, var(--text-callout));
-  font-weight: 600;
   text-align: start;
-  overflow-wrap: anywhere;
-}
-[data-theme="dark"] [data-new-chat-suggestions] button {
   background: transparent;
+  font-size: 1rem;
 }
-[data-new-chat-suggestions] button:focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
+[data-new-chat-suggestions] button:focus-visible { outline: 2px solid var(--color-accent); }
 @media (max-width: 23rem) {
   [data-new-chat-suggestions] button {
     gap: 0.25rem;
@@ -2274,7 +2188,7 @@ html:has([data-lite]) .working-change {
 }
 .welcome-title {
   font: 600 clamp(1.875rem, 8.8vw, 2.625rem)/1.12 var(--font-display);
-  letter-spacing: -0.035em;
+  letter-spacing: normal;
   margin: 0;
   text-wrap: balance;
 }
@@ -2806,5 +2720,18 @@ main p.text-body {
   .desk-header-vt svg {
     max-width: 32px;
     max-height: 32px;
+  }
+}
+
+.conversation-dock[data-in-flow] { position: static; }
+.desk-stage .conversation-dock > div { padding-inline: 1rem; }
+@media (max-width: 23rem) {
+  .desk-stage .conversation-dock > div { padding-inline: .75rem; }
+}
+
+@container (min-width: 44rem) {
+  .result-grid > [data-featured] > [data-deck-card]:has(> [data-card-header]) {
+    display: flex;
+    flex-direction: column;
   }
 }

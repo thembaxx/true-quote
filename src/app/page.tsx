@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { ArrowDown } from "@phosphor-icons/react/dist/ssr/ArrowDown";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { BrandMark } from "@/components/brand";
 import { Preview } from "./Preview";
@@ -18,9 +17,6 @@ export default function Home() {
             <BrandMark />
             QuoteDesk
           </span>
-          <Link prefetch={false} className={styles.glass} href="/app">
-            Open app <ArrowUpRight aria-hidden weight="bold" />
-          </Link>
         </header>
         <main id="main">
           <h1>
@@ -38,14 +34,13 @@ export default function Home() {
               Start comparing <ArrowRight aria-hidden weight="bold" />
             </Link>
             <a className={styles.glass} href="#preview">
-              How it works <ArrowDown aria-hidden weight="bold" />
+              See an example <ArrowDown aria-hidden weight="bold" />
             </a>
           </div>
         </main>
       </section>
       <section id="preview" className={styles.demo} aria-labelledby="demo-title">
-        <h2 id="demo-title">What do you want to compare?</h2>
-        <p>Choose a question to see what to look for.</p>
+        <h2 id="demo-title">Example comparisons</h2>
         <Preview />
       </section>
       <footer>

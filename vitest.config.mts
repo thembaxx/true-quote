@@ -41,6 +41,11 @@ export default defineConfig({
     include: ["tests/unit/**/*.test.{ts,tsx,js}"],
     setupFiles: ["tests/unit/setup.ts"],
     environment: "node",
+    // Every file gets its own freshly imported worker; on a busy machine the
+    // spawn storm makes the pool hit its worker-start timeout and abort with
+    // "[vitest-pool]: Failed to start forks worker". Capping concurrency keeps
+    // the pool stable (measured: 6 pool errors uncapped, 0 with 4 workers).
+    maxWorkers: 4,
     // Keep isolation on: the store-backed suites (fault-consistency and
     // friends) share the sqlite file, so reusing a worker across files makes
     // failures depend on scheduling order. Measured ~62s with isolate:false

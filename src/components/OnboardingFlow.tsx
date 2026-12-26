@@ -180,7 +180,7 @@ function ChoiceRow({
       onClick={onClick}
       whileTap={{ scale: TAP_SCALE }}
       transition={SPRING_TACTILE}
-      className={`flex w-full items-center gap-3 rounded-3xl border px-3.5 py-3 text-left transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:py-2 ${FOCUS_RING} ${
+      className={`flex w-full items-center gap-3 rounded-control px-3.5 py-3 text-left transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:py-2 ${FOCUS_RING} ${
         selected
           ? "border-ink bg-inset "
           : "border-line bg-shell/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"

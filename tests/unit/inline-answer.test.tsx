@@ -49,7 +49,7 @@ describe("short answer", () => {
         .compareDocumentPosition(card.querySelector("[data-inline-figure]")!),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(
-      primary.compareDocumentPosition(screen.getByRole("radiogroup", { name: "Price period" })),
+      screen.getByRole("radiogroup", { name: "Price period" }).compareDocumentPosition(primary),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(card.querySelectorAll("[data-inline-adjustment] dt.truncate")).toHaveLength(0);
     expect(card.querySelector("[data-rank-caption] .text-verify")).toBeNull();
@@ -143,7 +143,7 @@ describe("short answer", () => {
       const { container } = render(
         <AssistantReply isLatest message={message} streaming={false} profile={DEFAULT_PROFILE} />,
       );
-      const toggle = screen.getByRole("button", { name: "Compare 5 plans" });
+      const toggle = screen.getByRole("button", { name: "Compare annual costs for 5 plans" });
       expect(toggle.hasAttribute("aria-controls")).toBe(false);
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(container.querySelector("[data-answer-comparison]")).toBeNull();

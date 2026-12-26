@@ -608,13 +608,13 @@ describe("live draft persistence during a scrub", () => {
 });
 
 describe("DeskMenu details", () => {
-  it("pins Done in the footer outside the settings scroller and closes on tap", () => {
+  it("keeps Close available outside the settings scroller", () => {
     stubMatchMedia();
     const onClose = vi.fn();
     render(
       <DeskMenu open onClose={onClose} profile={DEFAULT_PROFILE} onProfileChange={() => {}} />,
     );
-    const done = screen.getByRole("button", { name: "Done" });
+    const done = screen.getByRole("button", { name: "Close" });
     expect(document.querySelector("[data-sheet-scroll]")?.contains(done)).toBe(false);
     fireEvent.click(done);
     expect(onClose).toHaveBeenCalledTimes(1);

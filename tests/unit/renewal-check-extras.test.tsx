@@ -61,7 +61,7 @@ describe("RenewalCheck extras", () => {
     pick("Adults on the policy", "1 adult (just me)");
     pick("Child dependants", "1 child");
     fireEvent.change(screen.getByLabelText("Child 1 age"), { target: { value: "26" } });
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "4000" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
@@ -112,7 +112,7 @@ describe("RenewalCheck extras", () => {
     });
     render(<RenewalCheck />);
     pick("Your current medical plan", "Bonitas BonStart Plus");
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "4000" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
@@ -142,7 +142,7 @@ describe("RenewalCheck extras", () => {
     Object.defineProperty(navigator, "share", { value: share, configurable: true });
     render(<RenewalCheck />);
     pick("Your current medical plan", "Bonitas BonStart Plus");
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "4000" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
@@ -156,7 +156,7 @@ describe("RenewalCheck extras", () => {
   it("shows the catch and the published-table source in the priced result", () => {
     render(<RenewalCheck />);
     pick("Your current medical plan", "Bonitas BonStart Plus");
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "4000" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));

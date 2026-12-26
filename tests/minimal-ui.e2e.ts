@@ -14,7 +14,7 @@ describe("Minimal UI", () => {
     { tags: ["desk", "visual"] },
     async ({ app, browser, screen }) => {
       await app.open("/app");
-      await expect(screen.getByRole("heading", "What do you want to compare?")).toBeVisible();
+      await expect(screen.getByRole("heading", "Compare costs and see the catch")).toBeVisible();
       await expect(
         screen.getByRole("group", "Example comparisons").getByRole("button"),
       ).toHaveCount(4);

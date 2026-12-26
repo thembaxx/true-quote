@@ -90,7 +90,7 @@ test.describe("Verified decisions", () => {
       requests++;
       return route.abort();
     });
-    await page.getByRole("button", { name: "Compare 5 plans" }).click();
+    await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
     await page
       .getByRole("button", { name: /View details for Bonitas BonStart Plus/ })
       .first()

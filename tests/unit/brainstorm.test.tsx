@@ -339,12 +339,11 @@ describe("saved shelf keep-one, rate notice and offline state", () => {
 describe("calm figure update marker", () => {
   it("announces the new value once it changes, not on first paint", () => {
     const { container, rerender } = render(<Figure value="R1 000" />);
-    expect(container.querySelector("[data-figure-updated]")).toBeNull();
-    expect(screen.queryByText("Updated to R1 000")).toBeNull();
-
+    const figure = container.querySelector('[aria-live="polite"]');
+    expect(figure?.textContent).toBe("R1 000");
     rerender(<Figure value="R1 200" />);
-    const live = container.querySelector("[data-figure-updated]");
-    expect(live?.textContent).toBe("Updated to R1 200");
+    expect(figure?.textContent).toBe("R1 200");
+    expect(figure?.getAttribute("aria-atomic")).toBe("true");
   });
 });
 

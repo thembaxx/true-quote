@@ -100,6 +100,7 @@ export function IntentBar({
   streaming,
   onSubmit,
   onVoiceMessages,
+  onDraftChange,
   onLiveSnapshot,
   onStop,
   chatId,
@@ -123,6 +124,7 @@ export function IntentBar({
   busy: boolean;
   streaming: boolean;
   onSubmit: (text: string, reply?: ReplyTarget, once?: boolean) => void;
+  onDraftChange?: (hasDraft: boolean) => void;
   onVoiceMessages?: (messages: UIMessage[]) => void;
   onLiveSnapshot?: (snapshot: LiveSnapshot | null) => void;
   onStop?: () => void;
@@ -185,6 +187,8 @@ export function IntentBar({
   }, [queueKey]);
   const [once, onlyOnce] = useState(false);
   const [value, setValue] = useState("");
+  const hasDraft = Boolean(value.trim());
+  useEffect(() => onDraftChange?.(hasDraft), [hasDraft, onDraftChange]);
   // An untouched draft restored from this tab: offered back, never sent, and
   // one tap clears it. Typing or filling hides the prompt on its own.
   const [restoredDraft, setRestoredDraft] = useState<string | null>(null);
@@ -1547,12 +1551,6 @@ export function IntentBar({
                         toggleVoice();
                       }}
                     >
-                      {listening && (
-                        <span
-                          aria-hidden
-                          className="composer-mic-halo pointer-events-none absolute inset-0 rounded-full"
-                        />
-                      )}
                       <AnimatePresence mode="popLayout" initial={false}>
                         {listening ? (
                           <motion.span

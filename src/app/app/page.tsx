@@ -6,7 +6,6 @@ import { signal } from "@/lib/quality";
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -52,7 +51,6 @@ const CompareSavedSheet = dynamic(() =>
 import { useDockHeight } from "@/hooks/useDockHeight";
 import { ReplyByline } from "@/components/ReplyByline";
 import { DeskHeader } from "@/components/DeskHeader";
-import { captureWelcome, enterFirstTurn } from "@/components/motion/first-turn";
 import { EmptyState } from "@/components/EmptyState";
 import { ErrorState } from "@/components/ErrorState";
 import { useReading } from "@/components/ReadingPreferences";
@@ -119,7 +117,6 @@ import {
 import { readLastAsk, writeLastAsk } from "@/lib/last-ask";
 import { inferCategory, writeLastIntent } from "@/lib/last-intent";
 import { ONBOARDING_DRAFT_KEY } from "@/lib/onboarding";
-import { formatZar } from "@/lib/engine/money";
 import { friendlyError } from "@/lib/errors";
 import { annualRequestIsComplete } from "@/components/annual-request";
 import type { GpRequest } from "@/lib/annual-handoff";
@@ -388,6 +385,7 @@ function DeskSession({
   // The chat id lives in the tab, so it is read as an external store rather than minted in
   // render: the server snapshot is empty, the first client render matches it, and the real
   // id arrives as a store change.
+  const [hasDraft, setHasDraft] = useState(false);
   const chatId = useSyncExternalStore(NO_SUBSCRIBE, ensureChatId, () => null);
 
   // The returning-visit column reserve (globals.css, html[data-resume])
@@ -1047,7 +1045,6 @@ function DeskSession({
 
   // A typed question that can be answered locally for the selected offer may
   // use that selection. Named offers, new prices and explicit references win.
-  const welcomeOrigin = useRef<ReturnType<typeof captureWelcome>>(null);
   const [liveSnapshot, setLiveSnapshot] = useState<LiveSnapshot | null>(null);
   const voiceComparisons = useMemo(() => {
     const previous = new Map<string, Comparison>();
@@ -1075,7 +1072,6 @@ function DeskSession({
   const appendVoice = useCallback(
     (turns: UIMessage[]) => {
       if (!turns.length || !chatId) return;
-      if (!messages.length) welcomeOrigin.current = captureWelcome();
       shouldScroll.current = true;
       setStoppedTurn(false);
       setWhatIfOpen(false);
@@ -1137,7 +1133,6 @@ function DeskSession({
         dispatchFillIntent(text);
         return;
       }
-      if (!messages.length) welcomeOrigin.current = captureWelcome();
       void import("@/components/AssistantReply");
       void loadBuildSpec();
       shouldScroll.current = true;
@@ -1384,11 +1379,6 @@ function DeskSession({
     });
   }, [lite]);
 
-  useLayoutEffect(() => {
-    if (!hasMessages) return;
-    enterFirstTurn(welcomeOrigin.current);
-    welcomeOrigin.current = null;
-  }, [hasMessages]);
   useEffect(() => {
     if (!chatId || !hasMessages || !restored) return;
     const save = () => {
@@ -1520,10 +1510,12 @@ function DeskSession({
                         </div>
                       )}
                       <EmptyState
+                        hasDraft={hasDraft}
                         ready={Boolean(chatId)}
                         recent={chatId ? <ComparisonLibrary recentOnly /> : undefined}
                         composer={
                           <IntentBar
+                            onDraftChange={setHasDraft}
                             chatId={chatId}
                             profile={profile}
                             online={online}
@@ -1769,9 +1761,7 @@ function DeskSession({
                         !latestAssistant ||
                         latestAwaitingDetails
                           ? ""
-                          : annualSummary
-                            ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
-                            : "Your answer is ready."}
+                          : "Your answer is ready."}
                       </p>
                       <div className="mx-auto grid w-full max-w-[52rem] xl:max-w-[60rem]">
                         <div className="min-w-0">

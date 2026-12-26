@@ -198,7 +198,7 @@ test.describe("Answer grammar", () => {
     await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "dark" });
     await page.setViewportSize({ width: 390, height: 844 });
     await openReply(page);
-    await page.getByRole("button", { name: "Compare 5 plans" }).click();
+    await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
     await page.getByRole("button", { name: /View details for Bonitas BonStart Plus/ }).click();
     const sheet = page.getByRole("dialog", { name: "Offer details" });
     const provider = sheet.getByRole("heading", { name: "Bonitas" });

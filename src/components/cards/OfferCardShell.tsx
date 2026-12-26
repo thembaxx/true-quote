@@ -397,7 +397,7 @@ export function OfferCardShell({
             </p>
           )}
         </div>
-        <p className="col-start-2 row-start-1 text-right font-semibold tabular-nums">
+        <p className="col-span-2 text-left font-semibold tabular-nums">
           {formatZar(showAnnual ? annualFigure : monthlyZar)}
           <span className="block text-caption font-normal text-ink-muted">
             {showAnnual ? "a year" : "a month"}

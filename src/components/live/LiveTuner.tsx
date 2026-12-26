@@ -531,14 +531,6 @@ export function LiveTuner({
       className="hidden w-full scroll-mt-4 flex-col gap-3 md:flex"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h2 className="font-sans text-title-2 font-semibold text-ink">Adjust details</h2>
-          <p className="mt-1.5 max-w-[58ch] text-footnote text-ink-muted">
-            {tuningControlCount(input)} {tuningControlCount(input) === 1 ? "control" : "controls"}.
-            Estimates use the rate tables stored on this device and may differ from your original
-            comparison.
-          </p>
-        </div>
         <motion.button
           type="button"
           onClick={(event) => {
@@ -558,6 +550,7 @@ export function LiveTuner({
             className={`size-4 transition-transform duration-short ease-ui ${detailsOpen ? "rotate-180" : ""}`}
           />
         </motion.button>
+        {detailsOpen && <p className="text-body text-ink-muted">Estimates use the rate tables on this device and may differ from your original comparison.</p>}
       </div>
       <AnimatePresence initial={false}>
         {detailsOpen && (

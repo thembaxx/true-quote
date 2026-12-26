@@ -239,7 +239,7 @@ function InlineLoanExplorerBlock({
         {result.lender} {result.product}
       </p>
       <p className="mt-1 text-callout text-catch">{result.finePrintCatch}</p>
-      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line/60 pt-3 tabular-nums">
+      <dl className="mt-4 grid gap-2 tabular-nums [&>div]:flex [&>div]:flex-wrap [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-x-3">
         <div>
           <dt className="text-caption text-ink-subtle">Monthly total</dt>
           <dd className="text-title-3 font-semibold text-ink">
@@ -296,7 +296,7 @@ function InlineBondRateShockBlock({
         {result.lender} {result.product}
       </p>
       <p className="mt-1 text-callout text-catch">{result.finePrintCatch}</p>
-      <dl className="mt-3 grid grid-cols-2 gap-3 border-t border-line/60 pt-3 tabular-nums">
+      <dl className="mt-4 grid gap-2 tabular-nums [&>div]:flex [&>div]:flex-wrap [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-x-3">
         <div>
           <dt className="text-caption text-ink-subtle">At {result.annualRatePct}%</dt>
           <dd className="text-title-3 font-semibold text-ink">

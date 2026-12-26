@@ -1,16 +1,11 @@
 "use client";
 
-import { useLayoutEffect, useId, useRef, useState } from "react";
-import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CatchText } from "@/components/ui/CatchText";
 import { Pill } from "@/components/ui/Pill";
 import { TIER_LABEL } from "@/lib/compare-attributes";
-import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
-import { duration, ease } from "@/lib/motion";
-import { useAppReducedMotion } from "@/components/motion/primitives";
 
 /**
  * Shared extras for the priced offer cards: budget flag, structured
@@ -206,155 +201,22 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
   );
 }
 
-/**
- * The catch, leading its card: on phones the whole sentences that fit a
- * budget, cut at a sentence boundary, with the rest behind See all conditions;
- * whole at every wider width (globals.css owns which part hides). Expansion
- * bridges the height change instead of teleporting it: the wrapper's
- * measured height animates over the short duration on ease.out while the
- * text reflows underneath. (The medium duration's tail spilled past the
- * 500ms post-input window and registered as layout shift; 200ms keeps the
- * bridge and lands inside it.) Reduced motion snaps, as elsewhere.
- */
-export function CatchBlock({
-  text,
-  provider,
-  name,
-  variant = "card",
-  full = false,
-}: {
+/** All verified conditions stay visible before the price at every width. */
+export function CatchBlock({ text, variant = "card" }: {
   text: string;
   provider: string;
   name: string;
   full?: boolean;
-  /** `card` is the boxed callout on an offer card; `inline` is the plain
-   *  block inside the short-answer panel, which is not a card. */
   variant?: "card" | "inline";
 }) {
-  const [catchExpanded, setCatchExpanded] = useState(false);
-  const catchId = useId();
-  const reduce = useAppReducedMotion();
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const startHeight = useRef<number | null>(null);
-
-  // Measure the current frame before React changes the disclosure. On reversal
-  // the previous animation is cancelled before measuring the new natural size.
-  useLayoutEffect(() => {
-    const wrap = wrapRef.current;
-    const from = startHeight.current;
-    startHeight.current = null;
-    if (from === null || !wrap?.animate || reduce) return;
-    const to = wrap.getBoundingClientRect().height;
-    if (from === to) return;
-    // react-doctor-disable-next-line react-doctor/no-layout-property-animation
-    const animation = wrap.animate([{ height: from + "px" }, { height: to + "px" }], {
-      duration: duration.short * 1000,
-      easing: "cubic-bezier(" + ease.out.join(", ") + ")",
-    });
-    return () => animation.cancel();
-  }, [catchExpanded, reduce]);
-
-  // A row without a published catch still states the gap in the catch's own
-  // slot, so the fine print never becomes a silent box beside a figure.
-  const published = (text ?? "").trim();
-  const conditions =
-    published ||
-    "Conditions are not listed here. Check the full terms with the provider before deciding.";
-  const { lead, rest } = full ? { lead: conditions, rest: "" } : splitCatch(conditions);
-  /** The expand control earns its place only when a sentence falls behind the cut. */
-  const catchClamps = rest.length > 0;
-
-  const toggleCatch = (event: React.MouseEvent) => {
-    const wrap = wrapRef.current;
-    startHeight.current =
-      wrap && !reduce && event.detail !== 0 ? wrap.getBoundingClientRect().height : null;
-    setCatchExpanded((expanded) => !expanded);
-  };
-
-  // The inline result keeps the first complete condition visible on a phone.
-  if (variant === "inline") {
-    return (
-      <div ref={wrapRef} data-catch-block className="flow-root text-left">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-callout font-semibold text-catch">
-            <WarningCircle aria-hidden className="size-5 shrink-0" weight="fill" />
-            The catch
-          </p>
-          {catchClamps && (
-            <button
-              type="button"
-              aria-expanded={catchExpanded}
-              aria-controls={catchId}
-              className="-my-2.5 inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-left text-footnote font-medium text-ink-muted transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:hidden"
-              onClick={toggleCatch}
-            >
-              {catchExpanded ? "Show less" : "See all conditions"}
-              <CaretDown
-                aria-hidden
-                className={`size-4 shrink-0 transition-transform duration-micro ease-ui ${catchExpanded ? "rotate-180" : ""}`}
-              />
-            </button>
-          )}
-        </div>
-        <p
-          className={`mt-1 max-w-wide text-pretty text-ink ${full ? "text-body" : "text-callout"}`}
-        >
-          <CatchText text={lead} />
-          {catchClamps && (
-            <span id={catchId} className={catchExpanded ? "" : "hidden sm:inline"}>
-              {" "}
-              <CatchText text={rest} />
-            </span>
-          )}
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div data-card-catch="">
-      <div
-        className="quote-conditions mb-4 rounded-card-sm bg-catch-soft px-3.5 py-3"
-        data-catch-expanded={catchExpanded ? "true" : "false"}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-callout font-semibold text-catch">
-            <WarningCircle aria-hidden className="size-5 shrink-0" weight="fill" />
-            The catch
-          </p>
-          {catchClamps && (
-            <button
-              type="button"
-              onClick={toggleCatch}
-              aria-expanded={catchExpanded}
-              aria-controls={catchId}
-              aria-label={
-                catchExpanded
-                  ? `Show less of the conditions for ${provider} ${name}`
-                  : `See all conditions for ${provider} ${name}`
-              }
-              className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control px-1.5 text-footnote font-medium text-ink-muted transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              {catchExpanded ? "Show less" : <span>See all conditions</span>}
-              <CaretDown
-                aria-hidden
-                className={`size-4 shrink-0 transition-transform duration-micro ease-ui ${catchExpanded ? "rotate-180" : ""}`}
-              />
-            </button>
-          )}
-        </div>
-        <div ref={wrapRef} className="relative overflow-hidden">
-          <p id={catchId} data-catch className="mt-1.5 text-pretty text-callout text-ink">
-            <CatchText text={lead} />
-            {catchClamps && (
-              <span data-catch-rest>
-                {" "}
-                <CatchText text={rest} />
-              </span>
-            )}
-          </p>
-        </div>
-      </div>
+    <div data-card-catch="" data-catch-block="" className={variant === "card" ? "quote-conditions mb-4 rounded-card-sm bg-catch-soft px-4 py-3" : "text-left"}>
+      <p className="flex items-center gap-2 text-body font-semibold text-catch">
+        <WarningCircle aria-hidden weight="fill" className="size-5 shrink-0" /> The catch
+      </p>
+      <p data-catch="" className="mt-2 max-w-wide text-body text-ink">
+        <CatchText text={text?.trim() || "Conditions are not listed here. Check the full terms with the provider before deciding."} />
+      </p>
     </div>
   );
 }

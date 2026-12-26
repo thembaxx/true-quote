@@ -72,7 +72,7 @@ describe("RenewalCheck", () => {
     pick("Your current medical plan", "Bonitas BonStart Plus");
     pick("Adults on the policy", "2 adults");
     pick("Child dependants", "1 child");
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "4000" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
@@ -98,7 +98,7 @@ describe("RenewalCheck", () => {
   it("leads every alternative with its catch and says these are table figures, not recommendations", () => {
     render(<RenewalCheck />);
     pick("Your current medical plan", "Bonitas BonStart Plus");
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "5200" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
@@ -119,7 +119,7 @@ describe("RenewalCheck", () => {
   it("states what it cannot answer when the plan is not in the tables, and still prices the household", () => {
     render(<RenewalCheck />);
     pick("Your current medical plan", "My plan is not in these tables");
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "4500" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
@@ -136,7 +136,7 @@ describe("RenewalCheck", () => {
   it("reads rand amounts typed with grouping commas or a decimal comma", () => {
     render(<RenewalCheck />);
     pick("Your current medical plan", "Bonitas BonStart Plus");
-    const premium = screen.getByLabelText("What you pay now a month (R)");
+    const premium = screen.getByLabelText("Current monthly payment (R)");
     fireEvent.change(premium, { target: { value: "R5,200" } });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
     expect(squash(document.body.textContent ?? "")).toContain(
@@ -144,7 +144,7 @@ describe("RenewalCheck", () => {
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Edit" }));
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "5 200,50" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
@@ -161,7 +161,7 @@ describe("RenewalCheck", () => {
     });
     render(<RenewalCheck />);
     pick("Your current medical plan", "Bonitas BonStart Plus");
-    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+    fireEvent.change(screen.getByLabelText("Current monthly payment (R)"), {
       target: { value: "4000" },
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
@@ -209,7 +209,7 @@ describe("RenewalCheck", () => {
     render(<RenewalCheck />);
     expect(screen.queryByRole("group", { name: "Adjust monthly amount" })).toBeNull();
 
-    const premium = screen.getByLabelText("What you pay now a month (R)") as HTMLInputElement;
+    const premium = screen.getByLabelText("Current monthly payment (R)") as HTMLInputElement;
     fireEvent.change(premium, { target: { value: "4000" } });
     fireEvent.click(screen.getByRole("button", { name: "+R500" }));
     expect(premium.value).toBe("4500");

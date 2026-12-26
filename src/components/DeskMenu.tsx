@@ -7,9 +7,6 @@ import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCount
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
-import { Monitor } from "@phosphor-icons/react/dist/csr/Monitor";
-import { Moon } from "@phosphor-icons/react/dist/csr/Moon";
-import { Sun } from "@phosphor-icons/react/dist/csr/Sun";
 import { UserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
@@ -18,7 +15,6 @@ import { rememberHousehold, forgetHousehold, readHousehold } from "@/lib/househo
 import { tabOnly } from "@/lib/branches";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { FieldHint } from "@/components/ui/FieldHint";
-import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
 import { Disclosure } from "@/components/ui/Accordion";
 import { Sheet } from "@/components/ui/Sheet";
 import {
@@ -30,8 +26,6 @@ import {
 } from "@/lib/intake";
 import { duration, ease, press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
-import { ReadingPreferences } from "./ReadingPreferences";
-import { useTheme, type ThemeMode } from "@/lib/theme";
 import { readLiveDraft, usePersistLiveDraft } from "@/components/live/useLiveDraft";
 
 /** Unsaved details-form edits, kept in this tab so closing Settings mid-edit loses nothing. */
@@ -56,26 +50,7 @@ const DETAIL_FIELDS: readonly FieldId[] = [
   "selfEmployed",
 ];
 
-const THEME_OPTIONS: readonly SegmentOption<ThemeMode>[] = [
-  {
-    value: "auto",
-    label: "System",
-    icon: <Monitor aria-hidden className="size-4" weight="regular" />,
-    activeIcon: <Monitor aria-hidden className="size-4" weight="fill" />,
-  },
-  {
-    value: "light",
-    label: "Light",
-    icon: <Sun aria-hidden className="size-4" weight="regular" />,
-    activeIcon: <Sun aria-hidden className="size-4" weight="fill" />,
-  },
-  {
-    value: "dark",
-    label: "Dark",
-    icon: <Moon aria-hidden className="size-4" weight="regular" />,
-    activeIcon: <Moon aria-hidden className="size-4" weight="fill" />,
-  },
-];
+
 
 function fromProfile(profile: Profile): IntakeAnswers {
   return {
@@ -311,8 +286,7 @@ export function DeskMenu({
   /** Open the settings drawer instead of navigating away. */
   onSettings?: () => void;
 }) {
-  const { mode, setMode } = useTheme();
-  const reduce = useAppReducedMotion();
+
   const [detailsOpen, setDetailsOpen] = useState(false);
   // The seven-field form mounts on first expand only: mounting it with the
   // sheet made first-open hitch on low-end phones. Draft edits persist to
@@ -343,17 +317,6 @@ export function DeskMenu({
       title="Desk menu"
       sidebar
       onExitComplete={onExitComplete}
-      footer={
-        <motion.button
-          type="button"
-          onClick={onClose}
-          whileTap={reduce ? undefined : press}
-          transition={spring.snappy}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-callout font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          Done
-        </motion.button>
-      }
     >
       <div className="desk-menu-sections flex flex-col gap-4 pb-2">
         <div className="divide-y divide-line">
@@ -373,7 +336,7 @@ export function DeskMenu({
             className="review-disclosure"
             contentClassName="pb-0"
           >
-            <ComparisonLibrary />
+            <ComparisonLibrary onReturn={onClose} />
           </Disclosure>
         </div>
         <section aria-labelledby="menu-details" className="flex flex-col gap-3">
@@ -424,7 +387,6 @@ export function DeskMenu({
             type="button"
             className="flex min-h-11 items-center justify-between text-body font-semibold"
             onClick={() => {
-              onClose();
               onSettings();
             }}
           >
@@ -432,12 +394,7 @@ export function DeskMenu({
           </button>
         )}
         {onReplayOnboarding && (
-          <section aria-labelledby="menu-onboarding" className="flex flex-col gap-3">
-            <div>
-              <h3 id="menu-onboarding" className="font-sans text-title-3 font-semibold text-ink">
-                Getting started
-              </h3>
-            </div>
+          <section>
             <motion.button
               type="button"
               onClick={onReplayOnboarding}
@@ -461,7 +418,7 @@ export function DeskMenu({
               Help
             </h3>
           </div>
-          <ul className="flex flex-col divide-y divide-line overflow-hidden ">
+          <ul className="flex flex-col overflow-hidden ">
             {HELP_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
@@ -480,21 +437,6 @@ export function DeskMenu({
           </ul>
         </section>
 
-        <ReadingPreferences />
-        <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
-          <div>
-            <h3 id="menu-theme" className="font-sans text-title-3 font-semibold text-ink">
-              Appearance
-            </h3>
-          </div>
-          <Segmented<ThemeMode>
-            value={mode}
-            onValueChange={setMode}
-            label="Appearance"
-            options={THEME_OPTIONS}
-            className="self-start"
-          />
-        </section>
         <CreditLine />
       </div>
     </Sheet>

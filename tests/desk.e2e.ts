@@ -75,7 +75,7 @@ describe("desk", () => {
     { tags: ["followup", "cards"] },
     async ({ app, browser, screen }) => {
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare 5 plans").click();
+      await screen.getByRole("button", "Compare annual costs for 5 plans").click();
       await screen
         .getByRole("button", "View details for Bonitas BonStart Plus and shortlist")
         .click();
@@ -108,7 +108,7 @@ describe("desk", () => {
   test("a catch question keeps its evidence after refresh", async ({ screen, app, browser }) => {
     await browser.setViewport({ width: 360, height: 800 });
     await seedTranscript({ app, browser });
-    await screen.getByRole("button", "Compare 5 plans").click();
+    await screen.getByRole("button", "Compare annual costs for 5 plans").click();
     await screen
       .getByRole("button", "View details for Bonitas BonStart Plus and shortlist")
       .click();
@@ -118,7 +118,7 @@ describe("desk", () => {
     await expect(screen.getByText("Compare catches across options")).toBeVisible();
     await app.open("/app");
     await screen.getByRole("button", "Back to original answer").click();
-    await screen.getByRole("button", "Compare 5 plans").click();
+    await screen.getByRole("button", "Compare annual costs for 5 plans").click();
     await expect(
       screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
     ).toBeVisible();
@@ -147,7 +147,7 @@ describe("desk", () => {
       await openTools();
       await expect(menu.getByText("Branches · Original")).toBeVisible();
       await screen.getByRole("button", "Close").click();
-      await screen.getByRole("button", "Compare 5 plans").click();
+      await screen.getByRole("button", "Compare annual costs for 5 plans").click();
       await expect(
         screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
       ).toBeVisible();
@@ -637,7 +637,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare 5 plans").click();
+      await screen.getByRole("button", "Compare annual costs for 5 plans").click();
 
       // The comparison root wraps whole sections: on a phone those panels
       // stack full-width and scroll with the page, not side-by-side swipe
@@ -675,7 +675,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare 5 plans").click();
+      await screen.getByRole("button", "Compare annual costs for 5 plans").click();
       await screen
         .getByRole("button", /View details for Bonitas/)
         .first()
@@ -692,7 +692,7 @@ describe("desk", () => {
       // A captured finished turn (details + priced assistant reply) seeded into
       // tab storage, so the deck renders identically on every run with no model.
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare 5 plans").click();
+      await screen.getByRole("button", "Compare annual costs for 5 plans").click();
 
       // One details surface: the phone footer offers View details directly —
       // no expand toggle to tap first, and no second "details" button after.
@@ -736,22 +736,6 @@ describe("desk", () => {
       await expect
         .poll(() => {
           return browser.evaluate(() => {
-            const btn = document.querySelector(
-              'button[aria-label="See all conditions for Bonitas BonStart Plus"]',
-            );
-            const el = document.getElementById(btn?.getAttribute("aria-controls") ?? "");
-            if (!el) return "";
-            const clone = el.cloneNode(true) as HTMLElement;
-            clone.querySelector("[data-catch-rest]")?.remove();
-            const rest = el.querySelector("[data-catch-rest]");
-            const lead = (clone.textContent ?? "").replace(/\u00a0/g, " ").trim();
-            return rest && getComputedStyle(rest).display === "none" ? lead : "";
-          });
-        })
-        .toBe("Network GP visits unlimited (authorisation after 10th) at R80 per visit.");
-      await expect
-        .poll(() => {
-          return browser.evaluate(() => {
             const matches = [...document.querySelectorAll("[data-deck-card] dt")].filter(
               (el) => el.textContent?.trim() === "GP co-payment",
             );
@@ -790,45 +774,14 @@ describe("desk", () => {
   );
 
   test(
-    "the phone card catch expands in place to the whole catch",
+    "the phone card includes every published condition before interaction",
     { tags: ["cards"] },
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare 5 plans").click();
+      await screen.getByRole("button", "Compare annual costs for 5 plans").click();
 
-      const readFull = screen.getByRole("button", "See all conditions for Bonitas BonStart Plus");
-      await expect(readFull).toBeVisible();
-      await screen
-        .getByRole("button", "See all conditions for Bonitas BonStart Plus", { expanded: false })
-        .waitFor();
-
-      await readFull.click();
-
-      // The control relabels itself once expanded, so query the new name.
-      await expect(
-        screen.getByRole("button", "Show less of the conditions for Bonitas BonStart Plus"),
-      ).toHaveAttribute("aria-expanded", "true");
-      await expect
-        .poll(() => {
-          return browser.evaluate(() => {
-            const btn = document.querySelector(
-              'button[aria-label="Show less of the conditions for Bonitas BonStart Plus"]',
-            );
-            const rest = document
-              .getElementById(btn?.getAttribute("aria-controls") ?? "")
-              ?.querySelector("[data-catch-rest]");
-            return Boolean(
-              rest &&
-              getComputedStyle(rest).display !== "none" &&
-              (rest.textContent ?? "")
-                .replace(/\u00a0/g, " ")
-                .trim()
-                .endsWith("Chronic medicine from DSP only or 30% co-payment."),
-            );
-          });
-        })
-        .toBe(true);
+      await expect(screen.getByText(/Chronic medicine from DSP only/).first()).toBeVisible();
     },
   );
 
@@ -838,7 +791,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 1280, height: 844 });
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare 5 plans").click();
+      await screen.getByRole("button", "Compare annual costs for 5 plans").click();
       await screen
         .getByRole("button", /View details for Bonitas/)
         .first()

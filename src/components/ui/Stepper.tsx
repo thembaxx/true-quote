@@ -59,11 +59,11 @@ export function Stepper({
     "inline-flex size-11 shrink-0 items-center justify-center rounded-control border border-edge bg-surface text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:pointer-events-none disabled:opacity-40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
   return (
-    <div className={inline ? "flex items-center justify-between gap-1" : "flex flex-col gap-1"}>
+    <div className={inline ? "flex flex-wrap items-center justify-between gap-1" : "flex flex-col gap-1"}>
       <span className="text-caption text-ink-subtle">{label}</span>
       <div
         data-stepper=""
-        className={inline ? "flex w-36 shrink-0 items-center gap-1" : "flex items-center gap-2"}
+        className={inline ? "flex w-36 max-w-full items-center gap-1" : "flex items-center gap-2"}
       >
         <motion.button
           type="button"

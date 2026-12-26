@@ -4,7 +4,13 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { SpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
 import { Stop } from "@phosphor-icons/react/dist/csr/Stop";
-import { Segmented } from "@/components/ui/Segmented";
+import { Monitor } from "@phosphor-icons/react/dist/csr/Monitor";
+import { Moon } from "@phosphor-icons/react/dist/csr/Moon";
+import { Sun } from "@phosphor-icons/react/dist/csr/Sun";
+import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
+import { ReadingPreferences } from "./ReadingPreferences";
+import { useTheme, type ThemeMode } from "@/lib/theme";
+
 import { Select } from "@/components/ui/Select";
 import { Slider } from "@/components/ui/Slider";
 import { Toggle } from "@/components/ui/Toggle";
@@ -12,7 +18,7 @@ import { Button } from "@/components/ui/Button";
 import { HoldToConfirmButton } from "@/components/ui/HoldToConfirmButton";
 import { Sheet } from "@/components/ui/Sheet";
 import { useVoice } from "@/components/Voice";
-import { useDisplaySettings, useSettings } from "@/lib/settings";
+import { useSettings } from "@/lib/settings";
 import { clearAllSavedQuotes, readSavedQuotes } from "@/lib/saved-quotes";
 import { downloadText } from "@/lib/desk-export";
 import {
@@ -23,6 +29,27 @@ import {
   type PlaybackOptions,
   type Provider,
 } from "@/lib/speech";
+
+const THEME_OPTIONS: readonly SegmentOption<ThemeMode>[] = [
+  {
+    value: "auto",
+    label: "System",
+    icon: <Monitor aria-hidden className="size-4" weight="regular" />,
+    activeIcon: <Monitor aria-hidden className="size-4" weight="fill" />,
+  },
+  {
+    value: "light",
+    label: "Light",
+    icon: <Sun aria-hidden className="size-4" weight="regular" />,
+    activeIcon: <Sun aria-hidden className="size-4" weight="fill" />,
+  },
+  {
+    value: "dark",
+    label: "Dark",
+    icon: <Moon aria-hidden className="size-4" weight="regular" />,
+    activeIcon: <Moon aria-hidden className="size-4" weight="fill" />,
+  },
+];
 
 type Tab = "voice" | "display" | "privacy" | "notifications";
 const SETTINGS_TAB = "settingsTab";
@@ -40,7 +67,7 @@ export interface SettingsDrawerProps {
 export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
   const session = useVoice();
   const { prefs, setPref } = useSettings();
-  const { setLargeText, setHighContrast } = useDisplaySettings();
+  const { mode, setMode } = useTheme();
   const [tab, setTab] = useState<Tab>("voice");
 
   // ---- Voice tab state ----
@@ -159,16 +186,11 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
       onClose={onClose}
       title="Settings"
       sidebar
-      footer={
-        <Button variant="primary" fullWidth className="rounded-full" onClick={onClose}>
-          Done
-        </Button>
-      }
     >
       <div className="space-y-6">
         <Segmented
           label="Settings sections"
-          className="grid w-full grid-cols-2 min-[400px]:grid-cols-4 [&>*]:min-w-0 [&>*]:px-2"
+          className="grid w-full grid-cols-1 min-[480px]:grid-cols-4 [&>*]:min-w-0 [&>*]:px-2"
           value={tab}
           onValueChange={changeTab}
           options={[
@@ -245,18 +267,21 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                 label="Reduce motion"
                 description="Animation becomes a short fade; nothing loops while you read."
               />
-              <Toggle
-                checked={prefs.largeText}
-                onChange={() => setLargeText(!prefs.largeText)}
-                label="Larger text"
-                description="Increases body text size across the desk."
-              />
-              <Toggle
-                checked={prefs.highContrast}
-                onChange={() => setHighContrast(!prefs.highContrast)}
-                label="High contrast"
-                description="Stronger borders and colour separation."
-              />
+        <ReadingPreferences />
+        <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
+          <div>
+            <h3 id="menu-theme" className="font-sans text-title-3 font-semibold text-ink">
+              Appearance
+            </h3>
+          </div>
+          <Segmented<ThemeMode>
+            value={mode}
+            onValueChange={setMode}
+            label="Appearance"
+            options={THEME_OPTIONS}
+            className="self-start"
+          />
+        </section>
               <Toggle
                 checked={prefs.sounds}
                 onChange={() => setPref("sounds", !prefs.sounds)}
@@ -274,12 +299,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
 
           {tab === "privacy" && (
             <div className="space-y-4">
-              <Toggle
-                checked={prefs.contactConsentDefault}
-                onChange={() => setPref("contactConsentDefault", !prefs.contactConsentDefault)}
-                label="Allow contact by default"
-                description="Opt-in. Contact never gates a comparison."
-              />
+              <p className="text-body text-ink-muted">Choose whether to request a callback when you shortlist a quote.</p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button
                   variant="secondary"

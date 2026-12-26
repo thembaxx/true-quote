@@ -22,13 +22,24 @@ export function useDockHeight(hasMessages: boolean): {
     }
     const measure = () => {
       const next = Math.round(dock.getBoundingClientRect().height);
-      setDockHeight((prev) => (Math.abs(prev - next) > 1 ? next : prev));
+      const header = document.querySelector(".desk-stage header");
+      const occupied = next + (header?.getBoundingClientRect().height ?? 0);
+      const inFlow = occupied > (window.visualViewport?.height ?? window.innerHeight) / 2;
+      dock.toggleAttribute("data-in-flow", inFlow);
+      const clearance = inFlow ? 0 : next;
+      setDockHeight((prev) => (Math.abs(prev - clearance) > 1 ? clearance : prev));
     };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(dock);
-    return () => observer.disconnect();
+    window.visualViewport?.addEventListener("resize", measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.visualViewport?.removeEventListener("resize", measure);
+      window.removeEventListener("resize", measure);
+    };
   }, [hasMessages]);
 
   useEffect(() => {

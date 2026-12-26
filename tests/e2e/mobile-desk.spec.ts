@@ -14,7 +14,7 @@ test.describe("mobile desk", () => {
         "Compare car cover",
       );
       await expect(
-        page.getByRole("heading", { name: "What do you want to compare?" }),
+        page.getByRole("heading", { name: "Compare costs and see the catch" }),
       ).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
         width,

@@ -474,11 +474,6 @@ export function IntakeCard({
         {intro && <FieldHint label={comparisonTitle} text={intro} />}
       </header>
 
-      {phase === "form" && (
-        <p data-intake-trust="" className="max-w-wide text-footnote text-ink-subtle">
-          No account or phone number needed.
-        </p>
-      )}
 
       <AnimatePresence mode="popLayout" custom={direction} initial={false}>
         {phase === "form" && currentId ? (

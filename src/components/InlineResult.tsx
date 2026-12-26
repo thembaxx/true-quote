@@ -30,7 +30,6 @@ import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
 import type {
   InlineAdjustmentContext,
   InlineMetric,
-  InlineOffer,
   InlineSummary,
 } from "@/lib/inline-result";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -50,63 +49,6 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
         </dd>
       </div>
       {metric.hint && <p className="text-callout text-ink-muted">{metric.hint}</p>}
-    </div>
-  );
-}
-
-/** Compact price-spread strip derived strictly from the turn's verified offers. */
-function OptionSpreadStrip({
-  offers,
-  bestId,
-  annual,
-}: {
-  offers: readonly InlineOffer[];
-  bestId: string;
-  annual: boolean;
-}) {
-  if (offers.length < 2) return null;
-  const values = offers.map((offer) =>
-    annual && offer.annualTotalZar !== undefined ? offer.annualTotalZar : offer.monthlyZar,
-  );
-  const min = Math.min(...values);
-  const max = Math.max(...values);
-  const span = max - min;
-  const selected = values[offers.findIndex((offer) => offer.productId === bestId)];
-  const period = annual ? "annual" : "monthly";
-  if (span <= 0)
-    return (
-      <p>
-        All {offers.length} options have the same {period} cost.
-      </p>
-    );
-
-  return (
-    <div className="min-w-0 space-y-3" data-option-spread="">
-      <p className="text-body text-ink-muted">
-        {selected === min ? "Lowest of " : "Range across "}
-        {offers.length} {period} prices
-      </p>
-      <div className="relative mx-1.5 h-1.5 rounded-full bg-accent-soft" aria-hidden>
-        {offers.map((offer) => {
-          const val =
-            annual && offer.annualTotalZar !== undefined ? offer.annualTotalZar : offer.monthlyZar;
-          const pct = ((val - min) / span) * 100;
-          const isBest = offer.productId === bestId;
-          return (
-            <span
-              key={offer.productId}
-              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                isBest ? "z-10 size-3.5 bg-accent ring-2 ring-shell" : "size-2 bg-ink-muted"
-              }`}
-              style={{ left: `${pct}%` }}
-            />
-          );
-        })}
-      </div>
-      <p className="flex flex-wrap items-baseline justify-between gap-2 text-body font-medium tabular-nums text-ink">
-        <span>{formatZar(min)}</span>
-        <span>{formatZar(max)}</span>
-      </p>
     </div>
   );
 }
@@ -303,7 +245,7 @@ export function InlineResult({
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(0, reduce)}
       data-surface="reply"
-      className="relative flex w-full max-w-[34rem] flex-col gap-5 py-2 max-[379px]:gap-3 @min-[48rem]:grid @min-[48rem]:max-w-none @min-[48rem]:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] @min-[48rem]:items-start @min-[48rem]:gap-x-8 @min-[48rem]:gap-y-5"
+      className="relative flex w-full max-w-[34rem] flex-col gap-5 py-2 max-[379px]:gap-3 @min-[48rem]:max-w-prose"
     >
       <div className="relative z-10 flex min-w-0 flex-col gap-3 @min-[48rem]:col-start-1 @min-[48rem]:row-start-1">
         <QuoteLead offer={best} />
@@ -312,18 +254,7 @@ export function InlineResult({
       <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1">
         <div className="relative flex flex-wrap items-baseline gap-2" data-inline-figure>
           <Figure value={formatZar(price)} size="figure" className="text-ink" />
-          <AnimatePresence mode="popLayout" initial={false}>
-            <motion.span
-              key={unit}
-              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : -4 }}
-              transition={{ duration: duration.micro, ease: ease.out }}
-              className="text-callout text-ink-muted"
-            >
-              / {unit}
-            </motion.span>
-          </AnimatePresence>
+          <span className="text-body text-ink-muted">/ {unit}</span>
         </div>
         <AnimatePresence mode="popLayout" initial={false}>
           {hasAnnual && view === "year" && best.annualShortfallZar !== undefined && (
@@ -344,11 +275,7 @@ export function InlineResult({
           <BudgetMarkerBar monthlyZar={best.monthlyZar} budgetZar={budgetZar} />
         )}
 
-        <OptionSpreadStrip
-          offers={summary.offers}
-          bestId={best.productId}
-          annual={hasAnnual && view === "year"}
-        />
+        {periodControl}
         {hasActions && (
           <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
             {primaryAction}
@@ -356,16 +283,15 @@ export function InlineResult({
           </div>
         )}
       </div>
-      {pricing && (adjustment || hasAnnual) && (
+      {pricing && adjustment && (
         <details className="@min-[48rem]:col-span-2">
           <summary className="cursor-pointer py-3 text-body font-semibold">
             Estimate a year of costs <CaretDown aria-hidden className="size-5 shrink-0" />
           </summary>
-          {periodControl}
           {adjustment}
         </details>
       )}
-      {!pricing && periodControl}
+
       {!pricing && adjustment && (
         <div className="min-w-0 @min-[48rem]:col-span-2" data-inline-adjustment-slot="">
           {adjustment}

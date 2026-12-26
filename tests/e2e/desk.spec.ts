@@ -42,7 +42,7 @@ test("the desk renders its empty state", async ({ page }) => {
 
   await page.getByRole("button", { name: "Close setup" }).click();
 
-  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
   await expect(page.getByLabel("What are you comparing?")).toBeVisible();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
   await expectCannotSendEmpty(page);
@@ -261,7 +261,7 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
     "Compare medical aid for my household",
   );
   await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
-  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
 });
 
 test("example fill holds the full prompt in the composer while it types in", async ({ page }) => {
@@ -440,7 +440,7 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.goto("/app");
 
   // A phone visitor lands on the hero; the setup opens only on tap.
-  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
   // The dev overlay badge parks over the header corner at phone widths.
   await page.evaluate(() =>
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
@@ -455,7 +455,7 @@ test("the desk renders at phone width", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("button", { name: "Close setup" }).click();
 
-  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
   await expect(page.getByLabel("What are you comparing?")).toBeVisible();
 });
 
@@ -529,7 +529,7 @@ test("the what-if sheet fits the screen at phone width", async ({ page }) => {
 test("sections stack at phone width and caveats precede sources", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
 
   // The comparison root wraps whole sections: on a phone those panels
   // stack full-width and scroll with the page. They must not become
@@ -566,7 +566,7 @@ test("sections stack at phone width and caveats precede sources", async ({ page 
 test("small comparisons offer sort without filter chips at 390px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
   await expect(page.locator("[data-deck-card]")).toHaveCount(5);
   await expect(page.getByRole("group", { name: /Filter by/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Sort options/ }).first()).toBeVisible();
@@ -575,7 +575,7 @@ test("small comparisons offer sort without filter chips at 390px", async ({ page
 test("the phone comparison keeps all five cards in the tab order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
 
   await expect(page.locator("[data-deck-card]")).toHaveCount(5);
   const inertFlags = () =>
@@ -629,7 +629,7 @@ test("mobile result cards keep the catch and charges on the card, full details o
     return null;
   }, JSON.stringify(fixture));
   await page.goto("/app");
-  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
 
   // One details surface: the phone footer offers View details directly —
   // no expand toggle to tap first, and no second "details" button after.
@@ -662,27 +662,9 @@ test("mobile result cards keep the catch and charges on the card, full details o
     return Boolean(card?.textContent?.replace(/\u00a0/g, " ").includes("non-network adds R13 230"));
   });
   await expect(catchVisibleWhole).toBe(true);
-  // The phone cut lands on a sentence: the lead is the first two sentences
-  // exactly, and the rest is hidden until the catch is read in full.
-  const catchCut = await page.evaluate(() => {
-    const btn = document.querySelector(
-      'button[aria-label="See all conditions for Bonitas BonStart Plus"]',
-    );
-    const id = btn?.getAttribute("aria-controls") ?? "";
-    const el = document.getElementById(id);
-    if (!el) return { lead: "", restHidden: false };
-    const clone = el.cloneNode(true) as HTMLElement;
-    clone.querySelector("[data-catch-rest]")?.remove();
-    const rest = el.querySelector("[data-catch-rest]");
-    return {
-      lead: (clone.textContent ?? "").replace(/\u00a0/g, " ").trim(),
-      restHidden: rest ? getComputedStyle(rest).display === "none" : false,
-    };
-  });
-  await expect(catchCut.lead).toBe(
-    "Network GP visits unlimited (authorisation after 10th) at R80 per visit.",
-  );
-  await expect(catchCut.restHidden).toBe(true);
+  const condition = page.locator("[data-deck-card] [data-catch]").first();
+  await expect(condition).toBeVisible();
+  await expect(condition).toContainText(/non-network adds R13\s230/);
   const copayVisible = await page.evaluate(() => {
     const matches = [...document.querySelectorAll("[data-deck-card] dt")].filter(
       (el) => el.textContent?.trim() === "GP co-payment",
@@ -709,47 +691,23 @@ test("mobile result cards keep the catch and charges on the card, full details o
   await expect(page.getByRole("dialog").getByText(/Strong in-hospital cover/)).toBeVisible();
 });
 
-test("the phone card catch expands in place to the whole catch", async ({ page }) => {
+test("the phone card includes every published condition before interaction", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
 
-  const readFull = page.getByRole("button", {
-    name: "See all conditions for Bonitas BonStart Plus",
-  });
-  await expect(readFull).toBeVisible();
-  await expect(readFull).toHaveAttribute("aria-expanded", "false");
+  const card = page.locator("[data-deck-card]").first();
+  const condition = card.locator("[data-catch]");
+  await expect(condition).toBeVisible();
+  await expect(condition).toContainText("Chronic medicine from DSP only or 30% co-payment.");
 
-  await clickSettledCardButton(readFull);
-
-  // The control relabels itself once expanded, so query the new name.
-  await expect(
-    page.getByRole("button", {
-      name: "Show less of the conditions for Bonitas BonStart Plus",
-    }),
-  ).toHaveAttribute("aria-expanded", "true");
-  const catchRest = await page.evaluate(() => {
-    const btn = document.querySelector(
-      'button[aria-label="Show less of the conditions for Bonitas BonStart Plus"]',
-    );
-    const id = btn?.getAttribute("aria-controls") ?? "";
-    const rest = document.getElementById(id)?.querySelector("[data-catch-rest]");
-    return {
-      visible: Boolean(rest && getComputedStyle(rest).display !== "none"),
-      text: (rest?.textContent ?? "").replace(/\u00a0/g, " ").trim(),
-    };
-  });
-  await expect(catchRest.visible).toBe(true);
-  await expect(catchRest.text.endsWith("Chronic medicine from DSP only or 30% co-payment.")).toBe(
-    true,
-  );
 });
 
 test("small comparisons offer sort without filter chips at 1280px", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
   await expect(page.locator("[data-deck-card]")).toHaveCount(5);
   await expect(page.getByRole("group", { name: /Filter by/ })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Sort options/ }).first()).toBeVisible();
@@ -951,7 +909,7 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
   );
   await page.goto("/app");
 
-  await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
 
   // The saved-checks bookmark is its own control in the composer row; the
   // options menu that also lists it only appears where voice or what-if is
@@ -1159,7 +1117,7 @@ test("phone deck scrolls to the next card by swipe or horizontal wheel", async (
 test("nested comparisons use the full desktop width", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
   const deck = page
     .locator(".result-grid")
     .filter({ has: page.locator("[data-deck-card]") })
@@ -1236,7 +1194,7 @@ test.describe("Interactive comparisons", () => {
     await seedTranscript(page);
     const composer = page.getByRole("textbox", { name: "Ask a follow-up" });
     await composer.fill("Keep this question");
-    await page.getByRole("button", { name: "Compare 5 plans" }).click();
+    await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
     await page.getByRole("button", { name: "Side by side", exact: true }).click();
     const pair = page.getByRole("region", { name: "Compare two offers" });
     await pair.getByRole("button", { name: /^Second offer/ }).click();
@@ -1295,7 +1253,7 @@ test.describe("Interactive comparisons", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedTranscript(page);
     const trigger = page.getByRole("button", { name: "Open settings and history" });
-    await page.getByRole("button", { name: "Compare 5 plans", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Compare annual costs for 5 plans", exact: true }).waitFor();
     await trigger.click();
     await page.keyboard.press("Escape");
     await trigger.press("Enter");
@@ -1333,7 +1291,7 @@ test.describe("Interactive comparisons", () => {
 
 test("a charge reply returns focus to the draft", async ({ page }) => {
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
   await page
     .getByRole("button", { name: "View details for Bonitas BonStart Plus and shortlist" })
     .click();
@@ -1402,7 +1360,7 @@ test.describe("new chat suggestions", () => {
       "Compare medical aid for my household",
     );
     await expect(page.getByLabel(composerLabel)).toBeFocused();
-    await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
   });
 
   test.describe("touch input", () => {

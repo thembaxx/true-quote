@@ -99,11 +99,13 @@ export function GpAnnualCounts({
   care,
   onChange,
   onlyGp = false,
+  specialistOnly = false,
   disabled = false,
 }: {
   care: GpAnnualCare;
   onChange?: (care: GpAnnualCare) => void;
   onlyGp?: boolean;
+  specialistOnly?: boolean;
   disabled?: boolean;
 }) {
   const update = (field: keyof GpAnnualCare, value: number) => {
@@ -113,7 +115,7 @@ export function GpAnnualCounts({
     <div className="space-y-2" data-gp-counts="" role="group" aria-label="Yearly care counts">
       {!onlyGp ? <p className="text-body-2 text-ink-muted">Events a year, per person:</p> : null}
       <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
-        <Stepper
+        {!specialistOnly && <Stepper
           label="GP visits a year"
           inputLabel="GP visits per year"
           inline
@@ -122,7 +124,7 @@ export function GpAnnualCounts({
           disabled={disabled}
           value={care.visits}
           onChange={(value) => update("visits", value)}
-        />
+        />}
         {!onlyGp ? (
           <Stepper
             label="Specialist visits a year"

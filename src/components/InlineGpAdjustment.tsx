@@ -147,7 +147,7 @@ export function InlineGpAdjustment({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <span className="inline-flex flex-wrap items-center gap-1.5 text-caption font-medium text-ink-muted">
-          Live estimate
+          {caption}
         </span>
         {!adaptive && delta !== 0 && (
           <button
@@ -163,10 +163,10 @@ export function InlineGpAdjustment({
       {picker && <div className="mt-2">{picker}</div>}
       <div className="@min-[48rem]:mt-2 @min-[48rem]:grid @min-[48rem]:grid-cols-[minmax(0,19rem)_minmax(0,1fr)] @min-[48rem]:items-start @min-[48rem]:gap-x-6">
         <div className="mt-2 flex min-w-0 flex-col gap-2 @min-[48rem]:mt-0">
-          <GpAnnualCounts care={care} onChange={changeCare} onlyGp={!annual} />
+          <GpAnnualCounts care={care} onChange={changeCare} onlyGp />
         </div>
         <div className="mt-2 flex min-w-0 flex-col gap-1 @min-[48rem]:mt-0">
-          <span className="text-body text-ink-muted">{caption}</span>
+
           {adaptive && (
             <p className="text-callout text-ink-muted">
               Specialist visits {care.specialistVisits}; chronic medicine{" "}
@@ -206,7 +206,7 @@ export function InlineGpAdjustment({
                               }}
                             />
                             <span
-                              className="absolute inset-0 origin-left bg-verify transition-transform duration-short ease-ui motion-reduce:transition-none"
+                              className="absolute inset-0 origin-left bg-ink-muted transition-transform duration-short ease-ui motion-reduce:transition-none"
                               style={{
                                 transform: `scaleX(${Math.min(1, parts.premium / largest)})`,
                               }}
@@ -214,7 +214,7 @@ export function InlineGpAdjustment({
                           </span>
                           {split && (
                             <span className="mt-2 grid w-full gap-1 text-callout tabular-nums">
-                              <span className="flex flex-wrap justify-between gap-x-1 text-verify">
+                              <span className="flex flex-wrap justify-between gap-x-1 text-ink">
                                 <span>Premiums</span>
                                 <span>{formatZar(parts.premium)}</span>
                               </span>
@@ -271,7 +271,7 @@ export function InlineGpAdjustment({
           )}
         </div>
       </div>
-      {handoff && visits !== original && (
+      {handoff && (
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line/70 pt-2 text-body text-ink-muted">
           <span>
             Showing {visits} {visits === 1 ? "visit" : "visits"}
@@ -294,6 +294,7 @@ export function InlineGpAdjustment({
                   className="size-4 shrink-0 transition-transform duration-micro ease-ui group-open:rotate-180 motion-reduce:transition-none"
                 />
               </summary>
+              <GpAnnualCounts care={care} onChange={changeCare} specialistOnly />
               <Review inputs={handoff.inputs} visits={visits} />
               <p className="mt-2 text-callout text-ink-muted">
                 Send this change to QuoteDesk and reprice the full year for this pair.

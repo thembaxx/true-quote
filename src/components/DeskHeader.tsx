@@ -193,10 +193,7 @@ export function DeskHeader({
         open={menuOpen}
         onClose={() => setMenuOpen(false)}
         onExitComplete={runNext}
-        onSettings={() => {
-          setMenuOpen(false);
-          setSettingsOpen(true);
-        }}
+        onSettings={() => afterClose(() => setSettingsOpen(true))}
         profile={profile}
         onProfileChange={onProfileChange}
         onReplayOnboarding={onReplayOnboarding ? () => afterClose(onReplayOnboarding) : undefined}

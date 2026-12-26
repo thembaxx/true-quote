@@ -10,7 +10,7 @@ import { SealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
 import { ShareNetwork } from "@phosphor-icons/react/dist/csr/ShareNetwork";
 import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { WhatsappLogo } from "@phosphor-icons/react/dist/csr/WhatsappLogo";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { FieldHint } from "@/components/ui/FieldHint";
@@ -37,7 +37,6 @@ import type { Profile } from "@/lib/profile";
 import { providerLockFields } from "@/lib/providers";
 import { savedQuoteKey } from "@/lib/saved-quotes";
 import { readLiveDraft, usePersistLiveDraft } from "@/components/live/useLiveDraft";
-import { useSettings } from "@/lib/settings";
 
 interface BoundCover {
   reference: string;
@@ -63,9 +62,6 @@ export function LockQuoteSheet({
   /** Reused details the person already set, so the sheet never asks twice. */
   profile: Profile;
 }) {
-  const reduceMotion = useReducedMotion();
-  const { prefs } = useSettings();
-  const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
   // Session draft keyed by product (a reopen proposes a fresh decisionId, so
   // the decision cannot key it): closing the sheet mid-fill keeps the details
   // and the callback choice for the next open in this tab, instead of losing
@@ -79,11 +75,7 @@ export function LockQuoteSheet({
     () => "",
   );
   const [lockDraft] = useState(() => readLiveDraft(lockDraftKey));
-  const [callback, setCallback] = useState(() => {
-    if (lockDraft?.callback === true) return true;
-    if (lockDraft?.callback === false) return false;
-    return prefs.contactConsentDefault;
-  });
+  const [callback, setCallback] = useState(lockDraft?.callback === true)
   const [bound, setBound] = useState<BoundCover | null>(null);
   const [callbackRecorded, setCallbackRecorded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -336,9 +328,9 @@ export function LockQuoteSheet({
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           key={downloaded ? "again" : "schedule"}
-          initial={{ opacity: 0, filter: blurMask }}
-          animate={{ opacity: 1, filter: "blur(0px)" }}
-          exit={{ opacity: 0, filter: blurMask }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
           transition={{ duration: duration.micro, ease: ease.out }}
         >
           {downloaded ? "Download again" : bound ? "Download PDF" : "Download schedule"}
@@ -677,9 +669,9 @@ export function LockQuoteSheet({
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   key={isSaved ? "kept" : "keep"}
-                  initial={{ opacity: 0, filter: blurMask }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, filter: blurMask }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: duration.micro, ease: ease.out }}
                   className="inline-flex items-center gap-1.5"
                 >
@@ -702,9 +694,9 @@ export function LockQuoteSheet({
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   key={copied ? "copied" : "copy"}
-                  initial={{ opacity: 0, filter: blurMask }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, filter: blurMask }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
                   transition={{ duration: duration.micro, ease: ease.out }}
                 >
                   {copied ? "Copied" : "Copy quote summary"}

@@ -7,13 +7,11 @@ import { AnimatePresence, motion } from "motion/react";
 import { Copy } from "@phosphor-icons/react/dist/csr/Copy";
 import { Scales } from "@phosphor-icons/react/dist/csr/Scales";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
-import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import type { InlineOffer } from "@/lib/inline-result";
 import { productLabel, productSource } from "@/lib/categories";
 import { OFFER_NUMERIC_ATTRIBUTES } from "@/lib/verify/fields";
-import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { dispatchFillIntent } from "@/lib/refine-event";
@@ -43,7 +41,6 @@ export function OfferPair({
     choices.find((o) => o.productId !== first.productId)?.productId,
   ]);
   const ids = session?.ids ?? localIds;
-  const [full, setFull] = useState(false);
   const [different, setDifferent] = useState(true);
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
   const [left, right] = ids.map((key) => choices.find((o) => o.productId === key));
@@ -141,7 +138,6 @@ export function OfferPair({
                     ) as [string, string];
                     if (session) session.setPair(next);
                     else setLocalIds(next);
-                    setFull(false);
                     setCopy("idle");
                   }}
                 />
@@ -196,21 +192,11 @@ export function OfferPair({
                               ? pair[i].provider
                               : nameOf(pair[i])}{" "}
                           </span>
-                          {row.catch && !full ? splitCatch(value, 85).lead : value}
+                          {value}
                         </span>
                       ))}
                     </dd>
-                    {row.catch && row.values.some((v) => splitCatch(v, 85).rest) && (
-                      <button
-                        type="button"
-                        aria-expanded={full}
-                        className="mt-1 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-ink-muted"
-                        onClick={() => setFull(!full)}
-                      >
-                        {full ? "Show less" : "Read all conditions"}{" "}
-                        <CaretDown aria-hidden className={full ? "rotate-180" : ""} />
-                      </button>
-                    )}
+
                   </div>
                 ))}
             </dl>

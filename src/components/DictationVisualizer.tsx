@@ -10,7 +10,7 @@ const BAR_GAP = 2;
  * Compact real-time frequency spectrum canvas rendered next to the active
  * dictation waveform bars. Connects to the live microphone via Web Audio's
  * AnalyserNode when available and cleans up tracks and context immediately
- * when dictation stops or unmounts. Falls back to a gentle harmonic pulse
+ * when dictation stops or unmounts. Displays static bars
  * when live audio analysis is unavailable or still starting.
  */
 export function DictationVisualizer({
@@ -115,15 +115,14 @@ export function DictationVisualizer({
         analyser = nextAnalyser;
         bins = new Uint8Array(new ArrayBuffer(nextAnalyser.frequencyBinCount));
       } catch {
-        // Permission denied or device unavailable: stay on the gentle harmonic fallback.
+        // Permission denied or device unavailable: keep the static indicator.
       }
     };
 
-    void startAudio();
+    drawBars(smooth, accent);
 
-    const tick = (now: number) => {
+    const tick = () => {
       if (cancelled) return;
-      const t = now / 1000;
       const color =
         typeof window !== "undefined" ? getComputedStyle(canvas).color || accent : accent;
 
@@ -135,22 +134,15 @@ export function DictationVisualizer({
           const target = Math.max(0.16, bins[idx] / 255);
           smooth[i] += (target - smooth[i]) * 0.35;
         }
-      } else {
-        const amp = phase === "listening" ? 0.55 : 0.28;
-        for (let i = 0; i < BAR_COUNT; i += 1) {
-          const center = (BAR_COUNT - 1) / 2;
-          const envelope = 0.45 + 0.55 * (1 - Math.abs(i - center) / (center + 1));
-          const wave = 0.5 + 0.5 * Math.sin(t * 5.2 + i * 0.65);
-          const target = 0.14 + envelope * wave * amp;
-          smooth[i] += (target - smooth[i]) * 0.25;
-        }
       }
 
       drawBars(smooth, color);
       frame = window.requestAnimationFrame(tick);
     };
 
-    frame = window.requestAnimationFrame(tick);
+    void startAudio().then(() => {
+      if (!cancelled && analyser) frame = window.requestAnimationFrame(tick);
+    });
 
     return () => {
       cancelled = true;

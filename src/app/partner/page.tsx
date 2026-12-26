@@ -243,14 +243,15 @@ function SharedSnapshotView({
               <h2 className="text-body font-semibold text-ink">
                 {quote.provider} {quote.name}
               </h2>
-              <p className="text-body text-ink">
-                {formatZar(quote.monthlyZar)} a month, indicative
-              </p>
+
             </div>
             <p className="text-body text-ink-muted">
               The catch:{" "}
               {quote.finePrintCatch || "Not stated in this comparison. Check with the provider."}
             </p>
+              <p className="text-body text-ink">
+                {formatZar(quote.monthlyZar)} a month, indicative
+              </p>
             <p className="text-footnote text-ink-muted">{sharedComparisonBasis(quote)}</p>
           </li>
         ))}

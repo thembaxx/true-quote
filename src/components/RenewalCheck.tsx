@@ -636,7 +636,7 @@ export function RenewalCheck() {
 
               <div className="flex flex-col gap-1.5">
                 <label className={fieldLabel} htmlFor={headingId + "-premium"}>
-                  What you pay now a month (R)
+                  Current monthly payment (R)
                 </label>
                 <Input
                   id={headingId + "-premium"}

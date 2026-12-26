@@ -14,7 +14,7 @@ import { spring } from "@/lib/motion";
 import { reminderStatus } from "@/lib/desk-export";
 import { changedSources } from "@/lib/rate-history";
 import { signal } from "@/lib/quality";
-import { activateDesk, labelArchive, archives, removeTree, restoreTree } from "@/lib/branches";
+import { activateDesk, labelArchive, archives, tabOnly, removeTree, restoreTree } from "@/lib/branches";
 import { Button } from "./ui/Button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/Accordion";
 import { Select } from "./ui/Select";
@@ -157,7 +157,7 @@ export function ComparisonLibrary({
   const category = recentOnly ? "" : (searchParams.get("product") ?? "");
   const status = recentOnly ? "" : (searchParams.get("status") ?? "");
   const [items, setItems] = useState(archives);
-  const [expanded, expand] = useState(Boolean(onReturn || query || category || status));
+  const expanded = !recentOnly;
   const [showAll, setShowAll] = useState(false);
   const [removing, setRemoving] = useState("");
   const [error, setError] = useState("");
@@ -211,13 +211,13 @@ export function ComparisonLibrary({
   if (!items.length) {
     return recentOnly ? null : (
       <div className="space-y-3 py-3">
-        <p className="text-title-3 font-semibold text-ink">Pick up where you left off</p>
+        <p className="text-title-3 font-semibold text-ink">Saved comparisons</p>
         <p className="text-body text-ink-muted">
-          Open a past comparison here to review its prices and conditions.
+          {tabOnly() ? "Comparison history is off in this tab." : "Save a comparison to revisit its prices and conditions here."}
         </p>
         {onReturn && (
           <Button variant="secondary" onClick={onReturn}>
-            Start a comparison
+            Return to comparison
           </Button>
         )}
       </div>
@@ -278,18 +278,7 @@ export function ComparisonLibrary({
           {error}
         </p>
       )}
-      <Accordion
-        type="single"
-        collapsible
-        value={expanded ? "saved" : ""}
-        onValueChange={(value) => expand(value === "saved")}
-        className="review-disclosure relative mt-2 w-full text-body text-ink"
-      >
-        <AccordionItem value="saved">
-          <AccordionTrigger className="py-2 font-medium text-ink">
-            Saved comparisons
-          </AccordionTrigger>
-          <AccordionContent>
+      <section aria-label="Saved comparisons">
             {expanded && (
               <div className="grid gap-3 border-b border-line pb-4 sm:grid-cols-3">
                 <label className="block text-ink">
@@ -323,7 +312,7 @@ export function ComparisonLibrary({
                     { value: "decision", label: "Saved decision" },
                   ]}
                 />
-                {(query || category || status) && (
+                {filteredItems.length > 0 && (query || category || status) && (
                   <Button
                     variant="ghost"
                     className="sm:col-span-3 sm:justify-self-start"
@@ -454,15 +443,14 @@ export function ComparisonLibrary({
             )}
             {expanded && filteredItems.length === 0 && (
               <div className="space-y-2 py-3">
-                <p>No matching comparisons.</p>
+                <p>No comparisons match these filters.</p>
                 <Button variant="secondary" onClick={resetFilters}>
                   Clear filters
                 </Button>
               </div>
             )}
-          </AccordionContent>
-        </AccordionItem>
-      </Accordion>
+      </section>
+
     </div>
   );
 }

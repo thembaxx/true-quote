@@ -7,12 +7,12 @@ import { FILL_INTENT_EVENT, type FillIntentDetail } from "@/lib/refine-event";
 
 afterEach(cleanup);
 
-const composer = <textarea aria-label="What do you want to compare?" />;
+const composer = <textarea aria-label="Compare costs and see the catch" />;
 
 describe("comparison entry", () => {
   it("shows four examples and the composer without setup", () => {
     render(<EmptyState composer={composer} />);
-    expect(screen.getByRole("heading", { name: "What do you want to compare?" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Compare costs and see the catch" })).toBeTruthy();
     expect(screen.getByRole("textbox")).toBeTruthy();
     const examples = within(
       screen.getByRole("group", { name: "Example comparisons" }),
@@ -38,9 +38,9 @@ describe("comparison entry", () => {
   it("leads with the renewal check during December and January while keeping the general desk", () => {
     const { container } = render(<EmptyState composer={composer} renewalSeason />);
     expect(container.querySelector("[data-renewal-entry]")).toBeTruthy();
-    const link = screen.getByRole("link", { name: "Check your 2027 medical aid renewal" });
+    const link = screen.getByRole("link", { name: "Check your medical aid renewal" });
     expect(link.getAttribute("href")).toBe("/renewal?from=desk");
-    expect(screen.getByRole("heading", { name: "What do you want to compare?" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Compare costs and see the catch" })).toBeTruthy();
     expect(screen.getByRole("textbox")).toBeTruthy();
 
     cleanup();

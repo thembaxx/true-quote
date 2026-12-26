@@ -12,6 +12,14 @@ export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMetadata("/limits");
 
+const explanations: Record<string, string> = {
+  "network-list": "The tables do not include a current hospital network list. Confirm the hospital and procedure with your scheme before admission.",
+  "cross-category-rank": "Medical aid, car cover and loans cover different needs. Compare options within each category, then review how they fit your budget.",
+  "household-year": "Compare the combined cost of medical aid, cover and a loan using your household details.",
+  "plan-year": "Compare premiums and estimated out-of-pocket costs using the care you expect over a year.",
+  "live-rate-card": "Open the source on a medical comparison to see the published rate table and its effective date.",
+};
+
 function readLimits() {
   try {
     const markdown = readFileSync(join(process.cwd(), "IMPOSSIBLE.md"), "utf8");
@@ -32,43 +40,28 @@ export default function LimitsPage() {
           What QuoteDesk cannot answer yet
         </h1>
         <p className="mt-4 text-pretty text-body text-ink-muted">
-          These are the questions the rate tables cannot answer honestly today. Each one says what
-          is missing and what the desk can still do instead. When a check shows one is now possible,
-          it moves to the list of things that work.
+          See what the rate tables cover and where to check missing terms.
         </p>
         {entries.length === 0 ? (
           <p className="mt-6 text-body text-ink-muted">
             The limits list could not be read right now. Try another comparison, or come back later.
           </p>
         ) : (
-          <ul className="mt-8 divide-y divide-line border-y border-line">
-            {entries.map((entry) => (
-              <li key={entry.id} className="py-5">
-                <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">
-                  <h2 className="text-title-3 font-semibold text-ink">{entry.title}</h2>
-                  <span aria-hidden className="text-caption text-ink-subtle">
-                    ·
-                  </span>
-                  <span
-                    className={
-                      entry.status === "resolved"
-                        ? "text-caption font-semibold text-verify"
-                        : "text-caption font-semibold text-warn"
-                    }
-                  >
-                    {entry.status === "resolved" ? "Available" : "Not available yet"}
-                  </span>
-                </div>
-                <div className="mt-2 flex flex-col gap-1.5 text-callout text-ink-muted">
-                  {entry.prose.map((line, index) => (
-                    <p key={index} className="text-pretty">
-                      {line}
-                    </p>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
+          <div className="mt-8 space-y-8">
+            {(["blocked", "resolved"] as const).map((status) => {
+              const group = entries.filter((entry) => entry.status === status);
+              if (!group.length) return null;
+              return <section key={status}>
+                <h2 className="text-title-2 font-semibold">{status === "resolved" ? "Now available" : "Current limits"}</h2>
+                <ul className="mt-4 space-y-5">{group.map((entry) => (
+                  <li key={entry.id} id={entry.id}>
+                    <h3 className="text-title-3 font-semibold">{entry.title}</h3>
+                    <p className="mt-1 max-w-prose text-body text-ink-muted">{explanations[entry.id] ?? "See Help for the current comparison options."}</p>
+                  </li>
+                ))}</ul>
+              </section>;
+            })}
+          </div>
         )}
         <p className="mt-8 text-callout text-ink-muted">
           <Link

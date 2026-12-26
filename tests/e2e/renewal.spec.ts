@@ -28,7 +28,7 @@ async function priceBonitas(page: Page, premium = "4000") {
   await pick(page, "Your current medical plan", 0);
   await pick(page, "Adults on the policy", 1);
   await pick(page, "Child dependants", 1);
-  await page.getByLabel("What you pay now a month (R)").fill(premium);
+  await page.getByLabel("Current monthly payment (R)").fill(premium);
   await page.getByRole("button", { name: "Check my renewal" }).click();
 }
 
@@ -153,8 +153,8 @@ test.describe("renewal check", () => {
     const entry = page.locator("[data-renewal-entry]");
     await expect(entry).toBeVisible();
     await expect(
-      entry.getByRole("link", { name: "Check your 2027 medical aid renewal" }),
+      entry.getByRole("link", { name: "Check your medical aid renewal" }),
     ).toHaveAttribute("href", "/renewal?from=desk");
-    await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
   });
 });
