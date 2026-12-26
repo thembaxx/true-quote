@@ -55,16 +55,23 @@ const summary = { base: BASE, checks: [], failures: [] };
   const skipLink = await page.locator('a[href^="#"]').filter({ hasText: /skip/i }).first();
   check((await skipLink.count()) > 0, "results: skip link present");
 
-  // Every button carries an accessible name (visible text or aria-label);
-  // icon-only controls must state their action.
-  const unnamed = await page.evaluate(() => {
-    const names = [];
-    for (const btn of document.querySelectorAll("button")) {
-      const name = (btn.getAttribute("aria-label") ?? btn.innerText ?? "").trim();
-      if (!name) names.push(btn.className.slice(0, 40));
-    }
-    return names;
-  });
+  // Every button exposed to assistive technology carries an accessible name
+  // (visible text or aria-label); icon-only controls must state their action.
+  // Content inside a collapsed <details> is not rendered, is absent from the
+  // accessibility tree and has no innerText, so it only becomes nameable once
+  // its disclosure opens: check what is rendered now, then check the controls
+  // the disclosures reveal in the expanded pass below.
+  const unnamedButtons = () =>
+    page.evaluate(() => {
+      const unnamed = [];
+      for (const btn of document.querySelectorAll("button")) {
+        if (!btn.checkVisibility()) continue;
+        const name = (btn.getAttribute("aria-label") ?? btn.innerText ?? "").trim();
+        if (!name) unnamed.push(btn.outerHTML.slice(0, 120));
+      }
+      return unnamed;
+    });
+  const unnamed = await unnamedButtons();
   check(unnamed.length === 0, `results: every button named (${unnamed.length} unnamed)`);
 
   // Reading order on the first card: provider/plan, then the catch, then the
@@ -107,6 +114,29 @@ const summary = { base: BASE, checks: [], failures: [] };
   check(composerFocused, "results: keyboard Tab reaches the composer field");
 
   await page.screenshot({ path: join(OUT, "results-390.png"), fullPage: false });
+
+  // Open every collapsed disclosure so the controls it hides are rendered and
+  // checked for a name too. A closed <details> hides its controls from screen
+  // readers as well as from the pass above, so this is where their names are
+  // asserted; an icon-only or empty control inside one still fails here.
+  const opened = await page.evaluate(() => {
+    let count = 0;
+    for (const details of document.querySelectorAll("details")) {
+      if (details.open || !details.checkVisibility()) continue;
+      details.open = true;
+      count++;
+    }
+    return count;
+  });
+  if (opened > 0) {
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
+    const unnamedExpanded = await unnamedButtons();
+    check(
+      unnamedExpanded.length === 0,
+      `results: every button in the opened disclosures named (${unnamedExpanded.length} unnamed)`,
+    );
+  }
+
   summary.checks.push("results");
   await context.close();
 }
