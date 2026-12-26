@@ -75,7 +75,7 @@ export function LockQuoteSheet({
     () => "",
   );
   const [lockDraft] = useState(() => readLiveDraft(lockDraftKey));
-  const [callback, setCallback] = useState(lockDraft?.callback === true)
+  const [callback, setCallback] = useState(lockDraft?.callback === true);
   const [bound, setBound] = useState<BoundCover | null>(null);
   const [callbackRecorded, setCallbackRecorded] = useState(false);
   const [copied, setCopied] = useState(false);

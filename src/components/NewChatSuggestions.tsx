@@ -15,7 +15,13 @@ const icons = {
   "credit-card": CreditCard,
 };
 
-export function NewChatSuggestions({ ready = true, append = false }: { ready?: boolean; append?: boolean }) {
+export function NewChatSuggestions({
+  ready = true,
+  append = false,
+}: {
+  ready?: boolean;
+  append?: boolean;
+}) {
   return (
     <div data-new-chat-suggestions aria-label="Example comparisons" role="group">
       {ENTRY_SUGGESTIONS.map(({ id, label, prompt }) => {

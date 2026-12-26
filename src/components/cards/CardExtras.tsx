@@ -202,7 +202,10 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
 }
 
 /** All verified conditions stay visible before the price at every width. */
-export function CatchBlock({ text, variant = "card" }: {
+export function CatchBlock({
+  text,
+  variant = "card",
+}: {
   text: string;
   provider: string;
   name: string;
@@ -210,12 +213,25 @@ export function CatchBlock({ text, variant = "card" }: {
   variant?: "card" | "inline";
 }) {
   return (
-    <div data-card-catch="" data-catch-block="" className={variant === "card" ? "quote-conditions mb-4 rounded-card-sm bg-catch-soft px-4 py-3" : "text-left"}>
+    <div
+      data-card-catch=""
+      data-catch-block=""
+      className={
+        variant === "card"
+          ? "quote-conditions mb-4 rounded-card-sm bg-catch-soft px-4 py-3"
+          : "text-left"
+      }
+    >
       <p className="flex items-center gap-2 text-body font-semibold text-catch">
         <WarningCircle aria-hidden weight="fill" className="size-5 shrink-0" /> The catch
       </p>
       <p data-catch="" className="mt-2 max-w-wide text-body text-ink">
-        <CatchText text={text?.trim() || "Conditions are not listed here. Check the full terms with the provider before deciding."} />
+        <CatchText
+          text={
+            text?.trim() ||
+            "Conditions are not listed here. Check the full terms with the provider before deciding."
+          }
+        />
       </p>
     </div>
   );

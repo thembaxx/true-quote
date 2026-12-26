@@ -2107,8 +2107,7 @@ html:has([data-lite]) .working-change {
   margin-bottom: clamp(1.25rem, 3.5svh, 2rem);
 }
 .desk-stage .welcome-composer .entry-field {
-  box-shadow:
-    none;
+  box-shadow: none;
 }
 .desk-stage .welcome-composer .entry-field:not(:focus-within) {
   border-color: color-mix(in srgb, var(--color-accent) 20%, var(--color-line));
@@ -2130,15 +2129,17 @@ html:has([data-lite]) .working-change {
 [data-new-chat-suggestions] button {
   display: flex;
   align-items: center;
-  gap: .5rem;
-  padding: .5rem;
+  gap: 0.5rem;
+  padding: 0.5rem;
   min-height: 44px;
   border-radius: var(--radius-control);
   text-align: start;
   background: transparent;
   font-size: 1rem;
 }
-[data-new-chat-suggestions] button:focus-visible { outline: 2px solid var(--color-accent); }
+[data-new-chat-suggestions] button:focus-visible {
+  outline: 2px solid var(--color-accent);
+}
 @media (max-width: 23rem) {
   [data-new-chat-suggestions] button {
     gap: 0.25rem;
@@ -2723,10 +2724,16 @@ main p.text-body {
   }
 }
 
-.conversation-dock[data-in-flow] { position: static; }
-.desk-stage .conversation-dock > div { padding-inline: 1rem; }
+.conversation-dock[data-in-flow] {
+  position: static;
+}
+.desk-stage .conversation-dock > div {
+  padding-inline: 1rem;
+}
 @media (max-width: 23rem) {
-  .desk-stage .conversation-dock > div { padding-inline: .75rem; }
+  .desk-stage .conversation-dock > div {
+    padding-inline: 0.75rem;
+  }
 }
 
 @container (min-width: 44rem) {

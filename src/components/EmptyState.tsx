@@ -42,10 +42,14 @@ export function EmptyState({
         </Link>
         .
       </p>
-      {hasDraft ? <details>
-        <summary className="min-h-11 cursor-pointer py-3 text-body">Show examples</summary>
-        <NewChatSuggestions ready={ready} append />
-      </details> : <NewChatSuggestions ready={ready} />}
+      {hasDraft ? (
+        <details>
+          <summary className="min-h-11 cursor-pointer py-3 text-body">Show examples</summary>
+          <NewChatSuggestions ready={ready} append />
+        </details>
+      ) : (
+        <NewChatSuggestions ready={ready} />
+      )}
       {seasonal && !hasDraft && (
         <div data-renewal-entry className="mt-2 text-center">
           <Link

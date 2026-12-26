@@ -35,6 +35,7 @@ export function Sheet({
   snap = "auto",
   hideHeaderTitle = false,
   compactHeader = false,
+  hideHeaderClose = false,
   sidebar = false,
   wide = false,
   footer,
@@ -56,6 +57,9 @@ export function Sheet({
   hideHeaderTitle?: boolean;
   /** Let the sticky title double as the mobile drag handle. */
   compactHeader?: boolean;
+  /** The sheet pins its own Close below the scroll area (footer), so the
+   * header draws no second one. */
+  hideHeaderClose?: boolean;
   sidebar?: boolean;
   wide?: boolean;
   /** Pinned action bar at the sheet's foot, below the scroll area, so the
@@ -353,7 +357,8 @@ export function Sheet({
                         >
                           {title}
                         </Dialog.Title>
-                        {compactHeader && !hideHeaderTitle ? (
+                        {hideHeaderClose && !compactHeader ? null : compactHeader &&
+                          !hideHeaderTitle ? (
                           <span aria-hidden className="size-11 shrink-0" />
                         ) : (
                           <Dialog.Close asChild>

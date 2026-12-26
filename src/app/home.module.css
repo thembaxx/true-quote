@@ -1,25 +1,121 @@
-.home { background: var(--color-page); color: var(--color-ink); font-size: 1.0625rem; line-height: 1.47; }
-.home header,.home main,.demo,.home footer { max-width: 52rem; margin-inline: auto; padding-inline: clamp(1rem,4vw,2rem); }
-.home header { padding-block: 1rem; }
-.brand,.actions,.options,.home a,.home button,.home strong,.home nav { display: inline-flex; align-items: center; gap: .5rem; }
-.brand { font-weight: 600; } .brand svg { width: 1.5rem; }
-.home main { padding-block: clamp(2rem,6vh,4rem); }
-.home h1,.home h2,.home h3 { font-weight: 600; line-height: 1.2; }
-.home h1 { font-size: clamp(2rem,5vw,3.25rem); }
-.home h2 { font-size: var(--text-title-2); }
-.home h3 { font-size: var(--text-title-3); margin-top: .5rem; }
-.home p { max-width: 52ch; margin-block: .65rem; }
-.actions,.options,.home nav { flex-wrap: wrap; gap: .5rem 1rem; }
-.actions,.options { margin-top: 1rem; }
-.home a,.home button { min-height: 44px; font-weight: 600; }
-.primary { background: var(--color-accent-fill); color: var(--color-on-accent); padding: .625rem 1.25rem; border-radius: var(--radius-control); }
-.glass,.home nav a { color: var(--color-link); text-decoration: underline; text-underline-offset: .2em; }
-.options button { padding-inline: .625rem; border-radius: var(--radius-control); }
-.options button[aria-pressed="true"] { background: var(--color-inset); text-decoration: underline; text-underline-offset: .25em; }
-.home :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-.phone { max-width: 52ch; margin-block: 1.25rem 2rem; }
-.bubble { font-weight: 600; }
-.phone article { margin-top: 1rem; }
-.phone strong { color: var(--color-catch); }
-.phone .primary { margin-top: .75rem; }
-.home footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; padding-block: 1rem; }
+.home {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-size: 1.0625rem;
+  line-height: 1.47;
+}
+.home header,
+.home main,
+.demo,
+.home footer {
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 4vw, 2rem);
+}
+.home header {
+  padding-block: 1rem;
+}
+.brand,
+.actions,
+.options,
+.home a,
+.home button,
+.home strong,
+.home nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.brand {
+  font-weight: 600;
+}
+.brand svg {
+  width: 1.5rem;
+}
+.home main {
+  padding-block: clamp(2rem, 6vh, 4rem);
+}
+.home h1,
+.home h2,
+.home h3 {
+  font-weight: 600;
+  line-height: 1.2;
+}
+.home h1 {
+  font-size: clamp(2rem, 5vw, 3.25rem);
+}
+.home h2 {
+  font-size: var(--text-title-2);
+}
+.home h3 {
+  font-size: var(--text-title-3);
+  margin-top: 0.5rem;
+}
+.home p {
+  max-width: 52ch;
+  margin-block: 0.65rem;
+}
+.actions,
+.options,
+.home nav {
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+.actions,
+.options {
+  margin-top: 1rem;
+}
+.home a,
+.home button {
+  min-height: 44px;
+  font-weight: 600;
+}
+.primary {
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  padding: 0.625rem 1.25rem;
+  border-radius: var(--radius-control);
+}
+.glass,
+.home nav a {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.options button {
+  padding-inline: 0.625rem;
+  border-radius: var(--radius-control);
+}
+.options button[aria-pressed="true"] {
+  background: var(--color-inset);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.home :focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+.phone {
+  max-width: 52ch;
+  margin-block: 1.25rem 2rem;
+}
+.bubble {
+  font-weight: 600;
+}
+.phone article {
+  margin-top: 1rem;
+}
+.phone strong {
+  color: var(--color-catch);
+}
+.phone .primary {
+  margin-top: 0.75rem;
+}
+.home footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-block: 1rem;
+}

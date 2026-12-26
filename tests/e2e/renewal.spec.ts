@@ -155,6 +155,8 @@ test.describe("renewal check", () => {
     await expect(
       entry.getByRole("link", { name: "Check your medical aid renewal" }),
     ).toHaveAttribute("href", "/renewal?from=desk");
-    await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Compare costs and see the catch" }),
+    ).toBeVisible();
   });
 });

@@ -50,8 +50,6 @@ const DETAIL_FIELDS: readonly FieldId[] = [
   "selfEmployed",
 ];
 
-
-
 function fromProfile(profile: Profile): IntakeAnswers {
   return {
     dateOfBirth: profile.dateOfBirth || undefined,
@@ -286,7 +284,6 @@ export function DeskMenu({
   /** Open the settings drawer instead of navigating away. */
   onSettings?: () => void;
 }) {
-
   const [detailsOpen, setDetailsOpen] = useState(false);
   // The seven-field form mounts on first expand only: mounting it with the
   // sheet made first-open hitch on low-end phones. Draft edits persist to
@@ -316,7 +313,17 @@ export function DeskMenu({
       onClose={onClose}
       title="Desk menu"
       sidebar
+      hideHeaderClose
       onExitComplete={onExitComplete}
+      footer={
+        <button
+          type="button"
+          onClick={onClose}
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-callout font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          Close
+        </button>
+      }
     >
       <div className="desk-menu-sections flex flex-col gap-4 pb-2">
         <div className="divide-y divide-line">

@@ -474,7 +474,6 @@ export function IntakeCard({
         {intro && <FieldHint label={comparisonTitle} text={intro} />}
       </header>
 
-
       <AnimatePresence mode="popLayout" custom={direction} initial={false}>
         {phase === "form" && currentId ? (
           <motion.div

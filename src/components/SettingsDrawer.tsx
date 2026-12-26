@@ -181,12 +181,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
   };
 
   return (
-    <Sheet
-      open={open}
-      onClose={onClose}
-      title="Settings"
-      sidebar
-    >
+    <Sheet open={open} onClose={onClose} title="Settings" sidebar>
       <div className="space-y-6">
         <Segmented
           label="Settings sections"
@@ -267,21 +262,21 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                 label="Reduce motion"
                 description="Animation becomes a short fade; nothing loops while you read."
               />
-        <ReadingPreferences />
-        <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
-          <div>
-            <h3 id="menu-theme" className="font-sans text-title-3 font-semibold text-ink">
-              Appearance
-            </h3>
-          </div>
-          <Segmented<ThemeMode>
-            value={mode}
-            onValueChange={setMode}
-            label="Appearance"
-            options={THEME_OPTIONS}
-            className="self-start"
-          />
-        </section>
+              <ReadingPreferences />
+              <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
+                <div>
+                  <h3 id="menu-theme" className="font-sans text-title-3 font-semibold text-ink">
+                    Appearance
+                  </h3>
+                </div>
+                <Segmented<ThemeMode>
+                  value={mode}
+                  onValueChange={setMode}
+                  label="Appearance"
+                  options={THEME_OPTIONS}
+                  className="self-start"
+                />
+              </section>
               <Toggle
                 checked={prefs.sounds}
                 onChange={() => setPref("sounds", !prefs.sounds)}
@@ -299,7 +294,9 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
 
           {tab === "privacy" && (
             <div className="space-y-4">
-              <p className="text-body text-ink-muted">Choose whether to request a callback when you shortlist a quote.</p>
+              <p className="text-body text-ink-muted">
+                Choose whether to request a callback when you shortlist a quote.
+              </p>
               <div className="flex flex-wrap items-center gap-3">
                 <Button
                   variant="secondary"

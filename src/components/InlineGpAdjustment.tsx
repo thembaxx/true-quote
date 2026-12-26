@@ -166,7 +166,6 @@ export function InlineGpAdjustment({
           <GpAnnualCounts care={care} onChange={changeCare} onlyGp />
         </div>
         <div className="mt-2 flex min-w-0 flex-col gap-1 @min-[48rem]:mt-0">
-
           {adaptive && (
             <p className="text-callout text-ink-muted">
               Specialist visits {care.specialistVisits}; chronic medicine{" "}
@@ -271,7 +270,7 @@ export function InlineGpAdjustment({
           )}
         </div>
       </div>
-      {handoff && (
+      {handoff && visits !== original && (
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-line/70 pt-2 text-body text-ink-muted">
           <span>
             Showing {visits} {visits === 1 ? "visit" : "visits"}

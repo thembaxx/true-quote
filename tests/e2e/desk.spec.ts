@@ -42,7 +42,9 @@ test("the desk renders its empty state", async ({ page }) => {
 
   await page.getByRole("button", { name: "Close setup" }).click();
 
-  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Compare costs and see the catch" }),
+  ).toBeVisible();
   await expect(page.getByLabel("What are you comparing?")).toBeVisible();
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
   await expectCannotSendEmpty(page);
@@ -261,7 +263,9 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
     "Compare medical aid for my household",
   );
   await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
-  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Compare costs and see the catch" }),
+  ).toBeVisible();
 });
 
 test("example fill holds the full prompt in the composer while it types in", async ({ page }) => {
@@ -440,7 +444,9 @@ test("the desk renders at phone width", async ({ page }) => {
   await page.goto("/app");
 
   // A phone visitor lands on the hero; the setup opens only on tap.
-  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Compare costs and see the catch" }),
+  ).toBeVisible();
   // The dev overlay badge parks over the header corner at phone widths.
   await page.evaluate(() =>
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
@@ -455,7 +461,9 @@ test("the desk renders at phone width", async ({ page }) => {
   ).toBeVisible();
   await page.getByRole("button", { name: "Close setup" }).click();
 
-  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Compare costs and see the catch" }),
+  ).toBeVisible();
   await expect(page.getByLabel("What are you comparing?")).toBeVisible();
 });
 
@@ -701,7 +709,6 @@ test("the phone card includes every published condition before interaction", asy
   const condition = card.locator("[data-catch]");
   await expect(condition).toBeVisible();
   await expect(condition).toContainText("Chronic medicine from DSP only or 30% co-payment.");
-
 });
 
 test("small comparisons offer sort without filter chips at 1280px", async ({ page }) => {
@@ -909,7 +916,9 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
   );
   await page.goto("/app");
 
-  await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Compare costs and see the catch" }),
+  ).toBeVisible();
 
   // The saved-checks bookmark is its own control in the composer row; the
   // options menu that also lists it only appears where voice or what-if is
@@ -1253,7 +1262,9 @@ test.describe("Interactive comparisons", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedTranscript(page);
     const trigger = page.getByRole("button", { name: "Open settings and history" });
-    await page.getByRole("button", { name: "Compare annual costs for 5 plans", exact: true }).waitFor();
+    await page
+      .getByRole("button", { name: "Compare annual costs for 5 plans", exact: true })
+      .waitFor();
     await trigger.click();
     await page.keyboard.press("Escape");
     await trigger.press("Enter");
@@ -1360,7 +1371,9 @@ test.describe("new chat suggestions", () => {
       "Compare medical aid for my household",
     );
     await expect(page.getByLabel(composerLabel)).toBeFocused();
-    await expect(page.getByRole("heading", { name: "Compare costs and see the catch" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Compare costs and see the catch" }),
+    ).toBeVisible();
   });
 
   test.describe("touch input", () => {

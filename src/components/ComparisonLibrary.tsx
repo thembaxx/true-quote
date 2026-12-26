@@ -14,7 +14,14 @@ import { spring } from "@/lib/motion";
 import { reminderStatus } from "@/lib/desk-export";
 import { changedSources } from "@/lib/rate-history";
 import { signal } from "@/lib/quality";
-import { activateDesk, labelArchive, archives, tabOnly, removeTree, restoreTree } from "@/lib/branches";
+import {
+  activateDesk,
+  labelArchive,
+  archives,
+  tabOnly,
+  removeTree,
+  restoreTree,
+} from "@/lib/branches";
 import { Button } from "./ui/Button";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/Accordion";
 import { Select } from "./ui/Select";
@@ -213,7 +220,9 @@ export function ComparisonLibrary({
       <div className="space-y-3 py-3">
         <p className="text-title-3 font-semibold text-ink">Saved comparisons</p>
         <p className="text-body text-ink-muted">
-          {tabOnly() ? "Comparison history is off in this tab." : "Save a comparison to revisit its prices and conditions here."}
+          {tabOnly()
+            ? "Comparison history is off in this tab."
+            : "Save a comparison to revisit its prices and conditions here."}
         </p>
         {onReturn && (
           <Button variant="secondary" onClick={onReturn}>
@@ -279,178 +288,177 @@ export function ComparisonLibrary({
         </p>
       )}
       <section aria-label="Saved comparisons">
-            {expanded && (
-              <div className="grid gap-3 border-b border-line pb-4 sm:grid-cols-3">
-                <label className="block text-ink">
-                  Search
-                  <Input
-                    value={query}
-                    onChange={(event) => setFilter("savedSearch", event.target.value)}
-                    aria-label="Search saved comparisons"
-                  />
-                </label>
-                <Select
-                  showLabel
-                  label="Product"
-                  value={category}
-                  onChange={(value) => setFilter("product", value)}
-                  options={[
-                    { value: "", label: "All products" },
-                    { value: "medical", label: "Medical aid" },
-                    { value: "insurance", label: "Insurance" },
-                    { value: "credit", label: "Loans and cards" },
-                  ]}
-                />
-                <Select
-                  showLabel
-                  label="Status"
-                  value={status}
-                  onChange={(value) => setFilter("status", value)}
-                  options={[
-                    { value: "", label: "All statuses" },
-                    { value: "recheck", label: "Needs rechecking" },
-                    { value: "decision", label: "Saved decision" },
-                  ]}
-                />
-                {filteredItems.length > 0 && (query || category || status) && (
-                  <Button
-                    variant="ghost"
-                    className="sm:col-span-3 sm:justify-self-start"
-                    onClick={resetFilters}
-                  >
-                    Clear filters
-                  </Button>
-                )}
-              </div>
-            )}
-            {filteredItems.slice(0, showAll ? filteredItems.length : PAGE_SIZE).map((a) => {
-              const preview = previews.get(a.root);
-              return (
-                <div key={a.root} className="library-item border-b border-line last:border-b-0">
-                  <SwipeLibraryRow
-                    label={a.title || a.name}
-                    pinned={Boolean(a.pinned)}
-                    onTogglePin={() => label(a, a.title ?? "", !a.pinned)}
-                    onDelete={() => setRemoving(a.root)}
-                  >
-                    <div className="flex items-center gap-2 py-2">
-                      <button
-                        className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left"
-                        type="button"
-                        onClick={() => open(a)}
-                      >
-                        <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
-                        <span className="min-w-0 flex-1">
-                          <strong className="block font-medium wrap-anywhere">
-                            {a.title || a.name}
-                          </strong>
-                          {preview?.needsRecheck && (
-                            <Badge tone="catch" className="mt-1">
-                              Needs rechecking
-                            </Badge>
-                          )}
-                          {preview?.description && (
-                            <span className="block text-callout text-ink-muted wrap-anywhere">
-                              {preview.description}
-                            </span>
-                          )}
-                        </span>
-                        <ArrowRight aria-hidden className="size-4 shrink-0 text-ink-muted" />
-                      </button>
-                      {removing === a.root ? (
-                        <div className="flex gap-1">
-                          <Button
-                            variant="ghost"
-                            className="text-catch"
-                            onClick={() => {
-                              try {
-                                removeTree(a.root);
-                                setItems(archives());
-                                setRemoving("");
-                              } catch {
-                                setError("Could not delete this comparison.");
-                              }
-                            }}
-                          >
-                            Delete comparison
-                          </Button>
-                          <Button variant="ghost" onClick={() => setRemoving("")}>
-                            Cancel
-                          </Button>
-                        </div>
-                      ) : (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="size-11 px-0"
-                          aria-label={`Delete ${a.title || a.name}`}
-                          onClick={() => setRemoving(a.root)}
-                        >
-                          <Trash aria-hidden />
-                        </Button>
-                      )}
-                    </div>
-                  </SwipeLibraryRow>
-                  <Accordion type="single" collapsible>
-                    <AccordionItem value="organise">
-                      <AccordionTrigger className="py-2 text-ink-muted hover:text-ink">
-                        Organise comparison
-                      </AccordionTrigger>
-                      <AccordionContent>
-                        <form
-                          className="space-y-2 py-2"
-                          onSubmit={(event) => {
-                            event.preventDefault();
-                            label(
-                              a,
-                              String(new FormData(event.currentTarget).get("title") ?? ""),
-                              !!a.pinned,
-                            );
-                          }}
-                        >
-                          <label>
-                            Title
-                            <Input
-                              name="title"
-                              defaultValue={a.title ?? ""}
-                              placeholder={a.name}
-                              maxLength={64}
-                            />
-                          </label>
-                          <div className="flex flex-wrap gap-2">
-                            <Button type="submit" variant="secondary">
-                              Save title
-                            </Button>
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              onClick={() => label(a, a.title ?? "", !a.pinned)}
-                            >
-                              {a.pinned ? "Unpin comparison" : "Pin comparison"}
-                            </Button>
-                          </div>
-                        </form>
-                      </AccordionContent>
-                    </AccordionItem>
-                  </Accordion>
-                </div>
-              );
-            })}
-            {expanded && filteredItems.length > PAGE_SIZE && !showAll && (
-              <Button variant="secondary" className="mt-3" onClick={() => setShowAll(true)}>
-                Show more
+        {expanded && (
+          <div className="grid gap-3 border-b border-line pb-4 sm:grid-cols-3">
+            <label className="block text-ink">
+              Search
+              <Input
+                value={query}
+                onChange={(event) => setFilter("savedSearch", event.target.value)}
+                aria-label="Search saved comparisons"
+              />
+            </label>
+            <Select
+              showLabel
+              label="Product"
+              value={category}
+              onChange={(value) => setFilter("product", value)}
+              options={[
+                { value: "", label: "All products" },
+                { value: "medical", label: "Medical aid" },
+                { value: "insurance", label: "Insurance" },
+                { value: "credit", label: "Loans and cards" },
+              ]}
+            />
+            <Select
+              showLabel
+              label="Status"
+              value={status}
+              onChange={(value) => setFilter("status", value)}
+              options={[
+                { value: "", label: "All statuses" },
+                { value: "recheck", label: "Needs rechecking" },
+                { value: "decision", label: "Saved decision" },
+              ]}
+            />
+            {filteredItems.length > 0 && (query || category || status) && (
+              <Button
+                variant="ghost"
+                className="sm:col-span-3 sm:justify-self-start"
+                onClick={resetFilters}
+              >
+                Clear filters
               </Button>
             )}
-            {expanded && filteredItems.length === 0 && (
-              <div className="space-y-2 py-3">
-                <p>No comparisons match these filters.</p>
-                <Button variant="secondary" onClick={resetFilters}>
-                  Clear filters
-                </Button>
-              </div>
-            )}
+          </div>
+        )}
+        {filteredItems.slice(0, showAll ? filteredItems.length : PAGE_SIZE).map((a) => {
+          const preview = previews.get(a.root);
+          return (
+            <div key={a.root} className="library-item border-b border-line last:border-b-0">
+              <SwipeLibraryRow
+                label={a.title || a.name}
+                pinned={Boolean(a.pinned)}
+                onTogglePin={() => label(a, a.title ?? "", !a.pinned)}
+                onDelete={() => setRemoving(a.root)}
+              >
+                <div className="flex items-center gap-2 py-2">
+                  <button
+                    className="flex min-h-14 min-w-0 flex-1 items-center gap-3 text-left"
+                    type="button"
+                    onClick={() => open(a)}
+                  >
+                    <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
+                    <span className="min-w-0 flex-1">
+                      <strong className="block font-medium wrap-anywhere">
+                        {a.title || a.name}
+                      </strong>
+                      {preview?.needsRecheck && (
+                        <Badge tone="catch" className="mt-1">
+                          Needs rechecking
+                        </Badge>
+                      )}
+                      {preview?.description && (
+                        <span className="block text-callout text-ink-muted wrap-anywhere">
+                          {preview.description}
+                        </span>
+                      )}
+                    </span>
+                    <ArrowRight aria-hidden className="size-4 shrink-0 text-ink-muted" />
+                  </button>
+                  {removing === a.root ? (
+                    <div className="flex gap-1">
+                      <Button
+                        variant="ghost"
+                        className="text-catch"
+                        onClick={() => {
+                          try {
+                            removeTree(a.root);
+                            setItems(archives());
+                            setRemoving("");
+                          } catch {
+                            setError("Could not delete this comparison.");
+                          }
+                        }}
+                      >
+                        Delete comparison
+                      </Button>
+                      <Button variant="ghost" onClick={() => setRemoving("")}>
+                        Cancel
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="size-11 px-0"
+                      aria-label={`Delete ${a.title || a.name}`}
+                      onClick={() => setRemoving(a.root)}
+                    >
+                      <Trash aria-hidden />
+                    </Button>
+                  )}
+                </div>
+              </SwipeLibraryRow>
+              <Accordion type="single" collapsible>
+                <AccordionItem value="organise">
+                  <AccordionTrigger className="py-2 text-ink-muted hover:text-ink">
+                    Organise comparison
+                  </AccordionTrigger>
+                  <AccordionContent>
+                    <form
+                      className="space-y-2 py-2"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        label(
+                          a,
+                          String(new FormData(event.currentTarget).get("title") ?? ""),
+                          !!a.pinned,
+                        );
+                      }}
+                    >
+                      <label>
+                        Title
+                        <Input
+                          name="title"
+                          defaultValue={a.title ?? ""}
+                          placeholder={a.name}
+                          maxLength={64}
+                        />
+                      </label>
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="submit" variant="secondary">
+                          Save title
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          onClick={() => label(a, a.title ?? "", !a.pinned)}
+                        >
+                          {a.pinned ? "Unpin comparison" : "Pin comparison"}
+                        </Button>
+                      </div>
+                    </form>
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </div>
+          );
+        })}
+        {expanded && filteredItems.length > PAGE_SIZE && !showAll && (
+          <Button variant="secondary" className="mt-3" onClick={() => setShowAll(true)}>
+            Show more
+          </Button>
+        )}
+        {expanded && filteredItems.length === 0 && (
+          <div className="space-y-2 py-3">
+            <p>No comparisons match these filters.</p>
+            <Button variant="secondary" onClick={resetFilters}>
+              Clear filters
+            </Button>
+          </div>
+        )}
       </section>
-
     </div>
   );
 }

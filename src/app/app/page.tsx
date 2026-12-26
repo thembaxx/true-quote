@@ -3,14 +3,7 @@ import "@/lib/zod-jitless";
 import "../quotes.css";
 import { signal } from "@/lib/quality";
 
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { ArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";

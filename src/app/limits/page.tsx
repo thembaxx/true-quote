@@ -13,11 +13,16 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = pageMetadata("/limits");
 
 const explanations: Record<string, string> = {
-  "network-list": "The tables do not include a current hospital network list. Confirm the hospital and procedure with your scheme before admission.",
-  "cross-category-rank": "Medical aid, car cover and loans cover different needs. Compare options within each category, then review how they fit your budget.",
-  "household-year": "Compare the combined cost of medical aid, cover and a loan using your household details.",
-  "plan-year": "Compare premiums and estimated out-of-pocket costs using the care you expect over a year.",
-  "live-rate-card": "Open the source on a medical comparison to see the published rate table and its effective date.",
+  "network-list":
+    "The tables do not include a current hospital network list. Confirm the hospital and procedure with your scheme before admission.",
+  "cross-category-rank":
+    "Medical aid, car cover and loans cover different needs. Compare options within each category, then review how they fit your budget.",
+  "household-year":
+    "Compare the combined cost of medical aid, cover and a loan using your household details.",
+  "plan-year":
+    "Compare premiums and estimated out-of-pocket costs using the care you expect over a year.",
+  "live-rate-card":
+    "Open the source on a medical comparison to see the published rate table and its effective date.",
 };
 
 function readLimits() {
@@ -51,15 +56,23 @@ export default function LimitsPage() {
             {(["blocked", "resolved"] as const).map((status) => {
               const group = entries.filter((entry) => entry.status === status);
               if (!group.length) return null;
-              return <section key={status}>
-                <h2 className="text-title-2 font-semibold">{status === "resolved" ? "Now available" : "Current limits"}</h2>
-                <ul className="mt-4 space-y-5">{group.map((entry) => (
-                  <li key={entry.id} id={entry.id}>
-                    <h3 className="text-title-3 font-semibold">{entry.title}</h3>
-                    <p className="mt-1 max-w-prose text-body text-ink-muted">{explanations[entry.id] ?? "See Help for the current comparison options."}</p>
-                  </li>
-                ))}</ul>
-              </section>;
+              return (
+                <section key={status}>
+                  <h2 className="text-title-2 font-semibold">
+                    {status === "resolved" ? "Now available" : "Current limits"}
+                  </h2>
+                  <ul className="mt-4 space-y-5">
+                    {group.map((entry) => (
+                      <li key={entry.id} id={entry.id}>
+                        <h3 className="text-title-3 font-semibold">{entry.title}</h3>
+                        <p className="mt-1 max-w-prose text-body text-ink-muted">
+                          {explanations[entry.id] ?? "See Help for the current comparison options."}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              );
             })}
           </div>
         )}

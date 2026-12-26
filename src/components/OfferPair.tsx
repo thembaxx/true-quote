@@ -196,7 +196,6 @@ export function OfferPair({
                         </span>
                       ))}
                     </dd>
-
                   </div>
                 ))}
             </dl>

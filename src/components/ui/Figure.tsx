@@ -35,8 +35,13 @@ export function Figure({
   announce?: boolean;
 }) {
   return (
-    <span className={`figure tabular-nums ${SIZE[size]} ${TONE_CLASS[tone]} ${className}`} aria-live={announce ? "polite" : undefined} aria-atomic={announce || undefined}>
-      {value}{post && <span className="ml-1 text-body font-normal">{post}</span>}
+    <span
+      className={`figure tabular-nums ${SIZE[size]} ${TONE_CLASS[tone]} ${className}`}
+      aria-live={announce ? "polite" : undefined}
+      aria-atomic={announce || undefined}
+    >
+      {value}
+      {post && <span className="ml-1 text-body font-normal">{post}</span>}
     </span>
   );
 }

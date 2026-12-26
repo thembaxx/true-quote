@@ -447,7 +447,8 @@ export function AssistantReply({
       {comparisonOpen
         ? "Hide full comparison"
         : medical
-          ? inline.offers.length > 0 && inline.offers.every((offer) => offer.annualTotalZar !== undefined)
+          ? inline.offers.length > 0 &&
+            inline.offers.every((offer) => offer.annualTotalZar !== undefined)
             ? `Compare annual costs for ${inline.count} plans`
             : `Compare ${inline.count} plans`
           : `Compare all ${inline.count} options`}

@@ -27,11 +27,7 @@ import {
 import { InlineInsuranceAdjustment } from "./inline/InlineInsuranceAdjustment";
 import { InlineCardAdjustment } from "./inline/InlineCardAdjustment";
 import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
-import type {
-  InlineAdjustmentContext,
-  InlineMetric,
-  InlineSummary,
-} from "@/lib/inline-result";
+import type { InlineAdjustmentContext, InlineMetric, InlineSummary } from "@/lib/inline-result";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { useCadencePreference } from "@/lib/ui-preferences";
 

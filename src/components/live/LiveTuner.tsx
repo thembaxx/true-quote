@@ -550,7 +550,12 @@ export function LiveTuner({
             className={`size-4 transition-transform duration-short ease-ui ${detailsOpen ? "rotate-180" : ""}`}
           />
         </motion.button>
-        {detailsOpen && <p className="text-body text-ink-muted">Estimates use the rate tables on this device and may differ from your original comparison.</p>}
+        {detailsOpen && (
+          <p className="text-body text-ink-muted">
+            Estimates use the rate tables on this device and may differ from your original
+            comparison.
+          </p>
+        )}
       </div>
       <AnimatePresence initial={false}>
         {detailsOpen && (
