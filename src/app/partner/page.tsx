@@ -333,18 +333,14 @@ function PartnerContent() {
     return <AdvisorProjection chatId={chatId} role={role} />;
   }
 
-  // No key at all
   if (hashKey === "") {
     return (
       <div className="space-y-2">
-        <h1 className="text-title-2 font-semibold">Shared comparison</h1>
-        <p>
-          Ask your partner for the full invite link or{" "}
-          <Link className="underline" href="/app">
-            start a comparison
-          </Link>
-          .
-        </p>
+        <h1 className="text-title-2 font-semibold">See a shared comparison</h1>
+        <p>Open the invite link you were sent to view it here.</p>
+        <Link className="inline-flex min-h-11 items-center text-link underline" href="/app">
+          Start a comparison
+        </Link>
       </div>
     );
   }

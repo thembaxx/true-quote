@@ -1029,7 +1029,7 @@ describe("desk", () => {
       await expect(screen.getByRole("menuitem", /Medical aid for a year/)).toBeVisible();
       await screen.getByRole("button", "Remove Medical aid for a year").click();
 
-      await expect(screen.getByText(/No saved checks yet/)).toBeVisible();
+      await expect(screen.getByText(/Your checks, ready to rerun/)).toBeVisible();
       await expect
         .poll(() =>
           browser.evaluate(() => {

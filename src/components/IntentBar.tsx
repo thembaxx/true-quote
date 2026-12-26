@@ -887,7 +887,23 @@ export function IntentBar({
                   Saved checks
                 </p>
                 {savedChecks.length === 0 ? (
-                  <p className="px-3 py-2 text-footnote text-ink-muted">No saved checks yet</p>
+                  <div className="px-3 py-2">
+                    <p className="font-semibold">Your checks, ready to rerun</p>
+                    <p className="text-callout text-ink-muted">
+                      Save a check to see it here and rerun it with the latest available rates.
+                    </p>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="min-h-11 text-link"
+                      onClick={() => {
+                        setChecksOpen(false);
+                        fieldRef.current?.focus();
+                      }}
+                    >
+                      Back to the question
+                    </button>
+                  </div>
                 ) : (
                   <>
                     <ul className="flex flex-col">
