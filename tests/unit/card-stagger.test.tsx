@@ -80,9 +80,9 @@ describe("Comparison card staggered entrance during streaming", () => {
   });
 
   it("re-indexes stagger delays cleanly when filtering by provider and caps the deck at three steps", async () => {
-    const items = Array.from({ length: 8 }, (_, index) => ({
+    const items = Array.from({ length: 9 }, (_, index) => ({
       id: `opt-${index + 1}`,
-      provider: index < 2 ? "Discovery Health" : "Bonitas",
+      provider: index < 3 ? "Discovery Health" : "Bonitas",
       monthlyZar: 2000 + index * 100,
     }));
 
@@ -117,6 +117,7 @@ describe("Comparison card staggered entrance during streaming", () => {
       0,
       STAGGER_FAST,
       2 * STAGGER_FAST,
+      3 * STAGGER_FAST,
       3 * STAGGER_FAST,
       3 * STAGGER_FAST,
       3 * STAGGER_FAST,
@@ -252,6 +253,18 @@ describe("Comparison card staggered entrance during streaming", () => {
           finePrintCatch="Designated service providers."
           rank={2}
         />
+        {Array.from({ length: 7 }, (_, i) => (
+          <MedicalAidCard
+            key={i}
+            productId={"extra-" + i}
+            category="medical"
+            provider="Bonitas"
+            name={"Extra " + i}
+            monthlyZar={2150}
+            finePrintCatch="Designated service providers."
+            rank={3 + i}
+          />
+        ))}
       </SectionGrid>,
     );
 

@@ -71,6 +71,8 @@ describe("RenewalCheck extras", () => {
     expect(body).toContain(squash(formatZar(4271)));
     expect(body).toContain("Late-joiner penalty not included");
 
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByText("Add late-joiner details"));
     fireEvent.change(screen.getByLabelText("Main member age"), { target: { value: "45" } });
     fireEvent.change(screen.getByLabelText("Years of prior scheme cover"), {
       target: { value: "0" },

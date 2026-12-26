@@ -1450,7 +1450,7 @@ try {
       );
       check(reviewVisible, "intake: review step summarises stated details");
       check(
-        (await page.getByRole("button", { name: "Compare plans" }).count()) > 0,
+        (await page.getByRole("button", { name: "Show prices" }).count()) > 0,
         "intake: submit stays the explicit final step",
       );
       check(

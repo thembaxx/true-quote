@@ -332,9 +332,43 @@ export function OfferCardShell({
       ...(detailRows.length > 0 ? { rows: detailRows } : {}),
     });
 
-  if (category === "medical" && deckRows.length > 1 && deckRows.length <= 8) {
+  const comparisonControl = (
+    <>
+      {" "}
+      {compare.enabled && (
+        <motion.button
+          type="button"
+          aria-pressed={isCompared}
+          aria-label={
+            isCompared
+              ? `Remove ${provider} ${name} from side-by-side comparison`
+              : compareBlocked
+                ? `Comparison limit of ${compare.maxCompare} plans reached`
+                : `Add ${provider} ${name} to side-by-side comparison`
+          }
+          disabled={compareBlocked}
+          whileTap={reduce || compareBlocked ? undefined : press}
+          transition={spring.snappy}
+          onClick={() => compare.toggleCompare(productId)}
+          className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-control border px-3.5 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
+            isCompared
+              ? "border-accent bg-accent-soft text-accent"
+              : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+          }`}
+        >
+          {isCompared ? (
+            <Check aria-hidden className="size-4 shrink-0" weight="bold" />
+          ) : (
+            <Scales aria-hidden className="size-4 shrink-0" />
+          )}
+          <span>{isCompared ? "Comparing" : "Compare"}</span>
+        </motion.button>
+      )}
+    </>
+  );
+  if (category === "medical" && !streaming && deckRows.length > 1 && deckRows.length <= 8) {
     return (
-      <article
+      <motion.article
         data-surface="card"
         data-deck-card=""
         data-plan-row=""
@@ -354,6 +388,7 @@ export function OfferCardShell({
               lateJoinerPenaltyPct,
             }}
           />
+          {priceDeltaLine && <p className="text-caption text-ink-muted">{priceDeltaLine}</p>}
           {highlight && (
             <p data-card-more className="text-caption text-ink-muted">
               {highlight}
@@ -383,8 +418,9 @@ export function OfferCardShell({
           >
             View details
           </button>
+          {comparisonControl}
         </div>
-      </article>
+      </motion.article>
     );
   }
 
@@ -617,35 +653,7 @@ export function OfferCardShell({
             className="size-4 shrink-0 transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
           />
         </motion.button>
-        {compare.enabled && (
-          <motion.button
-            type="button"
-            aria-pressed={isCompared}
-            aria-label={
-              isCompared
-                ? `Remove ${provider} ${name} from side-by-side comparison`
-                : compareBlocked
-                  ? `Comparison limit of ${compare.maxCompare} plans reached`
-                  : `Add ${provider} ${name} to side-by-side comparison`
-            }
-            disabled={compareBlocked}
-            whileTap={reduce || compareBlocked ? undefined : press}
-            transition={spring.snappy}
-            onClick={() => compare.toggleCompare(productId)}
-            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-control border px-3.5 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
-              isCompared
-                ? "border-accent bg-accent-soft text-accent"
-                : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
-            }`}
-          >
-            {isCompared ? (
-              <Check aria-hidden className="size-4 shrink-0" weight="bold" />
-            ) : (
-              <Scales aria-hidden className="size-4 shrink-0" />
-            )}
-            <span>{isCompared ? "Comparing" : "Compare"}</span>
-          </motion.button>
-        )}
+        {comparisonControl}
       </div>
     </motion.article>
   );
