@@ -13,10 +13,12 @@
  * Import this module for its side effect ahead of `zod`, and ahead of any
  * browser-bundled module that builds zod schemas when it is evaluated (`ai`,
  * `@ai-sdk/*`, `@json-render/*` define schemas at module load, so the config
- * must run before those modules evaluate). Server-only modules can keep
- * zod's default JIT. The e2e "renders under the page security policy" check
- * in tests/e2e/public-routes.spec.ts guards the ordering in Firefox.
+ * must run before those modules evaluate). The guard leaves the server alone:
+ * modules shared with a server route keep zod's default JIT there, because
+ * only the browser runs under the strict CSP. The e2e "renders under the page
+ * security policy" check in tests/e2e/public-routes.spec.ts guards the browser
+ * ordering in Firefox.
  */
 import { z } from "zod";
 
-z.config({ jitless: true });
+if (typeof window !== "undefined") z.config({ jitless: true });
