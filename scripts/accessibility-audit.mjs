@@ -33,7 +33,7 @@ async function seedPage(context, transcript) {
     sessionStorage.setItem("truequote.chat", seed.chatId);
     sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
   }, JSON.stringify(transcript));
-  await page.goto(`${BASE}/`, { waitUntil: "networkidle", timeout: 30000 });
+  await page.goto(`${BASE}/app`, { waitUntil: "networkidle", timeout: 30000 });
   return page;
 }
 

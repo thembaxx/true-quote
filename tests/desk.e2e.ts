@@ -15,14 +15,14 @@ describe("desk", () => {
     const fixture = JSON.parse(
       readFileSync(new URL("./fixtures/medical-transcript.json", import.meta.url), "utf8"),
     ) as { chatId: string; messages: unknown };
-    await app.open("/");
+    await app.open("/app");
     await browser.evaluate((seedJson: string) => {
       const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
       sessionStorage.setItem("truequote.chat", seed.chatId);
       sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
       return null;
     }, JSON.stringify(fixture));
-    await app.open("/");
+    await app.open("/app");
   }
 
   test(
@@ -116,7 +116,7 @@ describe("desk", () => {
     await screen.getByLabel("Ask a follow-up").fill("Why would I pay that?");
     await screen.getByRole("button", "Send and compare").click();
     await expect(screen.getByText("Compare catches across options")).toBeVisible();
-    await app.open("/");
+    await app.open("/app");
     await screen.getByRole("button", "Back to original answer").click();
     await screen.getByRole("button", "Compare all 5 options").click();
     await expect(
@@ -169,7 +169,7 @@ describe("desk", () => {
         sessionStorage.clear();
         return null;
       });
-      await app.open("/");
+      await app.open("/app");
       await screen.getByRole("button", "Open settings and history").click();
       await screen.getByText("Comparison history", { exact: true }).click();
       await screen.getByText(/Saved comparisons on this device/).click();
@@ -260,14 +260,14 @@ describe("desk", () => {
     const fixture = JSON.parse(
       readFileSync(new URL("./fixtures/intake-transcript.json", import.meta.url), "utf8"),
     ) as { chatId: string; messages: unknown };
-    await app.open("/");
+    await app.open("/app");
     await browser.evaluate((seedJson: string) => {
       const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
       sessionStorage.setItem("truequote.chat", seed.chatId);
       sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
       return null;
     }, JSON.stringify(fixture));
-    await app.open("/");
+    await app.open("/app");
   }
 
   // Seeds device saved-check state (repeat counts and kept checks) over a
@@ -281,7 +281,7 @@ describe("desk", () => {
       localStorage.setItem("truequote.checks", seedJson);
       return null;
     }, JSON.stringify(state));
-    await app.open("/");
+    await app.open("/app");
   }
 
   test(
@@ -307,7 +307,7 @@ describe("desk", () => {
   );
 
   test("the desk renders its empty state", { tags: ["desk"] }, async ({ app, screen }) => {
-    await app.open("/");
+    await app.open("/app");
 
     // First visit lands on the hero; the setup is opt-in, never auto-opened.
     await expect(screen.getByRole("heading", "What would you like to compare?")).toHaveCount(0);
@@ -327,7 +327,7 @@ describe("desk", () => {
     "an example chip fills the composer instead of sending",
     { tags: ["desk"] },
     async ({ app, screen }) => {
-      await app.open("/");
+      await app.open("/app");
 
       await expect(screen.getByRole("group", "Example comparisons")).toBeVisible();
 
@@ -346,7 +346,7 @@ describe("desk", () => {
     "onboarding calibrates medical aid and runs the comparison",
     { tags: ["desk"] },
     async ({ app, screen, browser }) => {
-      await app.open("/");
+      await app.open("/app");
 
       // Open the opt-in setup, then wait for the dialog itself before clicking
       // its tile: racing hydration resolves /Medical aid/ to the entry example
@@ -386,7 +386,7 @@ describe("desk", () => {
       await expect(screen.getByRole("heading", "What would you like to compare?")).toHaveCount(0);
 
       // Done on this device: a reload without the URL snapshot keeps it closed.
-      await app.open("/");
+      await app.open("/app");
       await expect(screen.getByRole("heading", "What would you like to compare?")).toHaveCount(0);
     },
   );
@@ -395,7 +395,7 @@ describe("desk", () => {
     "settings replays onboarding and an abort keeps the saved calibration",
     { tags: ["desk"] },
     async ({ app, screen, browser }) => {
-      await app.open("/");
+      await app.open("/app");
       await browser.evaluate(() => {
         localStorage.setItem(
           "truequote.onboarding",
@@ -419,7 +419,7 @@ describe("desk", () => {
         );
         return null;
       });
-      await app.open("/");
+      await app.open("/app");
 
       // The dev overlay badge parks over the header corner and intercepts
       // the tap point; production has no overlay.
@@ -456,7 +456,7 @@ describe("desk", () => {
   );
 
   test("typing an intent enables sending", { tags: ["desk"] }, async ({ app, screen, browser }) => {
-    await app.open("/");
+    await app.open("/app");
 
     // Keystrokes that land before the launch splash lifts are swallowed when
     // the composer hydrates (the same slow-engine window as the tap in the
@@ -504,7 +504,7 @@ describe("desk", () => {
 
   test("the desk renders at phone width", { tags: ["desk"] }, async ({ app, screen, browser }) => {
     await browser.setViewport({ width: 390, height: 844 });
-    await app.open("/");
+    await app.open("/app");
 
     // A phone visitor lands on the hero; the setup opens only on tap.
     await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
@@ -941,7 +941,7 @@ describe("desk", () => {
   test("/quote redirects to the desk", { tags: ["desk"] }, async ({ app, browser }) => {
     await app.open("/quote");
 
-    await expect(browser).toHaveURL(/\/$/);
+    await expect(browser).toHaveURL(/\/app$/);
     await expect(browser).toHaveTitle(/QuoteDesk|ClearCompare/i);
   });
 
@@ -949,7 +949,7 @@ describe("desk", () => {
     "settings switches appearance and it persists",
     { tags: ["desk"] },
     async ({ app, screen, browser }) => {
-      await app.open("/");
+      await app.open("/app");
 
       // Same dev-overlay badge as above: it covers the settings button here.
       await browser.evaluate(() => {
@@ -965,7 +965,7 @@ describe("desk", () => {
         .poll(() => browser.evaluate(() => document.documentElement.dataset.theme ?? null))
         .toBe("dark");
 
-      await app.open("/");
+      await app.open("/app");
 
       await expect
         .poll(() => browser.evaluate(() => document.documentElement.dataset.theme ?? null))
@@ -977,7 +977,7 @@ describe("desk", () => {
     "saved quotes compare side by side, differences only by default",
     { tags: ["saved"] },
     async ({ app, screen, browser }) => {
-      await app.open("/");
+      await app.open("/app");
       const now = Date.now();
       await browser.evaluate(
         (seed: string) => {
@@ -1020,7 +1020,7 @@ describe("desk", () => {
           },
         ]),
       );
-      await app.open("/");
+      await app.open("/app");
 
       await screen.getByRole("button", /Compare 3 saved/).click();
       await expect(screen.getByRole("heading", "Saved quotes")).toBeVisible();
@@ -1137,7 +1137,7 @@ describe("desk", () => {
     "saved checks open from the entry screen composer",
     { tags: ["saved", "desk"] },
     async ({ app, screen, browser }) => {
-      await app.open("/");
+      await app.open("/app");
       await browser.evaluate(
         (seedJson: string) => {
           localStorage.setItem("truequote.checks", seedJson);
@@ -1158,7 +1158,7 @@ describe("desk", () => {
           invoked: false,
         }),
       );
-      await app.open("/");
+      await app.open("/app");
 
       await expect(screen.getByRole("heading", "What are you comparing?")).toBeVisible();
 
@@ -1197,7 +1197,7 @@ describe("desk", () => {
 });
 
 test("draft editor changes a term without submitting", async ({ app, screen }) => {
-  await app.open("/");
+  await app.open("/app");
   const box = screen.getByLabel("What are you comparing?");
   await box.fill("A personal loan for 36 months");
   await screen.getByRole("button", "36 months").click();
@@ -1211,7 +1211,7 @@ test("entry has no horizontal overflow across mobile and desktop widths", async 
   browser,
   screen,
 }) => {
-  await app.open("/");
+  await app.open("/app");
   await screen.getByLabel("What are you comparing?").fill("Keep this draft");
   for (const width of [320, 360, 390, 768, 1440]) {
     await browser.setViewport({ width, height: 800 });
@@ -1225,7 +1225,7 @@ test("entry has no horizontal overflow across mobile and desktop widths", async 
 
 describe("new chat suggestions", { tags: ["desk"] }, () => {
   async function openSuggestions({ app, browser }: Pick<WebFixtures, "app" | "browser">) {
-    await app.open("/");
+    await app.open("/app");
     await expect
       .poll(() =>
         browser.evaluate(

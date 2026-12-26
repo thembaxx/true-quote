@@ -167,6 +167,6 @@ export function buildShareText({ quote, bound }: QuoteScheduleData): string {
  * text parameter, and no decision id travels in it, exactly as in buildShareText.
  */
 export function buildWhatsAppShareUrl(data: QuoteScheduleData, origin: string): string {
-  const landing = `${origin.replace(/\/+$/, "")}/?plan=${data.quote.productId}`;
+  const landing = `${origin.replace(/\/+$/, "")}/app?plan=${data.quote.productId}`;
   return `https://wa.me/?text=${encodeURIComponent(`${buildShareText(data)}\n\nCompare yours: ${landing}`)}`;
 }

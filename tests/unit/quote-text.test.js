@@ -155,7 +155,7 @@ const CASES = [
         decoded.startsWith(`${buildShareText(MEDICAL)}\n\nCompare yours: `),
         "share text verbatim before the landing line",
       );
-      assert.ok(decoded.endsWith("Compare yours: https://example.test/?plan=medihelp-medmove"));
+      assert.ok(decoded.endsWith("Compare yours: https://example.test/app?plan=medihelp-medmove"));
       assert.ok(
         decoded.indexOf("No day-to-day benefit") < decoded.indexOf(formatZar(2730)),
         "catch still precedes the figure",

@@ -26,7 +26,7 @@ export function PageHeader({
         className={`mx-auto flex min-h-14 w-full ${maxWidth} items-center justify-between gap-3 px-4 sm:px-8`}
       >
         <Link
-          href="/"
+          href="/app"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <ArrowLeft aria-hidden className="size-4" weight="bold" />

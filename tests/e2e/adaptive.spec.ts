@@ -3,7 +3,7 @@ import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
 test("composer updates only the chosen draft value", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   const box = page.getByLabel("What are you comparing?");
   await box.fill("Compare a personal loan of R50 000 over 36 months");
@@ -17,7 +17,7 @@ test("composer updates only the chosen draft value", async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 test("a dropped quote stays local and preserves draft", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   const box = page.getByLabel("What are you comparing?");
   await box.fill("Keep my question");
@@ -37,7 +37,7 @@ test("a dropped quote stays local and preserves draft", async ({ page }) => {
   await expect(box).toHaveValue("Keep my question");
 });
 test("chart and visit counts stay in sync", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate(({ chatId, messages }) => {
     sessionStorage.setItem("truequote.chat", chatId);
     sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));
@@ -57,7 +57,7 @@ test("chart and visit counts stay in sync", async ({ page }) => {
 });
 
 test("household reuse requires a tap and respects tab-only mode", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   await page.evaluate(() =>
     localStorage.setItem("truequote.household-counts", JSON.stringify({ adults: 2, children: 1 })),
@@ -76,7 +76,7 @@ test("household reuse requires a tap and respects tab-only mode", async ({ page 
   await expect(shortcut).toHaveCount(0);
 });
 test("an old rate source cannot create a new decision report", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate(({ chatId, messages }) => {
     sessionStorage.setItem("truequote.chat", chatId);
     sessionStorage.setItem(
@@ -90,7 +90,7 @@ test("an old rate source cannot create a new decision report", async ({ page }) 
   await expect(page.getByText("Review decision", { exact: true })).toHaveCount(0);
 });
 test("monthly limits show the gap on each side without sending a prompt", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate(({ chatId, messages }) => {
     sessionStorage.setItem("truequote.chat", chatId);
     sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));

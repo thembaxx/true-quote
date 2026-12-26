@@ -79,7 +79,7 @@ export default function LimitsPage() {
           </Link>{" "}
           or{" "}
           <Link
-            href="/"
+            href="/app"
             className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             start a comparison

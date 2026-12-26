@@ -5,7 +5,7 @@ import { openReady } from "./open-ready";
 import { settledClick } from "./settle";
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/generate-ui", (r) => r.abort());
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   await page.evaluate(({ chatId, messages }) => {
     sessionStorage.setItem("truequote.chat", chatId);

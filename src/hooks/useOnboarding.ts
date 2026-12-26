@@ -116,7 +116,7 @@ export function useOnboarding({
         window.history.replaceState(
           null,
           "",
-          `/?${calibrationToSearchParams(calibration).toString()}`,
+          `/app?${calibrationToSearchParams(calibration).toString()}`,
         );
       } catch {
         // A refused history write only costs the shareable snapshot.

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 
-/** The desk lives at `/`. Forward old /quote links there. */
+/** The desk lives at `/app`. Forward old /quote links there. */
 export default function QuoteRedirect() {
-  redirect("/");
+  redirect("/app");
 }

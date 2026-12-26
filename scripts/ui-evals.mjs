@@ -161,7 +161,7 @@ async function launchPage(browser, options = {}) {
 
 /** Seed a transcript through sessionStorage once, then reload like a return visit. */
 async function openSeeded(page, transcript) {
-  await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded", timeout: 30000 });
   await page.evaluate((seed) => {
     sessionStorage.setItem("truequote.chat", seed.chatId);
     sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
@@ -174,7 +174,7 @@ async function settle(page, ms = 300) {
 }
 
 /**
- * Waits until the desk is interactive on "/": the launch splash (rendered
+ * Waits until the desk is interactive on "/app": the launch splash (rendered
  * until the chat id mints) is gone and IntentBar has mounted. Keyboard and
  * click steps run after this, so they cannot land on the server HTML that
  * hydration then replaces. Silently gives up on pages without a composer.
@@ -414,7 +414,7 @@ try {
 
   await runSection("Public pages (390 and 1440)", async () => {
     for (const width of [390, 1440]) {
-      for (const path of ["/", "/help", "/privacy", "/data-usage", "/accessibility"]) {
+      for (const path of ["/", "/app", "/help", "/privacy", "/data-usage", "/accessibility"]) {
         const { context, page, errors } = await launchPage(browser, { width, height: 900 });
         const response = await page.goto(BASE + path, {
           waitUntil: "domcontentloaded",
@@ -482,7 +482,7 @@ try {
         width: 1440,
         height: 900,
       });
-      await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
       const heading = page.getByRole("heading", { name: /What do you want to compare/i });
       await heading.waitFor({ timeout: 12000 });
       check(await heading.isVisible(), "entry: headline visible");
@@ -587,7 +587,7 @@ try {
       check(errors.length === 0, "entry: no page errors", errors.join("; "));
 
       // Skip link is first in the keyboard order and moves focus to main.
-      await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
       await heading.waitFor({ timeout: 12000 });
       // A focused link replaced by hydration never receives Enter.
       await deskReady(page);
@@ -631,7 +631,7 @@ try {
         width: 390,
         height: 844,
       });
-      await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
       await page
         .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
@@ -1537,7 +1537,7 @@ try {
     // Entry contrast and target floor in both themes, both widths.
     for (const theme of ["light", "dark"]) {
       const { context, page } = await launchPage(browser, { width: 390, height: 844, theme });
-      await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
       await page
         .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });
@@ -1627,7 +1627,7 @@ try {
         width: 390,
         height: 844,
       });
-      await page.goto(`${BASE}/`, { waitUntil: "load" });
+      await page.goto(`${BASE}/app`, { waitUntil: "load" });
       await page
         .getByRole("heading", { name: /What do you want to compare/i })
         .waitFor({ timeout: 20000 });

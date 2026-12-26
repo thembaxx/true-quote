@@ -35,6 +35,24 @@ const CSP = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    // Preserve shared desk links while ordinary visits land on the homepage.
+    return [
+      "q",
+      "plan",
+      "category",
+      "savedSearch",
+      "product",
+      "status",
+      "canvasComparison",
+      "canvasTab",
+    ].map((key) => ({
+      source: "/",
+      has: [{ type: "query" as const, key }],
+      destination: "/app",
+      permanent: false,
+    }));
+  },
   // Keep the development badge off the composer’s Stop control.
   devIndicators: false,
   output: "standalone",

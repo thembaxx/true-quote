@@ -4,7 +4,7 @@ self.addEventListener("fetch", (event) => {
   const request = event.request;
   if (request.mode !== "navigate" || request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin || url.pathname !== "/") return;
+  if (url.origin !== self.location.origin || !["/", "/app"].includes(url.pathname)) return;
   event.respondWith(
     fetch(request).catch(
       () =>

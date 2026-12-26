@@ -9,6 +9,10 @@
       "manifest": ".next/server/app/page_client-reference-manifest.js",
       "gzipKb": 710
     },
+    "/app": {
+      "manifest": ".next/server/app/app/page_client-reference-manifest.js",
+      "gzipKb": 710
+    },
     "/renewal": {
       "manifest": ".next/server/app/renewal/page_client-reference-manifest.js",
       "gzipKb": 490

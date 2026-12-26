@@ -74,7 +74,7 @@ test("explores medical events and claim costs from a saved voice comparison", as
     sessionStorage.setItem("truequote.chat", id);
     sessionStorage.setItem("truequote.messages." + id, JSON.stringify(messages));
   }, turns);
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   const widgets = page.getByRole("region", { name: "Live comparison" });
   await expect(widgets).toHaveCount(2);
@@ -103,7 +103,7 @@ test("keeps text available without a browser audio stack", async ({ page }) => {
     Object.defineProperty(window, "SpeechRecognition", { value: undefined });
     Object.defineProperty(window, "webkitSpeechRecognition", { value: undefined });
   });
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   await expect(page.getByRole("button", { name: "Open voice comparison" })).toHaveCount(0);
   await expect(page.getByLabel("What are you comparing?")).toBeEditable();
@@ -203,7 +203,7 @@ test("live voice handles a call or keeps typing available without Web Audio", as
       if (msg.realtimeInput?.text) touched = msg.realtimeInput.text;
     });
   });
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   // Chromium always runs the whole call. A non-Chromium engine whose Web Audio
   // graph never delivers a frame cannot run it at all, and would wait on a mic

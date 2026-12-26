@@ -4,16 +4,19 @@ import { readHousehold } from "@/lib/household-preference";
 import { tabOnly } from "@/lib/branches";
 import type { UIMessage } from "ai";
 import dynamic from "next/dynamic";
-const WorkingArea = dynamic(() => import("./WorkingArea"));
-const BudgetFeedback = dynamic(() =>
-  import("./WorkingArea").then((module) => module.BudgetFeedback),
+// Keep the streaming chat mounted when the follow-up tools first load.
+// Suspending the route disconnects useChat and cancels the pending reply.
+const WorkingArea = dynamic(() => import("./WorkingArea"), { loading: () => null });
+const BudgetFeedback = dynamic(
+  () => import("./WorkingArea").then((module) => module.BudgetFeedback),
+  { loading: () => null },
 );
 import type { LiveSnapshot } from "./LiveVoice";
 const LiveVoice = dynamic(() => import("./LiveVoice"), {
   ssr: false,
   loading: () => <p role="status">Opening live voice…</p>,
 });
-const ComposerCommands = dynamic(() => import("./ComposerCommands"));
+const ComposerCommands = dynamic(() => import("./ComposerCommands"), { loading: () => null });
 import { LanguageStarters, useReading } from "./ReadingPreferences";
 import { DraftControls } from "./DraftControls";
 import { useQuoteDrop } from "./QuoteDrop";
@@ -485,8 +488,14 @@ export function IntentBar({
       field.style.height = "";
       return;
     }
-    field.style.height = "auto";
-    field.style.height = `${Math.min(field.scrollHeight, MAX_FIELD_HEIGHT)}px`;
+    // Native sizing follows wrapping, zoom and toolbar width without resetting
+    // the scroll position of a long draft on every keystroke.
+    if (!globalThis.CSS?.supports?.("field-sizing", "content")) {
+      const top = field.scrollTop;
+      field.style.height = "auto";
+      field.style.height = `${Math.min(field.scrollHeight, MAX_FIELD_HEIGHT)}px`;
+      field.scrollTop = top;
+    }
     // A filled shortcut may add several lines below the fold on a small phone.
     if (dock === "inline" && field === document.activeElement) {
       field.form?.scrollIntoView?.({ block: "nearest" });
@@ -1449,7 +1458,7 @@ export function IntentBar({
                 )}
               </div>
               {BET_VOICE && voiceSupported && !busy && (
-                <div className="relative shrink-0">
+                <div className="relative shrink-0 self-start">
                   {listening && !studio && (
                     <motion.div
                       key="dictate-transcript-popover"
@@ -1691,7 +1700,7 @@ export function IntentBar({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 2, scale: 0.99 }}
                 transition={{ duration: duration.micro, ease: ease.out }}
-                className="composer-options flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
+                className="composer-options flex origin-top-left flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
                 aria-label="Composer options"
               >
                 {BET_VOICE && voiceSupported && (

@@ -31,7 +31,7 @@ call.output.options = [...reversal, ...options.filter((option) => !reversal.incl
 
 test.describe("GP pilot", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/app");
     await page.evaluate(({ chatId, messages }) => {
       sessionStorage.setItem("truequote.chat", chatId);
       const [user, assistant] = messages;

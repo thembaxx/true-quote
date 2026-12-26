@@ -35,10 +35,12 @@ export function Wordmark({ className = "" }: { className?: string }) {
 export function Brand({
   className = "",
   crowded = true,
+  compactTitle = false,
 }: {
   className?: string;
   /** True when Compare or New sit beside the lockup in the header. */
   crowded?: boolean;
+  compactTitle?: boolean;
 }) {
   return (
     <span className={"inline-flex items-center gap-1 text-ink " + className}>
@@ -51,7 +53,8 @@ export function Brand({
           desk, where screenshots get shared. */}
       <Wordmark
         className={
-          "text-title-3 tracking-normal " + (crowded ? "hidden min-[360px]:inline" : "inline")
+          "text-title-3 tracking-normal " +
+          (compactTitle ? "hidden sm:inline" : crowded ? "hidden min-[360px]:inline" : "inline")
         }
       />
     </span>

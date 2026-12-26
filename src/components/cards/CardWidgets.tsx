@@ -27,7 +27,7 @@ import { SPRING_TACTILE, duration, ease, spring } from "@/lib/motion";
  */
 
 function WidgetLabel({ children, className = "" }: { children: string; className?: string }) {
-  return <p className={`text-micro font-medium text-ink-muted ${className}`}>{children}</p>;
+  return <p className={`text-callout font-semibold text-ink ${className}`}>{children}</p>;
 }
 
 /** Medical aid: what the scheme pays for each kind of care, with interactive tap-to-inspect shortfall. */
@@ -52,10 +52,10 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
   const barTransition = reduce ? { duration: 0 } : SPRING_TACTILE;
 
   return (
-    <div className="mt-4 border-t border-line/50 pt-4">
+    <div className="mt-4 border-t border-line pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <WidgetLabel>Scheme pays</WidgetLabel>
-        <span className="text-micro text-ink-subtle">Tap a row to inspect gap</span>
+        <span className="text-caption text-ink-subtle">Tap a row to see your share</span>
       </div>
       <ul className="mt-2 grid gap-1">
         {rows.map((row) => {
@@ -69,9 +69,9 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
                 type="button"
                 aria-pressed={isActive}
                 onClick={() => setSelected((current) => (current === row.label ? null : row.label))}
-                className={`grid min-h-11 w-full grid-cols-[7.5rem_minmax(0,1fr)_2.75rem] items-center gap-x-2.5 rounded-control px-2 text-left transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`grid min-h-11 w-full grid-cols-[minmax(0,1.4fr)_minmax(2rem,1fr)_2.75rem] items-center gap-x-2.5 rounded-control px-2 text-left transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   isActive
-                    ? "bg-inset"
+                    ? "bg-accent-soft ring-1 ring-inset ring-accent"
                     : "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60"
                 }`}
               >
@@ -81,11 +81,11 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
                 <span
                   aria-hidden
                   data-bar-track=""
-                  className="relative h-2 min-w-12 overflow-hidden rounded-full bg-inset ring-1 ring-inset ring-line/50"
+                  className="relative h-2.5 min-w-0 overflow-hidden rounded-full bg-inset ring-1 ring-inset ring-line/50"
                 >
                   <motion.span
                     className={`block h-full w-full origin-left rounded-full ${
-                      clamped >= 100 ? "bg-verify" : isLowest ? "bg-catch" : "bg-ink-subtle"
+                      clamped >= 100 ? "bg-verify" : isLowest ? "bg-catch" : "bg-accent"
                     }`}
                     initial={false}
                     animate={{ scaleX: settled ? clamped / 100 : 0 }}
@@ -103,18 +103,16 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: reduce ? 0 : duration.micro, ease: ease.out }}
-                    className="px-2 pb-2 pt-0.5 text-caption tabular-nums text-ink-muted"
+                    className="px-2 py-2 text-footnote tabular-nums text-ink-muted"
                   >
-                    Scheme covers <span className="font-medium text-ink">{clamped}%</span>
+                    Scheme covers <span className="font-medium text-ink">{clamped}%</span>.{" "}
                     {gap > 0 ? (
                       <>
                         Your share <span className="font-medium text-catch">{gap}%</span> (subject
                         to network and benefit rules)
                       </>
                     ) : (
-                      <span className="font-medium text-verify">
-                        100% scheme cover (subject to network rules)
-                      </span>
+                      <span className="font-medium text-verify">Network rules still apply.</span>
                     )}
                   </motion.p>
                 )}
@@ -153,7 +151,7 @@ export function ExcessSpotlight({
     : undefined;
 
   return (
-    <div className="mt-4 border-t border-line/50 pt-4">
+    <div className="mt-4 border-t border-line pt-3">
       <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3">
         <span
           aria-hidden
@@ -218,10 +216,10 @@ export function InstalmentBreakdown({
   const barTransition = reduce ? { duration: 0 } : SPRING_TACTILE;
 
   return (
-    <div className="mt-4 border-t border-line/50 pt-4">
+    <div className="mt-4 border-t border-line pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <WidgetLabel>What the monthly total includes</WidgetLabel>
-        <span className="text-micro text-ink-subtle">Tap a part to highlight</span>
+        <span className="text-caption text-ink-subtle">Tap a part to highlight</span>
       </div>
       <div aria-hidden data-bar-track="" className="mt-2.5 flex h-2.5 gap-0.5">
         {segments.map((segment) => {
@@ -247,7 +245,7 @@ export function InstalmentBreakdown({
       <ul className="mt-2.5 grid gap-0.5">
         {segments.map((segment) => {
           const isActive = focused === segment.label;
-          const dimmed = focused !== null && !isActive;
+
           return (
             <li key={segment.label}>
               <button
@@ -258,10 +256,8 @@ export function InstalmentBreakdown({
                 }
                 className={`grid min-h-11 w-full grid-cols-[auto_minmax(0,1fr)_2.75rem_auto] items-center gap-x-2 rounded-control px-2 text-left text-footnote transition-[background-color,opacity] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   isActive
-                    ? "bg-inset opacity-100"
-                    : dimmed
-                      ? "opacity-55 [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-100"
-                      : "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60"
+                    ? "bg-accent-soft ring-1 ring-inset ring-accent"
+                    : "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60"
                 }`}
               >
                 <span
@@ -324,7 +320,7 @@ export function LimitRangeBar({
   const barTransition = reduce ? { duration: 0 } : SPRING_TACTILE;
 
   return (
-    <div className="mt-4 border-t border-line/50 pt-4">
+    <div className="mt-4 border-t border-line pt-3">
       <WidgetLabel>Limit range</WidgetLabel>
       <div
         className="relative mt-9 h-2 rounded-full bg-inset ring-1 ring-inset ring-line/55"
@@ -395,7 +391,7 @@ export function CostSpotlight({
   const costPct = hasShare ? Math.round((amountZar / totalRepayableZar) * 100) : undefined;
 
   return (
-    <div className="mt-4 border-t border-line/50 pt-4">
+    <div className="mt-4 border-t border-line pt-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="flex items-center gap-1.5">
           <Coins aria-hidden className="size-4 shrink-0 text-catch" />

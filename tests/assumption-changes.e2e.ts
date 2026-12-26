@@ -9,7 +9,7 @@ describe("scenario consequence feedback", { tags: ["cards", "followup"] }, () =>
     const fixture = JSON.parse(
       readFileSync(new URL("./fixtures/medical-transcript.json", import.meta.url), "utf8"),
     ) as { chatId: string; messages: unknown };
-    await app.open("/");
+    await app.open("/app");
     await browser.evaluate((seed: string) => {
       const parsed = JSON.parse(seed) as { chatId: string; messages: unknown };
       sessionStorage.setItem("truequote.chat", parsed.chatId);
@@ -19,7 +19,7 @@ describe("scenario consequence feedback", { tags: ["cards", "followup"] }, () =>
       );
       return null;
     }, JSON.stringify(fixture));
-    await app.open("/");
+    await app.open("/app");
     await screen.getByRole("button", "More comparison tools").waitFor();
   });
 

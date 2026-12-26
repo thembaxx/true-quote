@@ -28,7 +28,7 @@ for (const width of [320, 390, 1280]) {
         configurable: true,
       });
     });
-    await page.goto("/");
+    await page.goto("/app");
     await openReady(page);
     await page.evaluate(async () => {
       await document.fonts.ready;

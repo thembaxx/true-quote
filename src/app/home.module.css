@@ -1,0 +1,231 @@
+.home {
+  color: #061e39;
+  background: #cce5ff;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.hero {
+  isolation: isolate;
+  position: relative;
+  min-height: max(48rem, 100svh, 54vw);
+  background: linear-gradient(#6bb1ff, #91ceff 60%);
+  text-align: center;
+  padding-bottom: max(26rem, 29vw);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/assets/cape.webp) center bottom / 100% 100% no-repeat;
+  top: auto;
+  height: max(40rem, 45.43vw, 74svh);
+  mask-image: linear-gradient(transparent, #000 38%);
+}
+.home header,
+.home footer,
+.home nav,
+.brand,
+.actions,
+.options,
+.home a,
+.home button,
+.home strong {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.home header,
+.home footer {
+  justify-content: space-between;
+  padding: clamp(1.25rem, 3vw, 3rem) 6vw;
+}
+.brand {
+  font-weight: 700;
+  font-size: clamp(1.35rem, 2.2vw, 2rem);
+  letter-spacing: -0.055em;
+  gap: 0.12em;
+}
+.brand svg {
+  color: inherit;
+  width: 1.35em;
+  height: auto;
+}
+.hero main {
+  padding: clamp(0rem, 1svh, 2rem) 1rem 0;
+}
+.home h1,
+.home h2,
+.home h3 {
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
+  text-wrap: balance;
+}
+.home h1 {
+  font-size: clamp(2.4rem, 6.1vw, 6.75rem);
+}
+.home main p,
+.demo > p {
+  margin: 1.4rem auto 0;
+  font-size: clamp(1rem, 1.45vw, 1.3rem);
+  letter-spacing: -0.02em;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.actions,
+.options {
+  margin: 1.8rem auto 0;
+  gap: 0.85rem;
+  flex-wrap: wrap;
+}
+.home a,
+.home button {
+  min-height: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  cursor: pointer;
+}
+.primary,
+.glass,
+.options button {
+  border-radius: 100rem;
+  padding: 0.85rem 1.45rem;
+  border: 1px solid #ffffffa8;
+  background: #ffffff68;
+  backdrop-filter: blur(12px);
+  transition: background-color 0.16s;
+}
+.home header a {
+  padding: 0.52rem 1.1rem;
+}
+.home .primary,
+.options button[aria-pressed="true"] {
+  color: white;
+  background: #072e55;
+  border-color: transparent;
+  box-shadow: 0 5px 14px #08346020;
+}
+.glass:hover,
+.options button:hover {
+  background: #ffffffbf;
+}
+.home .primary:hover,
+.options button[aria-pressed="true"]:hover {
+  background: #104374;
+}
+.home :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 4px #071f39;
+}
+.demo {
+  text-align: center;
+  padding: 6rem 1rem;
+  background:
+    radial-gradient(ellipse at center, #faffff, transparent 70%), linear-gradient(#90c3ff, #cce5ff);
+}
+.home h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+.demo > p {
+  margin-top: 1rem;
+}
+.phone {
+  margin: 2.5rem auto 0;
+  max-width: 24rem;
+  padding: 1rem 1rem 2rem;
+  border: 7px solid #0b1521;
+  border-radius: 3rem;
+  box-shadow:
+    0 0 0 2px #657487,
+    0 24px 48px #14376535;
+  text-align: left;
+  background: #f4f8fc;
+}
+.phone::before {
+  content: "";
+  display: block;
+  margin: 0 auto 1.5rem;
+  width: 6rem;
+  height: 1.5rem;
+  background: #0b1521;
+  border-radius: 2rem;
+}
+.bubble {
+  width: fit-content;
+  max-width: 85%;
+  margin-left: auto;
+  padding: 0.8rem 1rem;
+  border-radius: 1.4rem 1.4rem 0.3rem 1.4rem;
+  background: #d9eaff;
+}
+.phone article {
+  margin-top: 1rem;
+  background: white;
+  border-radius: 1.5rem;
+  padding: 1.15rem;
+  box-shadow: 0 6px 20px #10335312;
+}
+.phone strong {
+  justify-content: start;
+  color: #77370e;
+}
+.home h3 {
+  font-size: 1.4rem;
+  margin: 0.75rem 0;
+  letter-spacing: -0.035em;
+}
+.phone article p + p {
+  border-top: 1px solid #dee6ec;
+  margin: 1rem 0;
+  padding-top: 1rem;
+}
+.phone a {
+  padding-inline: 0.7rem;
+}
+.home footer,
+.home nav {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.home nav a:hover {
+  text-decoration: underline;
+}
+@media (max-aspect-ratio: 7/5) {
+  .hero::before {
+    background-size: auto 100%;
+    height: max(37rem, 74svh);
+  }
+  .hero {
+    padding-bottom: max(22rem, 43svh);
+  }
+}
+@media (max-width: 600px) {
+  .home h1 {
+    font-size: 10.8vw;
+  }
+  .hero main {
+    padding-top: 6svh;
+  }
+  .hero {
+    min-height: 100svh;
+    padding-bottom: 42svh;
+  }
+  .hero::before {
+    height: 76svh;
+    background-size: 185% 100%;
+  }
+  .actions,
+  .options {
+    gap: 0.5rem;
+  }
+  .actions a,
+  .options button {
+    padding: 0.75rem 0.85rem;
+  }
+  .home footer {
+    justify-content: center;
+  }
+}

@@ -25,7 +25,7 @@ async function expectComposerAction(page: Page) {
 }
 
 test("the desk renders its empty state", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
 
   // First visit lands on the hero; the setup is opt-in, never auto-opened.
   await expect(page.getByRole("heading", { name: "What would you like to compare?" })).toHaveCount(
@@ -50,7 +50,7 @@ test("the desk renders its empty state", async ({ page }) => {
 
 test("dark mode keeps the prompt list on the page surface", async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("truequote.theme", "dark"));
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   const prompts = page.getByRole("group", { name: "Example comparisons" }).getByRole("button");
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
@@ -64,14 +64,14 @@ async function seedTranscript(page: import("@playwright/test").Page) {
     chatId: string;
     messages: unknown;
   };
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate((seedJson: string) => {
     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
     sessionStorage.setItem("truequote.chat", seed.chatId);
     sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
     return null;
   }, JSON.stringify(fixture));
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
 }
 
@@ -170,14 +170,14 @@ async function seedIntakeTranscript(page: import("@playwright/test").Page) {
     chatId: string;
     messages: unknown;
   };
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate((seedJson: string) => {
     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
     sessionStorage.setItem("truequote.chat", seed.chatId);
     sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
     return null;
   }, JSON.stringify(fixture));
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
 }
 
@@ -189,7 +189,7 @@ async function seedSavedChecks(page: import("@playwright/test").Page, state: unk
     localStorage.setItem("truequote.checks", seedJson);
     return null;
   }, JSON.stringify(state));
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
 }
 
@@ -248,7 +248,7 @@ test("an ages-only intake card seeds its inputs from the counts the prompt state
 });
 
 test("an example chip fills the composer instead of sending", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
 
   await page.getByRole("group", { name: "Example comparisons" }).waitFor();
 
@@ -263,7 +263,7 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
 });
 
 test("example fill holds the full prompt in the composer while it types in", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
 
   await expect(page.getByRole("group", { name: "Example comparisons" })).toBeVisible();
 
@@ -283,7 +283,7 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   // The longest flow in the suite (full onboarding + a comparison run):
   // on shared CI runners the default 60s budget is not enough headroom.
   test.setTimeout(120_000);
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
 
   // Open the opt-in setup, then wait for the dialog itself before clicking
@@ -332,14 +332,14 @@ test("onboarding calibrates medical aid and runs the comparison", async ({ page 
   );
 
   // Done on this device: a reload without the URL snapshot keeps it closed.
-  await page.goto("/");
+  await page.goto("/app");
   await expect(page.getByRole("heading", { name: "What would you like to compare?" })).toHaveCount(
     0,
   );
 });
 
 test("settings replays onboarding and an abort keeps the saved calibration", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate(() => {
     localStorage.setItem(
       "truequote.onboarding",
@@ -363,7 +363,7 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
     );
     return null;
   });
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
 
   // The dev overlay badge parks over the header corner; production has none.
@@ -400,7 +400,7 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
 });
 
 test("typing an intent enables sending", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
 
   // Keystrokes that land before the launch splash lifts are swallowed when
   // the composer hydrates (the same slow-engine window as the tap above);
@@ -435,7 +435,7 @@ test("privacy contents links jump to their sections", async ({ page }) => {
 
 test("the desk renders at phone width", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/app");
 
   // A phone visitor lands on the hero; the setup opens only on tap.
   await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
@@ -633,14 +633,14 @@ test("mobile result cards keep the catch and charges on the card, full details o
     messages: unknown;
   };
 
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate((seedJson: string) => {
     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
     sessionStorage.setItem("truequote.chat", seed.chatId);
     sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
     return null;
   }, JSON.stringify(fixture));
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: "Compare all 5 options" }).click();
 
   // One details surface: the phone footer offers View details directly —
@@ -839,12 +839,12 @@ test("filtering on a wide viewport glides the surviving cards into place", async
 test("/quote redirects to the desk", async ({ page }) => {
   await page.goto("/quote");
 
-  await expect(page).toHaveURL(/\/$/);
+  await expect(page).toHaveURL(/\/app$/);
   await expect(page).toHaveTitle(/QuoteDesk|ClearCompare/i);
 });
 
 test("settings switches appearance and it persists", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
 
   // The dev overlay badge parks over the header corner; production has none.
@@ -859,7 +859,7 @@ test("settings switches appearance and it persists", async ({ page }) => {
   const theme = await page.evaluate(() => document.documentElement.dataset.theme ?? null);
   await expect(theme).toBe("dark");
 
-  await page.goto("/");
+  await page.goto("/app");
   const themeAfterReload = await page.evaluate(
     () => document.documentElement.dataset.theme ?? null,
   );
@@ -867,7 +867,7 @@ test("settings switches appearance and it persists", async ({ page }) => {
 });
 
 test("saved quotes compare side by side, differences only by default", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   const now = Date.now();
   await page.evaluate(
     (seed: string) => {
@@ -910,7 +910,7 @@ test("saved quotes compare side by side, differences only by default", async ({ 
       },
     ]),
   );
-  await page.goto("/");
+  await page.goto("/app");
 
   await page.getByRole("button", { name: /Compare 3 saved/ }).click();
   await expect(page.getByRole("heading", { name: "Saved quotes" })).toBeVisible();
@@ -1009,7 +1009,7 @@ test("removing a saved check from the menu clears it on this device", async ({ p
 });
 
 test("saved checks open from the entry screen composer", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate(
     (seedJson: string) => {
       localStorage.setItem("truequote.checks", seedJson);
@@ -1030,7 +1030,7 @@ test("saved checks open from the entry screen composer", async ({ page }) => {
       invoked: false,
     }),
   );
-  await page.goto("/");
+  await page.goto("/app");
 
   await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
 
@@ -1069,7 +1069,7 @@ async function dragPointer(
 test("settings sheet swipes down to dismiss", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   await page.getByRole("button", { name: "Open settings and history" }).click();
   await expect(page.getByRole("dialog", { name: "Desk menu" })).toBeVisible();
@@ -1090,7 +1090,7 @@ test("saved shelf removes only the chosen card by swipe or touch button", async 
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const now = Date.now();
-  await page.goto("/");
+  await page.goto("/app");
   await page.evaluate(
     (seed: string) => {
       localStorage.setItem("truequote.saved", seed);
@@ -1121,7 +1121,7 @@ test("saved shelf removes only the chosen card by swipe or touch button", async 
       },
     ]),
   );
-  await page.goto("/");
+  await page.goto("/app");
   await page.getByRole("button", { name: /Compare 2 saved/ }).click();
   await expect(page.getByRole("heading", { name: "Saved quotes" })).toBeVisible();
   const shelf = page.getByRole("dialog", { name: "Saved quotes" });
@@ -1185,7 +1185,7 @@ test("phone deck scrolls to the next card by swipe or horizontal wheel", async (
       },
       { inputs, output },
     );
-    await page.goto("/");
+    await page.goto("/app");
     await openReady(page);
     await page.getByText("See all offer details", { exact: true }).click();
     await expect(page.locator("[data-deck-card]").first()).toBeVisible();
@@ -1296,7 +1296,7 @@ for (const finish of ["complete", "stop"] as const) {
         );
       };
     });
-    await page.goto("/");
+    await page.goto("/app");
     await page.getByRole("button", { name: "Medical aid", exact: true }).click();
     await page.getByRole("button", { name: "Send and compare" }).click();
     await expect(page.getByText("Which cover do you need?")).toBeVisible();
@@ -1428,7 +1428,7 @@ test.describe("new chat suggestions", () => {
     page.getByRole("group", { name: "Example comparisons" });
 
   async function openSuggestions(page: import("@playwright/test").Page) {
-    await page.goto("/");
+    await page.goto("/app");
     await openReady(page);
     await suggestionGroup(page).waitFor();
   }

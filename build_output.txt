@@ -1,0 +1,73 @@
+$ node scripts/copy-pdf-worker.mjs && next build
+Γû▓ Next.js 16.5.2 (Turbopack)
+- Environments: .env.local
+Γ£ô Running next.config.ts took 100ms
+- Experiments (use with caution):
+  ┬╖ agentUpgrade: "latest"
+  ┬╖ optimizePackageImports
+  Γ£ô requestInsights
+  Γ£ô turbopackLazyDynamicImports
+  Γ£ô turbopackLazyDynamicImportsSSR
+  ┬╖ turbopackMemoryEviction: "full"
+  Γ£ô turbopackRustReactCompiler
+
+  Creating an optimized production build ...
+Found 1 warning while optimizing generated CSS:
+
+Γöé }
+Γöé @media (forced-colors: active) {
+Γöé   --color-ink: CanvasText;
+Γöå   ^-- Invalid qualified rule
+Γöå
+Γöé   --color-ink-muted: CanvasText;
+Γöé   --color-accent: CanvasText;
+
+Γ£ô Compiled successfully in 6.6s
+  Running TypeScript ...
+  Finished TypeScript in 7.4s ...
+  Collecting page data using 7 workers ...
+  Generating static pages using 7 workers (0/31) ...
+  Generating static pages using 7 workers (7/31) 
+  Generating static pages using 7 workers (15/31) 
+  Generating static pages using 7 workers (23/31) 
+Γ£ô Generating static pages using 7 workers (31/31) in 1163ms
+  Finalizing page optimization ...
+
+Route (app)
+Γöî ╞Æ /
+Γö£ ╞Æ /_not-found
+Γö£ ╞Æ /accessibility
+Γö£ ╞Æ /api/decision
+Γö£ ╞Æ /api/generate-ui
+Γö£ ╞Æ /api/generate-ui/resume
+Γö£ ╞Æ /api/gp-telemetry
+Γö£ ╞Æ /api/health
+Γö£ ╞Æ /api/health/live
+Γö£ ╞Æ /api/ocr/[asset]
+Γö£ ╞Æ /api/partners
+Γö£ ╞Æ /api/realtime
+Γö£ ╞Æ /api/realtime/compare
+Γö£ ╞Æ /api/report
+Γö£ ╞Æ /api/speech
+Γö£ Γùï /apple-icon.png
+Γö£ ╞Æ /data-usage
+Γö£ ╞Æ /help
+Γö£ Γùï /icon.png
+Γö£ Γùï /icon.svg
+Γö£ Γùï /limits
+Γö£ Γùï /manifest.webmanifest
+Γö£ Γùï /opengraph-image
+Γö£ ╞Æ /partner
+Γö£ ╞Æ /privacy
+Γö£ ╞Æ /quote
+Γö£ ╞Æ /renewal
+Γö£ Γùï /robots.txt
+Γö£ Γùï /sitemap.xml
+Γöö Γùï /twitter-image
+
+
+╞Æ Proxy (Middleware)
+
+Γùï  (Static)   prerendered as static content
+╞Æ  (Dynamic)  server-rendered on demand
+

@@ -407,7 +407,7 @@ export function DecisionReview({
       {recover && (
         <a
           className="inline-flex min-h-11 items-center text-ink underline"
-          href="/"
+          href="/app"
           target="_blank"
           rel="noopener noreferrer"
         >

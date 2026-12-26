@@ -6,7 +6,7 @@ test.describe("mobile desk", () => {
   for (const width of [390, 320, 360, 430, 1280]) {
     test(`fills an editable starter at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
-      await page.goto("/");
+      await page.goto("/app");
       await openReady(page);
       await page.getByRole("button", { name: "Car cover", exact: true }).click();
 
@@ -24,7 +24,7 @@ test.describe("mobile desk", () => {
 
   test("returns keyboard focus to the menu opener after dismissal", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/app");
     await openReady(page);
     const opener = page.getByRole("button", { name: "Open settings and history" });
     await opener.focus();
@@ -40,7 +40,7 @@ test.describe("mobile desk", () => {
   test("opens sources for the finished reply at 390px", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.route("**/api/generate-ui/resume**", (route) => route.fulfill({ status: 204 }));
-    await page.goto("/");
+    await page.goto("/app");
     await page.evaluate(({ chatId, messages }) => {
       sessionStorage.setItem("truequote.chat", chatId);
       sessionStorage.setItem(`truequote.messages.${chatId}`, JSON.stringify(messages));

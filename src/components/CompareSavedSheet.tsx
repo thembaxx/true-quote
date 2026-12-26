@@ -222,12 +222,13 @@ function SwipeToRemoveRow({
         drag="x"
         dragDirectionLock
         dragConstraints={{ left: -trayWidth, right: 0 }}
-        dragElastic={{ left: 0.15, right: 0.6 }}
+        dragElastic={{ left: 0.15, right: revealed ? 0 : 0.6 }}
         dragMomentum={false}
         onDragEnd={(_, info) => {
           const projected = info.offset.x + projectMomentum(info.velocity.x);
+          // A rightward swipe from the tray only closes it, even on a fast flick.
           const dismissRight =
-            projected > DISMISS_OFFSET_PX || info.velocity.x > DISMISS_VELOCITY_PX_S;
+            !revealed && (projected > DISMISS_OFFSET_PX || info.velocity.x > DISMISS_VELOCITY_PX_S);
           if (dismissRight) {
             triggerHaptic("tick");
             if (reduceMotion) {
@@ -238,7 +239,7 @@ function SwipeToRemoveRow({
             onRemove();
             return;
           }
-          const shouldReveal = info.offset.x < -trayWidth * 0.45 || info.velocity.x < -300;
+          const shouldReveal = x.get() + projectMomentum(info.velocity.x) < -trayWidth * 0.45;
           if (shouldReveal !== revealed) triggerHaptic("tick");
           snapTo(shouldReveal ? -trayWidth : 0, info.velocity.x);
         }}
@@ -516,6 +517,8 @@ export function CompareSavedSheet({
   // so sheet scrolling is unaffected); the X button stays as the fallback.
   const reduce = useAppReducedMotion();
   const removedTimer = useRef<number | undefined>(undefined);
+  const undoNotice = useRef<HTMLDivElement>(null);
+  const restoringKey = useRef<string | null>(null);
   const lockErrorRef = useRef<HTMLParagraphElement | null>(null);
 
   // A refused Reopen can land while the reader is scrolled to the bottom of a
@@ -553,12 +556,21 @@ export function CompareSavedSheet({
   /* oxlint-enable react/set-state-in-effect */
 
   const handleRemove = (quote: SavedQuote) => {
+    const keyboard = document.activeElement?.matches(":focus-visible");
     onRemove(savedQuoteKey(quote));
     if (!onRestore) return;
     setRemoved(quote);
     if (removedTimer.current !== undefined) window.clearTimeout(removedTimer.current);
-    removedTimer.current = window.setTimeout(() => setRemoved(null), 6000);
+    if (keyboard) {
+      requestAnimationFrame(() => undoNotice.current?.querySelector("button")?.focus());
+    }
+    scheduleUndoExpiry();
   };
+
+  function scheduleUndoExpiry() {
+    window.clearTimeout(removedTimer.current);
+    removedTimer.current = window.setTimeout(() => setRemoved(null), 6000);
+  }
 
   const handleKeepOnly = (keep: SavedQuote, drop: SavedQuote[]) => {
     if (onKeepOnly) onKeepOnly(keep, drop);
@@ -588,7 +600,7 @@ export function CompareSavedSheet({
   return (
     <Sheet open={open} onClose={onClose} title="Saved quotes" snap="tall">
       <div className="flex flex-col gap-5 pb-1">
-        <p className="max-w-narrow text-footnote text-ink-muted">
+        <p className="max-w-narrow text-callout text-ink-muted">
           {total === 0
             ? "Quotes you keep wait here, so you can weigh them side by side."
             : `${total} ${total === 1 ? "quote" : "quotes"} kept on this device. They survive closing the tab and expire after 30 days.`}
@@ -746,9 +758,13 @@ export function CompareSavedSheet({
                     return (
                       <motion.li
                         key={key}
-                        layout
-                        exit={{ opacity: 0, scale: 0.98, x: 90 }}
-                        transition={spring.gentle}
+                        layout={reduce ? false : "position"}
+                        exit={{ opacity: 0 }}
+                        transition={
+                          reduce
+                            ? { duration: 0 }
+                            : { layout: spring.gentle, opacity: { duration: duration.micro } }
+                        }
                       >
                         <SwipeToRemoveRow
                           label={`${quote.provider} ${quote.name}`}
@@ -773,6 +789,14 @@ export function CompareSavedSheet({
                                 <motion.button
                                   type="button"
                                   onClick={() => handleRemove(quote)}
+                                  ref={(node) => {
+                                    if (!node || restoringKey.current !== key) return;
+                                    restoringKey.current = null;
+                                    requestAnimationFrame(() => {
+                                      node.focus({ preventScroll: true });
+                                      node.scrollIntoView?.({ block: "nearest" });
+                                    });
+                                  }}
                                   whileTap={press}
                                   transition={spring.snappy}
                                   aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
@@ -953,6 +977,9 @@ export function CompareSavedSheet({
         <AnimatePresence initial={false}>
           {removed && onRestore && (
             <motion.div
+              ref={undoNotice}
+              onFocus={() => window.clearTimeout(removedTimer.current)}
+              onBlur={scheduleUndoExpiry}
               role="status"
               initial={{ opacity: 0, y: reduce ? 0 : 4 }}
               animate={{ opacity: 1, y: 0 }}
@@ -967,6 +994,7 @@ export function CompareSavedSheet({
                 variant="ghost"
                 size="sm"
                 onClick={() => {
+                  restoringKey.current = savedQuoteKey(removed);
                   onRestore(removed);
                   setRemoved(null);
                 }}

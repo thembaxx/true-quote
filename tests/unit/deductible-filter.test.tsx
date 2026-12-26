@@ -178,7 +178,7 @@ describe("SectionGrid deductible filter and sort", () => {
     const filterGroup = screen.getByRole("group", { name: "Filter by excess limit" });
     expect(filterGroup).toBeTruthy();
 
-    fireEvent.click(screen.getByRole("button", { name: /Up to R2\s*500\s*2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Up to R2\s*500, 2 options$/ }));
     await waitFor(
       () => {
         expect(cardOrder(container)).toEqual(["OUTsurance", "Santam"]);
@@ -293,7 +293,7 @@ describe("SectionGrid deductible filter and sort", () => {
     expect(sortedText[1]).toContain("Essential Smart");
     expect(sortedText[2]).toContain("Beat1");
 
-    fireEvent.click(screen.getByRole("button", { name: /Up to R1\s*290\s*1/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Up to R1\s*290, 1 option$/ }));
     await waitFor(
       () => {
         const cards = [...container.querySelectorAll("article[data-deck-card]")];

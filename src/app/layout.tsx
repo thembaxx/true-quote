@@ -138,7 +138,7 @@ export const viewport: Viewport = {
  * Runs before hydration; the html element carries suppressHydrationWarning
  * because the attribute is set outside React.
  */
-const THEME_SCRIPT = `try{if(location.pathname==="/"&&!location.search&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone){document.documentElement.dataset.cold="1";try{if(sessionStorage.getItem("truequote.chat"))document.documentElement.dataset.resume="1"}catch(e){}}}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+const THEME_SCRIPT = `try{if(location.pathname==="/app"&&!location.search&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone){document.documentElement.dataset.cold="1";try{if(sessionStorage.getItem("truequote.chat"))document.documentElement.dataset.resume="1"}catch(e){}}}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
 /**
  * Applies saved display settings (large text, high contrast, reduced motion)
  * before first paint, so nothing flashes from small to large or low to high contrast.
@@ -196,7 +196,7 @@ const STRUCTURED_DATA = JSON.stringify({
       "@type": "SoftwareApplication",
       "@id": `${SITE_URL}/#application`,
       name: SITE_NAME,
-      url: `${SITE_URL}/`,
+      url: `${SITE_URL}/app`,
       applicationCategory: "FinanceApplication",
       operatingSystem: "Web",
       description: SITE_DESCRIPTION,

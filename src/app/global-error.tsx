@@ -62,7 +62,7 @@ export default function GlobalError({
             </button>
             <button
               type="button"
-              onClick={() => window.location.assign("/")}
+              onClick={() => window.location.assign("/app")}
               className="inline-flex min-h-11 items-center rounded-control border border-line px-4 text-callout font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Return to desk

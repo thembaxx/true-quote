@@ -13,7 +13,7 @@ describe("Minimal UI", () => {
     "the entry is concise, examples fill the composer, and narrow screens do not overflow",
     { tags: ["desk", "visual"] },
     async ({ app, browser, screen }) => {
-      await app.open("/");
+      await app.open("/app");
       await expect(screen.getByRole("heading", "What do you want to compare?")).toBeVisible();
       await expect(
         screen.getByRole("group", "Example comparisons").getByRole("button"),
@@ -43,7 +43,7 @@ describe("Minimal UI", () => {
     "settings tabs stay in the URL across a reload",
     { tags: ["desk"] },
     async ({ app, browser, screen }) => {
-      await app.open("/");
+      await app.open("/app");
       await screen.getByRole("button", "Open settings and history").click();
       await screen.getByRole("button", "Settings").click();
       await expect(screen.getByRole("heading", "Settings")).toBeVisible();
@@ -67,7 +67,7 @@ describe("Minimal UI", () => {
       const fixture = JSON.parse(
         readFileSync(new URL("./fixtures/medical-transcript.json", import.meta.url), "utf8"),
       ) as { chatId: string; messages: unknown };
-      await app.open("/");
+      await app.open("/app");
       await browser.evaluate((seedJson) => {
         const seed = JSON.parse(seedJson);
         sessionStorage.setItem("truequote.tabOnly", "0");
@@ -107,7 +107,7 @@ describe("Minimal UI", () => {
         );
         return null;
       }, JSON.stringify(fixture));
-      await app.open("/");
+      await app.open("/app");
       await screen.getByRole("button", "More comparison tools").last().click();
       await screen.getByRole("button", /Open comparison canvas/).click();
       await screen.getByLabel("Comparison").click();
@@ -131,7 +131,7 @@ describe("Minimal UI", () => {
       ).toBe(0);
       await expect(screen).toHaveScreenshot("comparison-mobile.png");
 
-      await app.open("/");
+      await app.open("/app");
       await browser.reload();
       await screen.getByRole("button", "Open settings and history").click();
       await screen.getByRole("button", "Comparison history").click();
@@ -150,7 +150,7 @@ describe("Minimal UI", () => {
   );
 
   test("onboarding and privacy remain readable", { tags: ["visual"] }, async ({ app, screen }) => {
-    await app.open("/");
+    await app.open("/app");
     await screen.getByRole("button", "Open settings and history").click();
     await screen.getByRole("button", "Set comparison defaults").click();
     await expect(screen.getByRole("heading", "What would you like to compare?")).toBeVisible();

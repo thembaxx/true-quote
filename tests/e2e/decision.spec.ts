@@ -5,7 +5,7 @@ import { settledClick } from "./settle";
 test.describe("Verified decisions", () => {
   test.use({ serviceWorkers: "block" });
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/app");
     await page.evaluate(({ chatId, messages }) => {
       sessionStorage.setItem("truequote.chat", chatId);
       sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));

@@ -348,7 +348,7 @@ export function OfferCardShell({
     >
       <header
         data-card-header=""
-        className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 pb-4"
+        className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 pb-3"
       >
         <ProviderTile
           name={provider}
@@ -552,7 +552,7 @@ export function OfferCardShell({
           className={`group inline-flex min-h-12 ${compare.enabled ? "min-w-0 flex-1" : "w-full"} items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             rank === 1
               ? "border-transparent bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-              : "border-transparent bg-inset text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/70"
+              : "border-accent/40 bg-accent-soft text-accent [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent"
           }`}
         >
           <span className="truncate">{actionLabel}</span>
@@ -576,7 +576,7 @@ export function OfferCardShell({
             whileTap={reduce || compareBlocked ? undefined : press}
             transition={spring.snappy}
             onClick={() => compare.toggleCompare(productId)}
-            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
+            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-control border px-3.5 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
               isCompared
                 ? "border-accent bg-accent-soft text-accent"
                 : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"

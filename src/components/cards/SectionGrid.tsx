@@ -1013,7 +1013,7 @@ export function SectionGrid({
                     <span
                       key={tick.id}
                       title={`${tick.label}: ${formatZar(tick.value)}`}
-                      className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 ${
+                      className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
                         tick.cheapest ? "size-3 bg-ink ring-2 ring-shell" : "size-2 bg-ink-muted"
                       }`}
                       style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
@@ -1099,7 +1099,7 @@ export function SectionGrid({
                   <span>All</span>
                   <span
                     className={
-                      "tabular-nums " +
+                      "filter-count tabular-nums " +
                       (activeProvider === null ? "text-canvas/80" : "text-ink-subtle")
                     }
                   >
@@ -1146,7 +1146,8 @@ export function SectionGrid({
                       {option.count > 1 && (
                         <span
                           className={
-                            "tabular-nums " + (selected ? "text-canvas/80" : "text-ink-subtle")
+                            "filter-count tabular-nums " +
+                            (selected ? "text-canvas/80" : "text-ink-subtle")
                           }
                         >
                           {option.count}
@@ -1240,6 +1241,7 @@ export function SectionGrid({
                     return (
                       <motion.button
                         key={threshold.maxZar}
+                        aria-label={`${threshold.label}, ${threshold.count} ${threshold.count === 1 ? "option" : "options"}`}
                         ref={(el) => {
                           deductibleButtonRefs.current[index + 1] = el;
                         }}
@@ -1273,7 +1275,8 @@ export function SectionGrid({
                           <span>{threshold.label}</span>
                           <span
                             className={
-                              "tabular-nums " + (selected ? "text-canvas/80" : "text-ink-subtle")
+                              "filter-count tabular-nums " +
+                              (selected ? "text-canvas/80" : "text-ink-subtle")
                             }
                           >
                             {threshold.count}

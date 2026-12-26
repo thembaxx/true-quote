@@ -94,7 +94,10 @@ export function DeskHeader({
           aria-label="QuoteDesk home"
           className="group inline-flex min-h-11 shrink-0 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <Brand crowded={hasMessages} />
+          <Brand
+            crowded={hasMessages}
+            compactTitle={Boolean(hasMessages && scrolled && condensedTitle)}
+          />
         </Link>
         <div className="min-w-0 flex-1 overflow-hidden px-1 sm:hidden">
           <AnimatePresence initial={false} mode="wait">

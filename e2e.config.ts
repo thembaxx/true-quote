@@ -13,7 +13,7 @@ const ci = !["", "0", "false"].includes(process.env.CI?.trim().toLowerCase() ?? 
 // for `e2e run --changed-since <ref>`. Anything unmapped keeps every test, so
 // a surprising change runs the whole desk file rather than skipping it.
 const AREAS: Readonly<Record<string, readonly string[]>> = {
-  "src/app/page.tsx": ["desk", "followup", "cards", "saved"],
+  "src/app/app/page.tsx": ["desk", "followup", "cards", "saved"],
   "src/app/globals.css": ["desk", "followup", "cards", "saved", "help", "privacy"],
   "src/app/help/": ["help"],
   "src/app/privacy/": ["privacy"],

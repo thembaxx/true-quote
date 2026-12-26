@@ -16,7 +16,7 @@ async function openReply(page: Page, messages: unknown = fixture.messages) {
     },
     { chatId: fixture.chatId, messages },
   );
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   await page.locator("[data-catch-block]").first().waitFor();
   await page.evaluate(() => document.fonts.ready);

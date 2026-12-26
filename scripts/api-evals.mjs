@@ -71,7 +71,7 @@ if (reachable.status === 0) {
 /* ------------------------------------------------------------------ */
 
 section("Public pages");
-const PUBLIC_ROUTES = ["/", "/help", "/privacy", "/data-usage", "/accessibility"];
+const PUBLIC_ROUTES = ["/", "/app", "/help", "/privacy", "/data-usage", "/accessibility"];
 for (const path of PUBLIC_ROUTES) {
   const res = await request(path);
   // Strip streamed script payloads and templates: dev transports repeat the
@@ -239,7 +239,7 @@ section("Discovery surfaces");
   check(
     "discovery",
     "manifest has a start url and display mode",
-    manifestJson?.start_url === "/" && Boolean(manifestJson?.display),
+    manifestJson?.start_url === "/app" && Boolean(manifestJson?.display),
   );
   check(
     "discovery",

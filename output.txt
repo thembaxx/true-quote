@@ -1,0 +1,87 @@
+$ node scripts/copy-pdf-worker.mjs && next build
+Γû▓ Next.js 16.5.2 (Turbopack)
+- Environments: .env.local
+Γ£ô Running next.config.ts took 45ms
+- Experiments (use with caution):
+  ┬╖ agentUpgrade: "latest"
+  ┬╖ optimizePackageImports
+  Γ£ô requestInsights
+  Γ£ô turbopackLazyDynamicImports
+  Γ£ô turbopackLazyDynamicImportsSSR
+  ┬╖ turbopackMemoryEviction: "full"
+  Γ£ô turbopackRustReactCompiler
+
+  Creating an optimized production build ...
+Γ£ô Compiled successfully in 3.0s
+  Running TypeScript ...
+src/components/cards/AnnualCostCard.tsx(191,46): error TS2322: Type '{ catchText: string; provider: string; name: string; }' is not assignable to type 'IntrinsicAttributes & { catchText: string; }'.
+  Property 'provider' does not exist on type 'IntrinsicAttributes & { catchText: string; }'.
+src/components/cards/AnnualCostCard.tsx(237,13): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/AnnualCostCard.tsx(238,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/AnnualCostCard.tsx(239,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/AnnualCostCard.tsx(240,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/AnnualCostCard.tsx(241,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/AnnualCostCard.tsx(242,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/AnnualCostCard.tsx(243,13): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/AnnualCostCard.tsx(244,13): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(366,46): error TS2322: Type '{ catchText: string; provider: string; name: string; }' is not assignable to type 'IntrinsicAttributes & { catchText: string; }'.
+  Property 'provider' does not exist on type 'IntrinsicAttributes & { catchText: string; }'.
+src/components/cards/OfferCardShell.tsx(477,13): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(478,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(479,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(480,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(481,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(485,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(486,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(489,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(492,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(495,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(496,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(497,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(498,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(499,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(501,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(502,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(503,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(504,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(505,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(506,13): error TS2322: Type 'number | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(507,13): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/cards/OfferCardShell.tsx(508,13): error TS2322: Type 'string | undefined' is not assignable to type 'string'.
+  Type 'undefined' is not assignable to type 'string'.
+src/components/HouseholdDecision.tsx(202,17): error TS2322: Type '{ variant: string; full: true; text: string; provider: string; name: string; }' is not assignable to type 'IntrinsicAttributes & { catchText: string; }'.
+  Property 'variant' does not exist on type 'IntrinsicAttributes & { catchText: string; }'.
+src/components/QuoteLead.tsx(42,11): error TS2322: Type '{ key: string; variant: string; text: string; provider: string; name: string; }' is not assignable to type 'IntrinsicAttributes & { catchText: string; }'.
+  Property 'variant' does not exist on type 'IntrinsicAttributes & { catchText: string; }'.
+Failed to type check.
+
+[ELIFECYCLE] Command failed with exit code 1.

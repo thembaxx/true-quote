@@ -148,7 +148,7 @@ test.describe("renewal check", () => {
   test("leads the entry desk with the renewal check in December", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2026-12-24T10:00:00Z"));
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto("/");
+    await page.goto("/app");
     const entry = page.locator("[data-renewal-entry]");
     await expect(entry).toBeVisible();
     await expect(entry.getByRole("link", { name: "Check your renewal" })).toHaveAttribute(

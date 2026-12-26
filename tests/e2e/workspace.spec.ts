@@ -7,7 +7,7 @@ test("explores verified offers and projects switching locally", async ({ page })
     calls++;
     return route.abort();
   });
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   await page.evaluate(({ chatId, messages }) => {
     sessionStorage.setItem("truequote.chat", chatId);
@@ -76,7 +76,7 @@ test("explores verified offers and projects switching locally", async ({ page })
 
 async function openQuoteReview(page: import("@playwright/test").Page) {
   await page.route("**/api/generate-ui", (route) => route.abort());
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
   await page.getByLabel("Review a quote on this device").click();
   return page.getByRole("dialog", { name: "Review an existing quote" });

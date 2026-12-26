@@ -275,8 +275,8 @@ export function CatchBlock({
     return (
       <div ref={wrapRef} data-catch-block className="flow-root text-left">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
-            <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+          <p className="flex items-center gap-1.5 text-callout font-semibold text-catch">
+            <WarningCircle aria-hidden className="size-5 shrink-0" weight="fill" />
             The catch
           </p>
           {catchClamps && (
@@ -313,12 +313,12 @@ export function CatchBlock({
   return (
     <div data-card-catch="">
       <div
-        className="quote-conditions mb-4 rounded-card-sm bg-catch-soft/65 px-4 py-3.5 dark:bg-catch-soft/75"
+        className="quote-conditions mb-4 rounded-card-sm bg-catch-soft px-3.5 py-3"
         data-catch-expanded={catchExpanded ? "true" : "false"}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
-            <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
+          <p className="flex items-center gap-1.5 text-callout font-semibold text-catch">
+            <WarningCircle aria-hidden className="size-5 shrink-0" weight="fill" />
             The catch
           </p>
           {catchClamps && (

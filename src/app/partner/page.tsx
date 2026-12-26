@@ -189,7 +189,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
         </p>
         <p className="mt-1.5 text-footnote text-ink-muted">
           Ask your client to open{" "}
-          <Link href="/" className="font-medium text-ink underline underline-offset-2">
+          <Link href="/app" className="font-medium text-ink underline underline-offset-2">
             QuoteDesk
           </Link>{" "}
           and continue from their saved session to compare live. The comparison cards and the audit
@@ -198,7 +198,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
       </div>
 
       <Link
-        href="/"
+        href="/app"
         className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <ArrowLeft aria-hidden className="size-4" />
@@ -257,7 +257,7 @@ function SharedSnapshotView({
         regenerate this link from their saved comparison at any time; it is not stored on a server.
       </p>
       <Link
-        href="/"
+        href="/app"
         className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <ArrowLeft aria-hidden className="size-4" />
@@ -288,7 +288,7 @@ function PartnerContent() {
           your own comparison.
         </p>
         <Link
-          href="/"
+          href="/app"
           className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink underline underline-offset-4"
         >
           Open QuoteDesk
@@ -305,7 +305,7 @@ function PartnerContent() {
     return (
       <p>
         Ask your partner for the full invite link or{" "}
-        <Link className="underline" href="/">
+        <Link className="underline" href="/app">
           start a comparison
         </Link>
         .
@@ -321,7 +321,7 @@ function PartnerContent() {
         <div className="flex flex-col gap-4">
           <p className="text-callout text-ink-muted">This link is for the full comparison desk.</p>
           <Link
-            href="/"
+            href="/app"
             className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ArrowLeft aria-hidden className="size-4" />
@@ -338,7 +338,7 @@ function PartnerContent() {
     return (
       <p>
         Ask your partner for the full invite link or{" "}
-        <Link className="underline" href="/">
+        <Link className="underline" href="/app">
           start a comparison
         </Link>
         .

@@ -148,7 +148,7 @@ const SIGNATURES = [
     width: 390,
     height: 844,
     theme: "light",
-    path: "/",
+    path: "/app",
     ready: /A smarter way to compare/i,
   },
   {
@@ -156,7 +156,7 @@ const SIGNATURES = [
     width: 390,
     height: 844,
     theme: "dark",
-    path: "/",
+    path: "/app",
     ready: /A smarter way to compare/i,
   },
   {
@@ -210,7 +210,7 @@ try {
     const page = await context.newPage();
     page.setDefaultTimeout(20000);
     if (signature.seeded) {
-      await page.goto(`${BASE}/`, { waitUntil: "domcontentloaded" });
+      await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
       await page.evaluate(
         (seed) => {
           sessionStorage.setItem("truequote.chat", seed.chatId);

@@ -7,7 +7,7 @@ import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/generate-ui", (r) => r.abort());
-  await page.goto("/");
+  await page.goto("/app");
   await openReady(page);
 });
 test("exports redacted page images without the original text layer", async ({ page }) => {

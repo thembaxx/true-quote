@@ -264,7 +264,7 @@ export function LivePartner({
             Back to saved offers
           </button>
         ) : (
-          <Link className={action} href="/">
+          <Link className={action} href="/app">
             Start a comparison
           </Link>
         )}
