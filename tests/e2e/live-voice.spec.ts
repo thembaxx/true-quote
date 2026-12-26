@@ -49,6 +49,36 @@ async function canRouteAudio(page: Page) {
   });
 }
 
+/**
+ * Whether this browser can actually play audio. The SDK only reports the
+ * model as speaking while its playback AudioContext is "running"
+ * (`setPlaying(ctx.state === "running")`). Headless Firefox on a CI runner
+ * with no audio output device exposes and resumes AudioContext yet keeps it
+ * suspended, so nothing is played and the bar honestly offers "Resume
+ * audio" instead of claiming "AI speaking". Probe the context the SDK
+ * builds (24 kHz playback rate, resumed as a user gesture) so the call
+ * assertions match what the browser can do. Call after a click, like
+ * canRouteAudio.
+ */
+async function canPlayAudio(page: Page) {
+  return page.evaluate(async () => {
+    if (typeof window.AudioContext !== "function") return false;
+    const context = new AudioContext({ sampleRate: 24000 });
+    try {
+      // An output-less context may never settle resume(); wait a beat instead.
+      await Promise.race([
+        context.resume().catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 1000)),
+      ]);
+      return context.state === "running";
+    } catch {
+      return false;
+    } finally {
+      void context.close().catch(() => {});
+    }
+  });
+}
+
 test("explores medical events and claim costs from a saved voice comparison", async ({
   page,
   request,
@@ -174,6 +204,8 @@ test("live voice handles a call or keeps typing available without Web Audio", as
     }
   });
   let sessions = 0;
+  // Chromium always runs the whole call; other engines are probed below.
+  let playsAudio = browserName === "chromium";
   let audio = "";
   let touched = "";
   let interruptConnection: () => void = () => {};
@@ -250,6 +282,7 @@ test("live voice handles a call or keeps typing available without Web Audio", as
         };
       });
     }
+    playsAudio = await canPlayAudio(page);
   }
   await page.getByRole("button", { name: "Open voice comparison" }).click();
   const room = page.getByRole("dialog", { name: "Voice comparison" });
@@ -315,7 +348,17 @@ test("live voice handles a call or keeps typing available without Web Audio", as
       },
     },
   });
-  await expect(bar.getByText("AI speaking")).toBeVisible();
+  if (playsAudio) {
+    await expect(bar.getByText("AI speaking")).toBeVisible();
+  } else {
+    info.annotations.push({
+      type: "no-audio-output",
+      description: "Playback context never reaches running. The bar must offer Resume audio.",
+    });
+    // No audio left the browser, so the bar must not claim the model speaks.
+    await expect(bar.getByRole("button", { name: "Resume audio" })).toBeVisible();
+    await expect(bar.getByText("AI speaking")).toHaveCount(0);
+  }
   emit({ serverContent: { interrupted: true } });
   await expect(bar.getByText("Listening…", { exact: true })).toBeVisible();
   await expect(chat.getByText("This loan has a fee")).toHaveCount(0);
