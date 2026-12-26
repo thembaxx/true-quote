@@ -1,5 +1,6 @@
 "use client";
 
+import "@/lib/zod-jitless";
 import { useRef, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
 import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";

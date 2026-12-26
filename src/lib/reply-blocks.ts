@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 

@@ -3,6 +3,7 @@
  * Loaded on demand when toolsForText() returns an insurance tool.
  */
 
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { zarAmount, offerCardBase } from "./shared";
 

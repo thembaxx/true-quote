@@ -1,5 +1,6 @@
 "use client";
 
+import "@/lib/zod-jitless";
 import { experimental_useRealtime as useRealtime } from "@ai-sdk/react";
 import { google } from "@ai-sdk/google";
 import { useState, useRef, useEffect, useMemo, useCallback, type FormEvent } from "react";

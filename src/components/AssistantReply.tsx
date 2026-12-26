@@ -1,5 +1,6 @@
 "use client";
 
+import "@/lib/zod-jitless";
 import { ReplyByline } from "@/components/ReplyByline";
 import dynamic from "next/dynamic";
 import Link from "next/link";

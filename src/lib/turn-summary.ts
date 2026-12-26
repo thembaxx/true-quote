@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { isToolUIPart, type UIMessage } from "ai";
 import { formatZar, round2 } from "@/lib/engine/money";
 

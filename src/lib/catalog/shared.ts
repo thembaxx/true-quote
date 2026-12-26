@@ -4,6 +4,7 @@
  * (medical, insurance, credit) can be loaded on demand.
  */
 
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { FIELD_IDS } from "@/lib/intake";
 

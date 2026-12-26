@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { defineRegistry } from "@json-render/react";
 import { uiCatalog } from "@/lib/catalog";
 import { SectionGrid } from "@/components/cards/SectionGrid";

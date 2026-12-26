@@ -6,6 +6,7 @@
  * every payload; this module exists so the client and the route share one
  * schema and one id derivation, and so a replayed send cannot double-count.
  */
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { ANSWER_PLAN_REASONS, ANSWER_VIEWS } from "./answer-plan";
 import { MAX_GP_VISITS } from "./engine/explore";

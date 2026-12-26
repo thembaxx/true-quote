@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { Copy } from "@phosphor-icons/react/dist/csr/Copy";
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { CatchBlock } from "@/components/cards/CardExtras";
 import { DecisionBudget } from "@/components/DecisionBudget";

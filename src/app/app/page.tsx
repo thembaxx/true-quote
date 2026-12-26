@@ -1,4 +1,5 @@
 "use client";
+import "@/lib/zod-jitless";
 import "../quotes.css";
 import { signal } from "@/lib/quality";
 
