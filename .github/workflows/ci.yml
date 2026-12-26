@@ -67,6 +67,10 @@ jobs:
     name: e2e
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    # The production build refuses to ship without a reachable contact channel.
+    # CI supplies a non-deliverable placeholder; real deploys set the address in Vercel.
+    env:
+      NEXT_PUBLIC_CONTACT_EMAIL: quotedesk-ci@example.invalid
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
