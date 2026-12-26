@@ -913,7 +913,7 @@ test("removing a saved check from the menu clears it on this device", async ({ p
   await expect(page.getByRole("menuitem", { name: /Medical aid for a year/ })).toBeVisible();
   await page.getByRole("button", { name: "Remove Medical aid for a year" }).click();
 
-  await expect(page.getByText(/No saved checks yet/)).toBeVisible();
+  await expect(page.getByText(/Your checks, ready to rerun/)).toBeVisible();
   await expect
     .poll(() =>
       page.evaluate(() => {

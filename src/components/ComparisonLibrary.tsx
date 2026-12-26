@@ -208,7 +208,10 @@ export function ComparisonLibrary({
   if (!items.length) {
     return recentOnly ? null : (
       <div className="space-y-3 py-3">
-        <p className="text-title-3 font-semibold text-ink">No saved comparisons</p>
+        <p className="text-title-3 font-semibold text-ink">Pick up where you left off</p>
+        <p className="text-body text-ink-muted">
+          Open a past comparison here to review its prices and conditions.
+        </p>
         {onReturn && (
           <Button variant="secondary" onClick={onReturn}>
             Start a comparison

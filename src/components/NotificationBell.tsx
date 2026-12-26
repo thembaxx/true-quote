@@ -74,8 +74,10 @@ export function NotificationBell() {
           </p>
           {notifications.length === 0 ? (
             <div className="rounded-row bg-inset px-4 py-8 text-center">
-              <p className="text-callout font-medium text-ink">You&apos;re all caught up</p>
-              <p className="mt-1 text-caption text-ink-muted">No notifications yet.</p>
+              <p className="text-callout font-medium text-ink">Price change reminders</p>
+              <p className="mt-1 text-caption text-ink-muted">
+                Save a quote and enable offer updates to hear when its figures may have changed.
+              </p>
             </div>
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-row bg-inset">
