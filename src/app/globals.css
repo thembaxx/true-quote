@@ -2665,3 +2665,23 @@ main p.text-body {
   border-bottom: 1px solid var(--color-line);
   padding-inline: 0;
 }
+
+.result-grid [data-plan-row]:has(> [data-card-header]) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 48%);
+  grid-template-rows: auto;
+  column-gap: 0.75rem;
+}
+.result-grid [data-plan-row] > [data-card-header] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.result-grid [data-plan-row] > [data-card-body] {
+  display: contents;
+}
+.result-grid [data-plan-row] > [data-card-body] > p:first-child {
+  grid-column: 2;
+  grid-row: 1;
+}
+.result-grid [data-plan-row] > :not([data-card-header], [data-card-body]),
+.result-grid [data-plan-row] > [data-card-body] > :not(:first-child) {
+  grid-column: 1 / -1;
+}
