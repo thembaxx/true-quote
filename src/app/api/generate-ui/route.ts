@@ -32,6 +32,7 @@ import {
 import { isUnregisteredKindAsk, PRODUCTS } from "@/lib/products";
 import { CATEGORY_LABEL, type DeskCategory } from "@/lib/categories";
 import { correctedIntent, parseIntent } from "@/lib/intent";
+import { comparisonPlan } from "@/lib/comparison-plan";
 import { createDeterministicToolModel } from "@/lib/deterministic-model";
 import {
   modelSurfaceFor,
@@ -300,7 +301,9 @@ export function createGenerateHandler(
       recordRerun(body.id, rerun.data, "verified");
     }
     const latestUserText = userTexts[userTexts.length - 1] ?? "";
-    const correction = verifiedArgs ? null : correctedIntent(userTexts);
+    const plan = verifiedArgs ? null : comparisonPlan(userTexts);
+    const correction = verifiedArgs || plan ? null : correctedIntent(userTexts);
+    const validated = Boolean(plan || correction);
     const evidenceText = userTexts.join("\n");
     // Effective selection: a bare continuation ("make that 3 adults") names
     // no product in its own text, so the most recent earlier ask supplies
@@ -309,6 +312,7 @@ export function createGenerateHandler(
     // deterministic parser (which reads the whole transcript) still prices.
     const selectedTools = ((): ReturnType<typeof toolsForText> => {
       if (verifiedArgs) return ["planMedicalYear"];
+      if (plan) return plan.scope;
       if (correction) return [correction.tool];
       const latestTools = toolsForText(latestUserText);
       if (latestTools.length > 0) return latestTools;
@@ -318,11 +322,11 @@ export function createGenerateHandler(
       }
       return latestTools;
     })();
-    const missing = correction ? [] : missingRequiredDetails(latestUserText, userTexts);
+    const missing = validated ? [] : missingRequiredDetails(latestUserText, userTexts);
     const uncollectable = requirementsForTools(selectedTools)
       .filter((requirement) => requirement.field === null)
       .map((requirement) => requirement.input);
-    const unpriceable = !correction && cannotBePricedWithTools(latestUserText);
+    const unpriceable = !validated && cannotBePricedWithTools(latestUserText);
     const declined = declinedDetails(latestUserText);
     // Read the person's words before asking for anything: a value they already
     // stated (2 adults, 2 children, Gauteng) is given, never re-asked, and an
@@ -341,7 +345,7 @@ export function createGenerateHandler(
     // price: the supported part still prices, the other part is refused
     // with its own card instead of a neighbouring engine.
     const mixedKindRefusal =
-      !correction &&
+      !validated &&
       !unpriceable &&
       isUnregisteredKindAsk(latestUserText) &&
       selectedTools.length > 0;
@@ -465,16 +469,18 @@ export function createGenerateHandler(
     if (gateCard && rerun.success && claimedRevision && !claimedTurnId) {
       releaseAnnualRevision(chatId, rerun.data);
     }
-    const intent =
+    const single =
       verifiedArgs && !gateCard
         ? { tool: "planMedicalYear" as const, category: "medical" as const, args: verifiedArgs }
         : !gateCard &&
             surface !== "paused" &&
+            !plan &&
             !conceptual &&
             !(declined && !declinedButPriceable) &&
             !mixedKindRefusal
           ? (correction ?? parseIntent(userTexts))
           : null;
+    const intent = gateCard ? null : (plan?.calls ?? (single ? [single] : null));
 
     // Either model key can answer a model turn: Google normally, Flovia
     // when it is the only key configured or after retirement. Gate and
@@ -522,12 +528,12 @@ export function createGenerateHandler(
     const model = gateCard
       ? createGateCardModel(gateCard)
       : intent
-        ? createDeterministicToolModel([{ tool: intent.tool, args: intent.args }])
+        ? createDeterministicToolModel(intent)
         : makeModel(stage);
     const turnPath = gateCard ? "gate" : intent ? "deterministic" : "model";
     if (intent || builderOnly || pausedCategory) {
       console.info(
-        `[fast-path] path=${turnPath} tool=${intent?.tool ?? "-"} surface=${surface} breached=${journalBreached}`,
+        `[fast-path] path=${turnPath} tool=${intent?.map((call) => call.tool).join(",") ?? "-"} surface=${surface} breached=${journalBreached}`,
       );
     }
     const gateText =
@@ -652,7 +658,7 @@ Answer the latest question directly in two short sentences, at most 55 words. Fo
     const journal = await openRunJournal(body.id, {
       redact: [...incomeRedactions(evidenceText), ...dobRedactions(evidenceText)],
       category:
-        selectedCategories.length === 1 ? selectedCategories[0] : (intent?.category ?? undefined),
+        selectedCategories.length === 1 ? selectedCategories[0] : (single?.category ?? undefined),
       path: turnPath,
       builderOnly,
       startedAtMs: requestStartedAt,

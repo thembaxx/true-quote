@@ -1,0 +1,2337 @@
+
+Running 154 tests using 4 workers
+
+(node:9860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15448) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:816) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   1 [chromium] ΓÇ║ tests\e2e\adaptive.spec.ts:4:1 ΓÇ║ composer updates only the chosen draft value (14.8s)
+  ok   4 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:28:3 ΓÇ║ Answer grammar ΓÇ║ breaks annual GP costs into premiums and visits in dark mode (16.7s)
+  ok   5 [chromium] ΓÇ║ tests\e2e\adaptive.spec.ts:19:1 ΓÇ║ a dropped quote stays local and preserves draft (16.4s)
+  ok   2 [chromium] ΓÇ║ tests\e2e\connected.spec.ts:17:1 ΓÇ║ connects the working budget, answer and canvas without a model (33.2s)
+  x    6 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer (13.8s)
+(node:21540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   7 [chromium] ΓÇ║ tests\e2e\adaptive.spec.ts:39:1 ΓÇ║ chart and visit counts stay in sync (15.9s)
+  ok   9 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ opens five keyboard-accessible offers (14.6s)
+  ok   8 [chromium] ΓÇ║ tests\e2e\connected.spec.ts:36:1 ΓÇ║ journal stays private in text and CSV downloads (26.7s)
+  ok  10 [chromium] ΓÇ║ tests\e2e\adaptive.spec.ts:59:1 ΓÇ║ household reuse requires a tap and respects tab-only mode (14.4s)
+  x    3 [chromium] ΓÇ║ tests\e2e\continuity.spec.ts:15:1 ΓÇ║ exports redacted page images without the original text layer (1.0m)
+(node:11432) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  11 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ closes the full comparison (12.7s)
+  ok  13 [chromium] ΓÇ║ tests\e2e\adaptive.spec.ts:78:1 ΓÇ║ an old rate source cannot create a new decision report (14.6s)
+  ok  12 [chromium] ΓÇ║ tests\e2e\connected.spec.ts:56:1 ΓÇ║ local document search finds a term and flags duplicate labels (24.6s)
+  ok  15 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ changes the annual view without clipping (14.1s)
+  ok  14 [chromium] ΓÇ║ tests\e2e\continuity.spec.ts:43:1 ΓÇ║ keeps queued drafts private across disconnection and reload (22.9s)
+  ok  16 [chromium] ΓÇ║ tests\e2e\adaptive.spec.ts:92:1 ΓÇ║ monthly limits show the gap on each side without sending a prompt (19.0s)
+  ok  18 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ copies both offers or exposes the manual summary (14.0s)
+  ok  17 [chromium] ΓÇ║ tests\e2e\connected.spec.ts:76:1 ΓÇ║ reading mode preserves restrictions and allows a different comparison lens (24.5s)
+  ok  20 [chromium] ΓÇ║ tests\e2e\decision.spec.ts:18:3 ΓÇ║ Verified decisions ΓÇ║ an edit can be cancelled without repricing, then submitted once (15.5s)
+  x   21 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer (13.8s)
+  ok  19 [chromium] ΓÇ║ tests\e2e\continuity.spec.ts:54:1 ΓÇ║ pins alternatives and previews household headroom (25.6s)
+(node:15256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  22 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:27:1 ΓÇ║ the desk renders its empty state (10.7s)
+  -   24 [chromium] ΓÇ║ tests\e2e\continuity.spec.ts:79:1 ΓÇ║ offline navigation retains a draft without caching the conversation
+  ok  23 [chromium] ΓÇ║ tests\e2e\decision.spec.ts:38:3 ΓÇ║ Verified decisions ΓÇ║ the preferred offer is visible before opening the decision journal (15.5s)
+  ok  25 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:51:1 ΓÇ║ dark mode keeps the prompt list on the page surface (10.2s)
+  ok  26 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ opens five keyboard-accessible offers (13.9s)
+  ok  30 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ closes the full comparison (14.4s)
+  ok  29 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:125:1 ΓÇ║ a finished comparison can be paused and stopped on mobile (19.6s)
+  ok  27 [chromium] ΓÇ║ tests\e2e\continuity.spec.ts:136:1 ΓÇ║ stores only a confirmed document and supports local deletion (30.9s)
+  ok  28 [chromium] ΓÇ║ tests\e2e\decision.spec.ts:43:3 ΓÇ║ Verified decisions ΓÇ║ a preferred offer survives reload after saving the decision (30.5s)
+  ok  31 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ changes the annual view without clipping (13.6s)
+  ok  32 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:231:1 ΓÇ║ an ages-only intake card seeds its inputs from the counts the prompt stated (16.7s)
+  ok  36 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:252:1 ΓÇ║ an example chip fills the composer instead of sending (9.5s)
+  ok  35 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ copies both offers or exposes the manual summary (15.3s)
+  ok  33 [chromium] ΓÇ║ tests\e2e\continuity.spec.ts:166:1 ΓÇ║ opens translated local tools and restores a prior scenario without sending (26.6s)
+  ok  34 [chromium] ΓÇ║ tests\e2e\decision.spec.ts:61:3 ΓÇ║ Verified decisions ΓÇ║ a private decision survives reload and is excluded from the report (29.2s)
+  ok  37 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:267:1 ΓÇ║ example fill holds the full prompt in the composer while it types in (11.8s)
+  x   38 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer (13.7s)
+(node:16908) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  41 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:284:1 ΓÇ║ onboarding calibrates medical aid and runs the comparison (22.5s)
+  ok  39 [chromium] ΓÇ║ tests\e2e\gp-pilot.spec.ts:61:3 ΓÇ║ GP pilot ΓÇ║ restores the edited pair and visit count after a reload (27.2s)
+  ok  40 [chromium] ΓÇ║ tests\e2e\decision.spec.ts:85:3 ΓÇ║ Verified decisions ΓÇ║ mixed follow-up keeps network uncertainty visible and does not reprice (26.0s)
+  ok  42 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ opens five keyboard-accessible offers (16.8s)
+  ok  43 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:343:1 ΓÇ║ settings replays onboarding and an abort keeps the saved calibration (16.9s)
+  ok  44 [chromium] ΓÇ║ tests\e2e\gp-pilot.spec.ts:76:3 ΓÇ║ GP pilot ΓÇ║ expanded controls edit the inline preview (19.0s)
+  ok  46 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ closes the full comparison (15.2s)
+  ok  45 [chromium] ΓÇ║ tests\e2e\decision.spec.ts:105:3 ΓÇ║ Verified decisions ΓÇ║ saved GP scenarios compare like for like and support undo (19.9s)
+  ok  47 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:404:1 ΓÇ║ typing an intent enables sending (12.4s)
+  ok  50 [chromium] ΓÇ║ tests\e2e\home.spec.ts:5:3 ΓÇ║ QuoteDesk homepage ΓÇ║ opens the comparison desk (10.7s)
+  ok  49 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ changes the annual view without clipping (12.7s)
+  ok  51 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:423:1 ΓÇ║ help answers are readable in place (5.2s)
+  ok  48 [chromium] ΓÇ║ tests\e2e\gp-pilot.spec.ts:93:5 ΓÇ║ GP pilot ΓÇ║ sends only the chosen pair and updated count at 320px (17.5s)
+  ok  54 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:430:1 ΓÇ║ privacy contents links jump to their sections (5.4s)
+  ok  52 [chromium] ΓÇ║ tests\e2e\home.spec.ts:14:3 ΓÇ║ QuoteDesk homepage ΓÇ║ the selected preview fills an editable question (10.7s)
+  ok  57 [chromium] ΓÇ║ tests\e2e\home.spec.ts:25:3 ΓÇ║ QuoteDesk homepage ΓÇ║ old setup links keep the household details (709ms)
+  ok  53 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ copies both offers or exposes the manual summary (12.2s)
+  ok  56 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:438:1 ΓÇ║ the desk renders at phone width (13.3s)
+  ok  55 [chromium] ΓÇ║ tests\e2e\gp-pilot.spec.ts:93:5 ΓÇ║ GP pilot ΓÇ║ sends only the chosen pair and updated count at 390px (17.2s)
+  ok  58 [chromium] ΓÇ║ tests\e2e\live-voice.spec.ts:82:1 ΓÇ║ explores medical events and claim costs from a saved voice comparison (15.2s)
+  x   59 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer (12.2s)
+(node:4244) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   63 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ opens five keyboard-accessible offers (1.5s)
+(node:11860) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   64 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ closes the full comparison (1.4s)
+(node:5680) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   65 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ changes the annual view without clipping (1.5s)
+(node:23644) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   66 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ copies both offers or exposes the manual summary (1.5s)
+(node:22768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   67 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ keeps the answer above the composer (1.4s)
+(node:11696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   68 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ opens five keyboard-accessible offers (1.5s)
+(node:25268) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   69 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ closes the full comparison (1.4s)
+(node:19144) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   70 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ changes the annual view without clipping (1.3s)
+(node:8508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   71 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ copies both offers or exposes the manual summary (1.3s)
+(node:22072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   72 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:197:3 ΓÇ║ Answer grammar ΓÇ║ the selected offer stays readable when its grid changes width (1.3s)
+(node:15548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   62 [chromium] ΓÇ║ tests\e2e\live-voice.spec.ts:130:1 ΓÇ║ keeps text available without a browser audio stack (34.0s)
+  x   60 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:462:1 ΓÇ║ the docked follow-up field keeps focus while scrolling on a phone (39.5s)
+  x   73 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:218:3 ΓÇ║ Answer grammar ΓÇ║ updates GP costs in dark mode (1.4s)
+(node:21372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12980) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   74 [chromium] ΓÇ║ tests\e2e\live-voice.spec.ts:142:1 ΓÇ║ live voice handles a call or keeps typing available without Web Audio (1.8s)
+  x   75 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:500:1 ΓÇ║ the what-if sheet fits the screen at phone width (1.6s)
+(node:24656) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   76 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:237:3 ΓÇ║ Answer grammar ΓÇ║ recalculates a verified home loan term (1.5s)
+(node:26428) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   77 [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 390px (1.6s)
+  x   78 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:529:1 ΓÇ║ sections stack at phone width and caveats precede sources (1.6s)
+(node:22484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19212) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   79 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:265:3 ΓÇ║ Answer grammar ΓÇ║ shows all conditions on a narrow phone (1.5s)
+  x   80 [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 320px (1.6s)
+(node:18944) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   81 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:566:1 ΓÇ║ small comparisons offer sort without filter chips at 390px (1.5s)
+(node:22116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   82 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:276:3 ΓÇ║ Answer grammar ΓÇ║ stacks compared attributes without losing regulated rows (1.6s)
+  x   83 [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 360px (1.6s)
+(node:22700) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   84 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:575:1 ΓÇ║ the phone comparison keeps all five cards in the tab order (1.5s)
+(node:3040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   85 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore care costs (1.7s)
+  x   86 [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 430px (1.7s)
+  x   87 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:591:1 ΓÇ║ the follow-up stays editable at compact phone width (1.5s)
+(node:21396) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:8544) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   88 [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 1280px (1.5s)
+  x   89 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore claim costs (1.6s)
+(node:15040) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   90 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:610:1 ΓÇ║ mobile result cards keep the catch and charges on the card, full details one tap away (1.5s)
+(node:11400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   91 [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:25:3 ΓÇ║ mobile desk ΓÇ║ returns keyboard focus to the menu opener after dismissal (1.6s)
+  x   92 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Compare repayment scenarios (1.6s)
+(node:9388) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   93 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:712:1 ΓÇ║ the phone card catch expands in place to the whole catch (1.5s)
+  x   61 [chromium] ΓÇ║ tests\e2e\gp-pilot.spec.ts:93:5 ΓÇ║ GP pilot ΓÇ║ sends only the chosen pair and updated count at 1280px (1.1m)
+(node:16132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:26568) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25892) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   94 [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:40:3 ΓÇ║ mobile desk ΓÇ║ opens sources for the finished reply at 390px (1.7s)
+  x   95 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:398:3 ΓÇ║ Answer grammar ΓÇ║ keeps the selected loan and fee through mobile review and saves without contact (1.8s)
+  x   96 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:749:1 ΓÇ║ small comparisons offer sort without filter chips at 1280px (1.7s)
+  x   97 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ / fits a narrow viewport at double text size (1.7s)
+(node:13420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:1768) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:15540) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   99 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:463:3 ΓÇ║ Answer grammar ΓÇ║ a final spoken account fee selects only the open comparison (1.8s)
+  x  100 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:758:1 ΓÇ║ /quote redirects to the desk (1.7s)
+  x   98 [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:36:3 ΓÇ║ renewal check ΓÇ║ shows the catch before the 2027 figure and the premium breakdown (1.7s)
+  x  101 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ / renders under the page security policy (1.6s)
+(node:9380) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12224) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4780) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:24092) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  103 [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:60:3 ΓÇ║ renewal check ΓÇ║ matches a pasted renewal letter only after confirmation (2.0s)
+  x  102 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:765:1 ΓÇ║ settings switches appearance and it persists (2.3s)
+  x  104 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size (2.0s)
+  x  105 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchInsuranceQuotes (2.3s)
+(node:20424) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23132) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:2328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11400) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  106 [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:83:3 ΓÇ║ renewal check ΓÇ║ offers a copyable switch pack with a privacy-safe landing link (3.3s)
+  x  108 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /app renders under the page security policy (2.0s)
+  x  107 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:788:1 ΓÇ║ saved quotes compare side by side, differences only by default (2.2s)
+(node:5508) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:22884) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:13476) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  109 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditOptions (1.8s)
+  x  111 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size (1.6s)
+  x  110 [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:119:3 ΓÇ║ renewal check ΓÇ║ fits a 320px phone without horizontal overflow or small tap targets (1.8s)
+(node:25216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  112 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:859:1 ΓÇ║ a saved check fills the follow-up box from the menu above it (1.5s)
+(node:21172) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25788) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  113 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchCreditCards (1.7s)
+  x  115 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /quote renders under the page security policy (2.0s)
+  x  114 [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:149:3 ΓÇ║ renewal check ΓÇ║ leads the entry desk with the renewal check in December (2.0s)
+(node:10084) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  116 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:896:1 ΓÇ║ removing a saved check from the menu clears it on this device (1.7s)
+(node:19868) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:3008) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  117 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditCardOptions (1.7s)
+  x  118 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /renewal fits a narrow viewport at double text size (1.8s)
+  x  119 [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 320 (1.7s)
+(node:15896) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  120 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:930:1 ΓÇ║ saved checks open from the entry screen composer (1.6s)
+(node:3336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11140) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  121 [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:4:1 ΓÇ║ explores verified offers and projects switching locally (1.9s)
+  x  123 [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 390 (1.8s)
+  x  122 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /renewal renders under the page security policy (1.8s)
+(node:24052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  124 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:988:1 ΓÇ║ settings sheet swipes down to dismiss (1.7s)
+(node:7708) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:4348) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  125 [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:93:1 ΓÇ║ adding another quote preserves the amounts already reviewed (1.7s)
+(node:25420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  126 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /partner fits a narrow viewport at double text size (1.8s)
+  x  127 [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 1280 (2.0s)
+(node:12444) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:21328) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  128 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1006:1 ΓÇ║ saved shelf removes only the chosen card by swipe or touch button (1.7s)
+  x  129 [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:108:1 ΓÇ║ review two quotes without sending a prompt (1.7s)
+(node:13696) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  130 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /partner renders under the page security policy (1.7s)
+  x  131 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1061:1 ΓÇ║ phone deck scrolls to the next card by swipe or horizontal wheel (1.1s)
+(node:15256) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:11676) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  132 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /limits fits a narrow viewport at double text size (1.6s)
+(node:15136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  133 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1159:1 ΓÇ║ nested comparisons use the full desktop width (1.5s)
+(node:22072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  134 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /limits renders under the page security policy (1.5s)
+(node:8688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  135 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1178:3 ΓÇ║ a draft survives a streaming reply on complete (1.5s)
+(node:22976) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  136 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /help fits a narrow viewport at double text size (1.5s)
+(node:18136) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  137 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1178:3 ΓÇ║ a draft survives a streaming reply on stop (1.4s)
+(node:19368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  138 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /help renders under the page security policy (1.4s)
+(node:25000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  139 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1235:3 ΓÇ║ Interactive comparisons ΓÇ║ side by side keeps both catches and appends to the draft (1.5s)
+(node:16312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  140 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /accessibility fits a narrow viewport at double text size (1.5s)
+(node:772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  141 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1259:3 ΓÇ║ Interactive comparisons ΓÇ║ scenario B copies A and switching back restores independent edits (1.4s)
+(node:13336) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  142 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /accessibility renders under the page security policy (1.4s)
+(node:22372) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  143 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1279:3 ΓÇ║ Interactive comparisons ΓÇ║ offline keeps a draft until the connection returns (1.4s)
+(node:12688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  144 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /privacy fits a narrow viewport at double text size (1.6s)
+(node:22940) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  145 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1292:3 ΓÇ║ Interactive comparisons ΓÇ║ conversation tools can be dismissed and add a question without submitting (1.3s)
+(node:20052) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  146 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /privacy renders under the page security policy (1.4s)
+(node:23776) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  147 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1311:3 ΓÇ║ Interactive comparisons ΓÇ║ scenario B never replaces the tab draft on dismissal (1.4s)
+(node:21604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  148 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /data-usage fits a narrow viewport at double text size (1.5s)
+(node:26408) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  149 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1334:1 ΓÇ║ a charge reply returns focus to the draft (1.4s)
+(node:23172) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  150 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /data-usage renders under the page security policy (1.4s)
+  x  151 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1368:3 ΓÇ║ new chat suggestions ΓÇ║ lists every starter at a 320px phone width with 44px targets and no overflow (1.4s)
+(node:18216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  152 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1394:3 ΓÇ║ new chat suggestions ΓÇ║ Tab reaches a suggestion and Enter fills the composer (1.3s)
+(node:21072) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  153 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1411:5 ΓÇ║ new chat suggestions ΓÇ║ touch input ΓÇ║ a tap on a suggestion fills the composer (1.4s)
+(node:20580) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x  154 [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1420:5 ΓÇ║ new chat suggestions ΓÇ║ touch input ΓÇ║ a cancelled touch press does not choose a suggestion (1.3s)
+
+
+  1) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-f7177-e-answer-above-the-composer-chromium\error-context.md
+
+  2) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-a10c0-e-answer-above-the-composer-chromium\error-context.md
+
+  3) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-fd1b4-e-answer-above-the-composer-chromium\error-context.md
+
+  4) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-0d52d-e-answer-above-the-composer-chromium\error-context.md
+
+  5) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ opens five keyboard-accessible offers 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-f7906--keyboard-accessible-offers-chromium\error-context.md
+
+  6) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ closes the full comparison 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-53bec--closes-the-full-comparison-chromium\error-context.md
+
+  7) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ changes the annual view without clipping 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-60947-nnual-view-without-clipping-chromium\error-context.md
+
+  8) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ copies both offers or exposes the manual summary 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-c1671--exposes-the-manual-summary-chromium\error-context.md
+
+  9) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ keeps the answer above the composer 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-3ba50-e-answer-above-the-composer-chromium\error-context.md
+
+  10) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ opens five keyboard-accessible offers 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-7caf6--keyboard-accessible-offers-chromium\error-context.md
+
+  11) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ closes the full comparison 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-5baaa--closes-the-full-comparison-chromium\error-context.md
+
+  12) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ changes the annual view without clipping 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-02253-nnual-view-without-clipping-chromium\error-context.md
+
+  13) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ copies both offers or exposes the manual summary 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-0bb3a--exposes-the-manual-summary-chromium\error-context.md
+
+  14) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:197:3 ΓÇ║ Answer grammar ΓÇ║ the selected offer stays readable when its grid changes width 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:200:5
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-157b8-when-its-grid-changes-width-chromium\error-context.md
+
+  15) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:218:3 ΓÇ║ Answer grammar ΓÇ║ updates GP costs in dark mode 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:221:5
+
+    Error Context: test-results\playwright\answer-grammar-Answer-grammar-updates-GP-costs-in-dark-mode-chromium\error-context.md
+
+  16) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:237:3 ΓÇ║ Answer grammar ΓÇ║ recalculates a verified home loan term 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:240:5
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-3d8be-s-a-verified-home-loan-term-chromium\error-context.md
+
+  17) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:265:3 ΓÇ║ Answer grammar ΓÇ║ shows all conditions on a narrow phone 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:267:5
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-bbeee-onditions-on-a-narrow-phone-chromium\error-context.md
+
+  18) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:276:3 ΓÇ║ Answer grammar ΓÇ║ stacks compared attributes without losing regulated rows 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:297:5
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-6ec4e-thout-losing-regulated-rows-chromium\error-context.md
+
+  19) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore care costs 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:343:7
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-f48cd-ne-width-Explore-care-costs-chromium\error-context.md
+
+  20) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore claim costs 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:343:7
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-bd62a-e-width-Explore-claim-costs-chromium\error-context.md
+
+  21) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Compare repayment scenarios 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:343:7
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-bbdca-Compare-repayment-scenarios-chromium\error-context.md
+
+  22) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:398:3 ΓÇ║ Answer grammar ΓÇ║ keeps the selected loan and fee through mobile review and saves without contact 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:423:5
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-0aedc-w-and-saves-without-contact-chromium\error-context.md
+
+  23) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:463:3 ΓÇ║ Answer grammar ΓÇ║ a final spoken account fee selects only the open comparison 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:479:5
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-babdb-ts-only-the-open-comparison-chromium\error-context.md
+
+  24) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchInsuranceQuotes 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:515:7
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-8d532-t-for-searchInsuranceQuotes-chromium\error-context.md
+
+  25) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditOptions 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:515:7
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-f39fe--for-calculateCreditOptions-chromium\error-context.md
+
+  26) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchCreditCards 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:515:7
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-6b353-tment-for-searchCreditCards-chromium\error-context.md
+
+  27) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditCardOptions 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |     { chatId: fixture.chatId, messages },
+      18 |   );
+    > 19 |   await page.goto("/app");
+         |              ^
+      20 |   await openReady(page);
+      21 |   await page.locator("[data-catch-block]").first().waitFor();
+      22 |   await page.evaluate(() => document.fonts.ready);
+        at openReply (C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:515:7
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-2b377--calculateCreditCardOptions-chromium\error-context.md
+
+  28) [chromium] ΓÇ║ tests\e2e\continuity.spec.ts:15:1 ΓÇ║ exports redacted page images without the original text layer 
+
+    Test timeout of 60000ms exceeded.
+
+    Error: locator.click: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for getByRole('button', { name: 'Redact a PDF copy' })
+
+
+      25 |     buffer: Buffer.from(pdf.output("arraybuffer")),
+      26 |   });
+    > 27 |   await page.getByRole("button", { name: "Redact a PDF copy" }).click();
+         |                                                                 ^
+      28 |   const region = page.getByRole("region", { name: "Redact PDF" });
+      29 |   await region.getByRole("button", { name: "Apply black box" }).click();
+      30 |   await region.getByRole("checkbox").check();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\continuity.spec.ts:27:65
+
+    Error Context: test-results\playwright\continuity-exports-redacte-ae565-out-the-original-text-layer-chromium\error-context.md
+
+  29) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:462:1 ΓÇ║ the docked follow-up field keeps focus while scrolling on a phone 
+
+    TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.
+
+       at open-ready.ts:14
+
+      12 |  */
+      13 | export async function openReady(page: Page, timeout = 30_000) {
+    > 14 |   await page.waitForFunction(
+         |              ^
+      15 |     () => {
+      16 |       if (performance.getEntriesByName("quotedesk.editable").length === 0) return false;
+      17 |       if (document.querySelector(".launch-mark")) return false;
+        at openReady (C:\Users\PC\Documents\true-quote\tests\e2e\open-ready.ts:14:14)
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:75:9)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:464:3
+
+    Error Context: test-results\playwright\desk-the-docked-follow-up--f71e3--while-scrolling-on-a-phone-chromium\error-context.md
+
+  30) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:500:1 ΓÇ║ the what-if sheet fits the screen at phone width ΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:502:9
+
+    Error Context: test-results\playwright\desk-the-what-if-sheet-fits-the-screen-at-phone-width-chromium\error-context.md
+
+  31) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:529:1 ΓÇ║ sections stack at phone width and caveats precede sources 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:531:9
+
+    Error Context: test-results\playwright\desk-sections-stack-at-pho-ea91f-and-caveats-precede-sources-chromium\error-context.md
+
+  32) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:566:1 ΓÇ║ small comparisons offer sort without filter chips at 390px 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:568:9
+
+    Error Context: test-results\playwright\desk-small-comparisons-off-b4d2e-thout-filter-chips-at-390px-chromium\error-context.md
+
+  33) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:575:1 ΓÇ║ the phone comparison keeps all five cards in the tab order 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:577:9
+
+    Error Context: test-results\playwright\desk-the-phone-comparison--9d821-five-cards-in-the-tab-order-chromium\error-context.md
+
+  34) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:591:1 ΓÇ║ the follow-up stays editable at compact phone width 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:593:9
+
+    Error Context: test-results\playwright\desk-the-follow-up-stays-editable-at-compact-phone-width-chromium\error-context.md
+
+  35) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:610:1 ΓÇ║ mobile result cards keep the catch and charges on the card, full details one tap away 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      622 |   };
+      623 |
+    > 624 |   await page.goto("/app");
+          |              ^
+      625 |   await page.evaluate((seedJson: string) => {
+      626 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      627 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:624:14
+
+    Error Context: test-results\playwright\desk-mobile-result-cards-k-3e7ed-d-full-details-one-tap-away-chromium\error-context.md
+
+  36) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:712:1 ΓÇ║ the phone card catch expands in place to the whole catch 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:715:9
+
+    Error Context: test-results\playwright\desk-the-phone-card-catch--7e177-in-place-to-the-whole-catch-chromium\error-context.md
+
+  37) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:749:1 ΓÇ║ small comparisons offer sort without filter chips at 1280px 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:751:9
+
+    Error Context: test-results\playwright\desk-small-comparisons-off-45ba0-hout-filter-chips-at-1280px-chromium\error-context.md
+
+  38) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:758:1 ΓÇ║ /quote redirects to the desk ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/quote
+    Call log:
+      - navigating to "http://localhost:3000/quote", waiting until "load"
+
+
+      757 |
+      758 | test("/quote redirects to the desk", async ({ page }) => {
+    > 759 |   await page.goto("/quote");
+          |              ^
+      760 |
+      761 |   await expect(page).toHaveURL(/\/app$/);
+      762 |   await expect(page).toHaveTitle(/QuoteDesk|ClearCompare/i);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:759:14
+
+    Error Context: test-results\playwright\desk--quote-redirects-to-the-desk-chromium\error-context.md
+
+  39) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:765:1 ΓÇ║ settings switches appearance and it persists ΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      764 |
+      765 | test("settings switches appearance and it persists", async ({ page }) => {
+    > 766 |   await page.goto("/app");
+          |              ^
+      767 |   await openReady(page);
+      768 |
+      769 |   // The dev overlay badge parks over the header corner; production has none.
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:766:14
+
+    Error Context: test-results\playwright\desk-settings-switches-appearance-and-it-persists-chromium\error-context.md
+
+  40) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:788:1 ΓÇ║ saved quotes compare side by side, differences only by default 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      787 |
+      788 | test("saved quotes compare side by side, differences only by default", async ({ page }) => {
+    > 789 |   await page.goto("/app");
+          |              ^
+      790 |   const now = Date.now();
+      791 |   await page.evaluate(
+      792 |     (seed: string) => {
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:789:14
+
+    Error Context: test-results\playwright\desk-saved-quotes-compare--fa012-differences-only-by-default-chromium\error-context.md
+
+  41) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:859:1 ΓÇ║ a saved check fills the follow-up box from the menu above it 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:860:9
+
+    Error Context: test-results\playwright\desk-a-saved-check-fills-t-5254c--box-from-the-menu-above-it-chromium\error-context.md
+
+  42) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:896:1 ΓÇ║ removing a saved check from the menu clears it on this device 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:897:9
+
+    Error Context: test-results\playwright\desk-removing-a-saved-chec-28a25-nu-clears-it-on-this-device-chromium\error-context.md
+
+  43) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:930:1 ΓÇ║ saved checks open from the entry screen composer ΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      929 |
+      930 | test("saved checks open from the entry screen composer", async ({ page }) => {
+    > 931 |   await page.goto("/app");
+          |              ^
+      932 |   await page.evaluate(
+      933 |     (seedJson: string) => {
+      934 |       localStorage.setItem("truequote.checks", seedJson);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:931:14
+
+    Error Context: test-results\playwright\desk-saved-checks-open-from-the-entry-screen-composer-chromium\error-context.md
+
+  44) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:988:1 ΓÇ║ settings sheet swipes down to dismiss ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      989 |   test.setTimeout(120_000);
+      990 |   await page.setViewportSize({ width: 390, height: 844 });
+    > 991 |   await page.goto("/app");
+          |              ^
+      992 |   await openReady(page);
+      993 |   await page.getByRole("button", { name: "Open settings and history" }).click();
+      994 |   await expect(page.getByRole("dialog", { name: "Desk menu" })).toBeVisible();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:991:14
+
+    Error Context: test-results\playwright\desk-settings-sheet-swipes-down-to-dismiss-chromium\error-context.md
+
+  45) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1006:1 ΓÇ║ saved shelf removes only the chosen card by swipe or touch button 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      1010 |   await page.setViewportSize({ width: 390, height: 844 });
+      1011 |   const now = Date.now();
+    > 1012 |   await page.goto("/app");
+           |              ^
+      1013 |   await page.evaluate(
+      1014 |     (seed: string) => {
+      1015 |       localStorage.setItem("truequote.saved", seed);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1012:14
+
+    Error Context: test-results\playwright\desk-saved-shelf-removes-o-8ceb4-rd-by-swipe-or-touch-button-chromium\error-context.md
+
+  46) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1061:1 ΓÇ║ phone deck scrolls to the next card by swipe or horizontal wheel 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      1105 |       { inputs, output },
+      1106 |     );
+    > 1107 |     await page.goto("/app");
+           |                ^
+      1108 |     await openReady(page);
+      1109 |     await page.getByText("See all offer details", { exact: true }).click();
+      1110 |     await expect(page.locator("[data-deck-card]").first()).toBeVisible();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1107:16
+
+    Error Context: test-results\playwright\desk-phone-deck-scrolls-to-1c7d4-y-swipe-or-horizontal-wheel-chromium\error-context.md
+
+  47) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1159:1 ΓÇ║ nested comparisons use the full desktop width ΓöÇΓöÇΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1161:9
+
+    Error Context: test-results\playwright\desk-nested-comparisons-use-the-full-desktop-width-chromium\error-context.md
+
+  48) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1178:3 ΓÇ║ a draft survives a streaming reply on complete ΓöÇΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      1216 |       };
+      1217 |     });
+    > 1218 |     await page.goto("/app");
+           |                ^
+      1219 |     await page.getByRole("button", { name: "Medical aid", exact: true }).click();
+      1220 |     await page.getByRole("button", { name: "Send and compare" }).click();
+      1221 |     await expect(page.getByText("Which cover do you need?")).toBeVisible();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1218:16
+
+    Error Context: test-results\playwright\desk-a-draft-survives-a-streaming-reply-on-complete-chromium\error-context.md
+
+  49) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1178:3 ΓÇ║ a draft survives a streaming reply on stop ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      1216 |       };
+      1217 |     });
+    > 1218 |     await page.goto("/app");
+           |                ^
+      1219 |     await page.getByRole("button", { name: "Medical aid", exact: true }).click();
+      1220 |     await page.getByRole("button", { name: "Send and compare" }).click();
+      1221 |     await expect(page.getByText("Which cover do you need?")).toBeVisible();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1218:16
+
+    Error Context: test-results\playwright\desk-a-draft-survives-a-streaming-reply-on-stop-chromium\error-context.md
+
+  50) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1235:3 ΓÇ║ Interactive comparisons ΓÇ║ side by side keeps both catches and appends to the draft 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1236:11
+
+    Error Context: test-results\playwright\desk-Interactive-compariso-71f79-es-and-appends-to-the-draft-chromium\error-context.md
+
+  51) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1259:3 ΓÇ║ Interactive comparisons ΓÇ║ scenario B copies A and switching back restores independent edits 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1261:11
+
+    Error Context: test-results\playwright\desk-Interactive-compariso-7332d--restores-independent-edits-chromium\error-context.md
+
+  52) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1279:3 ΓÇ║ Interactive comparisons ΓÇ║ offline keeps a draft until the connection returns 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1280:11
+
+    Error Context: test-results\playwright\desk-Interactive-compariso-672c5-ntil-the-connection-returns-chromium\error-context.md
+
+  53) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1292:3 ΓÇ║ Interactive comparisons ΓÇ║ conversation tools can be dismissed and add a question without submitting 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1296:11
+
+    Error Context: test-results\playwright\desk-Interactive-compariso-2f255-question-without-submitting-chromium\error-context.md
+
+  54) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1311:3 ΓÇ║ Interactive comparisons ΓÇ║ scenario B never replaces the tab draft on dismissal 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1313:11
+
+    Error Context: test-results\playwright\desk-Interactive-compariso-1cf88--the-tab-draft-on-dismissal-chromium\error-context.md
+
+  55) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1334:1 ΓÇ║ a charge reply returns focus to the draft ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      65 |     messages: unknown;
+      66 |   };
+    > 67 |   await page.goto("/app");
+         |              ^
+      68 |   await page.evaluate((seedJson: string) => {
+      69 |     const seed = JSON.parse(seedJson) as { chatId: string; messages: unknown };
+      70 |     sessionStorage.setItem("truequote.chat", seed.chatId);
+        at seedTranscript (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:67:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1335:9
+
+    Error Context: test-results\playwright\desk-a-charge-reply-returns-focus-to-the-draft-chromium\error-context.md
+
+  56) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1368:3 ΓÇ║ new chat suggestions ΓÇ║ lists every starter at a 320px phone width with 44px targets and no overflow 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      1349 |
+      1350 |   async function openSuggestions(page: import("@playwright/test").Page) {
+    > 1351 |     await page.goto("/app");
+           |                ^
+      1352 |     await openReady(page);
+      1353 |     await suggestionGroup(page).waitFor();
+      1354 |   }
+        at openSuggestions (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1351:16)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1372:11
+
+    Error Context: test-results\playwright\desk-new-chat-suggestions--6d3d0-4px-targets-and-no-overflow-chromium\error-context.md
+
+  57) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1394:3 ΓÇ║ new chat suggestions ΓÇ║ Tab reaches a suggestion and Enter fills the composer 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      1349 |
+      1350 |   async function openSuggestions(page: import("@playwright/test").Page) {
+    > 1351 |     await page.goto("/app");
+           |                ^
+      1352 |     await openReady(page);
+      1353 |     await suggestionGroup(page).waitFor();
+      1354 |   }
+        at openSuggestions (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1351:16)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1396:11
+
+    Error Context: test-results\playwright\desk-new-chat-suggestions--74468-nd-Enter-fills-the-composer-chromium\error-context.md
+
+  58) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1411:5 ΓÇ║ new chat suggestions ΓÇ║ touch input ΓÇ║ a tap on a suggestion fills the composer 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      1349 |
+      1350 |   async function openSuggestions(page: import("@playwright/test").Page) {
+    > 1351 |     await page.goto("/app");
+           |                ^
+      1352 |     await openReady(page);
+      1353 |     await suggestionGroup(page).waitFor();
+      1354 |   }
+        at openSuggestions (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1351:16)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1412:13
+
+    Error Context: test-results\playwright\desk-new-chat-suggestions--f1e1d-ggestion-fills-the-composer-chromium\error-context.md
+
+  59) [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1420:5 ΓÇ║ new chat suggestions ΓÇ║ touch input ΓÇ║ a cancelled touch press does not choose a suggestion 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      1349 |
+      1350 |   async function openSuggestions(page: import("@playwright/test").Page) {
+    > 1351 |     await page.goto("/app");
+           |                ^
+      1352 |     await openReady(page);
+      1353 |     await suggestionGroup(page).waitFor();
+      1354 |   }
+        at openSuggestions (C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1351:16)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\desk.spec.ts:1421:13
+
+    Error Context: test-results\playwright\desk-new-chat-suggestions--e3fe3-oes-not-choose-a-suggestion-chromium\error-context.md
+
+  60) [chromium] ΓÇ║ tests\e2e\gp-pilot.spec.ts:93:5 ΓÇ║ GP pilot ΓÇ║ sends only the chosen pair and updated count at 1280px 
+
+    Test timeout of 60000ms exceeded while running "beforeEach" hook.
+
+      31 |
+      32 | test.describe("GP pilot", () => {
+    > 33 |   test.beforeEach(async ({ page }) => {
+         |        ^
+      34 |     await page.goto("/app");
+      35 |     await page.evaluate(({ chatId, messages }) => {
+      36 |       sessionStorage.setItem("truequote.chat", chatId);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\gp-pilot.spec.ts:33:8
+
+    Error: page.reload: Test timeout of 60000ms exceeded.
+    Call log:
+      - waiting for navigation until "load"
+        - navigated to "http://localhost:3000/app"
+
+
+      53 |       );
+      54 |     }, pilotFixture);
+    > 55 |     await page.reload();
+         |                ^
+      56 |     await openReady(page);
+      57 |     // The GP plan picker and counts live in the "Estimate a year of costs" disclosure.
+      58 |     await page.getByText("Estimate a year of costs", { exact: true }).click();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\gp-pilot.spec.ts:55:16
+
+    Error Context: test-results\playwright\gp-pilot-GP-pilot-sends-on-3668a-and-updated-count-at-1280px-chromium\error-context.md
+
+  61) [chromium] ΓÇ║ tests\e2e\live-voice.spec.ts:130:1 ΓÇ║ keeps text available without a browser audio stack 
+
+    TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.
+
+       at open-ready.ts:14
+
+      12 |  */
+      13 | export async function openReady(page: Page, timeout = 30_000) {
+    > 14 |   await page.waitForFunction(
+         |              ^
+      15 |     () => {
+      16 |       if (performance.getEntriesByName("quotedesk.editable").length === 0) return false;
+      17 |       if (document.querySelector(".launch-mark")) return false;
+        at openReady (C:\Users\PC\Documents\true-quote\tests\e2e\open-ready.ts:14:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\live-voice.spec.ts:137:9
+
+    Error Context: test-results\playwright\live-voice-keeps-text-avai-010d0-thout-a-browser-audio-stack-chromium\error-context.md
+
+  62) [chromium] ΓÇ║ tests\e2e\live-voice.spec.ts:142:1 ΓÇ║ live voice handles a call or keeps typing available without Web Audio 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      236 |     });
+      237 |   });
+    > 238 |   await page.goto("/app");
+          |              ^
+      239 |   await openReady(page);
+      240 |   // Chromium always runs the whole call. A non-Chromium engine whose Web Audio
+      241 |   // graph never delivers a frame cannot run it at all, and would wait on a mic
+        at C:\Users\PC\Documents\true-quote\tests\e2e\live-voice.spec.ts:238:14
+
+    Error Context: test-results\playwright\live-voice-live-voice-hand-1f1f0-available-without-Web-Audio-chromium\error-context.md
+
+  63) [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 390px 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+       7 |     test(`fills an editable starter at ${width}px`, async ({ page }) => {
+       8 |       await page.setViewportSize({ width, height: 844 });
+    >  9 |       await page.goto("/app");
+         |                  ^
+      10 |       await openReady(page);
+      11 |       await page.getByRole("button", { name: "Car cover", exact: true }).click();
+      12 |
+        at C:\Users\PC\Documents\true-quote\tests\e2e\mobile-desk.spec.ts:9:18
+
+    Error Context: test-results\playwright\mobile-desk-mobile-desk-fills-an-editable-starter-at-390px-chromium\error-context.md
+
+  64) [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 320px 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+       7 |     test(`fills an editable starter at ${width}px`, async ({ page }) => {
+       8 |       await page.setViewportSize({ width, height: 844 });
+    >  9 |       await page.goto("/app");
+         |                  ^
+      10 |       await openReady(page);
+      11 |       await page.getByRole("button", { name: "Car cover", exact: true }).click();
+      12 |
+        at C:\Users\PC\Documents\true-quote\tests\e2e\mobile-desk.spec.ts:9:18
+
+    Error Context: test-results\playwright\mobile-desk-mobile-desk-fills-an-editable-starter-at-320px-chromium\error-context.md
+
+  65) [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 360px 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+       7 |     test(`fills an editable starter at ${width}px`, async ({ page }) => {
+       8 |       await page.setViewportSize({ width, height: 844 });
+    >  9 |       await page.goto("/app");
+         |                  ^
+      10 |       await openReady(page);
+      11 |       await page.getByRole("button", { name: "Car cover", exact: true }).click();
+      12 |
+        at C:\Users\PC\Documents\true-quote\tests\e2e\mobile-desk.spec.ts:9:18
+
+    Error Context: test-results\playwright\mobile-desk-mobile-desk-fills-an-editable-starter-at-360px-chromium\error-context.md
+
+  66) [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 430px 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+       7 |     test(`fills an editable starter at ${width}px`, async ({ page }) => {
+       8 |       await page.setViewportSize({ width, height: 844 });
+    >  9 |       await page.goto("/app");
+         |                  ^
+      10 |       await openReady(page);
+      11 |       await page.getByRole("button", { name: "Car cover", exact: true }).click();
+      12 |
+        at C:\Users\PC\Documents\true-quote\tests\e2e\mobile-desk.spec.ts:9:18
+
+    Error Context: test-results\playwright\mobile-desk-mobile-desk-fills-an-editable-starter-at-430px-chromium\error-context.md
+
+  67) [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 1280px 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+       7 |     test(`fills an editable starter at ${width}px`, async ({ page }) => {
+       8 |       await page.setViewportSize({ width, height: 844 });
+    >  9 |       await page.goto("/app");
+         |                  ^
+      10 |       await openReady(page);
+      11 |       await page.getByRole("button", { name: "Car cover", exact: true }).click();
+      12 |
+        at C:\Users\PC\Documents\true-quote\tests\e2e\mobile-desk.spec.ts:9:18
+
+    Error Context: test-results\playwright\mobile-desk-mobile-desk-fills-an-editable-starter-at-1280px-chromium\error-context.md
+
+  68) [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:25:3 ΓÇ║ mobile desk ΓÇ║ returns keyboard focus to the menu opener after dismissal 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      25 |   test("returns keyboard focus to the menu opener after dismissal", async ({ page }) => {
+      26 |     await page.setViewportSize({ width: 390, height: 844 });
+    > 27 |     await page.goto("/app");
+         |                ^
+      28 |     await openReady(page);
+      29 |     const opener = page.getByRole("button", { name: "Open settings and history" });
+      30 |     await opener.focus();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\mobile-desk.spec.ts:27:16
+
+    Error Context: test-results\playwright\mobile-desk-mobile-desk-re-139da-menu-opener-after-dismissal-chromium\error-context.md
+
+  69) [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:40:3 ΓÇ║ mobile desk ΓÇ║ opens sources for the finished reply at 390px 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      41 |     await page.setViewportSize({ width: 390, height: 844 });
+      42 |     await page.route("**/api/generate-ui/resume**", (route) => route.fulfill({ status: 204 }));
+    > 43 |     await page.goto("/app");
+         |                ^
+      44 |     await page.evaluate(({ chatId, messages }) => {
+      45 |       sessionStorage.setItem("truequote.chat", chatId);
+      46 |       sessionStorage.setItem(`truequote.messages.${chatId}`, JSON.stringify(messages));
+        at C:\Users\PC\Documents\true-quote\tests\e2e\mobile-desk.spec.ts:43:16
+
+    Error Context: test-results\playwright\mobile-desk-mobile-desk-op-ce46b-the-finished-reply-at-390px-chromium\error-context.md
+
+  70) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ / fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+      - navigating to "http://localhost:3000/", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-0deee-iewport-at-double-text-size-chromium\error-context.md
+
+  71) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ / renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/
+    Call log:
+      - navigating to "http://localhost:3000/", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-3c561-er-the-page-security-policy-chromium\error-context.md
+
+  72) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-0308b-iewport-at-double-text-size-chromium\error-context.md
+
+  73) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /app renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-5da6b-er-the-page-security-policy-chromium\error-context.md
+
+  74) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/quote
+    Call log:
+      - navigating to "http://localhost:3000/quote", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-dc6d6-iewport-at-double-text-size-chromium\error-context.md
+
+  75) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /quote renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/quote
+    Call log:
+      - navigating to "http://localhost:3000/quote", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-e4bc1-er-the-page-security-policy-chromium\error-context.md
+
+  76) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /renewal fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/renewal
+    Call log:
+      - navigating to "http://localhost:3000/renewal", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-7ce45-iewport-at-double-text-size-chromium\error-context.md
+
+  77) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /renewal renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/renewal
+    Call log:
+      - navigating to "http://localhost:3000/renewal", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-9e421-er-the-page-security-policy-chromium\error-context.md
+
+  78) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /partner fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/partner
+    Call log:
+      - navigating to "http://localhost:3000/partner", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-56ab6-iewport-at-double-text-size-chromium\error-context.md
+
+  79) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /partner renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/partner
+    Call log:
+      - navigating to "http://localhost:3000/partner", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-ab092-er-the-page-security-policy-chromium\error-context.md
+
+  80) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /limits fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/limits
+    Call log:
+      - navigating to "http://localhost:3000/limits", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-89b54-iewport-at-double-text-size-chromium\error-context.md
+
+  81) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /limits renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/limits
+    Call log:
+      - navigating to "http://localhost:3000/limits", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-50869-er-the-page-security-policy-chromium\error-context.md
+
+  82) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /help fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/help
+    Call log:
+      - navigating to "http://localhost:3000/help", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-1110c-iewport-at-double-text-size-chromium\error-context.md
+
+  83) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /help renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/help
+    Call log:
+      - navigating to "http://localhost:3000/help", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-37c75-er-the-page-security-policy-chromium\error-context.md
+
+  84) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /accessibility fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/accessibility
+    Call log:
+      - navigating to "http://localhost:3000/accessibility", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-f9504-iewport-at-double-text-size-chromium\error-context.md
+
+  85) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /accessibility renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/accessibility
+    Call log:
+      - navigating to "http://localhost:3000/accessibility", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-41cde-er-the-page-security-policy-chromium\error-context.md
+
+  86) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /privacy fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/privacy
+    Call log:
+      - navigating to "http://localhost:3000/privacy", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-d0032-iewport-at-double-text-size-chromium\error-context.md
+
+  87) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /privacy renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/privacy
+    Call log:
+      - navigating to "http://localhost:3000/privacy", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-29ad0-er-the-page-security-policy-chromium\error-context.md
+
+  88) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /data-usage fits a narrow viewport at double text size 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/data-usage
+    Call log:
+      - navigating to "http://localhost:3000/data-usage", waiting until "load"
+
+
+      17 |       await page.setViewportSize({ width: 320, height: 844 });
+      18 |       await page.emulateMedia({ contrast: "more", reducedMotion: "reduce" });
+    > 19 |       await page.goto(path);
+         |                  ^
+      20 |       await page.locator("h1").first().waitFor();
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:19:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-a6493-iewport-at-double-text-size-chromium\error-context.md
+
+  89) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /data-usage renders under the page security policy 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/data-usage
+    Call log:
+      - navigating to "http://localhost:3000/data-usage", waiting until "load"
+
+
+      35 |         }
+      36 |       });
+    > 37 |       await page.goto(path);
+         |                  ^
+      38 |       await expect(page.locator("h1").first()).toBeVisible();
+      39 |       expect(violations).toEqual([]);
+      40 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:37:18
+
+    Error Context: test-results\playwright\public-routes-Public-pages-199a6-er-the-page-security-policy-chromium\error-context.md
+
+  90) [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:36:3 ΓÇ║ renewal check ΓÇ║ shows the catch before the 2027 figure and the premium breakdown 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/renewal?from=desk
+    Call log:
+      - navigating to "http://localhost:3000/renewal?from=desk", waiting until "load"
+
+
+      17 | // or tapping before that lands on the server HTML and is lost.
+      18 | async function openRenewal(page: Page, source: "desk" | "letter" | "pack") {
+    > 19 |   await page.goto(`/renewal?from=${source}`);
+         |              ^
+      20 |   // WebKit hydrates slowly on a loaded runner; the 10 s default occasionally
+      21 |   // missed it, so the gate waits longer than the action timeout.
+      22 |   await expect(page.locator(".renewal-check")).toHaveAttribute("data-renewal-source", source, {
+        at openRenewal (C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:38:11
+
+    Error Context: test-results\playwright\renewal-renewal-check-show-2d2fa-e-and-the-premium-breakdown-chromium\error-context.md
+
+  91) [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:60:3 ΓÇ║ renewal check ΓÇ║ matches a pasted renewal letter only after confirmation 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/renewal?from=letter
+    Call log:
+      - navigating to "http://localhost:3000/renewal?from=letter", waiting until "load"
+
+
+      17 | // or tapping before that lands on the server HTML and is lost.
+      18 | async function openRenewal(page: Page, source: "desk" | "letter" | "pack") {
+    > 19 |   await page.goto(`/renewal?from=${source}`);
+         |              ^
+      20 |   // WebKit hydrates slowly on a loaded runner; the 10 s default occasionally
+      21 |   // missed it, so the gate waits longer than the action timeout.
+      22 |   await expect(page.locator(".renewal-check")).toHaveAttribute("data-renewal-source", source, {
+        at openRenewal (C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:62:11
+
+    Error Context: test-results\playwright\renewal-renewal-check-matc-14730-ter-only-after-confirmation-chromium\error-context.md
+
+  92) [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:83:3 ΓÇ║ renewal check ΓÇ║ offers a copyable switch pack with a privacy-safe landing link 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/renewal?from=pack
+    Call log:
+      - navigating to "http://localhost:3000/renewal?from=pack", waiting until "load"
+
+
+      17 | // or tapping before that lands on the server HTML and is lost.
+      18 | async function openRenewal(page: Page, source: "desk" | "letter" | "pack") {
+    > 19 |   await page.goto(`/renewal?from=${source}`);
+         |              ^
+      20 |   // WebKit hydrates slowly on a loaded runner; the 10 s default occasionally
+      21 |   // missed it, so the gate waits longer than the action timeout.
+      22 |   await expect(page.locator(".renewal-check")).toHaveAttribute("data-renewal-source", source, {
+        at openRenewal (C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:100:11
+
+    Error Context: test-results\playwright\renewal-renewal-check-offe-0469a-a-privacy-safe-landing-link-chromium\error-context.md
+
+  93) [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:119:3 ΓÇ║ renewal check ΓÇ║ fits a 320px phone without horizontal overflow or small tap targets 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/renewal?from=desk
+    Call log:
+      - navigating to "http://localhost:3000/renewal?from=desk", waiting until "load"
+
+
+      17 | // or tapping before that lands on the server HTML and is lost.
+      18 | async function openRenewal(page: Page, source: "desk" | "letter" | "pack") {
+    > 19 |   await page.goto(`/renewal?from=${source}`);
+         |              ^
+      20 |   // WebKit hydrates slowly on a loaded runner; the 10 s default occasionally
+      21 |   // missed it, so the gate waits longer than the action timeout.
+      22 |   await expect(page.locator(".renewal-check")).toHaveAttribute("data-renewal-source", source, {
+        at openRenewal (C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:19:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:121:11
+
+    Error Context: test-results\playwright\renewal-renewal-check-fits-5bf26-erflow-or-small-tap-targets-chromium\error-context.md
+
+  94) [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:149:3 ΓÇ║ renewal check ΓÇ║ leads the entry desk with the renewal check in December 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      150 |     await page.clock.setFixedTime(new Date("2026-12-24T10:00:00Z"));
+      151 |     await page.setViewportSize({ width: 390, height: 844 });
+    > 152 |     await page.goto("/app");
+          |                ^
+      153 |     const entry = page.locator("[data-renewal-entry]");
+      154 |     await expect(entry).toBeVisible();
+      155 |     await expect(
+        at C:\Users\PC\Documents\true-quote\tests\e2e\renewal.spec.ts:152:16
+
+    Error Context: test-results\playwright\renewal-renewal-check-lead-902f3-e-renewal-check-in-December-chromium\error-context.md
+
+  95) [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 320 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      29 |       });
+      30 |     });
+    > 31 |     await page.goto("/app");
+         |                ^
+      32 |     await openReady(page);
+      33 |     await page.evaluate(async () => {
+      34 |       await document.fonts.ready;
+        at C:\Users\PC\Documents\true-quote\tests\e2e\voice-room.spec.ts:31:16
+
+    Error Context: test-results\playwright\voice-room-reviews-an-edit-1c9e6-raft-without-sending-at-320-chromium\error-context.md
+
+  96) [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 390 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      29 |       });
+      30 |     });
+    > 31 |     await page.goto("/app");
+         |                ^
+      32 |     await openReady(page);
+      33 |     await page.evaluate(async () => {
+      34 |       await document.fonts.ready;
+        at C:\Users\PC\Documents\true-quote\tests\e2e\voice-room.spec.ts:31:16
+
+    Error Context: test-results\playwright\voice-room-reviews-an-edit-87ba8-raft-without-sending-at-390-chromium\error-context.md
+
+  97) [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 1280 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      29 |       });
+      30 |     });
+    > 31 |     await page.goto("/app");
+         |                ^
+      32 |     await openReady(page);
+      33 |     await page.evaluate(async () => {
+      34 |       await document.fonts.ready;
+        at C:\Users\PC\Documents\true-quote\tests\e2e\voice-room.spec.ts:31:16
+
+    Error Context: test-results\playwright\voice-room-reviews-an-edit-82ae5-aft-without-sending-at-1280-chromium\error-context.md
+
+  98) [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:4:1 ΓÇ║ explores verified offers and projects switching locally 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+       8 |     return route.abort();
+       9 |   });
+    > 10 |   await page.goto("/app");
+         |              ^
+      11 |   await openReady(page);
+      12 |   await page.evaluate(({ chatId, messages }) => {
+      13 |     sessionStorage.setItem("truequote.chat", chatId);
+        at C:\Users\PC\Documents\true-quote\tests\e2e\workspace.spec.ts:10:14
+
+    Error Context: test-results\playwright\workspace-explores-verifie-5a220--projects-switching-locally-chromium\error-context.md
+
+  99) [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:93:1 ΓÇ║ adding another quote preserves the amounts already reviewed 
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      77 | async function openQuoteReview(page: import("@playwright/test").Page) {
+      78 |   await page.route("**/api/generate-ui", (route) => route.abort());
+    > 79 |   await page.goto("/app");
+         |              ^
+      80 |   await openReady(page);
+      81 |   await page.getByLabel("Review a quote on this device").click();
+      82 |   return page.getByRole("dialog", { name: "Review an existing quote" });
+        at openQuoteReview (C:\Users\PC\Documents\true-quote\tests\e2e\workspace.spec.ts:79:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\workspace.spec.ts:94:18
+
+    Error Context: test-results\playwright\workspace-adding-another-q-dc77c-he-amounts-already-reviewed-chromium\error-context.md
+
+  100) [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:108:1 ΓÇ║ review two quotes without sending a prompt ΓöÇ
+
+    Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:3000/app
+    Call log:
+      - navigating to "http://localhost:3000/app", waiting until "load"
+
+
+      77 | async function openQuoteReview(page: import("@playwright/test").Page) {
+      78 |   await page.route("**/api/generate-ui", (route) => route.abort());
+    > 79 |   await page.goto("/app");
+         |              ^
+      80 |   await openReady(page);
+      81 |   await page.getByLabel("Review a quote on this device").click();
+      82 |   return page.getByRole("dialog", { name: "Review an existing quote" });
+        at openQuoteReview (C:\Users\PC\Documents\true-quote\tests\e2e\workspace.spec.ts:79:14)
+        at C:\Users\PC\Documents\true-quote\tests\e2e\workspace.spec.ts:109:18
+
+    Error Context: test-results\playwright\workspace-review-two-quotes-without-sending-a-prompt-chromium\error-context.md
+
+  100 failed
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ opens five keyboard-accessible offers 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ closes the full comparison 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ changes the annual view without clipping 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ copies both offers or exposes the manual summary 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ opens five keyboard-accessible offers 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ closes the full comparison 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ changes the annual view without clipping 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ copies both offers or exposes the manual summary 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:197:3 ΓÇ║ Answer grammar ΓÇ║ the selected offer stays readable when its grid changes width 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:218:3 ΓÇ║ Answer grammar ΓÇ║ updates GP costs in dark mode 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:237:3 ΓÇ║ Answer grammar ΓÇ║ recalculates a verified home loan term 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:265:3 ΓÇ║ Answer grammar ΓÇ║ shows all conditions on a narrow phone 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:276:3 ΓÇ║ Answer grammar ΓÇ║ stacks compared attributes without losing regulated rows 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore care costs 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore claim costs 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Compare repayment scenarios 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:398:3 ΓÇ║ Answer grammar ΓÇ║ keeps the selected loan and fee through mobile review and saves without contact 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:463:3 ΓÇ║ Answer grammar ΓÇ║ a final spoken account fee selects only the open comparison 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchInsuranceQuotes 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditOptions 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchCreditCards 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditCardOptions 
+    [chromium] ΓÇ║ tests\e2e\continuity.spec.ts:15:1 ΓÇ║ exports redacted page images without the original text layer 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:462:1 ΓÇ║ the docked follow-up field keeps focus while scrolling on a phone 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:500:1 ΓÇ║ the what-if sheet fits the screen at phone width ΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:529:1 ΓÇ║ sections stack at phone width and caveats precede sources 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:566:1 ΓÇ║ small comparisons offer sort without filter chips at 390px 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:575:1 ΓÇ║ the phone comparison keeps all five cards in the tab order 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:591:1 ΓÇ║ the follow-up stays editable at compact phone width 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:610:1 ΓÇ║ mobile result cards keep the catch and charges on the card, full details one tap away 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:712:1 ΓÇ║ the phone card catch expands in place to the whole catch 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:749:1 ΓÇ║ small comparisons offer sort without filter chips at 1280px 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:758:1 ΓÇ║ /quote redirects to the desk ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:765:1 ΓÇ║ settings switches appearance and it persists ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:788:1 ΓÇ║ saved quotes compare side by side, differences only by default 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:859:1 ΓÇ║ a saved check fills the follow-up box from the menu above it 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:896:1 ΓÇ║ removing a saved check from the menu clears it on this device 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:930:1 ΓÇ║ saved checks open from the entry screen composer ΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:988:1 ΓÇ║ settings sheet swipes down to dismiss ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1006:1 ΓÇ║ saved shelf removes only the chosen card by swipe or touch button 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1061:1 ΓÇ║ phone deck scrolls to the next card by swipe or horizontal wheel 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1159:1 ΓÇ║ nested comparisons use the full desktop width ΓöÇΓöÇΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1178:3 ΓÇ║ a draft survives a streaming reply on complete ΓöÇΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1178:3 ΓÇ║ a draft survives a streaming reply on stop ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1235:3 ΓÇ║ Interactive comparisons ΓÇ║ side by side keeps both catches and appends to the draft 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1259:3 ΓÇ║ Interactive comparisons ΓÇ║ scenario B copies A and switching back restores independent edits 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1279:3 ΓÇ║ Interactive comparisons ΓÇ║ offline keeps a draft until the connection returns 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1292:3 ΓÇ║ Interactive comparisons ΓÇ║ conversation tools can be dismissed and add a question without submitting 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1311:3 ΓÇ║ Interactive comparisons ΓÇ║ scenario B never replaces the tab draft on dismissal 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1334:1 ΓÇ║ a charge reply returns focus to the draft ΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1368:3 ΓÇ║ new chat suggestions ΓÇ║ lists every starter at a 320px phone width with 44px targets and no overflow 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1394:3 ΓÇ║ new chat suggestions ΓÇ║ Tab reaches a suggestion and Enter fills the composer 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1411:5 ΓÇ║ new chat suggestions ΓÇ║ touch input ΓÇ║ a tap on a suggestion fills the composer 
+    [chromium] ΓÇ║ tests\e2e\desk.spec.ts:1420:5 ΓÇ║ new chat suggestions ΓÇ║ touch input ΓÇ║ a cancelled touch press does not choose a suggestion 
+    [chromium] ΓÇ║ tests\e2e\gp-pilot.spec.ts:93:5 ΓÇ║ GP pilot ΓÇ║ sends only the chosen pair and updated count at 1280px 
+    [chromium] ΓÇ║ tests\e2e\live-voice.spec.ts:130:1 ΓÇ║ keeps text available without a browser audio stack 
+    [chromium] ΓÇ║ tests\e2e\live-voice.spec.ts:142:1 ΓÇ║ live voice handles a call or keeps typing available without Web Audio 
+    [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 390px 
+    [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 320px 
+    [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 360px 
+    [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 430px 
+    [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:7:5 ΓÇ║ mobile desk ΓÇ║ fills an editable starter at 1280px 
+    [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:25:3 ΓÇ║ mobile desk ΓÇ║ returns keyboard focus to the menu opener after dismissal 
+    [chromium] ΓÇ║ tests\e2e\mobile-desk.spec.ts:40:3 ΓÇ║ mobile desk ΓÇ║ opens sources for the finished reply at 390px 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ / fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ / renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /app renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /quote renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /renewal fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /renewal renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /partner fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /partner renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /limits fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /limits renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /help fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /help renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /accessibility fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /accessibility renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /privacy fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /privacy renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /data-usage fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /data-usage renders under the page security policy 
+    [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:36:3 ΓÇ║ renewal check ΓÇ║ shows the catch before the 2027 figure and the premium breakdown 
+    [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:60:3 ΓÇ║ renewal check ΓÇ║ matches a pasted renewal letter only after confirmation 
+    [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:83:3 ΓÇ║ renewal check ΓÇ║ offers a copyable switch pack with a privacy-safe landing link 
+    [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:119:3 ΓÇ║ renewal check ΓÇ║ fits a 320px phone without horizontal overflow or small tap targets 
+    [chromium] ΓÇ║ tests\e2e\renewal.spec.ts:149:3 ΓÇ║ renewal check ΓÇ║ leads the entry desk with the renewal check in December 
+    [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 320 
+    [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 390 
+    [chromium] ΓÇ║ tests\e2e\voice-room.spec.ts:5:3 ΓÇ║ reviews an editable voice draft without sending at 1280 
+    [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:4:1 ΓÇ║ explores verified offers and projects switching locally 
+    [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:93:1 ΓÇ║ adding another quote preserves the amounts already reviewed 
+    [chromium] ΓÇ║ tests\e2e\workspace.spec.ts:108:1 ΓÇ║ review two quotes without sending a prompt ΓöÇΓöÇΓöÇΓöÇ
+  1 skipped
+  53 passed (7.1m)

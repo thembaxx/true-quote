@@ -89,6 +89,10 @@ export const childAgesRefinement = (
 export const householdSchema = z
   .object({
     ...medicalMemberFields,
+    suggestedBudget: z
+      .literal(true)
+      .optional()
+      .describe("Only set by the server for an income-based budget suggestion"),
     monthlyBudgetZar: z
       .number()
       .min(0)

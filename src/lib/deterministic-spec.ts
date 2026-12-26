@@ -559,7 +559,8 @@ export function buildSpecFromToolParts(parts: readonly CheckPart[]): Spec | null
         metricIds.push(metric("Annual total", annualTotal, "year", `R${Math.round(annualTotal)}`));
       }
       const gap = num(output, "budgetGapZar");
-      if (bool(output, "withinBudget") && gap !== undefined && gap >= 0) {
+      const suggested = isRecord(output.inputs) && output.inputs.suggestedBudget === true;
+      if (!suggested && bool(output, "withinBudget") && gap !== undefined && gap >= 0) {
         metricIds.push(metric("Monthly room left", gap, "month", `R${Math.round(gap)}`));
       }
       if (metricIds.length > 0) {

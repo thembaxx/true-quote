@@ -109,7 +109,7 @@ const cases = [
     "What will everything cost our household a month in total? We have 2 adults and 2 children aged 7 and 9, monthly income R45 000.",
     "Make that 3 adults.",
     "planHousehold",
-    { ...household, monthlyBudgetZar: 45000 },
+    { ...household, monthlyBudgetZar: 13500, suggestedBudget: true },
     { adults: 3 },
   ),
   pair(

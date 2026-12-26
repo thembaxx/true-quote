@@ -58,3 +58,31 @@ Manual review after the second replay caught an overstatement about full payment
 | Contrast with excess   |          6246 ms |       2575 ms |
 
 One sample per setting per question is directional. Lower reasoning is limited to explanation-only turns. Pricing tool selection retains medium reasoning. The full replay above predates this final prompt and reasoning adjustment. The affected two conversations were rerun separately.
+
+## Household and mixed-product replay
+
+The next benchmark used the running development API at commit `288ace5` as its baseline. Run `node scripts/household-eval.mjs` with the app on localhost port 3000 to repeat the final version. Unrecognised requests can consume provider quota. Each conversation starts in a new session and sends the entire prior UI reply, including the tool results, on the next turn.
+
+The first five conversations cover 18 turns. Their median response time fell from **4,991 ms to 398 ms**. The first replay measured 121 ms. The final replay ran concurrently with the full test suite. All times include the complete response body and exclude the pause between requests. They measure server behaviour, not browser rendering or production latency.
+
+| Shared cases                  | Baseline passes | Final passes | Baseline median | Final median |
+| ----------------------------- | --------------: | -----------: | --------------: | -----------: |
+| Household total and bundle    |             3/8 |          8/8 |        4,908 ms |       294 ms |
+| Separate product comparisons  |            4/10 |        10/10 |        4,991 ms |       597 ms |
+| Follow-ups across both groups |            5/13 |        13/13 |        4,158 ms |       378 ms |
+| All shared turns              |            7/18 |        18/18 |        4,991 ms |       398 ms |
+
+These checks are stricter than the earlier 36-turn run. A turn needs exactly the expected calls and arguments, with a result for each product. The baseline included six turns where the driver’s age was also sent to medical pricing. Counting those as failures measures input attribution, not six proven premium errors. Other failures included duplicate calls, an omitted household total and an unavailable response to a valid edit. The third and fifth comparison prompts intentionally cover both a longer conversation and the original short medical-and-car flow.
+
+| Conversation                | Changes tested                                    | Baseline ms in turn order | Final ms in turn order |
+| --------------------------- | ------------------------------------------------- | ------------------------- | ---------------------- |
+| Household budget            | Adults, monthly budget, GP visits                 | 15276, 3152, 2970, 6663   | 1086, 396, 343, 102    |
+| Medical, car and loan total | Term, remove loan, revise car value               | 2306, 8999, 7614, 141     | 83, 245, 399, 231      |
+| Medical and car             | Car value, adults, medical alone                  | 8619, 3716, 4158, 167     | 727, 378, 1103, 371    |
+| Phone and loan              | Term, phone alone, new value                      | 7511, 5235, 5810, 4747    | 1437, 730, 317, 458    |
+| Original medical and car    | Medical alone                                     | 10223, 73                 | 774, 467               |
+| Income and household size   | Adult count, explicit budget, child age and count | Added after baseline      | 539, 1232, 659, 1216   |
+
+The final runner also checks the requested household categories, monthly and annual sums, the signed budget gap in cents and the budget verdict. It passed **22/22** including the four additional turns. The earlier conversation runner expected the entire income as a budget. It now checks the app's existing suggested budget calculation instead. A stated spending limit replaces the estimate. This is an application assumption and is labelled in the household decision.
+
+These examples use synthetic English prompts. The improvement comes from reusing validated inputs and running the local pricing engines directly. The model remains available for requests outside the recognised patterns. The test does not establish accuracy on arbitrary phrasing, verify external rates or measure a change in model inference speed.
