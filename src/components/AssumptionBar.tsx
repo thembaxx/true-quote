@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { PencilSimple } from "@phosphor-icons/react";
 import { assumptionChips, type AssumptionChip } from "@/lib/assumptions";
 import type { ToolCallInputs } from "@/lib/saved-checks";
@@ -206,6 +206,9 @@ export function AssumptionBar({
   const [editing, edit] = useState<Key | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (editing) panel.current?.querySelector<HTMLElement>("input,button")?.focus();
+  }, [editing]);
   function close() {
     edit(null);
     trigger.current?.focus({ preventScroll: true });
@@ -230,9 +233,6 @@ export function AssumptionBar({
               trigger.current = e.currentTarget;
               if (editing === key) return close();
               edit(key);
-              requestAnimationFrame(() =>
-                panel.current?.querySelector<HTMLElement>("input,button")?.focus(),
-              );
             }}
           >
             {chip.label}

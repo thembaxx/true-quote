@@ -241,8 +241,13 @@ export function ScenarioStudio({
             />
           </label>
         )}
-        <div aria-live="polite" className="divide-y divide-line">
-          {!live.length && <p>Enter both amounts in rand. Use zero for no added costs.</p>}
+        {live.length > 0 && <h4 className="font-semibold">Check each gap</h4>}
+        <p role="status" className="text-body text-ink-muted">
+          {live.length
+            ? `${live.filter(({ left }) => left >= 0).length} of ${live.length} fit the monthly budget including added costs.`
+            : "Enter both amounts in rand. Use zero for no added costs."}
+        </p>
+        <div className="divide-y divide-line">
           {live.map(({ o, left, monthly, events, annual }) => (
             <div key={o.productId} className="space-y-1 py-3">
               <strong>
@@ -258,13 +263,11 @@ export function ScenarioStudio({
               <div aria-hidden className="my-2 h-1 overflow-hidden rounded-full bg-inset">
                 <div
                   className={
-                    "h-full motion-safe:transition-[width] " +
+                    "h-full origin-left motion-safe:transition-transform motion-safe:duration-150 " +
                     (left < 0 ? "bg-catch" : "bg-accent-fill")
                   }
                   style={{
-                    width:
-                      Math.min(100, (100 * monthly) / Math.max(0.01, readRand(draft.limit) ?? 0)) +
-                      "%",
+                    transform: `scaleX(${Math.min(1, monthly / Math.max(0.01, readRand(draft.limit) ?? 0))})`,
                   }}
                 />
               </div>

@@ -88,9 +88,15 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     statusBarStyle: "black-translucent",
   },
-  // Apple-specific metadata for Smart Stand and Safari optimizations
-
-  // iOS home screen and web app metadata
+  openGraph: {
+    type: "website",
+    locale: "en_ZA",
+    url: "/",
+    siteName: SITE_NAME,
+    title: `${SITE_NAME}: ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: [{ ...OG_IMAGE }],
+  },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME}: ${SITE_TAGLINE}`,

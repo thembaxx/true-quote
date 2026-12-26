@@ -87,21 +87,24 @@ const summary = { base: BASE, checks: [], failures: [] };
     await page.keyboard.press("Tab");
     const state = await page.evaluate(() => {
       const el = document.activeElement;
-      if (!el) return { tag: "", outline: "" };
-      const cs = getComputedStyle(el);
+      const ring = el?.closest(".composer-focus-ring");
+      if (!ring || !el.matches("textarea")) return { outline: "" };
+      const cs = getComputedStyle(ring);
       return {
-        tag: el.tagName.toLowerCase(),
         outline: `${cs.outlineStyle} ${cs.outlineWidth}`,
-        label: el.getAttribute("aria-label") ?? el.getAttribute("placeholder") ?? "",
+        visible:
+          cs.outlineStyle !== "none" &&
+          parseFloat(cs.outlineWidth) > 0 &&
+          cs.outlineColor !== "rgba(0, 0, 0, 0)",
       };
     });
-    if (state.tag === "textarea" || state.tag === "input") {
+    if (state.outline) {
       composerFocused = true;
       focusOutline = state.outline;
+      check(state.visible, `results: composer focus is visible (${focusOutline})`);
     }
   }
   check(composerFocused, "results: keyboard Tab reaches the composer field");
-  check(!/^none 0px$/.test(focusOutline), `results: composer focus is visible (${focusOutline})`);
 
   await page.screenshot({ path: join(OUT, "results-390.png"), fullPage: false });
   summary.checks.push("results");
@@ -210,7 +213,10 @@ const summary = { base: BASE, checks: [], failures: [] };
     }
   }
   check(selectFocused, "renewal: keyboard Tab reaches the plan control");
-  check(!/^none 0px$/.test(selectOutline), `renewal: plan focus is visible (${selectOutline})`);
+  check(
+    /^(solid|dashed|dotted|double|auto) [1-9]/.test(selectOutline),
+    `renewal: plan focus is visible (${selectOutline})`,
+  );
 
   const pick = async (label, steps) => {
     await page.getByRole("button", { name: label, exact: true }).click();

@@ -37,7 +37,13 @@ export function QuoteLead({
         {children}
       </header>
       <div className="quote-conditions rounded-2xl bg-inset/80 px-4 py-3.5">
-        <CatchBlock key={offer.productId} catchText={finePrintCatch as string} />
+        <CatchBlock
+          key={offer.productId}
+          variant="inline"
+          text={finePrintCatch}
+          provider={provider}
+          name={name}
+        />
         {(showExcess || showFee) && (
           <dl className="mt-2.5 grid gap-1 border-t border-line/55 pt-2.5 text-callout">
             {showExcess && (
