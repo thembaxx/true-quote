@@ -1123,7 +1123,7 @@ export function RenewalCheck() {
 
       {printing && shareable && packText && shareResult && (
         <section aria-label="Printable switch pack" className="renewal-print-sheet">
-          <p className="text-caption font-semibold uppercase text-ink">QuoteDesk renewal check</p>
+          <p className="text-caption font-semibold text-ink">QuoteDesk renewal check</p>
           <pre className="mt-2 whitespace-pre-wrap font-sans text-body text-ink">{packText}</pre>
           {shareResult.questions.length > 0 && (
             <pre className="mt-4 whitespace-pre-wrap font-sans text-body text-ink">

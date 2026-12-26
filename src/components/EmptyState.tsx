@@ -29,7 +29,7 @@ export function EmptyState({
     <section className="desk-welcome mx-auto w-full max-w-[34rem]">
       <div className="welcome-intro">
         <h1 id="start-heading" className="welcome-title text-balance">
-          What do you want to <span className="text-accent">compare?</span>
+          What do you want to compare?
         </h1>
       </div>
       <div className="welcome-composer">{composer}</div>

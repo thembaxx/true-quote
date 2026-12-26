@@ -40,9 +40,7 @@ export function EntryProofReceipt({ className = "" }: { className?: string }) {
           </div>
 
           <div className="rounded-row border border-catch/25 bg-catch-soft px-4 py-3">
-            <p className="text-caption font-semibold uppercase tracking-normal text-catch">
-              The catch
-            </p>
+            <p className="text-caption font-semibold tracking-normal text-catch">The catch</p>
             <p className="mt-1.5 text-pretty text-callout font-medium text-catch">
               {ENTRY_PROOF.catchLead}
             </p>

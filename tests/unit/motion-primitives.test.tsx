@@ -46,8 +46,8 @@ describe("editorial motion tokens", () => {
     expect([...EASE_EDITORIAL]).toEqual([0.22, 1, 0.36, 1]);
     expect(SPRING_TACTILE).toEqual({ type: "spring", stiffness: 380, damping: 32, mass: 0.9 });
     expect(STAGGER_FAST).toBe(0.055);
-    expect(TAP_SCALE).toBe(0.975);
-    expect(stepperPress).toEqual({ scale: 0.92 });
+    expect(TAP_SCALE).toBe(0.97);
+    expect(stepperPress).toEqual({ scale: 0.97 });
   });
 });
 
