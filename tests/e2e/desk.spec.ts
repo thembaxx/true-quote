@@ -125,6 +125,8 @@ if (process.env.TEST_LIVE_ELEVENLABS === "1") {
 test("a finished comparison can be paused and stopped on mobile", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await seedTranscript(page);
+  // On a phone the reading controls sit in the "More" disclosure.
+  await page.getByText("More", { exact: true }).click();
   const read = page.getByRole("button", { name: "Read aloud on device" });
   await read.waitFor();
   await page.evaluate(() => {
