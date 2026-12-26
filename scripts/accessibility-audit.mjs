@@ -218,17 +218,23 @@ const summary = { base: BASE, checks: [], failures: [] };
     `renewal: plan focus is visible (${selectOutline})`,
   );
 
-  const pick = async (label, steps) => {
-    await page.getByRole("button", { name: label, exact: true }).click();
+  // The listbox moves focus to its active option on the frame after it opens.
+  // Arrow keys pressed before that land on the trigger and are ignored, so the
+  // pick would silently keep the previous choice and price another household.
+  const pick = async (label, steps, expected) => {
+    const trigger = page.getByRole("button", { name: label, exact: true });
+    await trigger.click();
     const list = page.getByRole("listbox", { name: label });
     await list.waitFor();
+    await list.locator('[role="option"]:focus').waitFor({ timeout: 5000 });
     for (let step = 0; step < steps; step++) await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await list.waitFor({ state: "hidden" });
+    await trigger.filter({ hasText: expected }).waitFor({ timeout: 5000 });
   };
-  await pick("Your current medical plan", 0);
-  await pick("Adults on the policy", 1);
-  await pick("Child dependants", 1);
+  await pick("Your current medical plan", 0, "Bonitas BonStart Plus");
+  await pick("Adults on the policy", 1, "2 adults");
+  await pick("Child dependants", 1, "1 child");
   await page.getByLabel("What you pay now a month (R)").fill("4000");
   await page.getByRole("button", { name: "Check my renewal" }).click();
   await page.getByRole("heading", { name: "Bonitas BonStart Plus in 2027" }).waitFor();
