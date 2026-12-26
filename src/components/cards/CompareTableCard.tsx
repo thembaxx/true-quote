@@ -383,7 +383,13 @@ export function CompareTableCard({
             />
           )}
           {canToggle && (
-            <Tooltip label="Hide rows that are the same across these offers. Regulated shared terms stay shown">
+            <Tooltip
+              label={
+                showDiffsOnly
+                  ? "Show rows that are the same across these offers. Regulated shared terms stay shown"
+                  : "Hide rows that are the same across these offers. Regulated shared terms stay shown"
+              }
+            >
               <motion.button
                 type="button"
                 onClick={() => setShowDiffsOnly(!showDiffsOnly)}

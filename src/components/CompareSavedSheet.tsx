@@ -698,7 +698,13 @@ export function CompareSavedSheet({
                         ? `${formatZar(group.spreadZar)} a month apart`
                         : "Same monthly price"}
                     </p>
-                    <Tooltip label="Hide figures that are the same across these quotes">
+                    <Tooltip
+                      label={
+                        diffOnly
+                          ? "Show figures that are the same across these quotes"
+                          : "Hide figures that are the same across these quotes"
+                      }
+                    >
                       <motion.button
                         type="button"
                         onClick={() => setDiffOnly(!diffOnly)}
