@@ -224,14 +224,17 @@ export function Select({
     setAnchor({ placement, top, maxHeight });
   }, [open, openVia, anchor, items, value, mobileSheet]);
 
-  // Focus the initial option, close on outside presses, support press-drag-
+  // Focus as soon as the positioned list is visible. A deferred frame can
+  // overwrite the first ArrowDown or leave Enter on the trigger.
+  useLayoutEffect(() => {
+    if (open && anchor && !mobileSheet) focusEnabled(optionRefs.current, pendingFocus.current);
+  }, [open, anchor, mobileSheet]);
+
+  // Close on outside presses, support press-drag-
   // release on a pointer, close once the trigger scrolls out of view, and
   // close when the page hides.
   useEffect(() => {
     if (!open || mobileSheet) return;
-    const frame = window.requestAnimationFrame(() => {
-      focusEnabled(optionRefs.current, pendingFocus.current);
-    });
     const onPointerDown = (event: PointerEvent) => {
       pressedWithRef.current = event.pointerType;
       if (!wrapperRef.current?.contains(event.target as Node)) closeList();
@@ -300,7 +303,6 @@ export function Select({
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
