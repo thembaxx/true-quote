@@ -15,7 +15,7 @@ test.beforeEach(async ({ page }) => {
   await openReady(page);
 });
 test("connects the working budget, answer and canvas without a model", async ({ page }) => {
-  await page.getByText("More comparison tools", { exact: true }).click();
+  await page.getByText("More", { exact: true }).click();
   await page.getByRole("button", { name: "Composer options" }).click();
   await page.getByRole("button", { name: "Adjust monthly budget", exact: true }).click();
   await page.getByRole("textbox", { name: "Monthly budget (R)", exact: true }).fill("4000");
@@ -34,7 +34,7 @@ test("connects the working budget, answer and canvas without a model", async ({ 
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
 });
 test("journal stays private in text and CSV downloads", async ({ page }) => {
-  await page.getByText("More comparison tools", { exact: true }).click();
+  await page.getByText("More", { exact: true }).click();
   await page.getByText("Review decision", { exact: true }).click();
   await page.getByText("Decision journal", { exact: true }).click();
   await settledClick(page.getByRole("button", { name: "Preferred offer", exact: true }));
@@ -76,7 +76,7 @@ test("local document search finds a term and flags duplicate labels", async ({ p
 test("reading mode preserves restrictions and allows a different comparison lens", async ({
   page,
 }) => {
-  await page.getByText("More comparison tools", { exact: true }).click();
+  await page.getByText("More", { exact: true }).click();
   await page.getByRole("button", { name: "Reading mode", exact: true }).first().click();
   const reader = page.getByRole("dialog", { name: "Reading mode" });
   await settledClick(reader.getByRole("button", { name: "Compare by" }));

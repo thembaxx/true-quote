@@ -75,7 +75,7 @@ describe("desk", () => {
     { tags: ["followup", "cards"] },
     async ({ app, browser, screen }) => {
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare all 5 options").click();
+      await screen.getByRole("button", "Compare 5 plans").click();
       await screen
         .getByRole("button", "View details for Bonitas BonStart Plus and shortlist")
         .click();
@@ -108,7 +108,7 @@ describe("desk", () => {
   test("a catch question keeps its evidence after refresh", async ({ screen, app, browser }) => {
     await browser.setViewport({ width: 360, height: 800 });
     await seedTranscript({ app, browser });
-    await screen.getByRole("button", "Compare all 5 options").click();
+    await screen.getByRole("button", "Compare 5 plans").click();
     await screen
       .getByRole("button", "View details for Bonitas BonStart Plus and shortlist")
       .click();
@@ -118,7 +118,7 @@ describe("desk", () => {
     await expect(screen.getByText("Compare catches across options")).toBeVisible();
     await app.open("/app");
     await screen.getByRole("button", "Back to original answer").click();
-    await screen.getByRole("button", "Compare all 5 options").click();
+    await screen.getByRole("button", "Compare 5 plans").click();
     await expect(
       screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
     ).toBeVisible();
@@ -147,7 +147,7 @@ describe("desk", () => {
       await openTools();
       await expect(menu.getByText("Branches · Original")).toBeVisible();
       await screen.getByRole("button", "Close").click();
-      await screen.getByRole("button", "Compare all 5 options").click();
+      await screen.getByRole("button", "Compare 5 plans").click();
       await expect(
         screen.getByRole("button", "View details for Bonitas BonStart Plus and shortlist"),
       ).toBeVisible();
@@ -159,7 +159,7 @@ describe("desk", () => {
     { tags: ["cards"] },
     async ({ app, screen, browser }) => {
       await seedTranscript({ app, browser });
-      await screen.getByText("More comparison tools").click();
+      await screen.getByText("More").click();
       const gp = screen.getByText("Can GP visits change which plan costs less?");
       await gp.click();
       await screen.getByLabel("Scenario name").fill("Winter visits");
@@ -174,7 +174,7 @@ describe("desk", () => {
       await screen.getByText("Comparison history", { exact: true }).click();
       await screen.getByText(/Saved comparisons on this device/).click();
       await screen.getByRole("button", /^GP scenarios/).click();
-      await screen.getByText("More comparison tools").click();
+      await screen.getByText("More").click();
       await gp.click();
       await expect(screen.getByLabel("Rename scenario 1")).toHaveValue("Winter visits");
     },
@@ -188,7 +188,7 @@ describe("desk", () => {
       const doc = new jsPDF();
       doc.text("Monthly premium: R1 234.56", 10, 20);
       await seedTranscript({ app, browser });
-      await screen.getByText("More comparison tools").click();
+      await screen.getByText("More").click();
       await screen.getByText("Ask about a figure or check my budget").click();
       await screen.getByText("Compare with what I pay and set limits").click();
       await screen.getByText("Import an existing quote").click();
@@ -209,7 +209,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       const { jsPDF } = await import("jspdf");
       await seedTranscript({ app, browser });
-      await screen.getByText("More comparison tools").click();
+      await screen.getByText("More").click();
       const scan = await browser.evaluate(() => {
         const canvas = document.createElement("canvas");
         canvas.width = 1400;
@@ -637,11 +637,12 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare all 5 options").click();
+      await screen.getByRole("button", "Compare 5 plans").click();
 
       // The comparison root wraps whole sections: on a phone those panels
       // stack full-width and scroll with the page, not side-by-side swipe
       // items, and "Worth knowing" reads before the source row.
+      await screen.getByText("How this was priced").click();
       await expect(screen.getByRole("button", "Sources and checks")).toBeVisible();
       const layout = await browser.evaluate(() => {
         const root = document.querySelector(".result-grid");
@@ -674,7 +675,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare all 5 options").click();
+      await screen.getByRole("button", "Compare 5 plans").click();
 
       const row = screen.getByRole("group", "Filter by provider");
       await expect(row).toBeVisible();
@@ -706,7 +707,7 @@ describe("desk", () => {
       // A captured finished turn (details + priced assistant reply) seeded into
       // tab storage, so the deck renders identically on every run with no model.
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare all 5 options").click();
+      await screen.getByRole("button", "Compare 5 plans").click();
 
       // One details surface: the phone footer offers View details directly —
       // no expand toggle to tap first, and no second "details" button after.
@@ -809,7 +810,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare all 5 options").click();
+      await screen.getByRole("button", "Compare 5 plans").click();
 
       const readFull = screen.getByRole("button", "See all conditions for Bonitas BonStart Plus");
       await expect(readFull).toBeVisible();
@@ -852,7 +853,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 1280, height: 900 });
       await seedTranscript({ app, browser });
-      await screen.getByRole("button", "Compare all 5 options").click();
+      await screen.getByRole("button", "Compare 5 plans").click();
       await expect(screen.getByRole("group", "Filter by provider")).toBeVisible();
       // Let the card entrances settle so the recorder starts from rest.
       await browser.evaluate(

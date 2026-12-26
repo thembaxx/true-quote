@@ -40,7 +40,7 @@ export function OfferPair({
   ]);
   const ids = session?.ids ?? localIds;
   const [full, setFull] = useState(false);
-  const [different, setDifferent] = useState(false);
+  const [different, setDifferent] = useState(true);
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
   const [left, right] = ids.map((key) => choices.find((o) => o.productId === key));
   if (!left || !right || left === right) return null;
@@ -144,8 +144,11 @@ export function OfferPair({
               ))}
             </div>
             <label className="inline-flex min-h-11 items-center gap-2 text-callout font-medium text-ink-muted">
-              <Checkbox checked={different} onCheckedChange={setDifferent} />
-              Differences only
+              <Checkbox
+                checked={!different}
+                onCheckedChange={(checked) => setDifferent(!checked)}
+              />
+              Show all
             </label>
             <dl className="divide-y divide-line">
               {rows

@@ -1744,8 +1744,8 @@ html:has([data-lite]) .working-change {
 }
 
 [data-surface="reply"] .text-provider {
-  font-size: 1.375rem;
-  line-height: 1.2;
+  font-size: var(--text-provider);
+  line-height: var(--text-provider--line-height);
   letter-spacing: normal;
 }
 [data-surface="reply"] :is(.text-callout, .text-footnote) {
@@ -2001,7 +2001,7 @@ html:has([data-lite]) .working-change {
 .desk-stage {
   position: relative;
   isolation: isolate;
-  background: var(--color-ground);
+  background: var(--color-page);
 }
 .desk-stage > div > header {
   background-color: color-mix(in srgb, var(--color-page) 75%, transparent);
@@ -2653,4 +2653,15 @@ body {
 .assistant-turn p,
 main p.text-body {
   line-height: 1.45;
+}
+
+.result-grid:has(> [data-plan-row], > * > [data-plan-row]) {
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0;
+}
+.result-grid [data-plan-row] {
+  border-radius: 0;
+  background: transparent;
+  border-bottom: 1px solid var(--color-line);
+  padding-inline: 0;
 }

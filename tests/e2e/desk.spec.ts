@@ -527,13 +527,14 @@ test("the what-if sheet fits the screen at phone width", async ({ page }) => {
 test("sections stack at phone width and caveats precede sources", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare all 5 options" }).click();
+  await page.getByRole("button", { name: "Compare 5 plans" }).click();
 
   // The comparison root wraps whole sections: on a phone those panels
   // stack full-width and scroll with the page. They must not become
   // side-by-side swipe items (a squashed sliver of the next section
   // peeking in at the edge), and "Worth knowing" reads as the receipt's
   // footnote below the matched-figures pill, not as a deck card.
+  await page.getByText("How this was priced", { exact: true }).click();
   await expect(page.getByRole("button", { name: "Sources and checks" })).toBeVisible();
   const layout = await page.evaluate(() => {
     const root = document.querySelector(".result-grid");
@@ -560,34 +561,19 @@ test("sections stack at phone width and caveats precede sources", async ({ page 
   expect(layout!.caveatsWidth).toBeGreaterThan(300);
 });
 
-test("provider filters wrap at phone width", async ({ page }) => {
+test("small comparisons offer sort without filter chips at 390px", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare all 5 options" }).click();
-
-  const row = page.getByRole("group", { name: "Filter by provider" });
-  await expect(row).toBeVisible();
-  const geometry = await row.evaluate((el) => {
-    const pills = [...el.querySelectorAll("button")].map((b) => b.getBoundingClientRect().y);
-    return {
-      scrollWidth: el.scrollWidth,
-      clientWidth: el.clientWidth,
-      sameRow: Math.max(...pills) - Math.min(...pills) <= 2,
-    };
-  });
-  expect(geometry.sameRow).toBe(false);
-  expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
-
-  const last = row.getByRole("button", { name: /Discovery Health/ });
-  await last.scrollIntoViewIfNeeded();
-  await last.click();
-  await expect(last).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await expect(page.locator("[data-deck-card]")).toHaveCount(5);
+  await expect(page.getByRole("group", { name: /Filter by/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Sort options/ }).first()).toBeVisible();
 });
 
 test("the phone comparison keeps all five cards in the tab order", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare all 5 options" }).click();
+  await page.getByRole("button", { name: "Compare 5 plans" }).click();
 
   await expect(page.locator("[data-deck-card]")).toHaveCount(5);
   const inertFlags = () =>
@@ -641,7 +627,7 @@ test("mobile result cards keep the catch and charges on the card, full details o
     return null;
   }, JSON.stringify(fixture));
   await page.goto("/app");
-  await page.getByRole("button", { name: "Compare all 5 options" }).click();
+  await page.getByRole("button", { name: "Compare 5 plans" }).click();
 
   // One details surface: the phone footer offers View details directly —
   // no expand toggle to tap first, and no second "details" button after.
@@ -725,7 +711,7 @@ test("the phone card catch expands in place to the whole catch", async ({ page }
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare all 5 options" }).click();
+  await page.getByRole("button", { name: "Compare 5 plans" }).click();
 
   const readFull = page.getByRole("button", {
     name: "See all conditions for Bonitas BonStart Plus",
@@ -758,82 +744,13 @@ test("the phone card catch expands in place to the whole catch", async ({ page }
   );
 });
 
-test("filtering on a wide viewport glides the surviving cards into place", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 900 });
+test("small comparisons offer sort without filter chips at 1280px", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 844 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare all 5 options" }).click();
-  await expect(page.getByRole("group", { name: "Filter by provider" })).toBeVisible();
-  // Let the card entrances settle so the recorder starts from rest.
-  await page.evaluate(() => new Promise<null>((resolve) => setTimeout(() => resolve(null), 800)));
-
-  // Arrange: record every deck card's position every 20ms, and pick the
-  // last card's provider as the filter. The last card always has cards
-  // of other providers before it, so filtering to its provider must
-  // move it; a teleport would show only its start and end positions.
-  const arrange = await page.evaluate(() => {
-    const keyOf = (el: Element) =>
-      el.querySelector("h3")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
-    const providerOf = (el: Element) =>
-      el.querySelector("h3 span")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
-    const cards = [...document.querySelectorAll("[data-deck-card]")];
-    const lastProvider = providerOf(cards[cards.length - 1]);
-    const holder = window as unknown as {
-      __layoutSamples?: Record<string, [number, number]>[];
-      __layoutTimer?: number;
-    };
-    const samples: Record<string, [number, number]>[] = [];
-    holder.__layoutTimer = window.setInterval(() => {
-      const snap: Record<string, [number, number]> = {};
-      document.querySelectorAll("[data-deck-card]").forEach((el) => {
-        const rect = el.getBoundingClientRect();
-        snap[keyOf(el)] = [Math.round(rect.x), Math.round(rect.y)];
-      });
-      samples.push(snap);
-    }, 20);
-    holder.__layoutSamples = samples;
-    return {
-      lastKey: keyOf(cards[cards.length - 1]),
-      lastProvider,
-      survivorCount: cards.filter((el) => providerOf(el) === lastProvider).length,
-    };
-  });
-
-  const escaped = arrange.lastProvider.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  await page
-    .getByRole("group", { name: "Filter by provider" })
-    .getByRole("button", { name: new RegExp(`^${escaped}`) })
-    .click();
-
-  // Act settles when only the chosen provider's cards remain...
-  await expect
-    .poll(() => page.evaluate(() => document.querySelectorAll("[data-deck-card]").length))
-    .toBe(arrange.survivorCount);
-  // ...plus one glide length, so the recorder sees the whole flight.
-  await page.evaluate(() => new Promise<null>((resolve) => setTimeout(() => resolve(null), 700)));
-  const samples = await page.evaluate(() => {
-    const holder = window as unknown as {
-      __layoutSamples?: Record<string, [number, number]>[];
-      __layoutTimer?: number;
-    };
-    if (holder.__layoutTimer) window.clearInterval(holder.__layoutTimer);
-    return holder.__layoutSamples ?? [];
-  });
-
-  // Assert: the last card started somewhere, ended somewhere else, and
-  // was sampled in between (a glide, not a teleport to the new slot).
-  const positions = samples
-    .map((snap) => snap[arrange.lastKey])
-    .filter((pos): pos is [number, number] => Boolean(pos));
-  const start = positions[0];
-  const end = positions[positions.length - 1];
-  if (!start || !end) throw new Error("recorder never saw the last card");
-  expect(end[0] !== start[0] || end[1] !== start[1]).toBe(true);
-  expect(
-    positions.some(
-      (pos) =>
-        (pos[0] !== start[0] || pos[1] !== start[1]) && (pos[0] !== end[0] || pos[1] !== end[1]),
-    ),
-  ).toBe(true);
+  await page.getByRole("button", { name: "Compare 5 plans" }).click();
+  await expect(page.locator("[data-deck-card]")).toHaveCount(5);
+  await expect(page.getByRole("group", { name: /Filter by/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Sort options/ }).first()).toBeVisible();
 });
 
 test("/quote redirects to the desk", async ({ page }) => {
@@ -921,13 +838,13 @@ test("saved quotes compare side by side, differences only by default", async ({ 
   await expect(matrixText).toContain("Monthly");
   await expect(matrixText).toContain("R4 119");
 
-  const toggle = page.getByRole("button", { name: "Differences only" });
+  const toggle = page.getByRole("button", { name: "Show all", exact: true });
   // Differences-only is the shared first-visit default on both compare
   // surfaces, so the identical risk row starts filtered out.
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(toggle).toBeVisible();
   await expect(matrixText).not.toContain("Expected out-of-pocket");
   await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect(page.getByRole("button", { name: "Differences only" })).toBeVisible();
 
   const filteredText = await page.evaluate(
     () => document.querySelector("table")?.textContent?.replace(/\s+/g, " ") ?? "",
@@ -1240,7 +1157,7 @@ test("phone deck scrolls to the next card by swipe or horizontal wheel", async (
 test("nested comparisons use the full desktop width", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 900 });
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare all 5 options" }).click();
+  await page.getByRole("button", { name: "Compare 5 plans" }).click();
   const deck = page
     .locator(".result-grid")
     .filter({ has: page.locator("[data-deck-card]") })
@@ -1317,6 +1234,7 @@ test.describe("Interactive comparisons", () => {
     await seedTranscript(page);
     const composer = page.getByRole("textbox", { name: "Ask a follow-up" });
     await composer.fill("Keep this question");
+    await page.getByRole("button", { name: "Compare 5 plans" }).click();
     await page.getByRole("button", { name: "Side by side", exact: true }).click();
     const pair = page.getByRole("region", { name: "Compare two offers" });
     await pair.getByRole("button", { name: /^Second offer/ }).click();
@@ -1324,7 +1242,7 @@ test.describe("Interactive comparisons", () => {
       .getByRole("radio", { name: /Bestmed/ })
       .first()
       .click();
-    await pair.getByRole("checkbox", { name: "Differences only" }).check();
+    await expect(pair.getByRole("checkbox", { name: "Show all" })).not.toBeChecked();
     await pair.getByRole("button", { name: "Read all conditions" }).click();
     await pair.getByRole("button", { name: "Ask about these two" }).click();
 
@@ -1375,7 +1293,7 @@ test.describe("Interactive comparisons", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedTranscript(page);
     const trigger = page.getByRole("button", { name: "Open settings and history" });
-    await page.getByRole("button", { name: "Side by side", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Compare 5 plans", exact: true }).waitFor();
     await trigger.click();
     await page.keyboard.press("Escape");
     await trigger.press("Enter");
@@ -1413,7 +1331,7 @@ test.describe("Interactive comparisons", () => {
 
 test("a charge reply returns focus to the draft", async ({ page }) => {
   await seedTranscript(page);
-  await page.getByRole("button", { name: "Compare all 5 options" }).click();
+  await page.getByRole("button", { name: "Compare 5 plans" }).click();
   await page
     .getByRole("button", { name: "View details for Bonitas BonStart Plus and shortlist" })
     .click();

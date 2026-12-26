@@ -50,31 +50,40 @@ export function GpPairPicker({
       {ids.map((id, index) => {
         const selected = offers.find((offer) => offer.productId === id);
         return (
-          <label key={index} className="min-w-0">
-            Plan {index + 1}
-            <select
-              aria-label={`GP plan ${index + 1}`}
-              value={selected ? id : ""}
-              className="block min-h-11 w-full rounded-input bg-shell px-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              onChange={(event) => {
-                const next: [string, string] = [ids[0], ids[1]];
-                next[index] = event.target.value;
-                onChange(next);
-              }}
-            >
-              <option value="" disabled>
-                Choose a plan
-              </option>
-              {offers
-                .filter((offer) => offer.productId !== ids[1 - index])
-                .map((offer) => (
-                  <option key={offer.productId} value={offer.productId}>
-                    {offerSeriesLabel(offer)}
-                  </option>
-                ))}
-            </select>
-            {selected && <span className="block text-catch">{selected.finePrintCatch}</span>}
-          </label>
+          <div key={index} className="min-w-0">
+            <label>
+              Plan {index + 1}
+              <select
+                aria-label={`GP plan ${index + 1}`}
+                value={selected ? id : ""}
+                className="block min-h-11 w-full rounded-input bg-shell px-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onChange={(event) => {
+                  const next: [string, string] = [ids[0], ids[1]];
+                  next[index] = event.target.value;
+                  onChange(next);
+                }}
+              >
+                <option value="" disabled>
+                  Choose a plan
+                </option>
+                {offers
+                  .filter((offer) => offer.productId !== ids[1 - index])
+                  .map((offer) => (
+                    <option key={offer.productId} value={offer.productId}>
+                      {offerSeriesLabel(offer)}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            {selected && (
+              <details>
+                <summary className="cursor-pointer py-3 text-link">
+                  Conditions for {selected.name}
+                </summary>
+                <p className="text-ink">{selected.finePrintCatch}</p>
+              </details>
+            )}
+          </div>
         );
       })}
     </fieldset>

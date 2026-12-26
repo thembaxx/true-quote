@@ -154,7 +154,6 @@ export function IntakeCard({
   title,
   intro,
   fields,
-  submitLabel,
 }: {
   title: string;
   intro?: string;
@@ -473,7 +472,7 @@ export function IntakeCard({
 
       {phase === "form" && (
         <p data-intake-trust="" className="max-w-wide text-footnote text-ink-subtle">
-          Used for this comparison only. Nothing is sent to a provider.
+          No account or phone number needed.
         </p>
       )}
 
@@ -550,6 +549,7 @@ export function IntakeCard({
               )}
               <Button
                 fullWidth
+                variant={canSkip ? "ghost" : "primary"}
                 onClick={advance}
                 disabled={declined || submitted}
                 className="flex-1 rounded-full px-3 font-semibold"
@@ -611,7 +611,7 @@ export function IntakeCard({
                 Check your details
               </h3>
               <p className="mt-1 max-w-wide text-footnote text-ink-subtle">
-                Used for this comparison only. Nothing is sent to a provider.
+                No account or phone number needed.
               </p>
             </div>
 
@@ -717,7 +717,7 @@ export function IntakeCard({
                         Details sent
                       </>
                     ) : (
-                      submitLabel
+                      "Show prices"
                     )}
                   </motion.span>
                 </AnimatePresence>
@@ -732,12 +732,6 @@ export function IntakeCard({
           </motion.div>
         ) : null}
       </AnimatePresence>
-
-      {!picking && phase === "form" && (
-        <p data-intake-trust="" className="border-t border-line pt-3 text-caption text-ink-muted">
-          No account or phone number needed. Nothing goes to a provider.
-        </p>
-      )}
 
       {busyNotice && !submitted && !declined && (
         <p role="status" className="flex items-start gap-1.5 text-footnote text-ink-muted">

@@ -40,7 +40,7 @@ import {
   Camera,
   Microphone,
   Waveform,
-  DotsThree,
+  Plus,
   SlidersHorizontal,
   Stop,
   X,
@@ -788,7 +788,7 @@ export function IntentBar({
   const hasExtras =
     checksOpen ||
     BET_PHOTO ||
-    (BET_VOICE && voiceSupported) ||
+    (BET_VOICE && (voiceSupported || liveAvailable)) ||
     (whatIfAvailable && !!onWhatIf) ||
     !!history;
 
@@ -1191,7 +1191,7 @@ export function IntentBar({
             snap="full"
             compactHeader
             title="Voice comparison"
-            returnFocus={() => studioOpener.current ?? fieldRef.current}
+            returnFocus={() => optionsRef.current ?? fieldRef.current}
             onClose={() => {
               endCapture();
               setStudio(false);
@@ -1349,7 +1349,7 @@ export function IntentBar({
                 setLive(false);
                 setStudio(!close);
                 onLiveSnapshot?.(null);
-                requestAnimationFrame(() => (studioOpener.current ?? fieldRef.current)?.focus());
+                requestAnimationFrame(() => (optionsRef.current ?? fieldRef.current)?.focus());
               }}
             />
           )}
@@ -1594,10 +1594,10 @@ export function IntentBar({
                   setExtrasOpen(!extrasOpen);
                 }}
               >
-                <DotsThree aria-hidden className="options-icon size-5" weight="bold" />
+                <Plus aria-hidden className="options-icon size-5" weight="bold" />
               </motion.button>
             )}
-            {savedChecks && !busy && (
+            {savedChecks && savedChecks.length > 0 && !busy && (
               <Tooltip label="Saved checks">
                 <motion.button
                   ref={bookmarkRef}
@@ -1621,41 +1621,8 @@ export function IntentBar({
                 </motion.button>
               </Tooltip>
             )}
-            {BET_VOICE && (voiceSupported || liveAvailable) && !busy && (
-              <Tooltip label="Open voice comparison">
-                <button
-                  type="button"
-                  ref={studioOpener}
-                  aria-label="Open voice comparison"
-                  aria-haspopup="dialog"
-                  onClick={() => {
-                    voiceSession?.interrupt();
-                    stopFill();
-                    setExtrasOpen(false);
-                    setVoiceOpen(false);
-                    setVoiceError("");
-                    if (!!history?.length && liveAvailable) {
-                      setStudio(false);
-                      setLive(true);
-                    } else {
-                      setLive(false);
-                      setStudio(true);
-                    }
-                  }}
-                  data-primary={!value.trim() && !listening ? "" : undefined}
-                  className={`voice-launch grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    !value.trim() && !listening
-                      ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-                      : "bg-inset text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line"
-                  }`}
-                >
-                  <Waveform aria-hidden className="size-5.5" weight="bold" />
-                </button>
-              </Tooltip>
-            )}
             <AnimatePresence initial={false}>
-              {(busy && onStop) ||
-              (BET_VOICE && (voiceSupported || liveAvailable) && !value.trim() && !busy) ? null : (
+              {busy && onStop ? null : (
                 // The motion wrapper is the AnimatePresence child: exits do
                 // not reliably track through Tooltip's cloned trigger.
                 <motion.span
@@ -1703,6 +1670,33 @@ export function IntentBar({
                 className="composer-options flex origin-top-left flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
                 aria-label="Composer options"
               >
+                {BET_VOICE && (voiceSupported || liveAvailable) && !busy && (
+                  <Tooltip label="Open voice comparison">
+                    <button
+                      type="button"
+                      ref={studioOpener}
+                      aria-label="Open voice comparison"
+                      aria-haspopup="dialog"
+                      onClick={() => {
+                        voiceSession?.interrupt();
+                        stopFill();
+                        setExtrasOpen(false);
+                        setVoiceOpen(false);
+                        setVoiceError("");
+                        if (!!history?.length && liveAvailable) {
+                          setStudio(false);
+                          setLive(true);
+                        } else {
+                          setLive(false);
+                          setStudio(true);
+                        }
+                      }}
+                      className="inline-flex min-h-11 items-center gap-2 px-3 text-body"
+                    >
+                      <Waveform aria-hidden className="size-5" /> Voice conversation
+                    </button>
+                  </Tooltip>
+                )}
                 {BET_VOICE && voiceSupported && (
                   <button
                     type="button"

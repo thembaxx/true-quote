@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight, CalendarBlank } from "@phosphor-icons/react/ssr";
+import { ArrowRight } from "@phosphor-icons/react/ssr";
 import { NewChatSuggestions } from "./NewChatSuggestions";
 
 /**
@@ -41,22 +41,20 @@ export function EmptyState({
         </Link>
         .
       </p>
-      <div data-renewal-entry={seasonal || undefined} className="welcome-renewal">
-        <CalendarBlank aria-hidden className="size-5 shrink-0 text-ink-muted" />
-        <span>
-          {seasonal ? "January medical aid renewal?" : "Have a medical aid renewal letter?"}
-        </span>
-        <Link
-          href="/renewal?from=desk"
-          className="group inline-flex min-h-11 items-center gap-1 rounded-mini font-semibold text-link focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
-          Check your renewal
-          <ArrowRight
-            aria-hidden
-            className="size-4 motion-safe:transition-transform group-active:translate-x-0.5 [@media(hover:hover)]:group-hover:translate-x-0.5"
-          />
-        </Link>
-      </div>
+      {seasonal && (
+        <div data-renewal-entry className="mt-2 text-center">
+          <Link
+            href="/renewal?from=desk"
+            className="group inline-flex min-h-11 items-center gap-1 rounded-mini font-semibold text-link focus-visible:outline-2 focus-visible:outline-offset-2"
+          >
+            Check your 2027 medical aid renewal
+            <ArrowRight
+              aria-hidden
+              className="size-4 motion-safe:transition-transform group-active:translate-x-0.5 [@media(hover:hover)]:group-hover:translate-x-0.5"
+            />
+          </Link>
+        </div>
+      )}
       {recent}
     </section>
   );

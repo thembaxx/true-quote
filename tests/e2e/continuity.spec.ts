@@ -56,7 +56,7 @@ test("pins alternatives and previews household headroom", async ({ page }) => {
   }, fixture);
   await page.reload();
   await openReady(page);
-  await page.getByText("More comparison tools", { exact: true }).click();
+  await page.getByText("More", { exact: true }).click();
   await page
     .getByRole("button", { name: /Open comparison canvas/ })
     .first()

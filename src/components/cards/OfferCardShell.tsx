@@ -332,6 +332,62 @@ export function OfferCardShell({
       ...(detailRows.length > 0 ? { rows: detailRows } : {}),
     });
 
+  if (category === "medical" && deckRows.length > 1 && deckRows.length <= 8) {
+    return (
+      <article
+        data-surface="card"
+        data-deck-card=""
+        data-plan-row=""
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 py-4"
+      >
+        <h3 className="text-provider font-semibold wrap-anywhere">
+          {provider} {name}
+        </h3>
+        <div className="col-span-2">
+          <CatchBlock text={finePrintCatch} provider={provider} name={name} />
+          <AttributeRows
+            attributes={{
+              gpCopayZar,
+              specialistCopayZar,
+              admissionCopayZar,
+              lateJoinerPenaltyZar,
+              lateJoinerPenaltyPct,
+            }}
+          />
+          {highlight && (
+            <p data-card-more className="text-caption text-ink-muted">
+              {highlight}
+            </p>
+          )}
+        </div>
+        <p className="col-start-2 row-start-1 text-right font-semibold tabular-nums">
+          {formatZar(showAnnual ? annualFigure : monthlyZar)}
+          <span className="block text-caption font-normal text-ink-muted">
+            {showAnnual ? "a year" : "a month"}
+          </span>
+        </p>
+        {withinBudget !== undefined && <WithinBudgetPill withinBudget={withinBudget} />}
+        <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-footnote text-ink-muted">{source}</span>
+          <button
+            type="button"
+            className="min-h-11 text-link"
+            aria-label={"View details for " + provider + " " + name + " and shortlist"}
+            onClick={open}
+            onKeyDownCapture={() => {
+              keyboardModality.current = true;
+            }}
+            onPointerDown={() => {
+              keyboardModality.current = false;
+            }}
+          >
+            View details
+          </button>
+        </div>
+      </article>
+    );
+  }
+
   return (
     <motion.article
       layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}

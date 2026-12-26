@@ -35,6 +35,7 @@ test.describe("Answer grammar", () => {
       animations: "disabled",
       scale: "css",
     });
+    await page.getByText("Estimate a year of costs", { exact: true }).click();
     const panel = page.locator("[data-inline-adjustment]");
     const split = panel.getByRole("button", { name: "Separate premiums and GP costs" });
     await split.scrollIntoViewIfNeeded();
@@ -66,8 +67,6 @@ test.describe("Answer grammar", () => {
         const primary = reply.locator("[data-primary-action]");
         await expect(primary).toHaveAttribute("aria-expanded", "false");
         await expect(page.locator("[data-answer-comparison]")).toHaveCount(0);
-        // The catch is stated once in the catch block and again beside each of
-        // the two plans the GP comparison picked, so its fine print is read.
         await expect(
           reply.locator("[data-catch-block]").getByText(/Network GP visits unlimited/),
         ).toBeVisible();
@@ -76,15 +75,12 @@ test.describe("Answer grammar", () => {
             .locator("[data-gp-pair]")
             .getByText(/Network GP visits unlimited/)
             .filter({ visible: true }),
-        ).toHaveCount(2);
+        ).toHaveCount(0);
         await expect(reply.locator("[data-inline-adjustment] [data-gp-breakdown] dt")).toHaveText([
           "Bonitas · BonStart Plus",
           "Medihelp · MedMove",
         ]);
-        await expect(reply.locator("[data-inline-figure] .figure")).toHaveCSS(
-          "font-size",
-          width === 1280 ? "40px" : "34px",
-        );
+        await expect(reply.locator("[data-inline-figure] .figure")).toHaveCSS("font-size", "34px");
         const m = await reply.evaluate((el) => {
           const rect = (s: string) => el.querySelector(s)!.getBoundingClientRect();
           const field = document.querySelector<HTMLTextAreaElement>(
@@ -104,9 +100,7 @@ test.describe("Answer grammar", () => {
             wide: [el, ...el.querySelectorAll("*")]
               .filter((e) => e.clientWidth > 1 && e.scrollWidth > e.clientWidth + 1)
               .map((e) => e.tagName),
-            gap:
-              field.closest("form")!.getBoundingClientRect().top -
-              Math.max(rect("[data-secondary-action]").bottom, button.bottom),
+            gap: field.closest("form")!.getBoundingClientRect().top - button.bottom,
             field: fieldOverflow,
             catchHeight: rect("[data-catch-block]").height,
             bottom: button.bottom,
@@ -118,26 +112,16 @@ test.describe("Answer grammar", () => {
         expect(m.wide).toEqual([]);
         expect(m.overflow).toBe(0);
         expect(m.field).toBeLessThanOrEqual(1);
-        // The GP adjustment (stepper, yearly outcome for both plans, status
-        // line) intentionally outgrows the fold at phone widths, so the
-        // actions are asserted reachable by scroll rather than visible at
-        // load; the overflow and wide-element checks above carry the
-        // phone-fit contract.
         await primary.scrollIntoViewIfNeeded();
         await expect(primary).toBeVisible();
-        await expect(reply.locator("[data-secondary-action]")).toBeVisible();
+        await expect(reply.locator("[data-secondary-action]")).toHaveCount(0);
         expect(m.primaryHeight).toBeGreaterThanOrEqual(48);
         if (width < 768) expect(m.unused).toBeLessThanOrEqual(1);
         if (width === 390) {
           expect(m.catchHeight).toBeLessThanOrEqual(132);
           expect(m.bottom).toBeLessThanOrEqual(m.composerTop - 8);
         }
-        if ([320, 390, 1280].includes(width))
-          // The GP comparison picks a plan pair, states each plan's catch beside
-          // its select and shows the yearly counts, so the reply page measured
-          // 3119px at 320 and 2956px at 390; the budgets keep a small cushion
-          // above those measurements.
-          expect(m.height).toBeLessThanOrEqual(width === 320 ? 3200 : width === 390 ? 3050 : 2900);
+        if (width === 390) expect(m.height).toBeLessThanOrEqual(1688);
       });
       test("opens five keyboard-accessible offers", async ({ page }) => {
         const primary = page.locator("[data-primary-action]");
@@ -181,6 +165,7 @@ test.describe("Answer grammar", () => {
         );
       });
       test("changes the annual view without clipping", async ({ page }) => {
+        await page.getByText("Estimate a year of costs", { exact: true }).click();
         const annual = page.getByRole("radio", { name: "Annual", exact: true });
         await annual.evaluate((el) => el.scrollIntoView({ block: "center" }));
         const before = (await annual.boundingBox())!.y;
@@ -196,6 +181,7 @@ test.describe("Answer grammar", () => {
         expect(await hero.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
       });
       test("copies both offers or exposes the manual summary", async ({ page }) => {
+        await page.locator("[data-primary-action]").click();
         await page.locator("[data-secondary-action]").click();
         const pair = page.getByRole("region", { name: "Compare two offers" });
         await pair.getByRole("button", { name: "Copy full summary" }).click();
@@ -212,7 +198,7 @@ test.describe("Answer grammar", () => {
     await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "dark" });
     await page.setViewportSize({ width: 390, height: 844 });
     await openReply(page);
-    await page.getByRole("button", { name: "Compare all 5 options" }).click();
+    await page.getByRole("button", { name: "Compare 5 plans" }).click();
     await page.getByRole("button", { name: /View details for Bonitas BonStart Plus/ }).click();
     const sheet = page.getByRole("dialog", { name: "Offer details" });
     const provider = sheet.getByRole("heading", { name: "Bonitas" });
@@ -374,6 +360,7 @@ test.describe("Answer grammar", () => {
             ]
           : fixture.messages,
       );
+      if (!tool) await page.getByText("More", { exact: true }).click();
       const trigger = page.getByRole("button", { name: title });
       await trigger.scrollIntoViewIfNeeded();
       await trigger.click();

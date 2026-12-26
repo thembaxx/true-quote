@@ -439,7 +439,11 @@ export function AssistantReply({
       aria-controls={comparisonOpen ? deckId : undefined}
       onClick={() => setOpenTurn(comparisonOpen ? null : message.id)}
     >
-      {comparisonOpen ? "Hide full comparison" : `Compare all ${inline.count} options`}
+      {comparisonOpen
+        ? "Hide full comparison"
+        : medical
+          ? "Compare " + inline.count + " plans"
+          : `Compare all ${inline.count} options`}
       <CaretDown
         aria-hidden
         className={`size-4 shrink-0 motion-safe:transition-transform duration-short ease-ui ${comparisonOpen ? "rotate-180" : ""}`}
@@ -490,6 +494,59 @@ export function AssistantReply({
       </>
     ) : undefined;
 
+  const compactMedical =
+    medical && !composed && showInline && checked && !pending && !halted && !blocked.has("*");
+  const audit = (
+    <>
+      {" "}
+      {hasToolActivity && (
+        <AuditFeed
+          parts={message.parts}
+          pending={pending}
+          toolCalls={toolCalls.map<AuditToolCall>((call) => ({
+            tool: call.tool,
+            inputs: call.inputs,
+            verified: !blocked.has("*") && !blocked.has(call.tool),
+            blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
+          }))}
+          verified={checked}
+          report={report}
+          className="-mt-2"
+        />
+      )}
+    </>
+  );
+  const proof = (
+    <>
+      {" "}
+      {caveats.map((props, index) => (
+        <CaveatsCard key={index} title={props.title} items={props.items} />
+      ))}
+      {report?.ok && (
+        <VerificationPill
+          report={report}
+          onRetry={onRetry}
+          retrying={retrying}
+          stale={changed.length > 0}
+          offers={household?.parts ?? inline?.offers ?? []}
+        />
+      )}
+      {chips.length > 0 && (
+        <ResultDetails label="Inputs used">
+          <AssumptionBar
+            call={
+              checked && !halted && isLatest && singleCall?.tool !== "planHousehold"
+                ? singleCall
+                : undefined
+            }
+            chips={chips}
+            onChange={onChangeDetails}
+            offers={inline?.offers}
+          />
+        </ResultDetails>
+      )}
+    </>
+  );
   // A settled turn that streamed nothing (no text, no spec, no tool activity)
   // shows only the badge and an empty column. It is never a checked turn, so
   // it does not belong on the verified path — it gets the retry affordance.
@@ -540,21 +597,7 @@ export function AssistantReply({
                 category={showInline ? inline?.best?.category : undefined}
               />
             )}
-            {hasToolActivity && (
-              <AuditFeed
-                parts={message.parts}
-                pending={pending}
-                toolCalls={toolCalls.map<AuditToolCall>((call) => ({
-                  tool: call.tool,
-                  inputs: call.inputs,
-                  verified: !blocked.has("*") && !blocked.has(call.tool),
-                  blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
-                }))}
-                verified={checked}
-                report={report}
-                className="-mt-2"
-              />
-            )}
+            {!compactMedical && audit}
             {showInline &&
               inline?.best?.category === "credit" &&
               /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
@@ -678,7 +721,15 @@ export function AssistantReply({
                             summary={inline}
                             adjustmentContext={adjustmentContext}
                             primaryAction={compareAllAction}
-                            secondaryAction={inlineSecondaryAction}
+                            secondaryAction={compactMedical ? undefined : inlineSecondaryAction}
+                            pricing={
+                              compactMedical ? (
+                                <>
+                                  {audit}
+                                  {proof}
+                                </>
+                              ) : undefined
+                            }
                             turnId={message.id}
                             adaptiveGp={adaptiveGp}
                             annual={annualInputs}
@@ -696,7 +747,15 @@ export function AssistantReply({
                           summary={inline}
                           adjustmentContext={adjustmentContext}
                           primaryAction={compareAllAction}
-                          secondaryAction={inlineSecondaryAction}
+                          secondaryAction={compactMedical ? undefined : inlineSecondaryAction}
+                          pricing={
+                            compactMedical ? (
+                              <>
+                                {audit}
+                                {proof}
+                              </>
+                            ) : undefined
+                          }
                           turnId={message.id}
                           adaptiveGp={adaptiveGp}
                           annual={annualInputs}
@@ -705,19 +764,24 @@ export function AssistantReply({
                         />
                       )
                     )}
-                    {gpPlan.reason === "default" && isLatest && annualInputs && !checkBudget && (
-                      <button
-                        type="button"
-                        onClick={() => requestGp(true)}
-                        className="min-h-11 text-body font-medium text-ink"
-                      >
-                        Choose plans for a GP comparison
-                      </button>
-                    )}
+                    {!compactMedical &&
+                      gpPlan.reason === "default" &&
+                      isLatest &&
+                      annualInputs &&
+                      !checkBudget && (
+                        <button
+                          type="button"
+                          onClick={() => requestGp(true)}
+                          className="min-h-11 text-body font-medium text-ink"
+                        >
+                          Choose plans for a GP comparison
+                        </button>
+                      )}
                     {/* The derived next moves sit inside the answer's flow, under
                   the buttons the model emitted: a finished, checked turn on
                   the desk only, never on a turn that failed its check. */}
-                    {!composed &&
+                    {!compactMedical &&
+                      !composed &&
                       checked &&
                       isLatest &&
                       !working &&
@@ -735,27 +799,33 @@ export function AssistantReply({
                           finePrintCatch={inline.best.finePrintCatch}
                         />
                       )}
-                    {checked && !halted && inline?.best?.category === "medical" && (
-                      <Link
-                        href={`/renewal?from=desk&plan=${encodeURIComponent(inline.best.productId)}`}
-                        data-inline-renewal-card=""
-                        className="group mt-3 flex min-h-12 w-full items-center justify-between gap-3 rounded-card-sm bg-inset/80 px-4 py-2.5 text-left transition-[transform,background-color] duration-micro ease-ui active:scale-[0.99] active:bg-line/60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                      >
-                        <span className="min-w-0">
-                          <span className="block text-caption font-semibold text-ink">
-                            Check 2027 renewal increase
+                    {checked &&
+                      !halted &&
+                      inline?.best?.category === "medical" &&
+                      /\b(?:my current plan is|i(?: am|'m|’m) (?:currently )?on)\s+/i.test(
+                        refillText ?? "",
+                      ) &&
+                      refillText?.toLowerCase().includes(inline.best.name.toLowerCase()) && (
+                        <Link
+                          href={`/renewal?from=desk&plan=${encodeURIComponent(inline.best.productId)}`}
+                          data-inline-renewal-card=""
+                          className="group mt-3 flex min-h-12 w-full items-center justify-between gap-3 rounded-card-sm bg-inset/80 px-4 py-2.5 text-left transition-[transform,background-color] duration-micro ease-ui active:scale-[0.99] active:bg-line/60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-caption font-semibold text-ink">
+                              Check 2027 renewal increase
+                            </span>
+                            <span className="block truncate text-micro text-ink-muted">
+                              Compare {inline.best.provider} {inline.best.name} against what you pay
+                              now
+                            </span>
                           </span>
-                          <span className="block truncate text-micro text-ink-muted">
-                            Compare {inline.best.provider} {inline.best.name} against what you pay
-                            now
-                          </span>
-                        </span>
-                        <ArrowUpRight
-                          aria-hidden
-                          className="size-4 shrink-0 text-ink-muted transition-transform duration-micro ease-ui group-active:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
-                        />
-                      </Link>
-                    )}
+                          <ArrowUpRight
+                            aria-hidden
+                            className="size-4 shrink-0 text-ink-muted transition-transform duration-micro ease-ui group-active:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
+                          />
+                        </Link>
+                      )}
                   </div>
 
                   {/* Reserve room for a priced answer, never for an intake form. */}
@@ -784,6 +854,7 @@ export function AssistantReply({
                             tabIndex={-1}
                             className="scroll-mt-20 focus-visible:outline-accent"
                           >
+                            {compactMedical && sideBySideAction}
                             <IntakeProvider
                               chatId={intake.chatId}
                               messageId={message.id}
@@ -834,105 +905,85 @@ export function AssistantReply({
                   </DeckSlot>
                 </StreamingScope>
               </WidgetStageScope>
-              {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
-                <div className="w-full max-w-[34rem] rounded-2xl border border-line/70 bg-shell px-4 py-0.5 text-body shadow-rest">
-                  <button
-                    type="button"
-                    aria-expanded={exploring}
-                    onClick={() => setExploring(!exploring)}
-                    className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-medium text-ink"
-                  >
-                    <ChartBarHorizontal aria-hidden className="size-5 shrink-0 text-ink-muted" />
-                    {termsOnly
-                      ? "Compare offer terms"
-                      : scenario.kind === "medical"
-                        ? "Explore care costs"
-                        : scenario.kind === "insurance"
-                          ? "Explore claim costs"
-                          : "Compare repayment scenarios"}
-                    <CaretRight
-                      aria-hidden
-                      className={`ml-auto shrink-0 ${exploring ? "rotate-90" : ""}`}
-                    />
-                  </button>
-                  {exploring && (
-                    <ScenarioExplorer key={message.id} input={scenario} offers={inline.offers} />
-                  )}
-                </div>
-              )}
-              {checked &&
-                !failedCheck &&
-                inline?.best &&
-                inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
-                  <ResultDetails
-                    label={composed || collapsibleDeck ? "More comparison tools" : undefined}
-                  >
-                    {comparison && isLatest && <NextMoves summary={inline} />}
-                    <DecisionTools
-                      priority={
-                        suggestion[1] === "Side by side"
-                          ? "pair"
-                          : suggestion[1] === "Can GP visits change the ranking?"
-                            ? "gp"
-                            : "budget"
-                      }
-                      key={message.id + inline.offers.map((o) => o.productId).join("|")}
-                      storageKey={
-                        intake.chatId
-                          ? "truequote.gp." + intake.chatId + "." + message.id
+              <ResultDetails label={compactMedical ? "More" : undefined}>
+                {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
+                  <div className="w-full max-w-[34rem] rounded-2xl border border-line/70 bg-shell px-4 py-0.5 text-body shadow-rest">
+                    <button
+                      type="button"
+                      aria-expanded={exploring}
+                      onClick={() => setExploring(!exploring)}
+                      className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-medium text-ink"
+                    >
+                      <ChartBarHorizontal aria-hidden className="size-5 shrink-0 text-ink-muted" />
+                      {termsOnly
+                        ? "Compare offer terms"
+                        : scenario.kind === "medical"
+                          ? "Explore care costs"
+                          : scenario.kind === "insurance"
+                            ? "Explore claim costs"
+                            : "Compare repayment scenarios"}
+                      <CaretRight
+                        aria-hidden
+                        className={`ml-auto shrink-0 ${exploring ? "rotate-90" : ""}`}
+                      />
+                    </button>
+                    {exploring && (
+                      <ScenarioExplorer key={message.id} input={scenario} offers={inline.offers} />
+                    )}
+                  </div>
+                )}
+                {checked &&
+                  !failedCheck &&
+                  inline?.best &&
+                  inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
+                    <ResultDetails
+                      label={
+                        !compactMedical && (composed || collapsibleDeck)
+                          ? "More comparison tools"
                           : undefined
                       }
-                      offers={inline.offers}
-                      comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
-                      inputs={chips.map((chip) => chip.label)}
-                      caveats={caveats.flatMap((c) => c.items)}
+                    >
+                      {comparison && isLatest && <NextMoves summary={inline} />}
+                      <DecisionTools
+                        priority={
+                          suggestion[1] === "Side by side"
+                            ? "pair"
+                            : suggestion[1] === "Can GP visits change the ranking?"
+                              ? "gp"
+                              : "budget"
+                        }
+                        key={message.id + inline.offers.map((o) => o.productId).join("|")}
+                        storageKey={
+                          intake.chatId
+                            ? "truequote.gp." + intake.chatId + "." + message.id
+                            : undefined
+                        }
+                        offers={inline.offers}
+                        comparable={toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"}
+                        inputs={chips.map((chip) => chip.label)}
+                        caveats={caveats.flatMap((c) => c.items)}
+                      />
+                    </ResultDetails>
+                  )}
+                {!pending &&
+                  !failedCheck &&
+                  !changed.length &&
+                  Boolean(text || inline?.offers.length) &&
+                  (!renderedCheckable || checked) && (
+                    <ReadAloud
+                      id={message.id}
+                      text={replySpeech(
+                        text,
+                        showInline && inline ? inline.offers : [],
+                        caveats.flatMap((c) => c.items),
+                      )}
                     />
-                  </ResultDetails>
-                )}
-              {!pending &&
-                !failedCheck &&
-                !changed.length &&
-                Boolean(text || inline?.offers.length) &&
-                (!renderedCheckable || checked) && (
-                  <ReadAloud
-                    id={message.id}
-                    text={replySpeech(
-                      text,
-                      showInline && inline ? inline.offers : [],
-                      caveats.flatMap((c) => c.items),
-                    )}
-                  />
-                )}
-
+                  )}
+              </ResultDetails>
               <OfferDetailSheet />
             </VerifiedScope>
 
-            {caveats.map((props, index) => (
-              <CaveatsCard key={index} title={props.title} items={props.items} />
-            ))}
-            {report?.ok && (
-              <VerificationPill
-                report={report}
-                onRetry={onRetry}
-                retrying={retrying}
-                stale={changed.length > 0}
-                offers={household?.parts ?? inline?.offers ?? []}
-              />
-            )}
-            {chips.length > 0 && (
-              <ResultDetails label="Inputs used">
-                <AssumptionBar
-                  call={
-                    checked && !halted && isLatest && singleCall?.tool !== "planHousehold"
-                      ? singleCall
-                      : undefined
-                  }
-                  chips={chips}
-                  onChange={onChangeDetails}
-                  offers={inline?.offers}
-                />
-              </ResultDetails>
-            )}
+            {!compactMedical && proof}
             <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
               <LiveTuner
                 message={message}

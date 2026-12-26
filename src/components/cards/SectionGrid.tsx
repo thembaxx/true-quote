@@ -1030,262 +1030,271 @@ export function SectionGrid({
             </>
           )}
 
-          {!wrapsGrid && providerOptions.length >= 2 && items.length > 0 && (
-            <div
-              role="group"
-              aria-label="Filter by provider"
-              className="filter-row flex flex-wrap items-center gap-2 px-1"
-              onPointerDownCapture={() => setFilterKeyboard(false)}
-              onKeyDownCapture={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
+          {!wrapsGrid &&
+            sourceRows.length > 8 &&
+            providerOptions.length >= 2 &&
+            items.length > 0 && (
+              <div
+                role="group"
+                aria-label="Filter by provider"
+                className="filter-row flex flex-wrap items-center gap-2 px-1"
+                onPointerDownCapture={() => setFilterKeyboard(false)}
+                onKeyDownCapture={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    setFilterKeyboard(true);
+                    return;
+                  }
+                  const count = providerOptions.length + 1;
+                  if (count < 2) return;
+                  const from = filterButtonRefs.current.findIndex(
+                    (el) => el === document.activeElement,
+                  );
+                  if (from < 0) return;
+                  let next: number;
+                  if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                    next = (from + 1) % count;
+                  } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                    next = (from - 1 + count) % count;
+                  } else if (event.key === "Home") {
+                    next = 0;
+                  } else if (event.key === "End") {
+                    next = count - 1;
+                  } else {
+                    return;
+                  }
+                  event.preventDefault();
                   setFilterKeyboard(true);
-                  return;
-                }
-                const count = providerOptions.length + 1;
-                if (count < 2) return;
-                const from = filterButtonRefs.current.findIndex(
-                  (el) => el === document.activeElement,
-                );
-                if (from < 0) return;
-                let next: number;
-                if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-                  next = (from + 1) % count;
-                } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-                  next = (from - 1 + count) % count;
-                } else if (event.key === "Home") {
-                  next = 0;
-                } else if (event.key === "End") {
-                  next = count - 1;
-                } else {
-                  return;
-                }
-                event.preventDefault();
-                setFilterKeyboard(true);
-                setFilterFocusIndex(next);
-                const target = filterButtonRefs.current[next];
-                target?.focus();
-                target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
-              }}
-            >
-              <motion.button
-                ref={(el) => {
-                  filterButtonRefs.current[0] = el;
+                  setFilterFocusIndex(next);
+                  const target = filterButtonRefs.current[next];
+                  target?.focus();
+                  target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
                 }}
-                type="button"
-                tabIndex={activeFilterIndex === 0 ? 0 : -1}
-                aria-pressed={activeProvider === null}
-                onClick={() => {
-                  setFilterFocusIndex(0);
-                  selectProvider(null);
-                }}
-                whileTap={reducedMotion ? undefined : press}
-                transition={spring.snappy}
-                className={
-                  "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                  (activeProvider === null
-                    ? "border-transparent text-canvas"
-                    : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-                }
               >
-                {activeProvider === null && (
-                  <motion.span
-                    layoutId={`provider-filter-${filterId}`}
-                    aria-hidden
-                    transition={reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE}
-                    className="absolute inset-0 rounded-full bg-ink"
-                  />
-                )}
-                <span className="relative z-10 inline-flex items-center gap-1.5">
-                  <span>All</span>
-                  <span
-                    className={
-                      "filter-count tabular-nums " +
-                      (activeProvider === null ? "text-canvas/80" : "text-ink-subtle")
-                    }
-                  >
-                    {providerOptions.reduce((sum, option) => sum + option.count, 0)}
-                  </span>
-                </span>
-              </motion.button>
-              {providerOptions.map((option, index) => {
-                const selected = activeProvider === option.name;
-                return (
-                  <motion.button
-                    key={option.name}
-                    ref={(el) => {
-                      filterButtonRefs.current[index + 1] = el;
-                    }}
-                    type="button"
-                    tabIndex={activeFilterIndex === index + 1 ? 0 : -1}
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setFilterFocusIndex(index + 1);
-                      selectProvider(option.name);
-                    }}
-                    whileTap={reducedMotion ? undefined : press}
-                    transition={spring.snappy}
-                    className={
-                      "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                      (selected
-                        ? "border-transparent text-canvas"
-                        : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-                    }
-                  >
-                    {selected && (
-                      <motion.span
-                        layoutId={`provider-filter-${filterId}`}
-                        aria-hidden
-                        transition={
-                          reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE
-                        }
-                        className="absolute inset-0 rounded-full bg-ink"
-                      />
-                    )}
-                    <span className="relative z-10 inline-flex items-center gap-1.5">
-                      <span>{option.name}</span>
-                      {option.count > 1 && (
-                        <span
-                          className={
-                            "filter-count tabular-nums " +
-                            (selected ? "text-canvas/80" : "text-ink-subtle")
-                          }
-                        >
-                          {option.count}
-                        </span>
-                      )}
-                    </span>
-                  </motion.button>
-                );
-              })}
-            </div>
-          )}
-
-          {!wrapsGrid && deductibleMeta && items.length > 0 && (
-            <div className="flex flex-col gap-2 px-1">
-              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                <div
-                  role="group"
-                  aria-label={deductibleMeta.filterLabel}
-                  className="filter-row flex flex-wrap items-center gap-2"
-                  onPointerDownCapture={() => setDeductibleKeyboard(false)}
-                  onKeyDownCapture={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      setDeductibleKeyboard(true);
-                      return;
-                    }
-                    const count = deductibleMeta.thresholds.length + 1;
-                    if (count < 2) return;
-                    const from = deductibleButtonRefs.current.findIndex(
-                      (el) => el === document.activeElement,
-                    );
-                    if (from < 0) return;
-                    let next: number;
-                    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-                      next = (from + 1) % count;
-                    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-                      next = (from - 1 + count) % count;
-                    } else if (event.key === "Home") {
-                      next = 0;
-                    } else if (event.key === "End") {
-                      next = count - 1;
-                    } else {
-                      return;
-                    }
-                    event.preventDefault();
-                    setDeductibleKeyboard(true);
-                    setDeductibleFocusIndex(next);
-                    const target = deductibleButtonRefs.current[next];
-                    target?.focus();
-                    target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+                <motion.button
+                  ref={(el) => {
+                    filterButtonRefs.current[0] = el;
                   }}
+                  type="button"
+                  tabIndex={activeFilterIndex === 0 ? 0 : -1}
+                  aria-pressed={activeProvider === null}
+                  onClick={() => {
+                    setFilterFocusIndex(0);
+                    selectProvider(null);
+                  }}
+                  whileTap={reducedMotion ? undefined : press}
+                  transition={spring.snappy}
+                  className={
+                    "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                    (activeProvider === null
+                      ? "border-transparent text-canvas"
+                      : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                  }
                 >
-                  <span className="mr-0.5 text-caption font-medium text-ink-muted">
-                    Max {deductibleMeta.shortLabel}
-                  </span>
-                  <motion.button
-                    ref={(el) => {
-                      deductibleButtonRefs.current[0] = el;
-                    }}
-                    type="button"
-                    tabIndex={activeDeductibleIndex === 0 ? 0 : -1}
-                    aria-pressed={activeMaxDeductible === null}
-                    onClick={() => {
-                      setDeductibleFocusIndex(0);
-                      selectMaxDeductible(null);
-                    }}
-                    whileTap={reducedMotion ? undefined : press}
-                    transition={spring.snappy}
-                    className={
-                      "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                      (activeMaxDeductible === null
-                        ? "border-transparent text-canvas"
-                        : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-                    }
-                  >
-                    {activeMaxDeductible === null && (
-                      <motion.span
-                        layoutId={`deductible-filter-${filterId}`}
-                        aria-hidden
-                        transition={
-                          reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
-                        }
-                        className="absolute inset-0 rounded-full bg-ink"
-                      />
-                    )}
-                    <span className="relative z-10 inline-flex items-center gap-1.5">
-                      <span>Any</span>
+                  {activeProvider === null && (
+                    <motion.span
+                      layoutId={`provider-filter-${filterId}`}
+                      aria-hidden
+                      transition={
+                        reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE
+                      }
+                      className="absolute inset-0 rounded-full bg-ink"
+                    />
+                  )}
+                  <span className="relative z-10 inline-flex items-center gap-1.5">
+                    <span>All</span>
+                    <span
+                      className={
+                        "filter-count tabular-nums " +
+                        (activeProvider === null ? "text-canvas/80" : "text-ink-subtle")
+                      }
+                    >
+                      {providerOptions.reduce((sum, option) => sum + option.count, 0)}
                     </span>
-                  </motion.button>
-                  {deductibleMeta.thresholds.map((threshold, index) => {
-                    const selected = activeMaxDeductible === threshold.maxZar;
-                    return (
-                      <motion.button
-                        key={threshold.maxZar}
-                        aria-label={`${threshold.label}, ${threshold.count} ${threshold.count === 1 ? "option" : "options"}`}
-                        ref={(el) => {
-                          deductibleButtonRefs.current[index + 1] = el;
-                        }}
-                        type="button"
-                        tabIndex={activeDeductibleIndex === index + 1 ? 0 : -1}
-                        aria-pressed={selected}
-                        onClick={() => {
-                          setDeductibleFocusIndex(index + 1);
-                          selectMaxDeductible(threshold.maxZar);
-                        }}
-                        whileTap={reducedMotion ? undefined : press}
-                        transition={spring.snappy}
-                        className={
-                          "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
-                          (selected
-                            ? "border-transparent text-canvas"
-                            : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
-                        }
-                      >
-                        {selected && (
-                          <motion.span
-                            layoutId={`deductible-filter-${filterId}`}
-                            aria-hidden
-                            transition={
-                              reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
-                            }
-                            className="absolute inset-0 rounded-full bg-ink"
-                          />
-                        )}
-                        <span className="relative z-10 inline-flex items-center gap-1.5">
-                          <span>{threshold.label}</span>
+                  </span>
+                </motion.button>
+                {providerOptions.map((option, index) => {
+                  const selected = activeProvider === option.name;
+                  return (
+                    <motion.button
+                      key={option.name}
+                      ref={(el) => {
+                        filterButtonRefs.current[index + 1] = el;
+                      }}
+                      type="button"
+                      tabIndex={activeFilterIndex === index + 1 ? 0 : -1}
+                      aria-pressed={selected}
+                      onClick={() => {
+                        setFilterFocusIndex(index + 1);
+                        selectProvider(option.name);
+                      }}
+                      whileTap={reducedMotion ? undefined : press}
+                      transition={spring.snappy}
+                      className={
+                        "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                        (selected
+                          ? "border-transparent text-canvas"
+                          : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                      }
+                    >
+                      {selected && (
+                        <motion.span
+                          layoutId={`provider-filter-${filterId}`}
+                          aria-hidden
+                          transition={
+                            reducedMotion || filterKeyboard ? { duration: 0 } : SPRING_TACTILE
+                          }
+                          className="absolute inset-0 rounded-full bg-ink"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <span>{option.name}</span>
+                        {option.count > 1 && (
                           <span
                             className={
                               "filter-count tabular-nums " +
                               (selected ? "text-canvas/80" : "text-ink-subtle")
                             }
                           >
-                            {threshold.count}
+                            {option.count}
                           </span>
-                        </span>
-                      </motion.button>
-                    );
-                  })}
-                </div>
+                        )}
+                      </span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            )}
+
+          {!wrapsGrid && deductibleMeta && items.length > 0 && (
+            <div className="flex flex-col gap-2 px-1">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                {sourceRows.length > 8 && (
+                  <div
+                    role="group"
+                    aria-label={deductibleMeta.filterLabel}
+                    className="filter-row flex flex-wrap items-center gap-2"
+                    onPointerDownCapture={() => setDeductibleKeyboard(false)}
+                    onKeyDownCapture={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        setDeductibleKeyboard(true);
+                        return;
+                      }
+                      const count = deductibleMeta.thresholds.length + 1;
+                      if (count < 2) return;
+                      const from = deductibleButtonRefs.current.findIndex(
+                        (el) => el === document.activeElement,
+                      );
+                      if (from < 0) return;
+                      let next: number;
+                      if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+                        next = (from + 1) % count;
+                      } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+                        next = (from - 1 + count) % count;
+                      } else if (event.key === "Home") {
+                        next = 0;
+                      } else if (event.key === "End") {
+                        next = count - 1;
+                      } else {
+                        return;
+                      }
+                      event.preventDefault();
+                      setDeductibleKeyboard(true);
+                      setDeductibleFocusIndex(next);
+                      const target = deductibleButtonRefs.current[next];
+                      target?.focus();
+                      target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+                    }}
+                  >
+                    <span className="mr-0.5 text-caption font-medium text-ink-muted">
+                      Max {deductibleMeta.shortLabel}
+                    </span>
+                    <motion.button
+                      ref={(el) => {
+                        deductibleButtonRefs.current[0] = el;
+                      }}
+                      type="button"
+                      tabIndex={activeDeductibleIndex === 0 ? 0 : -1}
+                      aria-pressed={activeMaxDeductible === null}
+                      onClick={() => {
+                        setDeductibleFocusIndex(0);
+                        selectMaxDeductible(null);
+                      }}
+                      whileTap={reducedMotion ? undefined : press}
+                      transition={spring.snappy}
+                      className={
+                        "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                        (activeMaxDeductible === null
+                          ? "border-transparent text-canvas"
+                          : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                      }
+                    >
+                      {activeMaxDeductible === null && (
+                        <motion.span
+                          layoutId={`deductible-filter-${filterId}`}
+                          aria-hidden
+                          transition={
+                            reducedMotion || deductibleKeyboard ? { duration: 0 } : SPRING_TACTILE
+                          }
+                          className="absolute inset-0 rounded-full bg-ink"
+                        />
+                      )}
+                      <span className="relative z-10 inline-flex items-center gap-1.5">
+                        <span>Any</span>
+                      </span>
+                    </motion.button>
+                    {deductibleMeta.thresholds.map((threshold, index) => {
+                      const selected = activeMaxDeductible === threshold.maxZar;
+                      return (
+                        <motion.button
+                          key={threshold.maxZar}
+                          aria-label={`${threshold.label}, ${threshold.count} ${threshold.count === 1 ? "option" : "options"}`}
+                          ref={(el) => {
+                            deductibleButtonRefs.current[index + 1] = el;
+                          }}
+                          type="button"
+                          tabIndex={activeDeductibleIndex === index + 1 ? 0 : -1}
+                          aria-pressed={selected}
+                          onClick={() => {
+                            setDeductibleFocusIndex(index + 1);
+                            selectMaxDeductible(threshold.maxZar);
+                          }}
+                          whileTap={reducedMotion ? undefined : press}
+                          transition={spring.snappy}
+                          className={
+                            "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                            (selected
+                              ? "border-transparent text-canvas"
+                              : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
+                          }
+                        >
+                          {selected && (
+                            <motion.span
+                              layoutId={`deductible-filter-${filterId}`}
+                              aria-hidden
+                              transition={
+                                reducedMotion || deductibleKeyboard
+                                  ? { duration: 0 }
+                                  : SPRING_TACTILE
+                              }
+                              className="absolute inset-0 rounded-full bg-ink"
+                            />
+                          )}
+                          <span className="relative z-10 inline-flex items-center gap-1.5">
+                            <span>{threshold.label}</span>
+                            <span
+                              className={
+                                "filter-count tabular-nums " +
+                                (selected ? "text-canvas/80" : "text-ink-subtle")
+                              }
+                            >
+                              {threshold.count}
+                            </span>
+                          </span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
+                )}
 
                 <Select
                   label="Sort options"

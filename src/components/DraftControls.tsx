@@ -49,7 +49,7 @@ export function DraftControls({
   // exists only when a deterministic run exists, so it never promises a
   // figure the engine did not read from these words.
   const preview = useMemo(() => draftPreview(text), [text]);
-  if (hidden || (!fields.length && !hint && !preview)) return null;
+  if (hidden || (!fields.length && !preview?.chips.length)) return null;
   const next = field ? applyDraftField(text, field, typed) : null;
   function step(delta: number) {
     if (!field) return null;

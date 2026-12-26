@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Check } from "@phosphor-icons/react";
+import { Check, CaretDown } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Segmented } from "@/components/ui/Segmented";
@@ -122,7 +122,9 @@ export function InlineResult({
   turnId,
   adaptiveGp,
   budgetZar,
+  pricing,
 }: {
+  pricing?: ReactNode;
   annual?: AnnualRerunInputs | null;
   onAnnualRequest?: (request: AnnualRerunRequest) => boolean;
   summary: InlineSummary;
@@ -215,6 +217,7 @@ export function InlineResult({
     );
   }
 
+  const monthly = summary.offers.map((offer) => offer.monthlyZar);
   const price =
     view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
@@ -253,6 +256,36 @@ export function InlineResult({
         offer={best}
       />
     ) : null);
+  const periodControl = (
+    <>
+      {" "}
+      {hasAnnual && (
+        <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
+          <div ref={period} className="shrink-0">
+            <Segmented
+              label="Price period"
+              value={cadence}
+              onValueChange={(next) => {
+                if (next === cadence) return;
+                previousTop.current = period.current?.getBoundingClientRect().top;
+                setCadence(next);
+              }}
+              options={[
+                { value: "monthly", label: "Monthly" },
+                { value: "annual", label: "Annual" },
+              ]}
+            />
+          </div>
+        </Tooltip>
+      )}
+    </>
+  );
+  const sourceNote = (
+    <div className="flex flex-col items-start gap-1 text-callout text-ink-subtle @min-[48rem]:col-span-2">
+      <WhyThisPrice className="w-full" productId={best.productId} offer={best} />
+      <span className="first-letter:uppercase">{productSource(best.category, best.productId)}</span>
+    </div>
+  );
   const hasActions = Boolean(primaryAction || secondaryAction);
 
   return (
@@ -305,11 +338,20 @@ export function InlineResult({
           <BudgetMarkerBar monthlyZar={best.monthlyZar} budgetZar={budgetZar} />
         )}
 
-        <OptionSpreadStrip
-          offers={summary.offers}
-          bestId={best.productId}
-          annual={hasAnnual && view === "year"}
-        />
+        {pricing ? (
+          monthly.length > 1 && (
+            <p className="text-body text-ink-muted">
+              {price === Math.min(...monthly) && unit === "month" ? "Lowest of " : "Compared "}
+              {monthly.length} plans. The highest is {formatZar(Math.max(...monthly))} a month.
+            </p>
+          )
+        ) : (
+          <OptionSpreadStrip
+            offers={summary.offers}
+            bestId={best.productId}
+            annual={hasAnnual && view === "year"}
+          />
+        )}
 
         {hasActions && (
           <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
@@ -317,39 +359,30 @@ export function InlineResult({
             {secondaryAction && <div className="quote-actions">{secondaryAction}</div>}
           </div>
         )}
-
-        {hasAnnual && (
-          <Tooltip label="Annual is 12 months of premiums. For medical aid it also includes expected out-of-pocket care">
-            <div ref={period} className="shrink-0">
-              <Segmented
-                label="Price period"
-                value={cadence}
-                onValueChange={(next) => {
-                  if (next === cadence) return;
-                  previousTop.current = period.current?.getBoundingClientRect().top;
-                  setCadence(next);
-                }}
-                options={[
-                  { value: "monthly", label: "Monthly" },
-                  { value: "annual", label: "Annual" },
-                ]}
-              />
-            </div>
-          </Tooltip>
-        )}
       </div>
-
-      {adjustment && (
+      {pricing && (adjustment || hasAnnual) && (
+        <details className="@min-[48rem]:col-span-2">
+          <summary className="cursor-pointer py-3 text-body font-semibold">
+            Estimate a year of costs <CaretDown aria-hidden className="size-5 shrink-0" />
+          </summary>
+          {periodControl}
+          {adjustment}
+        </details>
+      )}
+      {!pricing && periodControl}
+      {!pricing && adjustment && (
         <div className="min-w-0 @min-[48rem]:col-span-2" data-inline-adjustment-slot="">
           {adjustment}
         </div>
       )}
 
-      <div className="border-t border-line/50 pt-2 @min-[48rem]:col-span-2">
-        <CatchComparison offers={summary.offers} />
-      </div>
+      {!pricing && (
+        <div className="border-t border-line/50 pt-2 @min-[48rem]:col-span-2">
+          <CatchComparison offers={summary.offers} />
+        </div>
+      )}
 
-      {summary.metrics.length > 0 && (
+      {!pricing && summary.metrics.length > 0 && (
         <dl className="flex flex-col divide-y divide-line/50 @min-[48rem]:col-span-2">
           {summary.metrics.map((item, index) => (
             <MetricRow key={`${item.label}-${index}`} metric={item} />
@@ -357,19 +390,27 @@ export function InlineResult({
         </dl>
       )}
 
-      {best.highlight && (
+      {!pricing && best.highlight && (
         <p className="flex items-start gap-2 text-callout text-ink-muted @min-[48rem]:col-span-2">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-verify" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
-      <div className="flex flex-col items-start gap-1 text-callout text-ink-subtle @min-[48rem]:col-span-2">
-        <WhyThisPrice className="w-full" productId={best.productId} offer={best} />
-        <span className="first-letter:uppercase">
-          {productSource(best.category, best.productId)}
-        </span>
-      </div>
+      {pricing ? (
+        <details className="@min-[48rem]:col-span-2">
+          <summary className="cursor-pointer py-3 text-body font-semibold">
+            How this was priced <CaretDown aria-hidden className="size-5 shrink-0" />
+          </summary>
+          <div className="flex flex-col gap-4">
+            {best.highlight && <p>{keepMoneyTogether(best.highlight)}</p>}
+            {sourceNote}
+            {pricing}
+          </div>
+        </details>
+      ) : (
+        sourceNote
+      )}
     </motion.section>
   );
 }

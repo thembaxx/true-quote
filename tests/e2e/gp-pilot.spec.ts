@@ -72,7 +72,7 @@ test.describe("GP pilot", () => {
   test("expanded controls edit the inline preview", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.getByLabel("GP plan 2", { exact: true }).selectOption({ index: 2 });
-    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByText("More", { exact: true }).click();
     await page
       .getByRole("button", { name: "Can GP visits change which plan costs less?", exact: true })
       .click();

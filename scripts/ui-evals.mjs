@@ -745,7 +745,7 @@ try {
         height: 900,
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.getByRole("button", { name: "Compare all 5 options" }).click();
+      await page.getByRole("button", { name: "Compare 5 plans" }).click();
       const deck = page.locator("[data-answer-comparison]");
       const firstCard = deck.locator("[data-deck-card]").first();
       await firstCard.waitFor({ timeout: 25000 });
@@ -757,6 +757,7 @@ try {
       );
       // The verification strip is now a button ("Sources and checks") that
       // opens a sheet stating how many figures were re-derived.
+      await page.getByText("How this was priced", { exact: true }).click();
       const verification = page.getByRole("button", { name: "Sources and checks" }).first();
       check((await verification.count()) > 0, "results: source summary is present");
       let matchedFigures = false;
@@ -803,6 +804,7 @@ try {
       const inline = page.locator("[data-inline-result]");
       const heroFigure = inline.locator("[data-inline-figure] .figure");
       const monthlyDigits = Number((await heroFigure.innerText()).replace(/[^\d]/g, "")) || 0;
+      await inline.getByText("Estimate a year of costs").click();
       await inline.getByRole("radio", { name: "Annual" }).click();
       const annualShown = await poll(async () => {
         const next = Number((await heroFigure.innerText()).replace(/[^\d]/g, "")) || 0;
@@ -830,21 +832,8 @@ try {
         async () => (await heroFigure.innerText()).replace(/[^\d]/g, "") === String(monthlyDigits),
         4000,
       );
-      const catchComparison = inline.getByText(/Compare catches across all \d+ options/);
-      check((await catchComparison.count()) === 1, "results: catch comparison covers every option");
-      if ((await catchComparison.count()) > 0) {
-        await catchComparison.click();
-        const catchText = await inline.innerText();
-        const claimed = Number(
-          (catchText.match(/Compare catches across all (\d+) options/) ?? [])[1] ?? 0,
-        );
-        const listed = await inline.locator("[data-catch-comparison] li").count();
-        check(
-          claimed > 0 && listed === claimed,
-          "results: catch comparison lists every option's catch",
-          `${listed}/${claimed}`,
-        );
-      }
+      const catches = await deck.locator("[data-deck-card] [data-card-catch]").count();
+      check(catches === 5, "results: each compared plan carries its catch", String(catches));
       await page.screenshot({ path: join(OUT, "results-desktop.png") });
 
       // Detail sheet: catch, source, focus restore.
@@ -1042,7 +1031,7 @@ try {
         check(false, "conversation tools: suggestion available");
       }
 
-      await page.getByText("More comparison tools", { exact: true }).click();
+      await page.getByText("More", { exact: true }).click();
       await page.getByText("Can GP visits change which plan costs less?").click();
       const visits = page
         .getByRole("region", { name: "GP scenario comparison" })
@@ -1084,7 +1073,7 @@ try {
       check(true, "decision: private note saves");
 
       await page.reload({ waitUntil: "domcontentloaded" });
-      await page.getByText("More comparison tools", { exact: true }).click();
+      await page.getByText("More", { exact: true }).click();
       await page.getByText("Review decision", { exact: true }).click();
       await page
         .getByText(/^Private note, /)
@@ -1174,7 +1163,7 @@ try {
       }
 
       const reachedTools = await tabTo(
-        () => document.activeElement?.textContent?.trim() === "More comparison tools",
+        () => document.activeElement?.textContent?.trim() === "More",
       );
       check(reachedTools, "keyboard: Tab reaches comparison tools");
       if (reachedTools) await page.keyboard.press("Enter");
@@ -1436,9 +1425,7 @@ try {
         height: 800,
       });
       await openSeeded(page, freshTranscript(INTAKE));
-      await page
-        .getByText(/Used for this comparison only\. Nothing is sent to a provider\./)
-        .waitFor({ timeout: 25000 });
+      await page.getByText(/No account or phone number needed\./).waitFor({ timeout: 25000 });
       check(true, "intake: trust line present");
       const body = await bodyText(page);
       check(/Step \d of|Optional/.test(body), "intake: progress is stated");

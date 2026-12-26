@@ -41,7 +41,6 @@ const DETAILS_DRAFT_KEY = "truequote.desk-details";
 
 /** Trust pages reachable from inside a conversation, kept beside Settings. */
 const HELP_LINKS: readonly { label: string; href: string }[] = [
-  { label: "Settings", href: "/settings" },
   { label: "How it works", href: "/help" },
   { label: "Data & privacy", href: "/data-usage" },
   { label: "Privacy Policy", href: "/privacy" },
@@ -358,7 +357,7 @@ export function DeskMenu({
         </motion.button>
       }
     >
-      <div className="desk-menu-sections flex flex-col gap-7 pb-2">
+      <div className="desk-menu-sections flex flex-col gap-4 pb-2">
         <div className="divide-y divide-line">
           {conversationTools && (
             <Disclosure
@@ -386,6 +385,7 @@ export function DeskMenu({
               setDetailsMounted(true);
               setDetailsOpen((value) => !value);
             }}
+            id="menu-details"
             aria-expanded={detailsOpen}
             aria-controls="menu-details-fields"
             whileTap={press}
@@ -421,6 +421,18 @@ export function DeskMenu({
           </div>
         </section>
 
+        {onSettings && (
+          <button
+            type="button"
+            className="flex min-h-11 items-center justify-between text-body font-semibold"
+            onClick={() => {
+              onClose();
+              onSettings();
+            }}
+          >
+            Settings <ArrowRight aria-hidden className="size-4" />
+          </button>
+        )}
         {onReplayOnboarding && (
           <section aria-labelledby="menu-onboarding" className="flex flex-col gap-3">
             <div>
@@ -433,10 +445,10 @@ export function DeskMenu({
               onClick={onReplayOnboarding}
               whileTap={press}
               transition={spring.snappy}
-              className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group flex min-h-14 w-full items-center justify-between gap-2.5  text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span className="inline-flex items-center gap-2.5">
-                <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">
+                <span className="grid size-8 place-items-center rounded-xs text-ink-muted">
                   <ArrowCounterClockwise aria-hidden weight="bold" className="size-4.5" />
                 </span>
                 Set comparison defaults
@@ -448,41 +460,23 @@ export function DeskMenu({
         <section aria-labelledby="menu-help" className="flex flex-col gap-3">
           <div>
             <h3 id="menu-help" className="font-sans text-title-3 font-semibold text-ink">
-              Help &amp; privacy
+              Help
             </h3>
           </div>
-          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-inset">
+          <ul className="flex flex-col divide-y divide-line overflow-hidden ">
             {HELP_LINKS.map((link) => (
               <li key={link.href}>
-                {link.label === "Settings" && onSettings ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onSettings();
-                    }}
-                    className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <span className="text-callout font-medium text-ink">{link.label}</span>
-                    <ArrowRight
-                      aria-hidden
-                      className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
-                      weight="bold"
-                    />
-                  </button>
-                ) : (
-                  <Link
-                    href={link.href}
-                    className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <span className="text-callout font-medium text-ink">{link.label}</span>
-                    <ArrowRight
-                      aria-hidden
-                      className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
-                      weight="bold"
-                    />
-                  </Link>
-                )}
+                <Link
+                  href={link.href}
+                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  <span className="text-callout font-medium text-ink">{link.label}</span>
+                  <ArrowRight
+                    aria-hidden
+                    className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
+                    weight="bold"
+                  />
+                </Link>
               </li>
             ))}
           </ul>

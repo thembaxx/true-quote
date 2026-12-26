@@ -38,9 +38,10 @@ describe("short answer", () => {
     const card = container.querySelector('[data-inline-result][data-surface="reply"]')!;
     const primary = card.querySelector("[data-primary-action]")!;
     expect(primary.classList.contains("w-full")).toBe(true);
-    expect(card.querySelector("[data-secondary-action]")?.className).not.toContain(
-      "bg-accent-soft",
-    );
+    expect(card.querySelector("[data-secondary-action]")).toBeNull();
+    const estimate = screen.getByText("Estimate a year of costs");
+    expect(estimate.closest("details")?.open).toBe(false);
+    fireEvent.click(estimate);
     expect(card.querySelector("[data-inline-figure]")?.classList.contains("flex-wrap")).toBe(true);
     expect(
       card
@@ -142,7 +143,7 @@ describe("short answer", () => {
       const { container } = render(
         <AssistantReply isLatest message={message} streaming={false} profile={DEFAULT_PROFILE} />,
       );
-      const toggle = screen.getByRole("button", { name: "Compare all 5 options" });
+      const toggle = screen.getByRole("button", { name: "Compare 5 plans" });
       expect(toggle.hasAttribute("aria-controls")).toBe(false);
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(container.querySelector("[data-answer-comparison]")).toBeNull();
