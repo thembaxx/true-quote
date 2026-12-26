@@ -679,7 +679,7 @@ export function IntentBar({
     const onKeyDown = (event: globalThis.KeyboardEvent) => {
       if (event.key === "Escape") {
         setChecksOpen(false);
-        bookmarkRef.current?.focus();
+        (bookmarkRef.current ?? fieldRef.current)?.focus();
       }
     };
     window.addEventListener("pointerdown", onPointerDown);
@@ -695,7 +695,7 @@ export function IntentBar({
   useEffect(() => {
     if (!checksOpen) return;
     checksRef.current?.querySelector<HTMLElement>('[role="menuitem"]')?.focus();
-  }, [checksOpen]);
+  }, [checksOpen, savedChecks?.length]);
 
   // Arrow keys walk the kept checks while the menu is open. The rows stay
   // ordinary tab stops too, so touch and keyboard reach the same list.
@@ -727,13 +727,13 @@ export function IntentBar({
   const removeSavedCheck = (check: SavedCheck) => {
     if (busy || !onRemoveSavedCheck) return;
     onRemoveSavedCheck(check.key);
-    bookmarkRef.current?.focus();
+    (bookmarkRef.current ?? fieldRef.current)?.focus();
   };
 
   const clearSavedChecks = () => {
     if (busy || !onClearSavedChecks) return;
     onClearSavedChecks();
-    bookmarkRef.current?.focus();
+    (bookmarkRef.current ?? fieldRef.current)?.focus();
   };
 
   // A saved check fills the box for editing, exactly like an example row: it

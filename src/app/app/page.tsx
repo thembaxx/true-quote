@@ -1758,10 +1758,16 @@ function DeskSession({
                     className="conversation-dock sticky bottom-0 z-20 border-t border-line/50 bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
                   >
                     <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-6">
-                      <p className="sr-only" role="status" aria-live="polite">
-                        {annualSummary
-                          ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
-                          : ""}
+                      <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                        {busy ||
+                        latestHalted ||
+                        !!error ||
+                        !latestAssistant ||
+                        latestAwaitingDetails
+                          ? ""
+                          : annualSummary
+                            ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`
+                            : "Your answer is ready."}
                       </p>
                       <div className="mx-auto grid w-full max-w-[52rem] xl:max-w-[60rem]">
                         <div className="min-w-0">

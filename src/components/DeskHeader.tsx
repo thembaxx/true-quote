@@ -88,14 +88,14 @@ export function DeskHeader({
         hasMessages && scrolled ? "border-line/70" : "border-transparent"
       }`}
     >
-      <div className="mx-auto flex min-h-14 w-full max-w-[52rem] items-center justify-between gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-14 w-full max-w-[52rem] flex-wrap items-center justify-between gap-2 px-5 sm:px-6">
         <Link
           href="/"
           aria-label="QuoteDesk home"
           className="group inline-flex min-h-11 shrink-0 items-center rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           <Brand
-            crowded={hasMessages}
+            crowded={hasMessages || savedCount > 0}
             compactTitle={Boolean(hasMessages && scrolled && condensedTitle)}
           />
         </Link>
@@ -116,7 +116,7 @@ export function DeskHeader({
             )}
           </AnimatePresence>
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex max-w-full flex-wrap items-center gap-1">
           {savedCount > 0 && onCompare && (
             <Tooltip label="Compare saved quotes">
               <motion.button

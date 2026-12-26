@@ -224,14 +224,17 @@ export function Select({
     setAnchor({ placement, top, maxHeight });
   }, [open, openVia, anchor, items, value, mobileSheet]);
 
-  // Focus the initial option, close on outside presses, support press-drag-
+  // Focus as soon as the positioned list is visible. A deferred frame can
+  // overwrite the first ArrowDown or leave Enter on the trigger.
+  useLayoutEffect(() => {
+    if (open && anchor && !mobileSheet) focusEnabled(optionRefs.current, pendingFocus.current);
+  }, [open, anchor, mobileSheet]);
+
+  // Close on outside presses, support press-drag-
   // release on a pointer, close once the trigger scrolls out of view, and
   // close when the page hides.
   useEffect(() => {
     if (!open || mobileSheet) return;
-    const frame = window.requestAnimationFrame(() => {
-      focusEnabled(optionRefs.current, pendingFocus.current);
-    });
     const onPointerDown = (event: PointerEvent) => {
       pressedWithRef.current = event.pointerType;
       if (!wrapperRef.current?.contains(event.target as Node)) closeList();
@@ -300,7 +303,6 @@ export function Select({
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
-      window.cancelAnimationFrame(frame);
       document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("pointerup", onPointerUp);
@@ -475,7 +477,12 @@ export function Select({
         }}
         className="flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-surface-2 px-3 text-left text-field text-ink transition-[color,border-color,scale] duration-short ease-ui active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn [aria-expanded=true]:focus-visible:outline-none"
       >
-        <span className={cn("truncate", selected ? "text-ink" : "text-ink-subtle")}>
+        <span
+          className={cn(
+            "min-w-0 text-left wrap-anywhere",
+            selected ? "text-ink" : "text-ink-subtle",
+          )}
+        >
           {selected?.label ?? placeholder}
         </span>
         <CaretDown

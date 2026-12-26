@@ -2666,6 +2666,41 @@ main p.text-body {
   padding-inline: 0;
 }
 
+@layer base {
+  :where(button, summary, select, [role="button"], a):not(.sr-only) {
+    min-block-size: 44px;
+    min-inline-size: 44px;
+  }
+  :where(main, article, section, nav) {
+    overflow-wrap: anywhere;
+  }
+  :where(main > a, nav a, li > a:only-child, p > a:only-child) {
+    display: inline-flex;
+    align-items: center;
+  }
+}
+.desk-stage .composer-focus-ring:has(textarea:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}
+@media (max-width: 22rem) {
+  [data-new-chat-suggestions] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [data-plan-row] {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .desk-stage .entry-field {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a, summary):active {
+    scale: none;
+    transform: none;
+  }
+}
+
 .result-grid [data-plan-row]:has(> [data-card-header]) {
   grid-template-columns: minmax(0, 1fr) minmax(0, 48%);
   grid-template-rows: auto;
@@ -2684,4 +2719,22 @@ main p.text-body {
 .result-grid [data-plan-row] > :not([data-card-header], [data-card-body]),
 .result-grid [data-plan-row] > [data-card-body] > :not(:first-child) {
   grid-column: 1 / -1;
+}
+
+.desk-header-vt {
+  container-type: inline-size;
+}
+@container (max-width: 18rem) {
+  .desk-header-vt .font-display {
+    display: none;
+  }
+  .desk-header-vt button {
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .desk-header-vt svg {
+    max-width: 32px;
+    max-height: 32px;
+  }
 }
