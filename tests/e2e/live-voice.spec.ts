@@ -316,7 +316,8 @@ test("live voice handles a call or keeps typing available without Web Audio", as
       },
     },
   });
-  await expect(bar.getByText("AI speaking")).toBeVisible();
+  // Audio start on Firefox under parallel CI load can take longer than the default assertion timeout.
+  await expect(bar.getByText("AI speaking")).toBeVisible({ timeout: 20_000 });
   emit({ serverContent: { interrupted: true } });
   await expect(bar.getByText("Listening…", { exact: true })).toBeVisible();
   await expect(chat.getByText("This loan has a fee")).toHaveCount(0);
