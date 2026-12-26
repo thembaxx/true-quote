@@ -5,9 +5,11 @@ import { once } from "node:events";
 import { jsPDF } from "jspdf";
 import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
+// The desk lives at /app; / is the landing page and registers no worker.
+const DESK_PATH = "/app";
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/generate-ui", (r) => r.abort());
-  await page.goto("/app");
+  await page.goto(DESK_PATH);
   await openReady(page);
 });
 test("exports redacted page images without the original text layer", async ({ page }) => {
@@ -110,7 +112,8 @@ test("offline navigation retains a draft without caching the conversation", asyn
       await once(origin, "listening");
       const address = origin.address();
       if (!address || typeof address === "string") throw new Error("No test origin");
-      await page.goto(`http://127.0.0.1:${address.port}/`);
+      // Same desk route as beforeEach so the worker registers on this origin with scope "/".
+      await page.goto(`http://127.0.0.1:${address.port}${DESK_PATH}`);
       await openReady(page);
     }
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
