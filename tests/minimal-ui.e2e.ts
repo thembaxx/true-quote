@@ -108,7 +108,7 @@ describe("Minimal UI", () => {
         return null;
       }, JSON.stringify(fixture));
       await app.open("/app");
-      await screen.getByRole("button", "More comparison tools").last().click();
+      await screen.getByRole("button", "More").last().click();
       await screen.getByRole("button", /Open comparison canvas/).click();
       await screen.getByLabel("Comparison").click();
       await screen.getByRole("option", /^2, Bonitas/).click();

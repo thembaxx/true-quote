@@ -47,6 +47,7 @@ test.describe("mobile desk", () => {
     }, fixture);
     await page.reload();
     await openReady(page);
+    await page.getByText("How this was priced", { exact: true }).click();
     await page.getByRole("button", { name: /^Sources/ }).click();
 
     const sheet = page.getByRole("dialog", { name: "Sources and checks" });

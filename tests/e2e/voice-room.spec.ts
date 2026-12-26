@@ -38,6 +38,7 @@ for (const width of [320, 390, 1280]) {
       animations: "disabled",
       scale: "css",
     });
+    await page.getByRole("button", { name: "Composer options" }).click();
     const launch = page.getByRole("button", { name: "Open voice comparison" });
     await launch.click();
     const room = page.getByRole("dialog", { name: "Voice comparison" });

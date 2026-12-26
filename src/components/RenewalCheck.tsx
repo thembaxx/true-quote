@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+
 import { Check, Copy, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
@@ -230,6 +230,7 @@ export function RenewalCheck() {
     if (outcome.status === "priced" || outcome.status === "not-in-tables") {
       triggerHaptic("confirm");
       window.requestAnimationFrame(() => {
+        resultRef.current?.focus({ preventScroll: true });
         resultRef.current?.scrollIntoView?.({
           behavior: reduce ? "auto" : "smooth",
           block: "start",
@@ -333,11 +334,6 @@ export function RenewalCheck() {
   const shareText = result ? renewalShareText(result) : "";
   const shareable = result?.status === "priced" || result?.status === "not-in-tables";
   const packText = shareText && origin ? renewalPackText(shareText, origin, "pack") : shareText;
-  const steps = [
-    { label: "Current plan", done: Boolean(resolvedPlanChoice) },
-    { label: "Who is covered", done: true },
-    { label: "What you pay now", done: parseRandInput(premium) !== null },
-  ];
   const childCount = Math.min(Number(children) || 0, RENEWAL_MAX_CHILDREN);
   const selectedPlan =
     resolvedPlanChoice && resolvedPlanChoice !== NOT_IN_TABLES
@@ -358,353 +354,361 @@ export function RenewalCheck() {
   return (
     <div className="renewal-check" data-renewal-source={incomingSource ?? undefined}>
       <div data-print-hide className="flex flex-col gap-6">
-        <div className={panel + " py-2"}>
-          <Disclosure
-            label="Start from your renewal letter or card"
-            triggerClassName="text-callout font-semibold text-ink"
-            contentClassName="flex flex-col gap-3 pt-1 pb-2"
-          >
-            <p className="text-footnote text-ink-muted">
-              Paste the text or choose a photo, PDF, TXT or CSV. Everything is read on this device
-              and nothing is applied until you confirm it below.
-            </p>
-            <div className="flex flex-col gap-1.5">
-              <label className={fieldLabel} htmlFor={headingId + "-letter"}>
-                Renewal letter or card text
-              </label>
-              <Textarea
-                id={headingId + "-letter"}
-                rows={3}
-                value={letterText}
-                onChange={(event) => {
-                  setLetterText(event.target.value);
-                  setLetterNote("");
-                  setPendingImport(null);
-                }}
-                placeholder="Paste the scheme, plan name and monthly contribution from your letter"
-              />
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button type="button" variant="secondary" size="sm" onClick={readPastedLetter}>
-                Match pasted text
-              </Button>
-              <label className={fieldLabel + " min-h-11 items-center"}>
-                <span className="sr-only">Renewal letter or card file</span>
-                <input
-                  type="file"
-                  aria-label="Renewal letter or card file"
-                  className="block min-h-11 w-full max-w-full text-footnote file:mr-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:text-footnote file:font-medium file:text-ink"
-                  accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp,.bmp,image/*"
-                  disabled={letterReading}
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    event.target.value = "";
-                    if (file) void readLetterFile(file);
-                  }}
-                />
-              </label>
-            </div>
-            {letterReading && (
-              <p aria-live="polite" className="text-footnote text-ink-muted">
-                Reading on this device...
-              </p>
-            )}
-            {letterNote && (
-              <p aria-live="polite" className="text-footnote text-ink-muted">
-                {letterNote}
-              </p>
-            )}
-            {pendingImport && (
-              <motion.div
-                role="region"
-                aria-label="Confirm letter details"
-                initial={reduce ? false : { opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: reduce ? 0 : duration.short, ease: ease.out }}
-                className="flex flex-col gap-2 rounded-row border border-line-strong bg-inset px-3.5 py-3.5"
-              >
-                <p className="text-callout font-medium text-ink">
-                  Check these details against your letter
-                </p>
-                <dl className="flex flex-col gap-1 text-callout">
-                  {letterSummary(pendingImport.parsed).map((row) => (
-                    <div key={row.label} className="flex flex-col gap-0.5">
-                      <dt className="text-ink-muted">{row.label}</dt>
-                      <dd className="text-ink">{row.value}</dd>
-                    </div>
-                  ))}
-                </dl>
-                <div className="flex flex-wrap items-center gap-3">
-                  <Button
-                    type="button"
-                    size="sm"
-                    disabled={
-                      !pendingImport.parsed.planId && pendingImport.parsed.monthlyZar === null
-                    }
-                    onClick={applyImport}
-                  >
-                    Use these details
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => {
-                      setPendingImport(null);
-                      setLetterNote("Letter match dismissed. Nothing was filled.");
-                    }}
-                  >
-                    Dismiss
-                  </Button>
-                </div>
-              </motion.div>
-            )}
-          </Disclosure>
-        </div>
-
-        <form
-          className="flex flex-col gap-4"
-          onSubmit={(event) => {
-            event.preventDefault();
-            check();
-          }}
-        >
-          <ol
-            aria-label="Renewal check steps"
-            className="flex flex-wrap gap-2 text-caption text-ink-muted"
-          >
-            {steps.map((step, index) => (
-              <li
-                key={step.label}
-                data-step-done={step.done ? "true" : undefined}
-                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 ${
-                  step.done ? "border-transparent bg-inset text-ink" : "border-line"
-                }`}
-              >
-                <span
-                  aria-hidden
-                  className="grid size-4 place-items-center rounded-full text-micro font-semibold"
-                >
-                  {step.done ? <Check className="size-3.5" weight="bold" /> : index + 1}
-                </span>
-                {step.label}
-              </li>
-            ))}
-          </ol>
-          <div className="flex flex-col gap-1.5">
-            <span className={fieldLabel}>Your current medical plan</span>
-            <Select
-              label="Your current medical plan"
-              value={resolvedPlanChoice || undefined}
-              onChange={(value) => {
+        {shareResult ? (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span>
+              {priced ? priced.plan.scheme + " " + priced.plan.plan : "Other plan"} ·{" "}
+              {renewalHouseholdLabel(shareResult.adults, shareResult.children)}
+            </span>
+            <button
+              className="min-h-11 min-w-11 text-link"
+              onClick={() => {
                 edited();
-                setUserEditedPlan(true);
-                setPlanChoice(value);
+                requestAnimationFrame(() => document.getElementById(headingId + "-form")?.focus());
               }}
-              options={[
-                ...MEDICAL_PLANS.map((plan) => ({
-                  value: plan.id,
-                  label: `${plan.scheme} ${plan.plan}`,
-                })),
-                { value: NOT_IN_TABLES, label: "My plan is not in these tables" },
-              ]}
-              placeholder="Choose your plan"
-            />
+            >
+              Edit
+            </button>
           </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="flex flex-col gap-1.5">
-              <span className={fieldLabel}>Adults on the policy</span>
-              <Select
-                label="Adults on the policy"
-                value={adults}
-                onChange={(value) => {
-                  edited();
-                  setAdults(value);
-                }}
-                options={Array.from({ length: RENEWAL_MAX_ADULTS }, (_, index) => index + 1).map(
-                  (count) => ({
-                    value: String(count),
-                    label: count === 1 ? "1 adult (just me)" : `${count} adults`,
-                  }),
-                )}
-              />
-            </div>
-            <div className="flex flex-col gap-1.5">
-              <span className={fieldLabel}>Child dependants</span>
-              <Select
-                label="Child dependants"
-                value={children}
-                onChange={(value) => {
-                  edited();
-                  setChildren(value);
-                }}
-                options={Array.from({ length: RENEWAL_MAX_CHILDREN + 1 }, (_, index) => index).map(
-                  (count) => ({
-                    value: String(count),
-                    label:
-                      count === 0 ? "No children" : count === 1 ? "1 child" : `${count} children`,
-                  }),
-                )}
-              />
-            </div>
-          </div>
-
-          {childCount > 0 && (
-            <div className="flex flex-col gap-2">
-              <div className="grid gap-3 sm:grid-cols-2">
-                {Array.from({ length: childCount }, (_, index) => (
-                  <div key={index} className="flex flex-col gap-1.5">
-                    <label className={fieldLabel} htmlFor={headingId + `-child-age-${index}`}>
-                      Child {index + 1} age
-                    </label>
-                    <Input
-                      id={headingId + `-child-age-${index}`}
-                      type="text"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      placeholder={`0 to ${RENEWAL_MAX_CHILD_AGE}`}
-                      value={childAgeInputs[index] ?? ""}
+        ) : (
+          <>
+            <div>
+              <Disclosure
+                label="Start from your renewal letter or card"
+                triggerClassName="text-callout font-semibold text-ink"
+                contentClassName="flex flex-col gap-3 pt-1 pb-2"
+              >
+                <p className="text-footnote text-ink-muted">
+                  Paste the text or choose a photo, PDF, TXT or CSV. Everything is read on this
+                  device and nothing is applied until you confirm it below.
+                </p>
+                <div className="flex flex-col gap-1.5">
+                  <label className={fieldLabel} htmlFor={headingId + "-letter"}>
+                    Renewal letter or card text
+                  </label>
+                  <Textarea
+                    id={headingId + "-letter"}
+                    rows={3}
+                    value={letterText}
+                    onChange={(event) => {
+                      setLetterText(event.target.value);
+                      setLetterNote("");
+                      setPendingImport(null);
+                    }}
+                    placeholder="Paste the scheme, plan name and monthly contribution from your letter"
+                  />
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Button type="button" variant="secondary" size="sm" onClick={readPastedLetter}>
+                    Match pasted text
+                  </Button>
+                  <label className={fieldLabel + " min-h-11 items-center"}>
+                    <span className="sr-only">Renewal letter or card file</span>
+                    <input
+                      type="file"
+                      aria-label="Renewal letter or card file"
+                      className="block min-h-11 w-full max-w-full text-footnote file:mr-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:text-footnote file:font-medium file:text-ink"
+                      accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp,.bmp,image/*"
+                      disabled={letterReading}
                       onChange={(event) => {
-                        edited();
-                        setChildAgeInputs((current) => {
-                          const next = [...current];
-                          next[index] = event.target.value;
-                          return next;
-                        });
+                        const file = event.target.files?.[0];
+                        event.target.value = "";
+                        if (file) void readLetterFile(file);
                       }}
                     />
-                  </div>
-                ))}
-              </div>
-              <p className="text-footnote text-ink-muted">
-                {selectedPlan?.childRateBelowAge !== undefined
-                  ? `${selectedPlan.scheme} ${selectedPlan.plan} charges the child rate below age ${selectedPlan.childRateBelowAge}; at or over it the adult rate applies. `
-                  : "A child at or over the scheme's child age pays the adult rate. "}
-                Leave every age blank and the desk prices every child at the child rate, and says so
-                in the result.
-              </p>
+                  </label>
+                </div>
+                {letterReading && (
+                  <p aria-live="polite" className="text-footnote text-ink-muted">
+                    Reading on this device...
+                  </p>
+                )}
+                {letterNote && (
+                  <p aria-live="polite" className="text-footnote text-ink-muted">
+                    {letterNote}
+                  </p>
+                )}
+                {pendingImport && (
+                  <motion.div
+                    role="region"
+                    aria-label="Confirm letter details"
+                    initial={reduce ? false : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: reduce ? 0 : duration.short, ease: ease.out }}
+                    className="flex flex-col gap-2 rounded-row border border-line-strong bg-inset px-3.5 py-3.5"
+                  >
+                    <p className="text-callout font-medium text-ink">
+                      Check these details against your letter
+                    </p>
+                    <dl className="flex flex-col gap-1 text-callout">
+                      {letterSummary(pendingImport.parsed).map((row) => (
+                        <div key={row.label} className="flex flex-col gap-0.5">
+                          <dt className="text-ink-muted">{row.label}</dt>
+                          <dd className="text-ink">{row.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                    <div className="flex flex-wrap items-center gap-3">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={
+                          !pendingImport.parsed.planId && pendingImport.parsed.monthlyZar === null
+                        }
+                        onClick={applyImport}
+                      >
+                        Use these details
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setPendingImport(null);
+                          setLetterNote("Letter match dismissed. Nothing was filled.");
+                        }}
+                      >
+                        Dismiss
+                      </Button>
+                    </div>
+                  </motion.div>
+                )}
+              </Disclosure>
             </div>
-          )}
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className={fieldLabel}>Late-joiner penalty (optional)</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <label className={fieldLabel} htmlFor={headingId + "-age-years"}>
-                  Main member age
-                </label>
-                <Input
-                  id={headingId + "-age-years"}
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder={`${RENEWAL_MIN_AGE} to ${RENEWAL_MAX_AGE}`}
-                  value={ageYears}
-                  onChange={(event) => {
-                    edited();
-                    setAgeYears(event.target.value);
-                  }}
-                />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <label className={fieldLabel} htmlFor={headingId + "-cover-years"}>
-                  Years of prior scheme cover
-                </label>
-                <Input
-                  id={headingId + "-cover-years"}
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder={`0 to ${RENEWAL_MAX_COVER_YEARS}`}
-                  value={coverYears}
-                  onChange={(event) => {
-                    edited();
-                    setCoverYears(event.target.value);
-                  }}
-                />
-              </div>
-            </div>
-            <p className="text-footnote text-ink-muted">
-              Only used for the late-joiner penalty. Leave both blank to leave the penalty out; the
-              result states that caveat.
-            </p>
-          </fieldset>
-
-          <div className="flex flex-col gap-1.5">
-            <label className={fieldLabel} htmlFor={headingId + "-premium"}>
-              What you pay now a month (R)
-            </label>
-            <Input
-              id={headingId + "-premium"}
-              type="text"
-              inputMode="decimal"
-              enterKeyHint="done"
-              autoComplete="off"
-              placeholder="For example 5200 or R5 200"
-              value={premium}
-              onChange={(event) => {
-                edited();
-                setPremium(event.target.value);
+            <form
+              id={headingId + "-form"}
+              tabIndex={-1}
+              className="flex flex-col gap-4"
+              onSubmit={(event) => {
+                event.preventDefault();
+                check();
               }}
-            />
-            {parseRandInput(premium) !== null && (
-              <div
-                className="flex flex-wrap items-center gap-2 pt-1"
-                role="group"
-                aria-label="Adjust monthly amount"
-              >
-                <button
-                  type="button"
-                  onClick={() => adjustPremium(-500)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  -R500
-                </button>
-                <button
-                  type="button"
-                  onClick={() => adjustPremium(-100)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  -R100
-                </button>
-                <button
-                  type="button"
-                  onClick={() => adjustPremium(100)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  +R100
-                </button>
-                <button
-                  type="button"
-                  onClick={() => adjustPremium(500)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  +R500
-                </button>
+            >
+              <div className="flex flex-col gap-1.5">
+                <span className={fieldLabel}>Your current medical plan</span>
+                <Select
+                  label="Your current medical plan"
+                  value={resolvedPlanChoice || undefined}
+                  onChange={(value) => {
+                    edited();
+                    setUserEditedPlan(true);
+                    setPlanChoice(value);
+                  }}
+                  options={[
+                    ...MEDICAL_PLANS.map((plan) => ({
+                      value: plan.id,
+                      label: `${plan.scheme} ${plan.plan}`,
+                    })),
+                    { value: NOT_IN_TABLES, label: "My plan is not in these tables" },
+                  ]}
+                  placeholder="Choose your plan"
+                />
               </div>
-            )}
-            <p className="text-footnote text-ink-muted">
-              Use the figure on your renewal letter or latest statement. Type it with or without a
-              comma: 5200, R5 200 and R5,200 all work. Nothing is uploaded or saved.
-            </p>
-          </div>
 
-          <div
-            className={
-              !shareable
-                ? "sticky bottom-0 z-20 -mx-5 border-t border-line/50 bg-page/80 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl saturate-150 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
-                : ""
-            }
-          >
-            <Button type="submit" size="md" className="w-full rounded-full sm:w-auto">
-              Check my renewal
-            </Button>
-          </div>
-        </form>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <span className={fieldLabel}>Adults on the policy</span>
+                  <Select
+                    label="Adults on the policy"
+                    value={adults}
+                    onChange={(value) => {
+                      edited();
+                      setAdults(value);
+                    }}
+                    options={Array.from(
+                      { length: RENEWAL_MAX_ADULTS },
+                      (_, index) => index + 1,
+                    ).map((count) => ({
+                      value: String(count),
+                      label: count === 1 ? "1 adult (just me)" : `${count} adults`,
+                    }))}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <span className={fieldLabel}>Child dependants</span>
+                  <Select
+                    label="Child dependants"
+                    value={children}
+                    onChange={(value) => {
+                      edited();
+                      setChildren(value);
+                    }}
+                    options={Array.from(
+                      { length: RENEWAL_MAX_CHILDREN + 1 },
+                      (_, index) => index,
+                    ).map((count) => ({
+                      value: String(count),
+                      label:
+                        count === 0 ? "No children" : count === 1 ? "1 child" : `${count} children`,
+                    }))}
+                  />
+                </div>
+              </div>
+
+              {childCount > 0 && (
+                <div className="flex flex-col gap-2">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    {Array.from({ length: childCount }, (_, index) => (
+                      <div key={index} className="flex flex-col gap-1.5">
+                        <label className={fieldLabel} htmlFor={headingId + `-child-age-${index}`}>
+                          Child {index + 1} age
+                        </label>
+                        <Input
+                          id={headingId + `-child-age-${index}`}
+                          type="text"
+                          inputMode="numeric"
+                          autoComplete="off"
+                          placeholder={`0 to ${RENEWAL_MAX_CHILD_AGE}`}
+                          value={childAgeInputs[index] ?? ""}
+                          onChange={(event) => {
+                            edited();
+                            setChildAgeInputs((current) => {
+                              const next = [...current];
+                              next[index] = event.target.value;
+                              return next;
+                            });
+                          }}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <p className="text-footnote text-ink-muted">
+                    {selectedPlan?.childRateBelowAge !== undefined
+                      ? `${selectedPlan.scheme} ${selectedPlan.plan} charges the child rate below age ${selectedPlan.childRateBelowAge}; at or over it the adult rate applies. `
+                      : "A child at or over the scheme's child age pays the adult rate. "}
+                    Leave every age blank and the desk prices every child at the child rate, and
+                    says so in the result.
+                  </p>
+                </div>
+              )}
+
+              <details>
+                <summary className="min-h-11 cursor-pointer py-3 text-link">
+                  Add late-joiner details
+                </summary>
+                <fieldset className="flex flex-col gap-2">
+                  <legend className={fieldLabel}>Late-joiner penalty (optional)</legend>
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1.5">
+                      <label className={fieldLabel} htmlFor={headingId + "-age-years"}>
+                        Main member age
+                      </label>
+                      <Input
+                        id={headingId + "-age-years"}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder={`${RENEWAL_MIN_AGE} to ${RENEWAL_MAX_AGE}`}
+                        value={ageYears}
+                        onChange={(event) => {
+                          edited();
+                          setAgeYears(event.target.value);
+                        }}
+                      />
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label className={fieldLabel} htmlFor={headingId + "-cover-years"}>
+                        Years of prior scheme cover
+                      </label>
+                      <Input
+                        id={headingId + "-cover-years"}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        placeholder={`0 to ${RENEWAL_MAX_COVER_YEARS}`}
+                        value={coverYears}
+                        onChange={(event) => {
+                          edited();
+                          setCoverYears(event.target.value);
+                        }}
+                      />
+                    </div>
+                  </div>
+                  <p className="text-footnote text-ink-muted">
+                    Only used for the late-joiner penalty. Leave both blank to leave the penalty
+                    out; the result states that caveat.
+                  </p>
+                </fieldset>
+              </details>
+
+              <div className="flex flex-col gap-1.5">
+                <label className={fieldLabel} htmlFor={headingId + "-premium"}>
+                  What you pay now a month (R)
+                </label>
+                <Input
+                  id={headingId + "-premium"}
+                  type="text"
+                  inputMode="decimal"
+                  enterKeyHint="done"
+                  autoComplete="off"
+                  placeholder="For example 5200 or R5 200"
+                  value={premium}
+                  onChange={(event) => {
+                    edited();
+                    setPremium(event.target.value);
+                  }}
+                />
+                {parseRandInput(premium) !== null && (
+                  <div
+                    className="flex flex-wrap items-center gap-2 pt-1"
+                    role="group"
+                    aria-label="Adjust monthly amount"
+                  >
+                    <button
+                      type="button"
+                      onClick={() => adjustPremium(-500)}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      -R500
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustPremium(-100)}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      -R100
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustPremium(100)}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      +R100
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => adjustPremium(500)}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      +R500
+                    </button>
+                  </div>
+                )}
+                <p className="text-footnote text-ink-muted">
+                  Use the figure on your renewal letter or latest statement. Type it with or without
+                  a comma: 5200, R5 200 and R5,200 all work. Nothing is uploaded or saved.
+                </p>
+              </div>
+
+              <div
+                className={
+                  !shareable
+                    ? "sticky bottom-0 z-20 -mx-5 border-t border-line/50 bg-page/80 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl saturate-150 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+                    : ""
+                }
+              >
+                <Button type="submit" size="md" className="w-full rounded-full sm:w-auto">
+                  Check my renewal
+                </Button>
+              </div>
+            </form>
+          </>
+        )}
 
         <section
           ref={resultRef}
+          tabIndex={-1}
           aria-live="polite"
           aria-labelledby={headingId + "-result"}
           className="flex scroll-mt-20 flex-col gap-5"
@@ -789,19 +793,21 @@ export function RenewalCheck() {
                     </dt>
                     <dd className="text-ink">{formatZar(toZar(breakdown.adultCents))}</dd>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
-                    <dt className="text-ink-muted">
-                      Child dependants
-                      {breakdown.childDependants > 0
-                        ? ` (${breakdown.chargedChildren} charged at ${formatZar(toZar(breakdown.childRateCents))}${
-                            breakdown.freeChildren > 0
-                              ? `, ${breakdown.freeChildren} covered free`
-                              : ""
-                          })`
-                        : ""}
-                    </dt>
-                    <dd className="text-ink">{formatZar(toZar(breakdown.childCents))}</dd>
-                  </div>
+                  {breakdown.childDependants > 0 && (
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+                      <dt className="text-ink-muted">
+                        Child dependants
+                        {breakdown.childDependants > 0
+                          ? ` (${breakdown.chargedChildren} charged at ${formatZar(toZar(breakdown.childRateCents))}${
+                              breakdown.freeChildren > 0
+                                ? `, ${breakdown.freeChildren} covered free`
+                                : ""
+                            })`
+                          : ""}
+                      </dt>
+                      <dd className="text-ink">{formatZar(toZar(breakdown.childCents))}</dd>
+                    </div>
+                  )}
                   {breakdown.lateJoinerCents !== null && (
                     <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
                       <dt className="text-ink-muted">
@@ -866,18 +872,22 @@ export function RenewalCheck() {
                 .
               </p>
 
-              <div className={panel + " flex flex-col gap-1.5"}>
-                <h3 className="text-callout font-semibold text-ink">Before you switch</h3>
+              <details>
+                <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+                  Before you switch
+                </summary>
                 <p className="text-body text-ink-muted">
                   These tables start on 1 January 2027. The desk holds no sourced switch cut-off
                   date for your scheme, so it is not stated here: ask the scheme for the cut-off,
                   waiting periods and late-joiner position before you move.
                 </p>
-              </div>
+              </details>
 
               {priced.questions.length > 0 && (
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-callout font-semibold text-ink">Ask the scheme</h3>
+                <details>
+                  <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+                    Ask the scheme
+                  </summary>
                   <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body text-ink-muted">
                     {priced.questions.map((question) => (
                       <li key={question}>{question}</li>
@@ -897,7 +907,7 @@ export function RenewalCheck() {
                       {copied === "questions" ? "Questions copied" : "Copy questions checklist"}
                     </button>
                   </div>
-                </div>
+                </details>
               )}
 
               <div className="flex flex-col gap-3">
@@ -910,16 +920,16 @@ export function RenewalCheck() {
                 </p>
                 <ul className="flex flex-col gap-3">
                   {priced.alternatives.map((alt) => (
-                    <li key={alt.planId} className={panel}>
+                    <li key={alt.planId} className="py-3 [&+li]:border-t [&+li]:border-line">
                       <h4 className="text-body font-semibold text-ink">
                         {alt.scheme} {alt.plan}
                       </h4>
+                      <p className="mt-1 text-body text-ink-muted">
+                        The catch: <CatchText text={alt.finePrintCatch} />
+                      </p>
                       <p className="mt-1 text-body tabular-nums text-ink">
                         {formatZar(alt.monthlyZar)} a month in 2027,{" "}
                         {alternativeDelta(alt.monthlyChangeCents)}.
-                      </p>
-                      <p className="mt-1 text-body text-ink-muted">
-                        The catch: <CatchText text={alt.finePrintCatch} />
                       </p>
                     </li>
                   ))}
@@ -969,23 +979,25 @@ export function RenewalCheck() {
                 </p>
                 <ul className="flex flex-col gap-3">
                   {result.alternatives.map((alt) => (
-                    <li key={alt.planId} className={panel}>
+                    <li key={alt.planId} className="py-3 [&+li]:border-t [&+li]:border-line">
                       <h4 className="text-body font-semibold text-ink">
                         {alt.scheme} {alt.plan}
                       </h4>
+                      <p className="mt-1 text-body text-ink-muted">
+                        The catch: <CatchText text={alt.finePrintCatch} />
+                      </p>
                       <p className="mt-1 text-body tabular-nums text-ink">
                         {formatZar(alt.monthlyZar)} a month in 2027,{" "}
                         {alternativeDelta(alt.monthlyChangeCents)}.
-                      </p>
-                      <p className="mt-1 text-body text-ink-muted">
-                        The catch: <CatchText text={alt.finePrintCatch} />
                       </p>
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="flex flex-col gap-2">
-                <h3 className="text-callout font-semibold text-ink">Ask the scheme</h3>
+              <details>
+                <summary className="min-h-11 cursor-pointer py-3 font-semibold">
+                  Ask the scheme
+                </summary>
                 <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body text-ink-muted">
                   {result.questions.map((question) => (
                     <li key={question}>{question}</li>
@@ -1005,7 +1017,7 @@ export function RenewalCheck() {
                     {copied === "questions" ? "Questions copied" : "Copy questions checklist"}
                   </button>
                 </div>
-              </div>
+              </details>
             </motion.div>
           )}
 
@@ -1078,18 +1090,6 @@ export function RenewalCheck() {
                 </motion.pre>
               )}
             </div>
-          )}
-
-          {result && (
-            <p className="text-callout">
-              <Link
-                href="/limits"
-                className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                What these tables cannot answer yet
-              </Link>
-              .
-            </p>
           )}
         </section>
 

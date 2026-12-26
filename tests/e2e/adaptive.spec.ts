@@ -44,7 +44,7 @@ test("chart and visit counts stay in sync", async ({ page }) => {
   }, fixture);
   await page.reload();
   await openReady(page);
-  await page.getByText("More comparison tools", { exact: true }).click();
+  await page.getByText("More", { exact: true }).click();
   await page.getByText("Can GP visits change which plan costs less?").click();
   const chart = page.getByRole("slider", { name: /Explore annual difference/ });
   await chart.press("End");
@@ -97,7 +97,7 @@ test("monthly limits show the gap on each side without sending a prompt", async 
   }, fixture);
   await page.reload();
   await openReady(page);
-  await page.getByText("More comparison tools", { exact: true }).click();
+  await page.getByText("More", { exact: true }).click();
   await page.getByText("Ask about a figure or check my budget", { exact: true }).click();
   await page.getByText("Compare with what I pay and set limits", { exact: true }).click();
   await page.getByLabel("Monthly payment limit (R)", { exact: true }).fill("7000");

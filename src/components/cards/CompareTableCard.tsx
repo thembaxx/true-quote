@@ -363,7 +363,7 @@ export function CompareTableCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-callout font-medium text-ink">{title ?? "How they differ"}</h3>
+          <h3 className="sr-only">{title ?? "How they differ"}</h3>
           <p className="mt-0.5 text-caption tabular-nums text-ink-subtle">
             {diff.differing.length} differing, {views.length} options
           </p>
@@ -386,7 +386,6 @@ export function CompareTableCard({
             <Tooltip label="Hide rows that are the same across these offers. Regulated shared terms stay shown">
               <motion.button
                 type="button"
-                aria-pressed={showDiffsOnly}
                 onClick={() => setShowDiffsOnly(!showDiffsOnly)}
                 whileTap={reduce ? undefined : press}
                 transition={spring.snappy}
@@ -397,7 +396,7 @@ export function CompareTableCard({
                 }`}
               >
                 <SlidersHorizontal aria-hidden className="size-4 shrink-0" weight="bold" />
-                {showDiffsOnly ? "Differences only" : "All terms"}
+                {showDiffsOnly ? "Show all" : "Differences only"}
               </motion.button>
             </Tooltip>
           )}

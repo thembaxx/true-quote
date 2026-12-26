@@ -41,7 +41,7 @@ function restoreClientWidth() {
   }
 }
 
-function carDeck() {
+function carDeck(large = false) {
   return render(
     <SectionGrid title="Car insurance" columns={2}>
       <InsuranceCard
@@ -84,6 +84,20 @@ function carDeck() {
         finePrintCatch="Excess of R3 500 per claim."
         rank={4}
       />
+      {large &&
+        Array.from({ length: 5 }, (_, index) => (
+          <InsuranceCard
+            key={index}
+            productId={"fixture-" + index}
+            category="insurance"
+            provider="Naked"
+            name="Car Essentials"
+            monthlyZar={690}
+            excessZar={3500}
+            finePrintCatch="Excess of R3 500 per claim."
+            rank={5 + index}
+          />
+        ))}
     </SectionGrid>,
   );
 }
@@ -174,7 +188,7 @@ describe("SectionGrid deductible filter and sort", () => {
 
   it("filters by excess limit, composes with provider filter, and resets cleanly", async () => {
     stubClientWidth(900);
-    const { container } = carDeck();
+    const { container } = carDeck(true);
     const filterGroup = screen.getByRole("group", { name: "Filter by excess limit" });
     expect(filterGroup).toBeTruthy();
 
@@ -187,7 +201,7 @@ describe("SectionGrid deductible filter and sort", () => {
     );
 
     // Combine with a provider whose excess exceeds R2 500 to verify recovery state.
-    fireEvent.click(screen.getByRole("button", { name: "Naked" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Naked\s*6$/ }));
     await waitFor(
       () => {
         expect(
@@ -200,7 +214,12 @@ describe("SectionGrid deductible filter and sort", () => {
     fireEvent.click(screen.getByRole("button", { name: "Reset filters" }));
     await waitFor(
       () => {
-        expect(cardOrder(container)).toEqual(["OUTsurance", "Santam", "King Price", "Naked"]);
+        expect(cardOrder(container)).toEqual([
+          "OUTsurance",
+          "Santam",
+          "King Price",
+          ...Array(6).fill("Naked"),
+        ]);
       },
       { timeout: 5000 },
     );
@@ -232,7 +251,7 @@ describe("SectionGrid deductible filter and sort", () => {
   });
 
   it("supports keyboard roving tabindex across excess filter chips", () => {
-    carDeck();
+    carDeck(true);
     const anyBtn = screen.getByRole("button", { name: "Any" }) as HTMLButtonElement;
     const firstLimitBtn = screen.getByRole("button", {
       name: /Up to R2\s*000/,
@@ -283,7 +302,7 @@ describe("SectionGrid deductible filter and sort", () => {
       </SectionGrid>,
     );
 
-    expect(screen.getByRole("group", { name: "Filter by hospital co-payment limit" })).toBeTruthy();
+    expect(screen.queryByRole("group", { name: "Filter by hospital co-payment limit" })).toBeNull();
 
     chooseSort("Sort options", "Lowest co-payment first");
     const sortedText = [...container.querySelectorAll("article[data-deck-card]")].map(
@@ -292,19 +311,6 @@ describe("SectionGrid deductible filter and sort", () => {
     expect(sortedText[0]).toContain("BonStart Plus");
     expect(sortedText[1]).toContain("Essential Smart");
     expect(sortedText[2]).toContain("Beat1");
-
-    fireEvent.click(screen.getByRole("button", { name: /Up to R1\s*290, 1 option$/ }));
-    await waitFor(
-      () => {
-        const cards = [...container.querySelectorAll("article[data-deck-card]")];
-        expect(cards).toHaveLength(1);
-        expect(cards[0].textContent).toContain("BonStart Plus");
-      },
-      { timeout: 5000 },
-    );
-    expect(
-      screen.getByText(/1 option does not publish a co-payment and is excluded by this limit\./),
-    ).toBeTruthy();
   });
 });
 

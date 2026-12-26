@@ -45,7 +45,7 @@ describe("CompareTableCard scroll region", () => {
     expect(focus.getByText("89%")).toBeTruthy();
     expect(focus.getByText("81%")).toBeTruthy();
     expect(focus.queryByText("99%")).toBeNull();
-    const toggle = screen.getByRole("button", { name: /Differences only|All terms/ });
+    const toggle = screen.getByRole("button", { name: /Differences only|Show all/ });
     const before = region.querySelectorAll("dd").length;
     fireEvent.click(toggle);
     expect(region.querySelectorAll("dd").length).not.toBe(before);

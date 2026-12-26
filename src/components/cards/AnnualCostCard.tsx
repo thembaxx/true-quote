@@ -21,6 +21,7 @@ import {
   useDeckEntranceDelay,
   useDeckLayoutTransitions,
   useDeckRegistration,
+  useDeckRows,
 } from "@/components/deck-context";
 import { MoneyPair } from "@/components/ui/MoneyPair";
 import { ProviderTile } from "@/components/ui/ProviderMark";
@@ -109,6 +110,8 @@ export function AnnualCostCard({
   // reduced motion keeps only the exit fade (cardExit drops the movement).
   const wideGrid = useDeckLayoutTransitions();
   const layoutTransitions = wideGrid && !reduce;
+  const rows = useDeckRows();
+  const compact = rows.length > 1 && rows.length <= 8;
   useDeckRegistration({
     productId,
     category,
@@ -168,6 +171,7 @@ export function AnnualCostCard({
       transition={cardEntranceTransition(arriveDelay, reduce, true)}
       data-surface="card"
       data-deck-card=""
+      data-plan-row={compact ? "" : undefined}
       data-entrance-delay={arriveDelay}
       className="relative grid h-full grid-rows-[auto_auto_1fr_auto]"
     >
@@ -175,11 +179,15 @@ export function AnnualCostCard({
         data-card-header=""
         className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2.5 pb-2.5"
       >
-        <ProviderTile
-          name={provider}
-          size="md"
-          layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
-        />
+        {!compact && (
+          <ProviderTile
+            name={provider}
+            size="md"
+            layoutId={
+              messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`
+            }
+          />
+        )}
         <h3 className="min-w-0 font-sans text-provider font-semibold text-ink">
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-body font-normal text-ink-muted">
@@ -191,12 +199,21 @@ export function AnnualCostCard({
       <CatchBlock text={finePrintCatch} provider={provider} name={name} />
 
       <div data-card-body="" className="flex flex-col">
-        <MoneyPair
-          primary={formatZar(annualTotalZar)}
-          cadence="/ year"
-          secondary={formatZar(monthlyPremiumZar)}
-          secondaryLabel="premium / month"
-        />
+        {compact ? (
+          <p className="text-right tabular-nums">
+            <strong>{formatZar(annualTotalZar)}</strong> a year
+            <span className="block text-caption text-ink-muted">
+              {formatZar(monthlyPremiumZar)} premium a month
+            </span>
+          </p>
+        ) : (
+          <MoneyPair
+            primary={formatZar(annualTotalZar)}
+            cadence="/ year"
+            secondary={formatZar(monthlyPremiumZar)}
+            secondaryLabel="premium / month"
+          />
+        )}
         {/* Budget verdict with its figure (plans/020), as on OfferCardShell. */}
         {withinBudget !== undefined && (
           <div className="mt-2.5">
@@ -283,9 +300,11 @@ export function AnnualCostCard({
           transition={spring.snappy}
           aria-label={`View details for ${provider} ${name} and shortlist`}
           className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-            rank === 1
-              ? "border-transparent bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-              : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+            compact
+              ? "border-transparent text-link"
+              : rank === 1
+                ? "border-transparent bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+                : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
           }`}
         >
           View details

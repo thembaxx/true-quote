@@ -92,7 +92,7 @@ describe("RenewalCheck", () => {
     expect(screen.getByRole("link", { name: /Open the scheme table/ }).getAttribute("href")).toBe(
       bonitas.sourceUrl,
     );
-    expect(screen.getByRole("link", { name: "What these tables cannot answer yet" })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "What these tables cannot answer yet" })).toBeNull();
   });
 
   it("leads every alternative with its catch and says these are table figures, not recommendations", () => {
@@ -126,7 +126,7 @@ describe("RenewalCheck", () => {
 
     expect(screen.getByRole("heading", { name: "Your plan is not in these tables" })).toBeTruthy();
     expect(screen.getByText(/cannot state the 2027 increase for your plan/)).toBeTruthy();
-    expect(screen.getByRole("heading", { name: "Ask the scheme" })).toBeTruthy();
+    expect(screen.getByText("Ask the scheme").closest("details")?.open).toBe(false);
     const section = screen.getByRole("heading", {
       name: "Published 2027 tables for this household",
     }).parentElement!;
@@ -143,7 +143,10 @@ describe("RenewalCheck", () => {
       squash(`You said ${formatZar(5200)} a month.`),
     );
 
-    fireEvent.change(premium, { target: { value: "5 200,50" } });
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.change(screen.getByLabelText("What you pay now a month (R)"), {
+      target: { value: "5 200,50" },
+    });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
     expect(squash(document.body.textContent ?? "")).toContain(
       squash(`You said ${formatZar(5200.5)} a month.`),

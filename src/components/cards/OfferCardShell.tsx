@@ -332,6 +332,98 @@ export function OfferCardShell({
       ...(detailRows.length > 0 ? { rows: detailRows } : {}),
     });
 
+  const comparisonControl = (
+    <>
+      {" "}
+      {compare.enabled && (
+        <motion.button
+          type="button"
+          aria-pressed={isCompared}
+          aria-label={
+            isCompared
+              ? `Remove ${provider} ${name} from side-by-side comparison`
+              : compareBlocked
+                ? `Comparison limit of ${compare.maxCompare} plans reached`
+                : `Add ${provider} ${name} to side-by-side comparison`
+          }
+          disabled={compareBlocked}
+          whileTap={reduce || compareBlocked ? undefined : press}
+          transition={spring.snappy}
+          onClick={() => compare.toggleCompare(productId)}
+          className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-control border px-3.5 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
+            isCompared
+              ? "border-accent bg-accent-soft text-accent"
+              : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+          }`}
+        >
+          {isCompared ? (
+            <Check aria-hidden className="size-4 shrink-0" weight="bold" />
+          ) : (
+            <Scales aria-hidden className="size-4 shrink-0" />
+          )}
+          <span>{isCompared ? "Comparing" : "Compare"}</span>
+        </motion.button>
+      )}
+    </>
+  );
+  if (category === "medical" && !streaming && deckRows.length > 1 && deckRows.length <= 8) {
+    return (
+      <motion.article
+        data-surface="card"
+        data-deck-card=""
+        data-plan-row=""
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 py-4"
+      >
+        <h3 className="text-provider font-semibold wrap-anywhere">
+          {provider} {name}
+        </h3>
+        <div className="col-span-2">
+          <CatchBlock text={finePrintCatch} provider={provider} name={name} />
+          <AttributeRows
+            attributes={{
+              gpCopayZar,
+              specialistCopayZar,
+              admissionCopayZar,
+              lateJoinerPenaltyZar,
+              lateJoinerPenaltyPct,
+            }}
+          />
+          {priceDeltaLine && <p className="text-caption text-ink-muted">{priceDeltaLine}</p>}
+          {highlight && (
+            <p data-card-more className="text-caption text-ink-muted">
+              {highlight}
+            </p>
+          )}
+        </div>
+        <p className="col-start-2 row-start-1 text-right font-semibold tabular-nums">
+          {formatZar(showAnnual ? annualFigure : monthlyZar)}
+          <span className="block text-caption font-normal text-ink-muted">
+            {showAnnual ? "a year" : "a month"}
+          </span>
+        </p>
+        {withinBudget !== undefined && <WithinBudgetPill withinBudget={withinBudget} />}
+        <div className="col-span-2 flex flex-wrap items-center justify-between gap-2">
+          <span className="text-footnote text-ink-muted">{source}</span>
+          <button
+            type="button"
+            className="min-h-11 text-link"
+            aria-label={"View details for " + provider + " " + name + " and shortlist"}
+            onClick={open}
+            onKeyDownCapture={() => {
+              keyboardModality.current = true;
+            }}
+            onPointerDown={() => {
+              keyboardModality.current = false;
+            }}
+          >
+            View details
+          </button>
+          {comparisonControl}
+        </div>
+      </motion.article>
+    );
+  }
+
   return (
     <motion.article
       layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
@@ -561,35 +653,7 @@ export function OfferCardShell({
             className="size-4 shrink-0 transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
           />
         </motion.button>
-        {compare.enabled && (
-          <motion.button
-            type="button"
-            aria-pressed={isCompared}
-            aria-label={
-              isCompared
-                ? `Remove ${provider} ${name} from side-by-side comparison`
-                : compareBlocked
-                  ? `Comparison limit of ${compare.maxCompare} plans reached`
-                  : `Add ${provider} ${name} to side-by-side comparison`
-            }
-            disabled={compareBlocked}
-            whileTap={reduce || compareBlocked ? undefined : press}
-            transition={spring.snappy}
-            onClick={() => compare.toggleCompare(productId)}
-            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-control border px-3.5 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
-              isCompared
-                ? "border-accent bg-accent-soft text-accent"
-                : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
-            }`}
-          >
-            {isCompared ? (
-              <Check aria-hidden className="size-4 shrink-0" weight="bold" />
-            ) : (
-              <Scales aria-hidden className="size-4 shrink-0" />
-            )}
-            <span>{isCompared ? "Comparing" : "Compare"}</span>
-          </motion.button>
-        )}
+        {comparisonControl}
       </div>
     </motion.article>
   );

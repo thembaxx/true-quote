@@ -89,7 +89,7 @@ describe("IntentBar saved checks", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull(), { timeout: 3000 });
   });
 
-  it("teaches the empty menu when nothing is kept yet", () => {
+  it("hides the bookmark when nothing is kept yet", () => {
     stubMatchMedia();
     render(
       <IntentBar
@@ -102,8 +102,7 @@ describe("IntentBar saved checks", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Saved checks" }));
-    expect(screen.getByText(/No saved checks yet/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Saved checks" })).toBeNull();
   });
 
   it("points the placeholder at saved checks until first reopened", () => {

@@ -152,10 +152,7 @@ const summary = { base: BASE, checks: [], failures: [] };
 
   const trustLine = card.locator("[data-intake-trust]").first();
   const trustText = (await trustLine.count()) > 0 ? await trustLine.innerText() : "";
-  check(
-    /Nothing is sent to a provider|Nothing goes to a provider/.test(trustText),
-    "intake: trust line present",
-  );
+  check(/No account or phone number needed/.test(trustText), "intake: trust line present");
 
   const controlCount = await card
     .locator('button, input, select, textarea, [role="combobox"], [role="spinbutton"]')
@@ -252,6 +249,7 @@ const summary = { base: BASE, checks: [], failures: [] };
     /Late-joiner penalty not included/.test(resultText),
     "renewal: omitted late-joiner penalty caveat is stated",
   );
+  await page.getByText("Ask the scheme", { exact: true }).click();
   const copyCount = await page
     .getByRole("button", { name: /Copy (switch pack|questions checklist)/ })
     .count();

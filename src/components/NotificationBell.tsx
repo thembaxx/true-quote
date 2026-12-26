@@ -14,6 +14,7 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const reduce = useAppReducedMotion();
 
+  if (!notifications.length && !open) return null;
   return (
     <>
       <motion.button
