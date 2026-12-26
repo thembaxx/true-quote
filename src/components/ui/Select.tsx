@@ -477,7 +477,12 @@ export function Select({
         }}
         className="flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-surface-2 px-3 text-left text-field text-ink transition-[color,border-color,scale] duration-short ease-ui active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn [aria-expanded=true]:focus-visible:outline-none"
       >
-        <span className={cn("truncate", selected ? "text-ink" : "text-ink-subtle")}>
+        <span
+          className={cn(
+            "min-w-0 text-left wrap-anywhere",
+            selected ? "text-ink" : "text-ink-subtle",
+          )}
+        >
           {selected?.label ?? placeholder}
         </span>
         <CaretDown

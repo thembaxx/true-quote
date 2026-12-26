@@ -30,19 +30,21 @@ function CatchGraphic() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-2.5 rounded-row bg-inset p-4">
       <div className="flex items-center gap-3">
-        <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Co-payment</span>
+        <span className="w-24 max-w-[65%] text-caption font-semibold text-ink-muted">
+          Co-payment
+        </span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">
           <span className="block h-full w-2/3 rounded-mini bg-warn/60" />
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Excess</span>
+        <span className="w-24 max-w-[65%] text-caption font-semibold text-ink-muted">Excess</span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">
           <span className="block h-full w-1/2 rounded-mini bg-warn/60" />
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Premium</span>
+        <span className="w-24 max-w-[65%] text-caption font-semibold text-ink-muted">Premium</span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">
           <span className="block h-full w-1/3 rounded-mini bg-accent-fill" />
         </span>
@@ -55,7 +57,7 @@ function SourceGraphic() {
   return (
     <div aria-hidden="true" className="flex flex-col gap-2.5 rounded-row bg-inset p-4">
       <div className="flex items-center gap-3">
-        <span className="w-28 shrink-0 text-caption font-semibold text-ink-muted">
+        <span className="w-28 max-w-[65%] text-caption font-semibold text-ink-muted">
           Published card
         </span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">
@@ -63,7 +65,7 @@ function SourceGraphic() {
         </span>
       </div>
       <div className="flex items-center gap-3">
-        <span className="w-28 shrink-0 text-caption font-semibold text-ink-muted">
+        <span className="w-28 max-w-[65%] text-caption font-semibold text-ink-muted">
           Indicative set
         </span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">

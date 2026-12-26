@@ -506,7 +506,7 @@ export function RenewalCheck() {
                 />
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="flex flex-col gap-1.5">
                   <span className={fieldLabel}>Adults on the policy</span>
                   <Select
@@ -548,7 +548,7 @@ export function RenewalCheck() {
 
               {childCount > 0 && (
                 <div className="flex flex-col gap-2">
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     {Array.from({ length: childCount }, (_, index) => (
                       <div key={index} className="flex flex-col gap-1.5">
                         <label className={fieldLabel} htmlFor={headingId + `-child-age-${index}`}>
@@ -589,7 +589,7 @@ export function RenewalCheck() {
                 </summary>
                 <fieldset className="flex flex-col gap-2">
                   <legend className={fieldLabel}>Late-joiner penalty (optional)</legend>
-                  <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                     <div className="flex flex-col gap-1.5">
                       <label className={fieldLabel} htmlFor={headingId + "-age-years"}>
                         Main member age

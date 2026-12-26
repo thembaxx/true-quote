@@ -2720,3 +2720,21 @@ main p.text-body {
 .result-grid [data-plan-row] > [data-card-body] > :not(:first-child) {
   grid-column: 1 / -1;
 }
+
+.desk-header-vt {
+  container-type: inline-size;
+}
+@container (max-width: 18rem) {
+  .desk-header-vt .font-display {
+    display: none;
+  }
+  .desk-header-vt button {
+    min-width: 44px;
+    width: 44px;
+    height: 44px;
+  }
+  .desk-header-vt svg {
+    max-width: 32px;
+    max-height: 32px;
+  }
+}
