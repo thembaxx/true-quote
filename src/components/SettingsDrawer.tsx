@@ -258,6 +258,12 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                 description="Stronger borders and colour separation."
               />
               <Toggle
+                checked={prefs.sounds}
+                onChange={() => setPref("sounds", !prefs.sounds)}
+                label="Interface sounds"
+                description="Soft clicks for selections and a chime for confirmations."
+              />
+              <Toggle
                 checked={prefs.haptics}
                 onChange={() => setPref("haptics", !prefs.haptics)}
                 label="Subtle haptics"

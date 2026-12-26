@@ -18,10 +18,15 @@
  * and lets the tool schemas have the final word.
  */
 import type { DeskCategory } from "@/lib/categories";
-import { declinedDetails, mergeStatedDetails, type ToolName } from "@/lib/intake";
-import { PRODUCTS, productsForText } from "@/lib/products";
+import {
+  cannotBePricedWithTools,
+  declinedDetails,
+  mergeStatedDetails,
+  type ToolName,
+} from "@/lib/intake";
+import { isUnregisteredKindAsk, PRODUCTS, productsForText } from "@/lib/products";
 import { providersInText } from "@/lib/providers";
-import { toolsForText } from "@/lib/requirements";
+import { isConceptualOnly, missingRequiredDetails, toolsForText } from "@/lib/requirements";
 import { tools } from "@/lib/tools";
 
 export type FastToolName = keyof typeof tools;
@@ -207,6 +212,78 @@ function validate(tool: FastToolName, args: Record<string, unknown>): Determinis
   const parsed = schema.safeParse(args);
   if (!parsed.success || !parsed.data) return null;
   return { tool, args: parsed.data, category: categoryForTool(tool) };
+}
+
+// Only replay an unambiguous, complete request followed by single-field
+// corrections. Rebuild from user text, never client-supplied assistant output.
+export function correctedIntent(texts: readonly string[]): DeterministicIntent | null {
+  if (texts.length < 2) return null;
+  const edits: Array<{ field: string; value: number }> = [];
+  for (let index = texts.length - 1; index >= 0; index--) {
+    const text = texts[index].trim().replace(/[.!?]$/, "");
+    const visits =
+      /^(?:what if i (?:need|have)|use|make that) (\d{1,2}) gp visits? (?:a|per) year$/i.exec(text);
+    if (visits) {
+      edits.push({ field: "gpVisitsPerYear", value: Number(visits[1]) });
+      continue;
+    }
+    if (
+      /^(?:(?:change (?:the )?term to|use|make (?:it|that)) )?\d{1,3} (?:months?|years?)(?: instead)?$/i.test(
+        text,
+      )
+    ) {
+      edits.push({ field: "termMonths", value: termMonthsIn(text) ?? 0 });
+      continue;
+    }
+    const money =
+      /^(change (?:the )?(?:insured value|sum insured|cover) to|make (?:it|that)|(?:i can )?pay) (R\s?(?:\d{1,3}(?:[ ,]\d{3})+|\d{1,7}))( a month| per month| monthly)?(?: instead)?$/i.exec(
+        text,
+      );
+    if (money) {
+      const payment = /pay$/i.test(money[1]);
+      if (payment !== Boolean(money[3])) return null;
+      edits.push({
+        field: payment ? "monthlyPaymentZar" : "sumInsuredZar",
+        value: soleAmount(money[2]) ?? 0,
+      });
+      continue;
+    }
+    if (
+      !edits.length ||
+      COUNTERFACTUAL.test(text) ||
+      isConceptualOnly(text) ||
+      cannotBePricedWithTools(text) ||
+      isUnregisteredKindAsk(text) ||
+      missingRequiredDetails(text).length
+    )
+      return null;
+    const base = parseIntent([text]);
+    if (!base) return null;
+    if (
+      base.tool === "searchMedicalPlans" &&
+      edits.every((edit) => edit.field === "gpVisitsPerYear")
+    ) {
+      return validate("planMedicalYear", { ...base.args, gpVisitsPerYear: edits[0].value });
+    }
+    const field =
+      base.tool === "calculateCreditOptions" || base.tool === "calculateHomeLoanOptions"
+        ? "termMonths"
+        : base.tool === "calculateCreditCardOptions"
+          ? "monthlyPaymentZar"
+          : base.tool === "searchInsuranceQuotes"
+            ? "sumInsuredZar"
+            : null;
+    if (!field || edits.some((edit) => edit.field !== field || edit.value <= 0)) return null;
+    if (
+      field === "sumInsuredZar" &&
+      (randAmountsIn(text).length !== 1 ||
+        productsForText(text).filter((product) => product.insuranceProduct).length !== 1 ||
+        (base.args.product !== "phone" && base.args.ageYears === undefined))
+    )
+      return null;
+    return validate(base.tool, { ...base.args, [field]: edits[0].value });
+  }
+  return null;
 }
 
 /**

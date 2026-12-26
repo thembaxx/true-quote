@@ -63,8 +63,8 @@ export function DeskHeader({
       let current = "";
       for (const node of headings) {
         const rect = node.getBoundingClientRect();
-        if (rect.top < 64 && node.textContent) {
-          current = node.textContent.trim();
+        if (rect.height > 0 && rect.top < 64 && node.textContent) {
+          current = node.dataset.scrollTitle ?? node.textContent.trim();
         }
       }
       setCondensedTitle(current);

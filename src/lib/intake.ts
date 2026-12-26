@@ -1942,6 +1942,7 @@ export function declinedDetails(text: string): boolean {
 }
 
 const NETWORK_PATTERNS = [
+  /\bis\s+(?:[a-z][a-z'-]*\s+){1,5}hospital\s+covered\b/i,
   // A network *question*, not the word alone: a submitted province line
   // ("network note only") must never read as a hospital-list ask.
   /\b(?:which hospitals?|hospital list|network hospitals?|hospital network|hospitals? (?:are|is) covered|covered hospitals?)\b/i,
@@ -1953,7 +1954,15 @@ const NETWORK_PATTERNS = [
 
 /** Whether the turn asks which hospitals/providers a plan covers. */
 export function networkQuestion(text: string): boolean {
-  return NETWORK_PATTERNS.some((pattern) => pattern.test(text));
+  return !networkDefinition(text) && NETWORK_PATTERNS.some((pattern) => pattern.test(text));
+}
+
+// Only standalone definitions. A named facility, plan or second question
+// must still go through the coverage guard.
+function networkDefinition(text: string): boolean {
+  return /^(?:explain how (?:a |the )?hospital network works|how does (?:a |the )?hospital network work|what is a hospital network)[.?!]?$/i.test(
+    text.trim(),
+  );
 }
 
 const UNPRICEABLE = [
@@ -2007,6 +2016,7 @@ export function householdBeyondPricingRange(text: string): boolean {
  * so the model cannot quietly price a guessed age on its way to a "no".
  */
 export function cannotBePricedWithTools(text: string): boolean {
+  if (networkDefinition(text)) return false;
   // A submitted details message is machine-composed answers, never a fresh
   // ask: its own wording ("network note only") must not refuse the pricing
   // turn it exists to enable.

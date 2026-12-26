@@ -26,11 +26,13 @@ export const DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash";
  * Give Flash Lite time to check required inputs before choosing a tool.
  * Other providers and model versions retain their defaults.
  */
-export function routingOptions(modelId: string) {
+export function routingOptions(modelId: string, mode: "routing" | "explanation" = "routing") {
   if (modelId !== DEFAULT_PRIMARY_MODEL) return {};
   return {
     temperature: 0,
-    providerOptions: { google: { thinkingConfig: { thinkingLevel: "medium" } } },
+    providerOptions: {
+      google: { thinkingConfig: { thinkingLevel: mode === "explanation" ? "low" : "medium" } },
+    },
   };
 }
 

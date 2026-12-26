@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
+import { triggerHaptic } from "@/lib/haptics";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { Car } from "@phosphor-icons/react/dist/csr/Car";
 import { FirstAidKit } from "@phosphor-icons/react/dist/csr/FirstAidKit";
@@ -45,7 +46,11 @@ export function Preview() {
             key={example.label}
             type="button"
             aria-pressed={item === example}
-            onClick={() => setItem(example)}
+            onClick={() => {
+              if (item === example) return;
+              setItem(example);
+              triggerHaptic();
+            }}
           >
             <example.Icon aria-hidden size={22} />
             {example.label}
@@ -54,8 +59,10 @@ export function Preview() {
       </div>
       <div className={styles.phone}>
         <div aria-live="polite">
-          <p className={styles.bubble}>{item.question}</p>
-          <article>
+          <p key={item.question} className={styles.bubble}>
+            {item.question}
+          </p>
+          <article key={item.label}>
             <strong>
               <WarningCircle aria-hidden weight="fill" size={20} />
               The catch

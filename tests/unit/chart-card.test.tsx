@@ -51,6 +51,24 @@ describe("ChartCard tap targets", () => {
     expect(screen.getByRole("status").textContent).toContain(formatZar(810000));
   });
 
+  it("scrubs the visible bar while the slider can inspect hidden months", () => {
+    render(<ChartCard points={points} />);
+    const plot = screen.getByRole("group");
+    // Synthetic pointer events have no active hardware pointer in jsdom.
+    plot.setPointerCapture = () => {};
+    plot.getBoundingClientRect = () => new DOMRect(0, 0, 400, 160);
+    const touch = new MouseEvent("pointerdown", { bubbles: true, clientX: 95 });
+    Object.defineProperties(touch, {
+      pointerType: { value: "touch" },
+      isPrimary: { value: true },
+    });
+    fireEvent(plot, touch);
+    expect(screen.getAllByRole("button")[1].getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("status").textContent).toContain("Month 36");
+    fireEvent.change(screen.getByRole("slider"), { target: { value: "4" } });
+    expect(screen.getByRole("status").textContent).toContain("Month 48");
+  });
+
   it("keeps every point in the assistive list regardless of thinning", () => {
     render(<ChartCard points={points} />);
     const list = document.querySelector("ul.sr-only");

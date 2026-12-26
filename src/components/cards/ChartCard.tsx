@@ -123,21 +123,22 @@ export function ChartCard({
         ? `, ${comparisonLabel ?? "Comparison"} ${formatZar(selectedOther.valueZar)}`
         : "")
     : "Tap or focus a bar for its value.";
-  const barTransition = paused ? { duration: 0 } : SPRING_TACTILE;
+  const barTransition = paused || reduce ? { duration: 0 } : SPRING_TACTILE;
+  const selectedBar = selected === null ? -1 : visibleIndices.indexOf(selected);
   const scrubFromClientX = (clientX: number) => {
     const plot = plotRef.current;
     if (!plot) return;
     const rect = plot.getBoundingClientRect();
     if (rect.width <= 0) return;
     const ratio = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-    const nextIndex = Math.round(ratio * (points.length - 1));
-    setSelected((prev) => {
-      if (prev !== nextIndex) triggerHaptic("tick");
-      return nextIndex;
-    });
+    const slot = Math.min(visibleIndices.length - 1, Math.floor(ratio * visibleIndices.length));
+    const nextIndex = visibleIndices[slot];
+    if (selected === nextIndex) return;
+    triggerHaptic("tick");
+    setSelected(nextIndex);
   };
   const cursorLeftPct =
-    selected !== null && points.length > 1 ? (selected / (points.length - 1)) * 100 : null;
+    selectedBar >= 0 ? ((selectedBar + 0.5) / visibleIndices.length) * 100 : null;
 
   return (
     <motion.article
@@ -148,18 +149,18 @@ export function ChartCard({
       initial={cardEntranceInitial(reduce)}
       animate={cardEntranceAnimate(reduce)}
       transition={cardEntranceTransition(arriveDelay, reduce, layoutTransitions)}
-      className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
+      className="flex min-w-0 flex-col gap-3 py-4 [overflow-wrap:anywhere]"
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-callout font-medium text-ink">{title}</h3>
+          <h3 className="text-body font-semibold text-ink">{title}</h3>
           {subtitle && (
             <p className="mt-1 text-footnote text-ink-muted">{keepMoneyTogether(subtitle)}</p>
           )}
           {seriesLabel && <p className="mt-1 text-caption text-ink-subtle">{seriesLabel}</p>}
         </div>
         {totalDelta !== 0 && (
-          <p className="shrink-0 text-right text-caption font-medium tabular-nums text-ink-muted">
+          <p className="max-w-full text-body font-semibold tabular-nums text-accent">
             {totalDelta < 0 ? "-" : "+"}
             {formatZar(Math.abs(totalDelta))}
             <span className="block text-micro font-normal text-ink-subtle">
@@ -171,7 +172,7 @@ export function ChartCard({
 
       <p
         role="status"
-        className="min-h-8 rounded-control bg-inset/70 px-3 py-1.5 text-caption tabular-nums text-ink-muted"
+        className="min-h-11 rounded-control bg-accent-soft px-3 py-2 text-body tabular-nums text-ink"
       >
         {selectedText}
       </p>
@@ -219,7 +220,7 @@ export function ChartCard({
               const point = points[index];
               const other = comparison?.[index];
               const isSelected = selected === index;
-              const barOpacity = selected === null || isSelected ? 1 : 0.4;
+              const barOpacity = selectedBar < 0 || isSelected ? 1 : 0.65;
               return (
                 <button
                   key={`${point.label}-${index}`}
@@ -238,7 +239,7 @@ export function ChartCard({
                   <motion.span
                     aria-hidden
                     className={`relative min-w-0 flex-1 origin-bottom rounded-t-xs ${
-                      isSelected ? "bg-ink" : "bg-ink-muted"
+                      isSelected ? "bg-ink" : "bg-accent"
                     } ${
                       showEndpoint && index === points.length - 1
                         ? "after:absolute after:-top-1 after:left-1/2 after:size-2 after:-translate-x-1/2 after:rounded-full after:bg-ink after:ring-2 after:ring-shell"
@@ -286,7 +287,7 @@ export function ChartCard({
         {comparison && (
           <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-ink-muted">
             <span className="inline-flex items-center gap-1.5">
-              <span aria-hidden className="inline-block size-2.5 rounded-xs bg-ink-muted" />
+              <span aria-hidden className="inline-block size-2.5 rounded-xs bg-accent" />
               {seriesLabel ?? "Outstanding balance"}
             </span>
             <span className="inline-flex items-center gap-1.5">
@@ -304,7 +305,9 @@ export function ChartCard({
             step={1}
             value={selected ?? points.length - 1}
             aria-label={`${title} scrubber`}
-            aria-valuetext={selectedText}
+            aria-valuetext={
+              selectedPoint ? selectedText : `${last.label}: ${formatZar(last.valueZar)}`
+            }
             onChange={(event) => setSelected(Number(event.target.value))}
             className="min-h-11 w-full cursor-pointer accent-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           />

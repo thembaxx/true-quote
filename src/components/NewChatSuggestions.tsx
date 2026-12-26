@@ -6,6 +6,7 @@ import { Heartbeat } from "@phosphor-icons/react/dist/csr/Heartbeat";
 import { HandCoins } from "@phosphor-icons/react/dist/csr/HandCoins";
 import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
+import { triggerHaptic } from "@/lib/haptics";
 
 const icons = {
   "medical-aid": Heartbeat,
@@ -24,9 +25,12 @@ export function NewChatSuggestions({ ready = true }: { ready?: boolean }) {
             key={id}
             type="button"
             disabled={!ready}
-            onClick={() => dispatchFillIntent(prompt, false)}
+            onClick={() => {
+              dispatchFillIntent(prompt, false);
+              triggerHaptic();
+            }}
           >
-            <Symbol aria-hidden weight="duotone" className="size-5 shrink-0 text-ink-muted" />
+            <Symbol aria-hidden weight="duotone" className="size-6 shrink-0 text-accent" />
             {label}
           </button>
         );

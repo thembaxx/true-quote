@@ -31,7 +31,7 @@ import {
 } from "@/lib/requirements";
 import { isUnregisteredKindAsk, PRODUCTS } from "@/lib/products";
 import { CATEGORY_LABEL, type DeskCategory } from "@/lib/categories";
-import { parseIntent } from "@/lib/intent";
+import { correctedIntent, parseIntent } from "@/lib/intent";
 import { createDeterministicToolModel } from "@/lib/deterministic-model";
 import {
   modelSurfaceFor,
@@ -300,6 +300,7 @@ export function createGenerateHandler(
       recordRerun(body.id, rerun.data, "verified");
     }
     const latestUserText = userTexts[userTexts.length - 1] ?? "";
+    const correction = verifiedArgs ? null : correctedIntent(userTexts);
     const evidenceText = userTexts.join("\n");
     // Effective selection: a bare continuation ("make that 3 adults") names
     // no product in its own text, so the most recent earlier ask supplies
@@ -308,6 +309,7 @@ export function createGenerateHandler(
     // deterministic parser (which reads the whole transcript) still prices.
     const selectedTools = ((): ReturnType<typeof toolsForText> => {
       if (verifiedArgs) return ["planMedicalYear"];
+      if (correction) return [correction.tool];
       const latestTools = toolsForText(latestUserText);
       if (latestTools.length > 0) return latestTools;
       for (let index = userTexts.length - 2; index >= 0; index -= 1) {
@@ -316,11 +318,11 @@ export function createGenerateHandler(
       }
       return latestTools;
     })();
-    const missing = missingRequiredDetails(latestUserText, userTexts);
+    const missing = correction ? [] : missingRequiredDetails(latestUserText, userTexts);
     const uncollectable = requirementsForTools(selectedTools)
       .filter((requirement) => requirement.field === null)
       .map((requirement) => requirement.input);
-    const unpriceable = cannotBePricedWithTools(latestUserText);
+    const unpriceable = !correction && cannotBePricedWithTools(latestUserText);
     const declined = declinedDetails(latestUserText);
     // Read the person's words before asking for anything: a value they already
     // stated (2 adults, 2 children, Gauteng) is given, never re-asked, and an
@@ -339,7 +341,10 @@ export function createGenerateHandler(
     // price: the supported part still prices, the other part is refused
     // with its own card instead of a neighbouring engine.
     const mixedKindRefusal =
-      !unpriceable && isUnregisteredKindAsk(latestUserText) && selectedTools.length > 0;
+      !correction &&
+      !unpriceable &&
+      isUnregisteredKindAsk(latestUserText) &&
+      selectedTools.length > 0;
     const given = statedText
       ? ` Already given in the person's words: ${statedText}. Use those exact values and never ask for them again.`
       : "";
@@ -468,7 +473,7 @@ export function createGenerateHandler(
             !conceptual &&
             !(declined && !declinedButPriceable) &&
             !mixedKindRefusal
-          ? parseIntent(userTexts)
+          ? (correction ?? parseIntent(userTexts))
           : null;
 
     // Either model key can answer a model turn: Google normally, Flovia
@@ -550,21 +555,43 @@ export function createGenerateHandler(
       }
     };
 
+    // A definition needs neither the component vocabulary nor a pricing loop.
+    // Keep mixed, declined and intake turns on their existing gated paths.
+    const explainOnly =
+      conceptual &&
+      !intent &&
+      !gateCard &&
+      !unpriceable &&
+      !missing.length &&
+      !mixedKindRefusal &&
+      !declined;
     const result = streamText({
       model,
-      ...routingOptions(stage),
+      ...routingOptions(stage, explainOnly ? "explanation" : "routing"),
       // The journal must finish even when a tab disconnects. Bound the entire
       // tool loop independently and reserve time for recording the outcome.
       timeout: Math.max(1, generationBudgetMs - (Date.now() - requestStartedAt)),
-      system: withReplyBlocksPrompt(
-        `${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gateText}`,
-        "standard",
-      ),
+      system: explainOnly
+        ? `You are QuoteDesk, a South African comparison assistant. Only explain medical aid, insurance and borrowing concepts. Use the user's language and plain words.
+For a hospital network, explain that a plan lists hospitals for certain benefits. Network membership alone never guarantees the whole bill is paid. Check the specific benefit and authorisation rules. Do not say out-of-network care always costs extra.
+For co-payments and excesses, explain the member's or policyholder's share of a cost. Avoid claiming it is always fixed, due upfront or charged on every claim. Do not assume a particular plan's terms.
+Answer the latest question directly in two short sentences, at most 55 words. For a contrast, explain both terms. Say who pays or what changes, then give one practical detail to check. Do not assume the rest is covered. Never invent figures or terms, recommend a provider, verify a network, give personalised advice or ask for personal information. If unsure, say what to confirm and with whom. No markup, directives or tool calls.${gate}`
+        : withReplyBlocksPrompt(`${SYSTEM_RULES}\n\n${uiCatalog.prompt()}${gateText}`, "standard"),
       messages: modelMessages,
       maxOutputTokens: MAX_OUTPUT_TOKENS,
       tools,
+      // Keep a single credit task from drifting into unrelated insurance
+      // searches. Mixed requests and medical simulations need multiple tools.
+      activeTools: explainOnly
+        ? []
+        : !intent &&
+            !gateCard &&
+            selectedTools.length === 1 &&
+            categoryForTool(selectedTools[0]) === "credit"
+          ? selectedTools
+          : undefined,
       onError: ({ error }) => noteRetired(error),
-      stopWhen: stepCountIs(8),
+      stopWhen: stepCountIs(explainOnly ? 1 : 8),
       prepareStep:
         !intent &&
         (missing.length > 0 || unpriceable || conceptual || (declined && !declinedButPriceable))

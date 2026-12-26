@@ -71,11 +71,22 @@ function OptionSpreadStrip({
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min;
-  if (span <= 0) return null;
+  const selected = values[offers.findIndex((offer) => offer.productId === bestId)];
+  const period = annual ? "annual" : "monthly";
+  if (span <= 0)
+    return (
+      <p>
+        All {offers.length} options have the same {period} cost.
+      </p>
+    );
 
   return (
-    <div className="mt-2 pt-2 border-t border-line/45" data-option-spread="">
-      <div className="relative h-1.5 rounded-full bg-inset" aria-hidden>
+    <div className="min-w-0 space-y-3" data-option-spread="">
+      <p className="text-body text-ink-muted">
+        {selected === min ? "Lowest of " : "Range across "}
+        {offers.length} {period} prices
+      </p>
+      <div className="relative mx-1.5 h-1.5 rounded-full bg-accent-soft" aria-hidden>
         {offers.map((offer) => {
           const val =
             annual && offer.annualTotalZar !== undefined ? offer.annualTotalZar : offer.monthlyZar;
@@ -85,20 +96,15 @@ function OptionSpreadStrip({
             <span
               key={offer.productId}
               className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                isBest ? "z-10 size-3 bg-verify ring-2 ring-shell" : "size-2 bg-ink-subtle/70"
+                isBest ? "z-10 size-3.5 bg-accent ring-2 ring-shell" : "size-2 bg-ink-muted"
               }`}
-              style={{ left: `clamp(4px, ${pct}%, calc(100% - 4px))` }}
+              style={{ left: `${pct}%` }}
             />
           );
         })}
       </div>
-      <p className="mt-1.5 flex items-baseline justify-between gap-2 text-caption tabular-nums text-ink-subtle">
+      <p className="flex flex-wrap items-baseline justify-between gap-2 text-body font-medium tabular-nums text-ink">
         <span>{formatZar(min)}</span>
-        {/* Quiet on phones so the low and high figures carry the strip; still
-            announced to screen readers. */}
-        <span className="text-ink-muted max-[399px]:sr-only">
-          {offers.length} priced {annual ? "/ yr" : "/ mo"}
-        </span>
         <span>{formatZar(max)}</span>
       </p>
     </div>
@@ -218,7 +224,6 @@ export function InlineResult({
     );
   }
 
-  const monthly = summary.offers.map((offer) => offer.monthlyZar);
   const price =
     view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
@@ -339,21 +344,11 @@ export function InlineResult({
           <BudgetMarkerBar monthlyZar={best.monthlyZar} budgetZar={budgetZar} />
         )}
 
-        {pricing ? (
-          monthly.length > 1 && (
-            <p className="text-body text-ink-muted">
-              {price === Math.min(...monthly) && unit === "month" ? "Lowest of " : "Compared "}
-              {monthly.length} plans. The highest is {formatZar(Math.max(...monthly))} a month.
-            </p>
-          )
-        ) : (
-          <OptionSpreadStrip
-            offers={summary.offers}
-            bestId={best.productId}
-            annual={hasAnnual && view === "year"}
-          />
-        )}
-
+        <OptionSpreadStrip
+          offers={summary.offers}
+          bestId={best.productId}
+          annual={hasAnnual && view === "year"}
+        />
         {hasActions && (
           <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
             {primaryAction}

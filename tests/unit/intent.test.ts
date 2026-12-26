@@ -4,7 +4,81 @@
 // be guessed into a role.
 
 import { describe, expect, it } from "vitest";
-import { parseIntent, randAmountsIn, submittedDetailsFromTexts, termMonthsIn } from "@/lib/intent";
+import {
+  correctedIntent,
+  parseIntent,
+  randAmountsIn,
+  submittedDetailsFromTexts,
+  termMonthsIn,
+} from "@/lib/intent";
+import { cannotBePricedWithTools, networkQuestion } from "@/lib/intake";
+
+describe("single-field follow-ups", () => {
+  it.each([
+    [
+      "Personal loan of R80 000 over 36 months, I earn R45 000 a month",
+      "Change the term to 48 months.",
+      "calculateCreditOptions",
+      { principalZar: 80000, termMonths: 48 },
+    ],
+    [
+      "Home loan of R2 million over 240 months",
+      "Use 180 months instead.",
+      "calculateHomeLoanOptions",
+      { principalZar: 2000000, termMonths: 180 },
+    ],
+    [
+      "I owe R25 000 on my credit card and can pay R2 500 a month",
+      "I can pay R3 000 a month instead.",
+      "calculateCreditCardOptions",
+      { balanceZar: 25000, monthlyPaymentZar: 3000 },
+    ],
+    [
+      "What would a GP visit cost me out of pocket? We have 2 adults and 1 child aged 8.",
+      "What if I need 4 GP visits a year?",
+      "planMedicalYear",
+      { adults: 2, children: 1, childAges: [8], gpVisitsPerYear: 4 },
+    ],
+  ] as const)("keeps the other details for %s", (ask, edit, tool, args) => {
+    expect(correctedIntent([ask, edit])).toMatchObject({ tool, args });
+  });
+
+  it.each(["car", "building", "contents", "life", "phone"])("reprices only %s cover", (product) => {
+    const age = product === "phone" ? "" : ", I am 40 years old";
+    const result = correctedIntent([
+      `${product} insurance worth R12 000${age}`,
+      "Change the insured value to R14 000.",
+      "Make that R15 000.",
+    ]);
+    expect(result?.tool).toBe("searchInsuranceQuotes");
+    expect(result?.args).toEqual({
+      product,
+      sumInsuredZar: 15000,
+      ...(age ? { ageYears: 40 } : {}),
+    });
+  });
+
+  it("does not bypass an ambiguous or incomplete request", () => {
+    for (const ask of [
+      "Car insurance",
+      "Car insurance worth R40 000",
+      "Car insurance and phone insurance worth R40 000, I am 40",
+      "A personal loan of R40 000 over 36 months",
+    ]) {
+      expect(correctedIntent([ask, "Make that R50 000."])).toBeNull();
+    }
+    expect(
+      correctedIntent(["Phone insurance worth R12 000", "Make that R15 000 or R20 000."]),
+    ).toBeNull();
+  });
+
+  it("explains a network without confirming facility coverage", () => {
+    expect(cannotBePricedWithTools("Explain how a hospital network works.")).toBe(false);
+    expect(networkQuestion("Explain how a hospital network works. Is Netcare covered?")).toBe(true);
+    expect(cannotBePricedWithTools("Which hospitals are covered?")).toBe(true);
+    expect(cannotBePricedWithTools("Is Netcare hospital covered on the Bonitas plan?")).toBe(true);
+  });
+});
 
 it("keeps cents and explicit zero in submitted monetary fields", () => {
   expect(

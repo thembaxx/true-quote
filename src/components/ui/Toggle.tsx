@@ -46,8 +46,8 @@ export function Toggle({
       }}
       onClick={(event) => {
         if (!disabled && !(event.target as HTMLElement).closest("button")) {
-          triggerHaptic("tick");
           onChange(!checked);
+          triggerHaptic("tick");
         }
       }}
       whileTap={!disabled && !reduceMotion ? press : undefined}
@@ -90,8 +90,8 @@ export function Toggle({
         disabled={disabled}
         onCheckedChange={(next) => {
           if (!disabled) {
-            triggerHaptic("tick");
             onChange(Boolean(next));
+            triggerHaptic("tick");
           }
         }}
         onClick={(event) => event.stopPropagation()}

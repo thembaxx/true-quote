@@ -241,12 +241,18 @@ export function AnnualCostCard({
               transition={{ ...spring.gentle, delay: arriveDelay + staggerDelay(1) }}
             />
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-3 text-footnote tabular-nums text-ink-subtle">
+          <div className="mt-2 grid grid-cols-2 gap-3 text-body tabular-nums text-ink-muted">
             <span>
-              Premiums {formatZar(annualPremiumZar)} ({premiumShare}%)
+              Premiums{" "}
+              <span className="block sm:inline">
+                {formatZar(annualPremiumZar)} ({premiumShare}%)
+              </span>
             </span>
             <span className="text-right">
-              Expected care {formatZar(annualShortfallZar)} ({100 - premiumShare}%)
+              Expected care{" "}
+              <span className="block sm:inline">
+                {formatZar(annualShortfallZar)} ({100 - premiumShare}%)
+              </span>
             </span>
           </div>
         </div>

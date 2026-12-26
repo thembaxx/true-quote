@@ -37,6 +37,10 @@ const CASES = [
         temperature: 0,
         providerOptions: { google: { thinkingConfig: { thinkingLevel: "medium" } } },
       });
+      assert.deepEqual(routingOptions("gemini-3.5-flash-lite", "explanation"), {
+        temperature: 0,
+        providerOptions: { google: { thinkingConfig: { thinkingLevel: "low" } } },
+      });
       for (const stage of ["gemini-3.5-flash", "flovia", "custom-a"])
         assert.deepEqual(routingOptions(stage), {});
     },

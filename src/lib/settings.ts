@@ -10,6 +10,7 @@ export type SettingsPrefs = {
   quoteReminders: boolean;
   offerUpdates: boolean;
   haptics: boolean;
+  sounds: boolean;
 };
 
 export const SETTINGS_STORAGE_KEY = "truequote.settings";
@@ -22,6 +23,7 @@ const DEFAULT_PREFS: SettingsPrefs = {
   quoteReminders: false,
   offerUpdates: false,
   haptics: false,
+  sounds: false,
 };
 
 type Listener = () => void;
@@ -54,7 +56,7 @@ function subscribe(listener: Listener): () => void {
   }
 }
 
-function getPrefsSnapshot(): SettingsPrefs {
+export function getPrefsSnapshot(): SettingsPrefs {
   if (prefsCache !== null) return prefsCache;
   try {
     const stored = localStorage.getItem(SETTINGS_STORAGE_KEY);

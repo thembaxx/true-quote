@@ -895,7 +895,10 @@ export function SectionGrid({
             <header className="flex flex-col gap-1.5 px-1">
               <div className="min-w-0">
                 {heading && (
-                  <h2 className="quote-section-title text-balance font-sans text-title-3 font-medium text-ink">
+                  <h2
+                    data-scroll-title={displayHeading}
+                    className="quote-section-title text-balance font-sans text-title-3 font-medium text-ink"
+                  >
                     <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
                     <span className="hidden min-[360px]:inline">{displayHeading}</span>
                   </h2>
@@ -998,7 +1001,7 @@ export function SectionGrid({
 
           {priceSummary && (
             <>
-              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-footnote text-ink-muted">
+              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-body text-ink-muted">
                 <span className="tabular-nums">{priceSummary.count} priced options from</span>
                 <span className="figure text-ink">
                   {priceSummary.allEqual
@@ -1011,20 +1014,22 @@ export function SectionGrid({
                 </span>
               </p>
               <div className="flex flex-col gap-2">
-                <div aria-hidden className="relative mx-1 my-1 h-1 rounded-full bg-line">
+                <div aria-hidden className="relative mx-1.5 my-2 h-1.5 rounded-full bg-accent-soft">
                   {priceSummary.ticks.map((tick) => (
                     <span
                       key={tick.id}
                       title={`${tick.label}: ${formatZar(tick.value)}`}
                       className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                        tick.cheapest ? "size-3 bg-ink ring-2 ring-shell" : "size-2 bg-ink-muted"
+                        tick.cheapest
+                          ? "z-10 size-3.5 bg-accent ring-2 ring-shell"
+                          : "size-2 bg-ink-muted"
                       }`}
                       style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
                     />
                   ))}
                 </div>
                 {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
-                  <p className="px-1 text-caption text-ink-muted">
+                  <p className="px-1 text-body text-ink-muted">
                     <span className="font-medium text-ink">Lowest:</span>{" "}
                     {priceSummary.cheapest.join(", ")}
                   </p>
