@@ -475,7 +475,11 @@ const STRONG_PRICING =
 export function isConceptualOnly(text: string): boolean {
   // A referenced label such as “Annual premium” isn't a request to reprice.
   const question = text.replace(/^Regarding [^\n]+ \([^\n]+\)\n/, "");
-  return CONCEPTUAL_QUESTION.test(question) && !STRONG_PRICING.test(question);
+  return (
+    CONCEPTUAL_QUESTION.test(question) &&
+    !STRONG_PRICING.test(question) &&
+    !/\b(?:our|my) (?:combined |household )?(?:monthly |annual )?total\b/i.test(question)
+  );
 }
 
 /**

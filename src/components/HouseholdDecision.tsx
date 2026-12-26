@@ -32,7 +32,10 @@ const pickerLabels = {
 };
 export const householdDecisionOutput = z.object({
   // Keep the original inputs for the lazily loaded engine to validate against its full schema.
-  inputs: z.looseObject({ monthlyBudgetZar: z.number().nonnegative() }),
+  inputs: z.looseObject({
+    monthlyBudgetZar: z.number().nonnegative(),
+    suggestedBudget: z.boolean().optional(),
+  }),
   parts: z
     .array(
       z.object({
@@ -342,6 +345,12 @@ export function HouseholdDecision({
         The 12-month view includes expected medical care costs, assumes no insurance claims, and
         includes the loan initiation fee where applicable.
       </p>
+      {output.inputs.suggestedBudget && (
+        <p className="text-ink-muted">
+          You gave your income. The starting budget below is an estimate based on that income.
+          Change it to what you can spend each month.
+        </p>
+      )}
       <DecisionBudget
         monthlyZar={selection.monthlyTotalZar}
         initial={output.inputs.monthlyBudgetZar}

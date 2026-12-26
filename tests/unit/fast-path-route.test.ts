@@ -83,6 +83,37 @@ async function post(texts: string[]) {
 }
 
 describe("deterministic fast path", () => {
+  const household =
+    "What is our combined monthly total for medical aid for 2 adults and 2 children aged 7 and 9, car insurance for my car worth R250 000, I am 40, and a personal loan of R80 000 over 36 months? Our monthly budget is R12 000.";
+  it("verifies all household rows after a term change without a provider", async () => {
+    const r = await post([household, "Change the loan term to 48 months."]);
+    assert.equal(r.status, 200);
+    assert.equal(r.turn?.path, "deterministic");
+    assert.equal(r.turn?.ok, true);
+    assert.equal(r.factoryUsed, false);
+    assert.match(r.body, /planHousehold/);
+  });
+  it("verifies both parts of a mixed comparison after an edit", async () => {
+    const r = await post([
+      "Compare medical aid for 2 adults and 2 children aged 7 and 9, and car cover for my R250 000 car, I am 40",
+      "Change the insured value to R290 000 and keep the medical aid.",
+    ]);
+    assert.equal(r.turn?.path, "deterministic");
+    assert.equal(r.turn?.ok, true);
+    assert.match(r.body, /searchMedicalPlans/);
+    assert.match(r.body, /searchInsuranceQuotes/);
+  });
+  it("checks every category even when the household follow-up mentions only a loan", async () => {
+    process.env.PAUSED_CATEGORIES = "insurance";
+    try {
+      const r = await post([household, "Change the loan term to 48 months."]);
+      assert.equal(r.turn?.path, "gate");
+      assert.equal(r.factoryUsed, false);
+      assert.doesNotMatch(r.body, /tool-planHousehold/);
+    } finally {
+      delete process.env.PAUSED_CATEGORIES;
+    }
+  });
   it("prices a complete intent with no model key and no model factory call", async () => {
     const r = await post([
       "Compare medical aid for my household.\nDetails from the intake card:\n- children: 2\n- childAges: 7, 9\n- adults: 2\nUse these values when calling the tools.",
