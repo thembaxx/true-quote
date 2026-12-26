@@ -59,12 +59,14 @@ function planCard(productId: string, provider: string, name: string, rank: numbe
   );
 }
 
-function renderDeck() {
+function renderDeck(large = true) {
   return render(
     <SectionGrid title="Hospital plans" columns={3}>
       {planCard("plan-1", "Discovery Health", "KeyCare Plus", 1)}
       {planCard("plan-2", "Bonitas", "BonEssential", 2)}
       {planCard("plan-3", "Discovery Health", "Evolve", 3)}
+      {large &&
+        Array.from({ length: 6 }, (_, i) => planCard("extra-" + i, "Bonitas", "Extra " + i, 4 + i))}
     </SectionGrid>,
   );
 }
@@ -79,7 +81,7 @@ function planOrder(container: HTMLElement): string[] {
   return [...container.querySelectorAll("article[data-deck-card]")].map((el) => {
     if (el.textContent?.includes("KeyCare Plus")) return "KeyCare Plus";
     if (el.textContent?.includes("BonEssential")) return "BonEssential";
-    return "Evolve";
+    return el.textContent?.match(/Extra \d/)?.[0] ?? "Evolve";
   });
 }
 
@@ -100,7 +102,12 @@ describe("wide-grid layout transitions when filtering by provider", () => {
     const { container } = renderDeck();
     const keyCare = articleFor(container, "KeyCare Plus");
     const evolve = articleFor(container, "Evolve");
-    expect(planOrder(container)).toEqual(["KeyCare Plus", "BonEssential", "Evolve"]);
+    expect(planOrder(container)).toEqual([
+      "KeyCare Plus",
+      "BonEssential",
+      "Evolve",
+      ...Array.from({ length: 6 }, (_, i) => "Extra " + i),
+    ]);
 
     fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*2/ }));
 
@@ -128,11 +135,16 @@ describe("wide-grid layout transitions when filtering by provider", () => {
       expect(articleFor(container, "BonEssential")).toBeUndefined();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /All\s*3/ }));
+    fireEvent.click(screen.getByRole("button", { name: /All\s*9/ }));
 
     expect(articleFor(container, "BonEssential")).toBeTruthy();
     expect(articleFor(container, "KeyCare Plus")).toBe(keyCare);
-    expect(planOrder(container)).toEqual(["KeyCare Plus", "BonEssential", "Evolve"]);
+    expect(planOrder(container)).toEqual([
+      "KeyCare Plus",
+      "BonEssential",
+      "Evolve",
+      ...Array.from({ length: 6 }, (_, i) => "Extra " + i),
+    ]);
   });
 });
 
@@ -157,7 +169,7 @@ describe("phone deck below the grid breakpoint", () => {
 describe("wide-grid layout transitions when cards reorder", () => {
   it("glides the same DOM nodes to their new slots", () => {
     stubClientWidth(900);
-    const { container, rerender } = renderDeck();
+    const { container, rerender } = renderDeck(false);
     const keyCare = articleFor(container, "KeyCare Plus");
     const bonEssential = articleFor(container, "BonEssential");
     const evolve = articleFor(container, "Evolve");
@@ -214,6 +226,9 @@ describe("wide-grid filtering under reduced motion", () => {
           {planCard("plan-1", "Discovery Health", "KeyCare Plus", 1)}
           {planCard("plan-2", "Bonitas", "BonEssential", 2)}
           {planCard("plan-3", "Discovery Health", "Evolve", 3)}
+          {Array.from({ length: 6 }, (_, i) =>
+            planCard("extra-" + i, "Bonitas", "Extra " + i, 4 + i),
+          )}
         </SectionGrid>
       </MotionConfig>,
     );

@@ -156,20 +156,30 @@ describe("SectionGrid provider filter pill row", () => {
           monthlyZar={1950}
           annualFigureZar={25400}
         />
+        {Array.from({ length: 7 }, (_, i) => (
+          <StubCard
+            key={i}
+            category="medical"
+            provider="Bonitas"
+            productId={"extra-" + i}
+            monthlyZar={1950}
+            annualFigureZar={25400}
+          />
+        ))}
       </SectionGrid>,
     );
 
     const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
     expect(filterGroup).toBeTruthy();
 
-    const allButton = screen.getByRole("button", { name: /All\s*3/ });
+    const allButton = screen.getByRole("button", { name: /All\s*10/ });
     const discoveryButton = screen.getByRole("button", { name: /Discovery Health\s*2/ });
-    const bonitasButton = screen.getByRole("button", { name: "Bonitas" });
+    const bonitasButton = screen.getByRole("button", { name: /Bonitas\s*8/ });
 
     expect(allButton.getAttribute("aria-pressed")).toBe("true");
     expect(discoveryButton.getAttribute("aria-pressed")).toBe("false");
     expect(bonitasButton.getAttribute("aria-pressed")).toBe("false");
-    expect(screen.getByRole("status").textContent).toBe("Option 1 of 3");
+    expect(screen.getByRole("status").textContent).toBe("Option 1 of 10");
 
     fireEvent.click(discoveryButton);
 
@@ -193,7 +203,7 @@ describe("SectionGrid provider filter pill row", () => {
     expect(allButton.getAttribute("aria-pressed")).toBe("true");
     expect(screen.queryByText("discovery-essential")).not.toBeNull();
     expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
-    expect(screen.getByRole("status").textContent).toBe("Option 1 of 3");
+    expect(screen.getByRole("status").textContent).toBe("Option 1 of 10");
 
     // Switching back via the All button also restores every card
     fireEvent.click(discoveryButton);
@@ -220,14 +230,24 @@ describe("SectionGrid provider filter pill row", () => {
           monthlyZar={1950}
           annualFigureZar={25400}
         />
+        {Array.from({ length: 7 }, (_, i) => (
+          <StubCard
+            key={i}
+            category="medical"
+            provider="Bonitas"
+            productId={"extra-" + i}
+            monthlyZar={1950}
+            annualFigureZar={25400}
+          />
+        ))}
       </SectionGrid>,
     );
 
-    const allButton = screen.getByRole("button", { name: /All\s*2/ }) as HTMLButtonElement;
+    const allButton = screen.getByRole("button", { name: /All\s*9/ }) as HTMLButtonElement;
     const discoveryButton = screen.getByRole("button", {
       name: /Discovery Health/,
     }) as HTMLButtonElement;
-    const bonitasButton = screen.getByRole("button", { name: "Bonitas" }) as HTMLButtonElement;
+    const bonitasButton = screen.getByRole("button", { name: /Bonitas\s*8/ }) as HTMLButtonElement;
 
     expect(allButton.tabIndex).toBe(0);
     expect(discoveryButton.tabIndex).toBe(-1);

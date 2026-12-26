@@ -670,32 +670,17 @@ describe("desk", () => {
   );
 
   test(
-    "provider filters wrap at phone width",
-    { tags: ["desk", "cards"] },
+    "small comparisons omit provider filters at 390px",
+    { tags: ["cards"] },
     async ({ app, screen, browser }) => {
       await browser.setViewport({ width: 390, height: 844 });
       await seedTranscript({ app, browser });
       await screen.getByRole("button", "Compare 5 plans").click();
-
-      const row = screen.getByRole("group", "Filter by provider");
-      await expect(row).toBeVisible();
-      const geometry = await browser.evaluate(() => {
-        const el = document.querySelector('[aria-label="Filter by provider"]');
-        if (!el) return null;
-        const pills = [...el.querySelectorAll("button")].map((b) => b.getBoundingClientRect().y);
-        return {
-          scrollWidth: el.scrollWidth,
-          clientWidth: el.clientWidth,
-          sameRow: Math.max(...pills) - Math.min(...pills) <= 2,
-        };
-      });
-      expect(geometry).not.toBeNull();
-      expect(geometry!.sameRow).toBe(false);
-      expect(geometry!.scrollWidth).toBeLessThanOrEqual(geometry!.clientWidth);
-
-      const last = row.getByRole("button", /Discovery Health/);
-      await last.click();
-      await expect(last).toHaveAttribute("aria-pressed", "true");
+      await screen
+        .getByRole("button", /View details for Bonitas/)
+        .first()
+        .waitFor();
+      await expect(screen.getByRole("group", "Filter by provider")).toHaveCount(0);
     },
   );
 
@@ -848,94 +833,17 @@ describe("desk", () => {
   );
 
   test(
-    "filtering on a wide viewport glides the surviving cards into place",
+    "small comparisons omit provider filters at 1280px",
     { tags: ["cards"] },
     async ({ app, screen, browser }) => {
-      await browser.setViewport({ width: 1280, height: 900 });
+      await browser.setViewport({ width: 1280, height: 844 });
       await seedTranscript({ app, browser });
       await screen.getByRole("button", "Compare 5 plans").click();
-      await expect(screen.getByRole("group", "Filter by provider")).toBeVisible();
-      // Let the card entrances settle so the recorder starts from rest.
-      await browser.evaluate(
-        () => new Promise<null>((resolve) => setTimeout(() => resolve(null), 800)),
-      );
-
-      // Arrange: record every deck card's position every 20ms, and pick the
-      // last card's provider as the filter. The last card always has cards
-      // of other providers before it, so filtering to its provider must
-      // move it; a teleport would show only its start and end positions.
-      const arrange = (await browser.evaluate(() => {
-        const keyOf = (el: Element) =>
-          el.querySelector("h3")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
-        const providerOf = (el: Element) =>
-          el.querySelector("h3 span")?.textContent?.replace(/\s+/g, " ").trim() ?? "";
-        const cards = [...document.querySelectorAll("[data-deck-card]")];
-        const lastProvider = providerOf(cards[cards.length - 1]);
-        const holder = window as unknown as {
-          __layoutSamples?: Record<string, [number, number]>[];
-          __layoutTimer?: number;
-        };
-        const samples: Record<string, [number, number]>[] = [];
-        holder.__layoutTimer = window.setInterval(() => {
-          const snap: Record<string, [number, number]> = {};
-          document.querySelectorAll("[data-deck-card]").forEach((el) => {
-            const rect = el.getBoundingClientRect();
-            snap[keyOf(el)] = [Math.round(rect.x), Math.round(rect.y)];
-          });
-          samples.push(snap);
-        }, 20);
-        holder.__layoutSamples = samples;
-        return {
-          lastKey: keyOf(cards[cards.length - 1]),
-          lastProvider,
-          survivorCount: cards.filter((el) => providerOf(el) === lastProvider).length,
-        };
-      })) as { lastKey: string; lastProvider: string; survivorCount: number };
-
-      const escaped = arrange.lastProvider.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       await screen
-        .getByRole("group", "Filter by provider")
-        .getByRole("button", new RegExp(`^${escaped}`))
-        .click();
-
-      // Act settles when only the chosen provider's cards remain...
-      await expect
-        .poll(
-          () =>
-            browser.evaluate(
-              () => document.querySelectorAll("[data-deck-card]").length,
-            ) as Promise<number>,
-        )
-        .toBe(arrange.survivorCount);
-      // ...plus one glide length, so the recorder sees the whole flight.
-      await browser.evaluate(
-        () => new Promise<null>((resolve) => setTimeout(() => resolve(null), 700)),
-      );
-      const samples = (await browser.evaluate(() => {
-        const holder = window as unknown as {
-          __layoutSamples?: Record<string, [number, number]>[];
-          __layoutTimer?: number;
-        };
-        if (holder.__layoutTimer) window.clearInterval(holder.__layoutTimer);
-        return holder.__layoutSamples ?? [];
-      })) as Record<string, [number, number]>[];
-
-      // Assert: the last card started somewhere, ended somewhere else, and
-      // was sampled in between (a glide, not a teleport to the new slot).
-      const positions = samples
-        .map((snap) => snap[arrange.lastKey])
-        .filter((pos): pos is [number, number] => Boolean(pos));
-      const start = positions[0];
-      const end = positions[positions.length - 1];
-      if (!start || !end) throw new Error("recorder never saw the last card");
-      expect(end[0] !== start[0] || end[1] !== start[1]).toBe(true);
-      expect(
-        positions.some(
-          (pos) =>
-            (pos[0] !== start[0] || pos[1] !== start[1]) &&
-            (pos[0] !== end[0] || pos[1] !== end[1]),
-        ),
-      ).toBe(true);
+        .getByRole("button", /View details for Bonitas/)
+        .first()
+        .waitFor();
+      await expect(screen.getByRole("group", "Filter by provider")).toHaveCount(0);
     },
   );
 
@@ -1033,14 +941,14 @@ describe("desk", () => {
       await expect.poll(tableText).toContain("Monthly");
       await expect.poll(tableText).toContain("R4 119");
 
-      const toggle = screen.getByRole("button", "Differences only");
+      const toggle = screen.getByRole("button", "Show all");
       // Differences-only is the shared first-visit default on both compare
       // surfaces, so the identical risk row starts filtered out.
-      await expect.poll(async () => toggle.getAttribute("aria-pressed")).toBe("true");
+      await expect(toggle).toBeVisible();
       await expect.poll(tableText).not.toContain("Expected out-of-pocket");
       await toggle.click();
 
-      await expect(toggle).toHaveAttribute("aria-pressed", "false");
+      await expect(screen.getByRole("button", "Differences only")).toBeVisible();
       // Turning it off shows the identical risk row (R900 everywhere) again.
       await expect.poll(tableText).toContain("Expected out-of-pocket");
       await expect.poll(tableText).toContain("Monthly");

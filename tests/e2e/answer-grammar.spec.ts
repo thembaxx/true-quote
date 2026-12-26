@@ -220,6 +220,7 @@ test.describe("Answer grammar", () => {
     await page.addInitScript(() => localStorage.setItem("truequote.theme", "dark"));
     await openReply(page);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.getByText("Estimate a year of costs", { exact: true }).click();
     const gp = page.locator("[data-inline-adjustment]");
     // Only the computed costs: the two yearly totals and the status sentence.
     // The static labels ("Events a year, per person:", "Chronic medicine") stay put.
