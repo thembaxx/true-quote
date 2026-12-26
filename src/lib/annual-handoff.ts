@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { medicalYearSearchSchema } from "@/lib/inputs";
 import { DEFAULT_EVENT_MIX } from "@/lib/engine/medical";

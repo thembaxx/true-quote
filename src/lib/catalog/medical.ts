@@ -3,6 +3,7 @@
  * Loaded on demand when toolsForText() returns a medical tool.
  */
 
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { zarAmount, pctAmount, offerCardBase } from "./shared";
 

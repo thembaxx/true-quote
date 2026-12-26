@@ -54,6 +54,8 @@ test.describe("GP pilot", () => {
     }, pilotFixture);
     await page.reload();
     await openReady(page);
+    // The GP plan picker and counts live in the "Estimate a year of costs" disclosure.
+    await page.getByText("Estimate a year of costs", { exact: true }).click();
     await page.getByLabel("GP plan 2", { exact: true }).waitFor();
   });
   test("restores the edited pair and visit count after a reload", async ({ page }) => {
@@ -64,6 +66,8 @@ test.describe("GP pilot", () => {
     await page.getByRole("button", { name: "Increase gp visits a year", exact: true }).click();
     await page.reload();
     await openReady(page);
+    // The year-of-costs disclosure closes on reload; open it again like a reader would.
+    await page.getByText("Estimate a year of costs", { exact: true }).click();
 
     await expect(first).toHaveValue(firstId);
     await expect(second).toHaveValue(id);

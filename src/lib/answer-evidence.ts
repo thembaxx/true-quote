@@ -11,6 +11,7 @@
  * never revive rejected evidence — a turn that failed its check reports the
  * failure, and the callers route it to the existing blocked path.
  */
+import "@/lib/zod-jitless";
 import { viewPolicy } from "./view-flags";
 import type { Spec } from "@json-render/core";
 import { isToolUIPart, type UIMessage } from "ai";

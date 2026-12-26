@@ -1,3 +1,4 @@
+import "@/lib/zod-jitless";
 import { changedSources } from "./rate-history";
 import { isToolUIPart, type UIMessage } from "ai";
 import { buildSpecFromParts } from "@json-render/react";

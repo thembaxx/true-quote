@@ -701,7 +701,6 @@ export function CompareSavedSheet({
                     <Tooltip label="Hide figures that are the same across these quotes">
                       <motion.button
                         type="button"
-                        aria-pressed={diffOnly}
                         onClick={() => setDiffOnly(!diffOnly)}
                         whileTap={press}
                         transition={spring.snappy}
@@ -711,7 +710,7 @@ export function CompareSavedSheet({
                             : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                         }`}
                       >
-                        Differences only
+                        {diffOnly ? "Show all" : "Differences only"}
                       </motion.button>
                     </Tooltip>
                   </span>

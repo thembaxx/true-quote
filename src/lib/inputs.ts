@@ -1,4 +1,5 @@
 import { terms, personalLoanLimitZar } from "./entry-values";
+import "@/lib/zod-jitless";
 import { z } from "zod";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PRODUCTS } from "@/lib/products";
