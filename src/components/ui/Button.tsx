@@ -4,7 +4,7 @@ import { forwardRef, type ComponentProps, type ReactNode } from "react";
 import { CircleNotch } from "@phosphor-icons/react";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
-import { duration, ease, spring } from "@/lib/motion";
+import { ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger" | "outline" | "brand";
@@ -12,7 +12,7 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
+    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
   secondary:
     "border border-line bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   ghost:
@@ -25,7 +25,7 @@ const VARIANT: Record<ButtonVariant, string> = {
     "border border-line-strong bg-transparent text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   /** Navy pill CTA: the decisive exit on every card. */
   brand:
-    "rounded-full bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "rounded-full bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
 };
 
 /**
@@ -51,7 +51,7 @@ export interface ButtonProps extends Omit<HTMLMotionProps<"button">, "children">
 }
 
 /**
- * The one button. Presses to 0.99 (Link's pressed scale) and settles with spring.snappy.
+ * The one button. Presses to 0.97 and settles with spring.snappy.
  * A loading button keeps its label and adds a spinner, so its width and
  * accessible name stay stable while the work is pending.
  */
@@ -73,10 +73,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const blocked = disabled || loading;
   const reduceMotion = useAppReducedMotion();
   const pressScale = reduceMotion ? 1 : 0.97;
-  // The leading slot crossfades icon <-> spinner under a 2px blur mask, so
-  // the swap reads as one surface morphing instead of two glyphs trading
-  // places. Reduced motion drops the blur and keeps the opacity fade.
-  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
+  // The leading slot cross-fades icon <-> spinner in opacity only.
   return (
     <motion.button
       ref={ref}
@@ -86,7 +83,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       whileTap={blocked || reduceMotion ? undefined : { scale: pressScale }}
       transition={spring.snappy}
       className={cn(
-        "relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[transform] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "relative inline-flex select-none items-center justify-center rounded-full font-semibold transition-[transform] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         SIZE[size],
         VARIANT[variant],
         fullWidth && "w-full",
@@ -99,10 +96,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           <motion.span
             key={loading ? "loading" : "icon"}
             aria-hidden
-            initial={{ opacity: 0, filter: blur }}
-            animate={{ opacity: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, filter: blur }}
-            transition={{ duration: duration.micro, ease: ease.out }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduceMotion ? 0 : 0.15, ease: ease.out }}
             className="grid place-items-center"
           >
             {loading ? (

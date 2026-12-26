@@ -145,7 +145,7 @@ export function InlineGpAdjustment({
       className="rounded-input bg-inset/60 px-3 py-3 @min-[48rem]:px-4"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className="inline-flex flex-wrap items-center gap-1.5 text-caption font-medium text-ink-muted">
+        <span className="inline-flex flex-wrap items-center gap-1.5 text-caption font-semibold text-ink-muted">
           Live estimate
         </span>
         {!adaptive && delta !== 0 && (
@@ -153,7 +153,7 @@ export function InlineGpAdjustment({
             type="button"
             onClick={reset}
             aria-label={`Reset GP visits to ${original}`}
-            className="min-h-11 rounded-xs px-1 font-medium text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+            className="min-h-11 rounded-xs px-1 font-semibold text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
           >
             Reset
           </button>
@@ -236,13 +236,13 @@ export function InlineGpAdjustment({
             recorded={recordedValid}
           />
           {/* Neutral ink: "cheaper" is a fact about these plans, not an endorsement. */}
-          <p role="status" className="mt-2 text-body font-medium text-ink">
+          <p role="status" className="mt-2 text-body font-semibold text-ink">
             {outcome.statusText}
           </p>
           {largest > 0 && (
             <button
               type="button"
-              className="min-h-11 self-start text-callout font-medium text-ink-muted"
+              className="min-h-11 self-start text-callout font-semibold text-ink-muted"
               aria-expanded={split}
               onClick={() => setSplit(!split)}
             >
@@ -259,7 +259,7 @@ export function InlineGpAdjustment({
                 .map((n) => (
                   <button
                     type="button"
-                    className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                    className="inline-flex min-h-11 items-center rounded-control border border-line bg-surface px-3 text-callout font-semibold text-ink-muted transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                     key={n}
                     onClick={() => change(n)}
                   >
@@ -278,7 +278,7 @@ export function InlineGpAdjustment({
           </span>
           <button
             type="button"
-            className="min-h-11 rounded-xs font-medium text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-11 rounded-xs font-semibold text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             onClick={reset}
           >
             Reset to {original} {original === 1 ? "visit" : "visits"}
@@ -286,7 +286,7 @@ export function InlineGpAdjustment({
 
           {handoff && outcome.first !== null && (
             <details key={ids.join("|")} className="group w-full">
-              <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 py-2 text-body font-medium text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+              <summary className="flex min-h-11 cursor-pointer items-center gap-1.5 py-2 text-body font-semibold text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
                 Review full-year inputs
                 <CaretDown
                   aria-hidden
@@ -300,7 +300,7 @@ export function InlineGpAdjustment({
               <button
                 type="button"
                 onClick={handoff.submit}
-                className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-control bg-accent-fill px-4 text-callout font-medium text-on-accent transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-control bg-accent-fill px-4 text-callout font-semibold text-on-accent transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <PaperPlaneRight aria-hidden className="size-4" />
                 Recalculate the full year
@@ -323,7 +323,7 @@ export function InlineGpAdjustment({
       defaultOpen={visits > 0}
       label={
         <span className="flex flex-1 flex-wrap items-baseline justify-between gap-x-2">
-          <span>Compare yearly costs</span>
+          <span>Estimate a year of costs</span>
           <span className="text-footnote font-normal text-ink-muted">
             {visits} {visits === 1 ? "GP visit" : "GP visits"}
           </span>

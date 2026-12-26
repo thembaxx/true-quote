@@ -71,6 +71,8 @@ describe("RenewalCheck extras", () => {
     expect(body).toContain(squash(formatZar(4271)));
     expect(body).toContain("Late-joiner penalty not included");
 
+    fireEvent.click(screen.getByRole("button", { name: "Edit" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add late-joiner details" }));
     fireEvent.change(screen.getByLabelText("Main member age"), { target: { value: "45" } });
     fireEvent.change(screen.getByLabelText("Years of prior scheme cover"), {
       target: { value: "0" },
@@ -115,6 +117,7 @@ describe("RenewalCheck extras", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "Check my renewal" }));
 
+    fireEvent.click(screen.getByRole("button", { name: "Ask the scheme" }));
     fireEvent.click(screen.getByRole("button", { name: "Copy questions checklist" }));
     await vi.waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
     expect(writeText.mock.calls[0][0]).toMatch(/^Ask the scheme:\n1\. /);
@@ -164,6 +167,9 @@ describe("RenewalCheck extras", () => {
     expect(
       within(resultRegion ?? document.body).getByText(new RegExp(bonitas.rateCardVersion)),
     ).toBeTruthy();
-    expect(document.body.textContent).toContain(bonitas.finePrintCatch);
+    for (const allConditions of screen.queryAllByRole("button", { name: "All conditions" })) {
+      fireEvent.click(allConditions);
+    }
+    expect(squash(document.body.textContent ?? "")).toContain(squash(bonitas.finePrintCatch));
   });
 });

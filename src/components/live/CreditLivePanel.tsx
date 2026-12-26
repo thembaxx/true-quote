@@ -126,7 +126,7 @@ export function CreditLivePanel({
         summary={
           selected ? (
             <>
-              <span className="font-medium text-ink">
+              <span className="font-semibold text-ink">
                 {selected.lender} {selected.product}
               </span>
               <span className="text-ink-subtle">, </span>

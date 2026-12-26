@@ -240,7 +240,7 @@ export function MedicalLivePanel({
         summary={
           plan && selected ? (
             <>
-              <span className="font-medium text-ink">
+              <span className="font-semibold text-ink">
                 {plan.scheme} {plan.plan}
               </span>
               <span className="text-ink-subtle">, </span>

@@ -94,9 +94,6 @@ export function FaqPanel({
     triggerRefs.current[next]?.focus();
   };
 
-  const transition = reduce
-    ? { duration: 0.15, ease: SHOW_EASE }
-    : { duration: keyboardModality ? 0 : 0.3, ease: MOVE_EASE };
   const answerTransition = reduce
     ? { duration: 0.15, ease: SHOW_EASE }
     : { duration: keyboardModality ? 0 : 0.3, ease: MOVE_EASE };
@@ -104,7 +101,7 @@ export function FaqPanel({
   return (
     <div
       role="list"
-      className={cn("relative", className)}
+      className={cn("relative divide-y divide-line px-4 sm:px-5", className)}
       onKeyDown={onKeyDown}
       onPointerDownCapture={() => setKeyboardModality(false)}
     >
@@ -114,14 +111,6 @@ export function FaqPanel({
         const answerId = `${panelId}-answer-${index}`;
         return (
           <div key={item.value} className="relative" role="listitem">
-            {active && (
-              <motion.span
-                layoutId={`${panelId}-panel`}
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-row bg-inset"
-                transition={transition}
-              />
-            )}
             <h3 className="relative z-10">
               <button
                 ref={(element) => {
@@ -132,10 +121,7 @@ export function FaqPanel({
                 aria-expanded={active}
                 aria-controls={active ? answerId : undefined}
                 onClick={() => select(item.value)}
-                className={cn(
-                  "flex min-h-14 w-full items-center justify-between gap-4 rounded-row px-4 py-4 text-left text-title-3 font-semibold text-ink transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:px-5",
-                  !active && "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60",
-                )}
+                className="flex min-h-14 w-full items-center justify-between gap-4 py-4 text-left text-headline font-semibold text-ink transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
               >
                 <span className="min-w-0 text-pretty wrap-anywhere">{item.question}</span>
                 <CaretDown
@@ -161,7 +147,7 @@ export function FaqPanel({
                   transition={answerTransition}
                   className="relative z-10 overflow-hidden"
                 >
-                  <div className="px-4 pb-5 sm:px-5">{item.answer}</div>
+                  <div className="pb-4">{item.answer}</div>
                 </motion.div>
               )}
             </AnimatePresence>

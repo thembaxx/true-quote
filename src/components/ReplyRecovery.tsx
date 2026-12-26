@@ -14,7 +14,7 @@ export class ReplyRecovery extends Component<Props, { failed: boolean }> {
   render() {
     if (!this.state.failed) return this.props.children;
     const { question, close, pending } = this.props;
-    const action = "min-h-11 text-left font-medium text-accent";
+    const action = "min-h-11 text-left font-semibold text-accent";
     return (
       <section className="space-y-2 bg-shell p-3 text-body text-ink">
         <p role="alert">

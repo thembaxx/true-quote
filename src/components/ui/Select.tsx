@@ -452,7 +452,7 @@ export function Select({
       }}
     >
       {showLabel && (
-        <label htmlFor={triggerId} className="text-field font-medium text-ink">
+        <label htmlFor={triggerId} className="text-field font-semibold text-ink">
           {label}
         </label>
       )}

@@ -86,7 +86,7 @@ function Split({
             />
             {labels[i]}
           </span>
-          <span className="figure font-medium tabular-nums">{money(amount)}</span>
+          <span className="figure font-semibold tabular-nums">{money(amount)}</span>
         </div>
       ))}
     </div>
@@ -97,7 +97,7 @@ function Amount({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-2">
       <span className="text-ink-muted">{label}</span>
-      <span className="figure font-medium tabular-nums">{value}</span>
+      <span className="figure font-semibold tabular-nums">{value}</span>
     </div>
   );
 }
@@ -255,7 +255,7 @@ function Results({
                   <Amount label="Total repayable" value={money(loan.next.totalRepayableZar)} />
                   <BalanceChart points={loan.next.balanceTrend} month={month} onMonth={setMonth} />
                   <details>
-                    <summary className="flex min-h-11 cursor-pointer items-center justify-between font-medium text-ink">
+                    <summary className="flex min-h-11 cursor-pointer items-center justify-between font-semibold text-ink">
                       Payment breakdown <CaretDown aria-hidden className="text-ink-muted" />
                     </summary>
                     <Amount label="Annual interest rate" value={loan.next.annualRatePct + "%"} />

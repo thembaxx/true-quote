@@ -5,6 +5,8 @@ import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { medicalYearSearchSchema } from "@/lib/inputs";
 import { offerSeriesLabel } from "@/lib/gp-comparison";
 import type { InlineOffer } from "@/lib/inline-result";
+import { productSource } from "@/lib/categories";
+import { useOfferDetail } from "./offer-detail-context";
 
 const MAX_ANNUAL_GP = Math.min(
   MAX_GP_VISITS,
@@ -39,6 +41,7 @@ export function GpPairPicker({
   legend?: string;
   disabled?: boolean;
 }) {
+  const { openOffer } = useOfferDetail();
   return (
     <fieldset
       className="grid min-w-0 gap-2 text-body"
@@ -73,7 +76,22 @@ export function GpPairPicker({
                   </option>
                 ))}
             </select>
-            {selected && <span className="block text-catch">{selected.finePrintCatch}</span>}
+            {selected && (
+              <button
+                type="button"
+                onClick={() =>
+                  openOffer({
+                    ...selected,
+                    source: productSource(selected.category, selected.productId),
+                    sharedMorph: false,
+                    instant: true,
+                  })
+                }
+                className="mt-1 inline-flex min-h-11 items-center rounded-mini text-subhead font-semibold text-accent underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                View plan conditions
+              </button>
+            )}
           </label>
         );
       })}

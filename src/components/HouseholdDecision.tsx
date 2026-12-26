@@ -98,7 +98,7 @@ export function HouseholdDecision({
     switches.status === "missing-inputs" || switches.status === "different-baseline";
   const canLoad = switches.status === "idle" || switches.status === "failed";
   const button =
-    "min-h-11 rounded-control px-2 font-medium text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:text-ink-muted aria-disabled:no-underline";
+    "min-h-11 rounded-control px-2 font-semibold text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:text-ink-muted aria-disabled:no-underline";
 
   return (
     <motion.section
@@ -259,7 +259,7 @@ export function HouseholdDecision({
           type="button"
           whileTap={reduce ? undefined : press}
           transition={spring.snappy}
-          className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-shell px-4 text-callout font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line bg-shell px-4 text-callout font-semibold text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           onClick={async () => {
             const text = householdShareText({
               parts: selection.parts,

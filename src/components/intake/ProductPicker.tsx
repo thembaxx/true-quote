@@ -186,7 +186,7 @@ export function ProductPicker({
                     choose(id);
                     input.current?.blur();
                   }}
-                  className={`flex min-h-12 cursor-pointer items-center gap-3 px-2 text-callout font-medium text-ink transition-colors duration-micro hover:bg-inset ${index === active ? "bg-inset" : ""}`}
+                  className={`flex min-h-12 cursor-pointer items-center gap-3 px-2 text-callout font-semibold text-ink transition-colors duration-micro hover:bg-inset ${index === active ? "bg-inset" : ""}`}
                 >
                   <Icon aria-hidden className="size-5 shrink-0 text-verify" />
                   {label}
@@ -200,7 +200,7 @@ export function ProductPicker({
               No matches.{" "}
               <button
                 type="button"
-                className="min-h-11 font-medium text-ink"
+                className="min-h-11 font-semibold text-ink"
                 onClick={() => {
                   setQuery("");
                   input.current?.focus();

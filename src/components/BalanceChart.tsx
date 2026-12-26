@@ -71,7 +71,7 @@ export function BalanceChart({
   return (
     <div className="grid gap-1.5 border-y border-line py-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium text-ink">Balance left</span>
+        <span className="font-semibold text-ink">Balance left</span>
         <div className="flex items-center">
           <button
             type="button"
@@ -215,7 +215,7 @@ export function BalanceChart({
                 type="button"
                 aria-pressed={index === item.idx}
                 onClick={() => setIndex(item.idx)}
-                className={`min-h-11 rounded-full px-3 text-caption font-medium transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`min-h-11 rounded-full px-3 text-caption font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   index === item.idx
                     ? "bg-ink text-canvas"
                     : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"

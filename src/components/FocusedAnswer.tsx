@@ -39,7 +39,7 @@ const explanations: Record<string, string> = {
 };
 const name = (o: InlineOffer) => o.provider + ", " + o.name;
 const action =
-  "inline-flex min-h-11 items-center rounded-control text-left font-medium text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex min-h-11 items-center rounded-control text-left font-semibold text-accent underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 function figure(o: InlineOffer, key: string) {
   if (key === "catch") return o.finePrintCatch;
   const n =
@@ -150,7 +150,7 @@ function PickCharge({ offers, focus }: { offers: InlineOffer[]; focus: Focus }) 
   const offer = offers.find((o) => o.productId === product) ?? offers[0];
   return (
     <>
-      <h3 className="font-medium">Which charge do you mean?</h3>
+      <h3 className="font-semibold">Which charge do you mean?</h3>
       <PlanPicker
         label="Offer"
         offers={offers}
@@ -479,7 +479,7 @@ export function FocusedAnswer({
         <Disclosure
           label="Assumptions and exclusions"
           className="space-y-2"
-          triggerClassName="py-2 font-medium text-accent"
+          triggerClassName="py-2 font-semibold text-accent"
           contentClassName="pb-0"
         >
           <p className="text-ink-muted">{data.chips.map((c) => c.label).join(", ")}</p>

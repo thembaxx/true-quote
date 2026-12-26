@@ -167,13 +167,13 @@ export function VerificationPill({
               <SealCheck aria-hidden className="size-4 shrink-0 text-verify" />
             )}
             <span className="text-left tabular-nums">
-              <span className="font-medium text-ink">Sources and checks</span>
+              <span className="font-semibold text-ink">Sources and checks</span>
               {unmatchedProse ? (
-                <span className="font-medium text-warn">
+                <span className="font-semibold text-warn">
                   Unmatched figures in the written reply
                 </span>
               ) : warnings.length > 0 ? (
-                <span className="font-medium text-warn">{plural(warnings.length, "note")}</span>
+                <span className="font-semibold text-warn">{plural(warnings.length, "note")}</span>
               ) : null}
             </span>
             <CaretRight
@@ -218,7 +218,7 @@ export function VerificationPill({
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
                     {source.publisher && <ProviderTile name={source.publisher} size="sm" />}
-                    <span className="font-medium text-ink">{source.label}</span>
+                    <span className="font-semibold text-ink">{source.label}</span>
                   </span>
                   {source.detail && (
                     <span className="tabular-nums text-ink-muted">{source.detail}</span>

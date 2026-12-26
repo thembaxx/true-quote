@@ -13,6 +13,7 @@ import { DecisionBudget } from "@/components/DecisionBudget";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { useOfferDetail } from "@/components/offer-detail-context";
 import { Segmented } from "@/components/ui/Segmented";
+import { Disclosure } from "@/components/ui/Accordion";
 import { useGpSession } from "./GpSession";
 import { InlineGpAdjustment } from "./InlineGpAdjustment";
 import { productSource } from "@/lib/categories";
@@ -62,6 +63,10 @@ export function DecisionAnswer({
   adaptiveGp,
   annual: annualInputs,
   onAnnualRequest,
+  compact = false,
+  comparing = false,
+  onCompare,
+  compareControlsId,
 }: {
   offers: InlineOffer[];
   first: InlineOffer;
@@ -78,6 +83,11 @@ export function DecisionAnswer({
   onSelectedOffer?: (turnId: string, target: ReplyTarget | null) => void;
   annual?: AnnualRerunInputs;
   onAnnualRequest?: (request: AnnualRerunRequest) => boolean;
+  /** The medical answer: plan, catch, price, one line and two closed disclosures. */
+  compact?: boolean;
+  comparing?: boolean;
+  onCompare?: () => void;
+  compareControlsId?: string;
 }) {
   const reduce = useAppReducedMotion();
   const optionGroup = useId();
@@ -147,6 +157,69 @@ export function DecisionAnswer({
       session.setPair([productId, productId === session.ids[1] ? session.ids[0] : session.ids[1]]);
     setId(productId);
   }
+
+  if (compact) {
+    const best = offers.find((offer) => offer.productId === first.productId) ?? first;
+    const second = offers.find((offer) => offer.productId !== best.productId);
+    const highest = Math.max(...offers.map((offer) => offer.monthlyZar));
+    return (
+      <motion.section
+        data-surface="reply"
+        data-entrance-delay={0}
+        aria-label="Medical aid answer"
+        initial={cardEntranceInitial(reduce)}
+        animate={cardEntranceAnimate(reduce)}
+        transition={cardEntranceTransition(0, reduce)}
+        className="flex w-full flex-col gap-4 text-body"
+      >
+        <QuoteLead offer={best} heading={offerLabel(best)} />
+        <div className="flex flex-col gap-1" data-inline-figure>
+          <div className="flex flex-wrap items-baseline gap-2">
+            <Figure size="figure" value={formatZar(best.monthlyZar)} />
+            <span className="text-subhead text-secondary-label">a month</span>
+          </div>
+          {offers.length > 1 && (
+            <p className="max-w-prose text-pretty text-body text-secondary-label">
+              Lowest of {offers.length} plans. The highest is {formatZar(highest)} a month.
+            </p>
+          )}
+        </div>
+        {onCompare && offers.length > 1 && (
+          <button
+            type="button"
+            data-primary-action=""
+            data-compare-plans=""
+            aria-expanded={comparing}
+            aria-controls={comparing ? compareControlsId : undefined}
+            onClick={onCompare}
+            className="min-h-12 w-full rounded-full bg-accent-fill px-4 text-center text-body font-semibold text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            {comparing ? "Hide comparison" : `Compare ${offers.length} plans`}
+          </button>
+        )}
+        {second && (
+          <Disclosure
+            label="Estimate a year of costs"
+            className="border-t border-line"
+            triggerClassName="py-3 text-headline text-ink"
+            contentClassName="pb-2"
+          >
+            <InlineGpAdjustment
+              best={best}
+              offers={offers}
+              initial={visits}
+              recorded={initialVisits}
+              turnId={turnId}
+              adaptive
+              annual={annualInputs}
+              onAnnualRequest={onAnnualRequest}
+            />
+          </Disclosure>
+        )}
+      </motion.section>
+    );
+  }
+
   return (
     <motion.section
       data-surface="reply"
@@ -185,7 +258,7 @@ export function DecisionAnswer({
       <div className="space-y-3" aria-live="polite">
         <QuoteLead offer={selected} heading={offerLabel(selected)}>
           {offers.length > 2 && (
-            <label className="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-inset px-3 text-footnote font-medium text-ink focus-within:outline-2 focus-within:outline-accent">
+            <label className="relative inline-flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-full bg-inset px-3 text-footnote font-semibold text-ink focus-within:outline-2 focus-within:outline-accent">
               {offers.length} offers <CaretDown className="size-3.5" aria-hidden weight="bold" />
               <select
                 aria-label="Change offer"
@@ -277,7 +350,7 @@ export function DecisionAnswer({
           <button
             type="button"
             aria-describedby={askDescription}
-            className="min-h-11 rounded-xs text-callout font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="min-h-11 rounded-xs text-callout font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             onClick={() =>
               replyToOffer(selected, "selected offer", undefined, turnId, "selected-offer")
             }

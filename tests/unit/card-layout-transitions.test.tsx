@@ -69,6 +69,37 @@ function renderDeck() {
   );
 }
 
+// Provider filters only appear above eight options, so the filtering tests
+// render nine cards (three providers of three plans).
+const BIG_PLANS = [
+  ["plan-1", "Discovery Health", "KeyCare Plus"],
+  ["plan-2", "Bonitas", "BonEssential"],
+  ["plan-3", "Discovery Health", "Evolve"],
+  ["plan-4", "Momentum", "Ingwe"],
+  ["plan-5", "Discovery Health", "Classic Smart"],
+  ["plan-6", "Momentum", "Custom"],
+  ["plan-7", "Bonitas", "BonComprehensive"],
+  ["plan-8", "Bonitas", "BonSave"],
+  ["plan-9", "Momentum", "Extender"],
+] as const;
+
+const DISCOVERY_NAMES = ["KeyCare Plus", "Evolve", "Classic Smart"];
+const BIG_NAMES = BIG_PLANS.map(([, , name]) => name);
+
+function renderBigDeck() {
+  return render(
+    <SectionGrid title="Hospital plans" columns={3}>
+      {BIG_PLANS.map(([id, provider, name], index) => planCard(id, provider, name, index + 1))}
+    </SectionGrid>,
+  );
+}
+
+function bigOrder(container: HTMLElement): string[] {
+  return [...container.querySelectorAll("article[data-deck-card]")].map(
+    (el) => BIG_NAMES.find((name) => el.textContent?.includes(name)) ?? "unknown",
+  );
+}
+
 function articleFor(container: HTMLElement, planName: string): Element | undefined {
   return [...container.querySelectorAll("article[data-deck-card]")].find((el) =>
     el.textContent?.includes(planName),
@@ -97,12 +128,12 @@ afterEach(() => {
 describe("wide-grid layout transitions when filtering by provider", () => {
   it("fades the leaving card out while survivors keep their DOM nodes", async () => {
     stubClientWidth(900);
-    const { container } = renderDeck();
+    const { container } = renderBigDeck();
     const keyCare = articleFor(container, "KeyCare Plus");
     const evolve = articleFor(container, "Evolve");
-    expect(planOrder(container)).toEqual(["KeyCare Plus", "BonEssential", "Evolve"]);
+    expect(bigOrder(container)).toEqual(BIG_NAMES);
 
-    fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*3/ }));
 
     // The exit is still running in the same commit, so the leaving card is
     // briefly over its old slot; the survivors are already the same nodes.
@@ -113,36 +144,43 @@ describe("wide-grid layout transitions when filtering by provider", () => {
     await waitFor(() => {
       expect(articleFor(container, "BonEssential")).toBeUndefined();
     });
-    expect(planOrder(container)).toEqual(["KeyCare Plus", "Evolve"]);
+    expect(articleFor(container, "Ingwe")).toBeUndefined();
+    expect(bigOrder(container)).toEqual(DISCOVERY_NAMES);
     expect(articleFor(container, "KeyCare Plus")).toBe(keyCare);
     expect(articleFor(container, "Evolve")).toBe(evolve);
   });
 
   it("restores filtered cards under All with survivors still in place", async () => {
     stubClientWidth(900);
-    const { container } = renderDeck();
+    const { container } = renderBigDeck();
     const keyCare = articleFor(container, "KeyCare Plus");
 
-    fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*3/ }));
     await waitFor(() => {
       expect(articleFor(container, "BonEssential")).toBeUndefined();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /All\s*3/ }));
+    fireEvent.click(screen.getByRole("button", { name: /All\s*9/ }));
 
     expect(articleFor(container, "BonEssential")).toBeTruthy();
     expect(articleFor(container, "KeyCare Plus")).toBe(keyCare);
-    expect(planOrder(container)).toEqual(["KeyCare Plus", "BonEssential", "Evolve"]);
+    expect(bigOrder(container)).toEqual(BIG_NAMES);
+  });
+
+  it("keeps the provider controls out of a short list", () => {
+    stubClientWidth(900);
+    renderDeck();
+    expect(screen.queryByRole("group", { name: "Filter by provider" })).toBeNull();
   });
 });
 
 describe("phone deck below the grid breakpoint", () => {
   it("swaps filtered cards with no layout or exit motion", async () => {
     stubClientWidth(375);
-    const { container } = renderDeck();
+    const { container } = renderBigDeck();
     const keyCare = articleFor(container, "KeyCare Plus");
 
-    fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*3/ }));
 
     // No exit runs in the deck (the width gate test below pins the flag
     // off), so removal settles on the next frame rather than after a fade.
@@ -150,7 +188,7 @@ describe("phone deck below the grid breakpoint", () => {
       expect(articleFor(container, "BonEssential")).toBeUndefined();
     });
     expect(articleFor(container, "KeyCare Plus")).toBe(keyCare);
-    expect(planOrder(container)).toEqual(["KeyCare Plus", "Evolve"]);
+    expect(bigOrder(container)).toEqual(DISCOVERY_NAMES);
   });
 });
 
@@ -211,21 +249,19 @@ describe("wide-grid filtering under reduced motion", () => {
     const { container } = render(
       <MotionConfig reducedMotion="always">
         <SectionGrid title="Hospital plans" columns={3}>
-          {planCard("plan-1", "Discovery Health", "KeyCare Plus", 1)}
-          {planCard("plan-2", "Bonitas", "BonEssential", 2)}
-          {planCard("plan-3", "Discovery Health", "Evolve", 3)}
+          {BIG_PLANS.map(([id, provider, name], index) => planCard(id, provider, name, index + 1))}
         </SectionGrid>
       </MotionConfig>,
     );
     const keyCare = articleFor(container, "KeyCare Plus");
 
-    fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Discovery Health\s*3/ }));
 
     expect(articleFor(container, "BonEssential")).toBeTruthy();
     await waitFor(() => {
       expect(articleFor(container, "BonEssential")).toBeUndefined();
     });
     expect(articleFor(container, "KeyCare Plus")).toBe(keyCare);
-    expect(planOrder(container)).toEqual(["KeyCare Plus", "Evolve"]);
+    expect(bigOrder(container)).toEqual(DISCOVERY_NAMES);
   });
 });

@@ -5,7 +5,7 @@ import * as Switch from "@radix-ui/react-switch";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { triggerHaptic } from "@/lib/haptics";
-import { duration, ease, press, spring } from "@/lib/motion";
+import { ease, press, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { FieldHint } from "./FieldHint";
 
@@ -58,7 +58,7 @@ export function Toggle({
       )}
     >
       <span className="flex min-w-0 flex-1 items-center gap-1">
-        <span id={labelId} className="text-callout font-medium text-ink">
+        <span id={labelId} className="text-callout font-semibold text-ink">
           {label}
         </span>
         {description && (
@@ -70,11 +70,11 @@ export function Toggle({
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               key={trailing}
-              initial={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(2px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(2px)" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{
-                duration: reduceMotion || keyboardModality ? 0 : duration.micro,
+                duration: reduceMotion || keyboardModality ? 0 : 0.15,
                 ease: ease.out,
               }}
               className="shrink-0 text-caption text-ink-muted"
@@ -108,7 +108,7 @@ export function Toggle({
             layout={!reduceMotion}
             transition={reduceMotion || keyboardModality ? { duration: 0 } : spring.snappy}
             className={cn(
-              "block size-6 rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.18),0_1px_1px_rgb(0_0_0/0.08)] transition-[scale,background-color] duration-micro ease-ui",
+              "block size-6 rounded-full transition-[scale,background-color] duration-micro ease-ui",
               !disabled && !reduceMotion && "group-active/toggle:scale-x-[1.16]",
               checked ? "origin-right bg-canvas" : "origin-left bg-shell",
             )}

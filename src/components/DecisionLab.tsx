@@ -26,7 +26,7 @@ import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
 const control =
   "block min-h-11 w-full min-w-0 rounded-input border border-line-strong bg-shell px-2 text-body";
-const action = "min-h-11 text-left font-medium text-accent hover:underline";
+const action = "min-h-11 text-left font-semibold text-accent hover:underline";
 const name = (o: InlineOffer) => o.provider + ", " + o.name;
 const money = (v: number) => keepMoneyTogether(formatZar(v));
 const questions = [
@@ -49,7 +49,7 @@ export function Benefits({ offers, expanded }: { offers: InlineOffer[]; expanded
       <dl className="divide-y divide-line">
         {OFFER_NUMERIC_ATTRIBUTES.filter((f) => f.key.endsWith("CoverPct")).map((f) => (
           <div className="py-2" key={f.key}>
-            <dt className="font-medium">{f.label}</dt>
+            <dt className="font-semibold">{f.label}</dt>
             {offers.map((o) => {
               const value = metricValue(o, f.key);
               return (
@@ -256,7 +256,7 @@ export function DecisionLab({
           <button
             type="button"
             key={v}
-            className="min-h-11 flex-auto rounded-control px-2 font-medium aria-pressed:bg-shell aria-pressed:text-accent"
+            className="min-h-11 flex-auto rounded-control px-2 font-semibold aria-pressed:bg-shell aria-pressed:text-accent"
             aria-pressed={mode === v}
             onClick={() => view(v)}
           >
@@ -264,7 +264,7 @@ export function DecisionLab({
           </button>
         ))}
       </div>
-      <div className="block font-medium">
+      <div className="block font-semibold">
         <span>{copy.priority}</span>
         <Select
           label={copy.priority}

@@ -24,7 +24,7 @@ import { Disclosure } from "./ui/Accordion";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 
-const button = "min-h-11 px-2 text-left text-body font-medium text-ink hover:underline";
+const button = "min-h-11 px-2 text-left text-body font-semibold text-ink hover:underline";
 const field =
   "min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 text-body text-ink";
 
@@ -123,7 +123,7 @@ export function Branches({
           <span className="min-w-0 flex-1 truncate">Branches, {current.name}</span>
         </>
       }
-      triggerClassName="px-2 py-3 text-body font-medium text-ink"
+      triggerClassName="px-2 py-3 text-body font-semibold text-ink"
       className="review-disclosure mb-2 border-b border-line pb-2"
       contentClassName="pb-0"
     >
@@ -171,7 +171,7 @@ export function Branches({
             type="button"
             whileTap={disabled || switching || reduce ? undefined : press}
             transition={spring.snappy}
-            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-3 font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
+            className="flex min-h-11 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-3 font-semibold text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
             onClick={() => act()}
           >
             <GitBranch aria-hidden />
@@ -228,7 +228,7 @@ export function Branches({
                   }
                 >
                   {isCurrent ? (
-                    <p className="flex items-center gap-2 font-medium text-ink">
+                    <p className="flex items-center gap-2 font-semibold text-ink">
                       <Check aria-hidden className="shrink-0 text-verify" weight="bold" />
                       <span className="min-w-0 flex-1">{b.name}</span>
                       <span className="text-caption font-normal text-ink-muted">Current</span>
@@ -238,7 +238,7 @@ export function Branches({
                       type="button"
                       whileTap={disabled || switching || reduce ? undefined : press}
                       transition={spring.snappy}
-                      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-1 text-left text-body font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="flex min-h-11 w-full items-center justify-between gap-2 rounded-control px-1 text-left text-body font-semibold text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                       onClick={() => act(b.id)}
                     >
                       <span className="min-w-0 flex-1">

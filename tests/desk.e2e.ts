@@ -159,7 +159,7 @@ describe("desk", () => {
     { tags: ["cards"] },
     async ({ app, screen, browser }) => {
       await seedTranscript({ app, browser });
-      await screen.getByText("More comparison tools").click();
+      await screen.getByRole("button", "More", { exact: true }).click();
       const gp = screen.getByText("Can GP visits change which plan costs less?");
       await gp.click();
       await screen.getByLabel("Scenario name").fill("Winter visits");
@@ -174,7 +174,7 @@ describe("desk", () => {
       await screen.getByText("Comparison history", { exact: true }).click();
       await screen.getByText(/Saved comparisons on this device/).click();
       await screen.getByRole("button", /^GP scenarios/).click();
-      await screen.getByText("More comparison tools").click();
+      await screen.getByRole("button", "More", { exact: true }).click();
       await gp.click();
       await expect(screen.getByLabel("Rename scenario 1")).toHaveValue("Winter visits");
     },
@@ -188,7 +188,7 @@ describe("desk", () => {
       const doc = new jsPDF();
       doc.text("Monthly premium: R1 234.56", 10, 20);
       await seedTranscript({ app, browser });
-      await screen.getByText("More comparison tools").click();
+      await screen.getByRole("button", "More", { exact: true }).click();
       await screen.getByText("Ask about a figure or check my budget").click();
       await screen.getByText("Compare with what I pay and set limits").click();
       await screen.getByText("Import an existing quote").click();
@@ -209,7 +209,7 @@ describe("desk", () => {
     async ({ app, screen, browser }) => {
       const { jsPDF } = await import("jspdf");
       await seedTranscript({ app, browser });
-      await screen.getByText("More comparison tools").click();
+      await screen.getByRole("button", "More", { exact: true }).click();
       const scan = await browser.evaluate(() => {
         const canvas = document.createElement("canvas");
         canvas.width = 1400;
@@ -1120,7 +1120,7 @@ describe("desk", () => {
       await expect(screen.getByRole("menuitem", /Medical aid for a year/)).toBeVisible();
       await screen.getByRole("button", "Remove Medical aid for a year").click();
 
-      await expect(screen.getByText(/No saved checks yet/)).toBeVisible();
+      await expect(screen.getByRole("button", "Saved checks")).toBeHidden();
       await expect
         .poll(() =>
           browser.evaluate(() => {

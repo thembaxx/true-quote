@@ -59,7 +59,7 @@ export function MicroTool({
       {result && (
         <dl className="mt-3 grid gap-2.5 border-t border-line/60 pt-3 tabular-nums">
           <div className="grid gap-0.5">
-            <dt className="text-callout font-medium text-ink">{firstLabel}</dt>
+            <dt className="text-callout font-semibold text-ink">{firstLabel}</dt>
             <dd className="flex flex-col gap-0.5">
               {firstPlan?.finePrintCatch && (
                 <span className="text-callout text-catch">{firstPlan.finePrintCatch}</span>
@@ -68,7 +68,7 @@ export function MicroTool({
             </dd>
           </div>
           <div className="grid gap-0.5">
-            <dt className="text-callout font-medium text-ink">{secondLabel}</dt>
+            <dt className="text-callout font-semibold text-ink">{secondLabel}</dt>
             <dd className="flex flex-col gap-0.5">
               {secondPlan?.finePrintCatch && (
                 <span className="text-callout text-catch">{secondPlan.finePrintCatch}</span>

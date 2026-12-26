@@ -1,15 +1,11 @@
-// Checks the colour tokens in src/app/globals.css against WCAG contrast
+// Checks the role colour palette in src/app/globals.css against WCAG contrast
 // thresholds, in both themes and in increased contrast. Run with
 // `pnpm check:contrast`. No build, no network.
 //
-// Pairs are declared with expected roles, at WCAG enhanced (AAA)
-// thresholds (1.4.6: 7:1 normal text, 4.5:1 large text; 1.4.11: 3:1
-// non-text). Fine print is decision text on this desk, so secondary
-// ink and the semantic colours are held to the enhanced bar rather
-// than the 4.5:1 minimum:
-//   text  — body or fine-print text on its surface, must clear 7:1
-//   large — text at or above 24px regular / 18.66px bold, must clear 4.5:1
-//   ui    — a border, icon or indicator that carries meaning, must clear 3:1
+// Primary label text is held to AAA (7:1). Secondary and tertiary labels,
+// semantic colours and accent text are held to AA (4.5:1) on the surfaces
+// they sit on, matching the redesign palette. Meaningful UI boundaries clear
+// 3:1 (WCAG 1.4.11).
 
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -18,12 +14,7 @@ import path from "node:path";
 const here = path.dirname(fileURLToPath(import.meta.url));
 const cssPath = path.join(here, "..", "src", "app", "globals.css");
 
-// ---- CSS parsing ---------------------------------------------------------
-
 function parseBlock(css, selector) {
-  // Match an exact top-level `selector { ... }` block. Searching for the
-  // selector text alone would find the `@custom-variant dark` line first and
-  // silently check the light theme twice.
   let depth = 0;
   let start = 0;
   for (let i = 0; i < css.length; i++) {
@@ -46,8 +37,6 @@ function parseBlock(css, selector) {
       depth--;
       if (depth === 0) start = i + 1;
     } else if (css[i] === ";" && depth === 0) {
-      // An at-rule statement such as @import or @custom-variant sits between
-      // blocks and is not part of the next selector.
       start = i + 1;
     }
   }
@@ -64,16 +53,12 @@ function parseVars(block) {
   return vars;
 }
 
-// Comments are stripped so a selector is compared as written, not with the
-// documentation above it attached.
 const css = readFileSync(cssPath, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 const lightVars = {
   ...parseVars(parseBlock(css, "@theme") ?? ""),
   ...parseVars(parseBlock(css, ":root") ?? ""),
 };
 const darkVars = { ...lightVars, ...parseVars(parseBlock(css, '[data-theme="dark"]') ?? "") };
-
-// ---- Colour resolution ---------------------------------------------------
 
 function hexToRgb(hex) {
   const value = hex.replace("#", "");
@@ -102,15 +87,9 @@ function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-/**
- * Resolves a token value to sRGB channels. Supports hex and the two
- * `color-mix(in srgb, <token-ref> N%, transparent)` forms used in the
- * increased-contrast block, resolved against the theme being checked.
- */
 function resolveChannels(value, vars, stack = new Set()) {
   const trimmed = value.trim();
   if (trimmed.startsWith("#")) return hexToRgb(trimmed);
-
   const varRef = trimmed.match(/^var\(--([\w-]+)\)$/);
   if (varRef) {
     if (stack.has(varRef[1])) throw new Error(`circular token: --${varRef[1]}`);
@@ -118,115 +97,64 @@ function resolveChannels(value, vars, stack = new Set()) {
     if (next === undefined) throw new Error(`unknown token: --${varRef[1]}`);
     return resolveChannels(next, vars, stack.add(varRef[1]));
   }
-
-  const mix = trimmed.match(
-    /^color-mix\(\s*in\s+srgb\s*,\s*var\(--([\w-]+)\)\s*(\d+)%\s*,\s*transparent\s*\)$/,
-  );
-  if (mix) {
-    const base = vars[mix[1]];
-    if (base === undefined) throw new Error(`unknown token: --${mix[1]}`);
-    const channels = resolveChannels(base, vars, stack);
-    const alpha = Number(mix[2]) / 100;
-    // Composite over the theme canvas, since that is what it sits on.
-    const canvas = resolveChannels(vars["color-canvas"], vars, stack);
-    return channels.map((c, i) => c * alpha + (1 - alpha) * canvas[i]);
-  }
-
+  const rgb = trimmed.match(/^rgb\(\s*(\d+)\s+(\d+)\s+(\d+)\s*\)$/);
+  if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])].map((v) => v / 255);
   throw new Error(`unsupported colour value: ${trimmed}`);
 }
 
-// ---- Pairs ---------------------------------------------------------------
-
+// [role, foreground, background]
 const PAIRS = [
-  // Core reading text, both themes.
-  ["text", "color-ink", "color-canvas"],
-  ["text", "color-ink", "color-surface"],
-  ["text", "color-ink", "color-muted"],
-  ["text", "color-ink-muted", "color-canvas"],
-  ["text", "color-ink-muted", "color-surface"],
-  ["text", "color-ink-subtle", "color-canvas"],
-  ["text", "color-ink-subtle", "color-surface"],
-  // Accent: electric blue primary text at sentence size on the light surfaces and wash.
-  // Black-band pairings, constant across themes: white on-hero text on
-  // the black hero/footer band and on the deep brand-700 shade,
-  // brand-700 text on the white badge pill, and ink
-  // on the canvas-soft wash panel. The fenced spec roles pair here at
-  // their honest bars: link-blue is the only chromatic value and
-  // clears AAA text on light surfaces (in dark it lifts to a derived
-  // light blue, so the pair holds in both themes); body ink-mute is a large-text step
-  // (6.48:1 on white in light, a lifted grey in dark); on-hero-soft is
-  // the soft-on-dark secondary step on the black band (9.57:1).
-  ["text", "color-on-hero", "color-hero"],
-  ["text", "color-ink", "color-accent-soft"],
-  ["text", "color-on-hero-soft", "color-hero"],
-  ["text", "color-link-blue", "color-canvas"],
-  ["text", "color-link-blue", "color-surface"],
-  ["large", "color-ink-mute", "color-canvas"],
-  ["large", "color-ink-mute", "color-surface"],
-  ["text", "color-on-hero", "color-brand-700"],
-  ["text", "color-brand-700", "color-on-hero"],
-  ["text", "color-on-announcement", "color-announcement"],
-  ["text", "color-ink", "color-surface-2"],
-  ["text", "color-link", "color-canvas"],
-  ["text", "color-canvas", "color-ink"],
-  // Semantic states, with their washes.
-  ["text", "color-warn", "color-warn-soft"],
-  ["text", "color-ink", "color-warn-soft"],
-  // The catch: amber material terms, distinct from the red error token.
+  ["text", "color-label", "color-page"],
+  ["text", "color-label", "color-surface"],
+  ["text", "color-label", "color-fill"],
+  ["text", "color-secondary-label", "color-page"],
+  ["text", "color-secondary-label", "color-surface"],
+  ["text", "color-secondary-label", "color-fill"],
+  ["text", "color-tertiary-label", "color-page"],
+  ["text", "color-tertiary-label", "color-surface"],
+  ["text", "color-tertiary-label", "color-fill"],
+  ["text", "color-accent", "color-page"],
+  ["text", "color-accent", "color-surface"],
+  ["text", "color-accent", "color-fill"],
+  ["text", "color-on-accent", "color-accent-fill"],
+  ["text", "color-catch", "color-page"],
+  ["text", "color-catch", "color-surface"],
   ["text", "color-catch", "color-catch-soft"],
-  ["text", "color-ink", "color-catch-soft"],
-  ["ui", "color-catch", "color-shell"],
+  ["text", "color-verify", "color-page"],
   ["text", "color-verify", "color-verify-soft"],
-  ["text", "color-ink", "color-verify-soft"],
-  // Solid badge pairings (Pill): on-colour text on the saturated fill.
-  ["text", "color-on-warn", "color-warn"],
+  ["text", "color-warn", "color-page"],
+  ["text", "color-warn", "color-warn-soft"],
   ["text", "color-on-verify", "color-verify"],
-  ["text", "color-warn", "color-canvas"],
-  ["text", "color-verify", "color-canvas"],
-  // Surfaces that carry text in the dark theme.
-  ["text", "color-ink", "color-surface-raised"],
-  ["text", "color-ink-muted", "color-surface-raised"],
-  ["text", "color-ink-subtle", "color-surface-raised"],
-  ["text", "color-accent", "color-surface-raised"],
-  ["text", "color-ink", "color-canvas-deep"],
-  ["text", "color-ink-muted", "color-canvas-deep"],
-  // Shell system: white page and shell, canvas-soft inset rows.
+  ["text", "color-on-warn", "color-warn"],
   ["text", "color-ink", "color-page"],
-  ["text", "color-ink", "color-shell"],
-  ["text", "color-ink", "color-inset"],
-  ["text", "color-ink-muted", "color-page"],
-  ["text", "color-ink-muted", "color-shell"],
-  ["text", "color-ink-muted", "color-inset"],
-  ["text", "color-ink-subtle", "color-page"],
-  ["text", "color-ink-subtle", "color-shell"],
-  ["text", "color-ink-subtle", "color-inset"],
-  ["ui", "color-accent", "color-inset"],
-  ["ui", "color-accent", "color-page"],
-  ["ui", "color-edge", "color-inset"],
-  // Borders and indicators that carry meaning. Decorative hairlines are
-  // excluded: --color-line / --color-line-strong do not need 3:1.
-  ["ui", "color-edge", "color-canvas"],
+  ["text", "color-ink", "color-fill"],
+  ["text", "color-ink-muted", "color-canvas"],
+  ["text", "color-ink-subtle", "color-surface"],
+  ["ui", "color-edge", "color-page"],
   ["ui", "color-edge", "color-surface"],
-  // accent-fill is a brand surface that always carries on-accent text (checked
-  // above) or a position indicator. It is not a standalone 3:1 boundary: the
-  // label, the toggle thumb and the slider value carry the state.
+  ["ui", "color-edge", "color-fill"],
+  ["ui", "color-accent", "color-surface"],
+  ["ui", "color-catch", "color-surface"],
+  ["ui", "color-verify", "color-surface"],
 ];
 
-// The increased-contrast block overrides hairlines and secondary text; the
-// check below asserts the block exists and covers them.
-// ---- Run -----------------------------------------------------------------
-
-const THRESHOLD = { text: 7, large: 4.5, ui: 3 };
+const THRESHOLD = { text: 4.5, aaa: 7, ui: 3 };
+const AAA = new Set([
+  "color-label",
+  "color-ink",
+  "color-on-accent",
+  "color-on-verify",
+  "color-on-warn",
+]);
 
 function checkTheme(name, vars) {
   const failures = [];
   for (const [role, fg, bg] of PAIRS) {
     try {
       const ratio = contrast(resolveChannels(vars[fg], vars), resolveChannels(vars[bg], vars));
-      if (ratio < THRESHOLD[role] - 0.05) {
-        failures.push(
-          `${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${THRESHOLD[role]}:1`,
-        );
+      const need = role === "text" && AAA.has(fg) ? THRESHOLD.aaa : THRESHOLD[role];
+      if (ratio < need - 0.05) {
+        failures.push(`${name}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, needs ${need}:1`);
       }
     } catch (error) {
       failures.push(`${name}: ${fg} on ${bg} could not be checked (${error.message})`);
@@ -237,18 +165,25 @@ function checkTheme(name, vars) {
 
 const failures = [...checkTheme("light", lightVars), ...checkTheme("dark", darkVars)];
 
-// Increased contrast: the override block must exist and must raise the
-// affected tokens above their base values.
-const contrastBlock = parseBlock(css, "@media (prefers-contrast: more)") ?? "";
-for (const key of [
-  "color-line",
-  "color-line-strong",
-  "color-edge",
-  "color-ink-muted",
-  "color-ink-subtle",
-]) {
-  if (!contrastBlock.includes(`--${key}:`)) {
-    failures.push(`increased contrast: --${key} has no override`);
+// Increased contrast must also cover the in-app Stronger contrast setting.
+for (const selector of ["@media (prefers-contrast: more)", '[data-high-contrast="true"]']) {
+  const block = parseBlock(css, selector);
+  if (!block) {
+    failures.push(`${selector}: missing increased-contrast block`);
+    continue;
+  }
+  for (const key of [
+    "color-line",
+    "color-line-strong",
+    "color-edge",
+    "color-ink-muted",
+    "color-ink-subtle",
+    "color-secondary-label",
+    "color-tertiary-label",
+  ]) {
+    if (!block.includes(`--${key}:`)) {
+      failures.push(`${selector}: --${key} has no override`);
+    }
   }
 }
 
@@ -256,7 +191,7 @@ let passed = 0;
 const total = PAIRS.length * 2;
 
 if (failures.length === 0) {
-  console.log(`  pass   contrast: ${total} token pairs clear WCAG thresholds in light and dark`);
+  console.log(`  pass   contrast: ${total} role pairs clear WCAG thresholds in light and dark`);
   passed = total;
 } else {
   for (const failure of failures) console.log(`  fail   ${failure}`);

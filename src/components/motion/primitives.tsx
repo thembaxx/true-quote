@@ -491,8 +491,8 @@ export function EditorialWords({
           {index > 0 ? " " : null}
           <motion.span
             className="inline-block"
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 8, filter: "blur(4px)" }}
-            animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, filter: "blur(0px)" }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
             transition={{
               duration: reduce ? duration.micro : 0.28,
               ease: EASE_EDITORIAL,

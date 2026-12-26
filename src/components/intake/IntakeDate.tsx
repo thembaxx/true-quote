@@ -439,7 +439,7 @@ export function IntakeDate({
       <label
         id={`${baseId}-label`}
         htmlFor={`${baseId}-input`}
-        className="flex items-center gap-1 text-field font-medium"
+        className="flex items-center gap-1 text-field font-semibold"
       >
         {label}
       </label>
@@ -564,7 +564,7 @@ export function IntakeDate({
                     {WEEKDAYS.map((day) => (
                       <span
                         key={day}
-                        className="flex h-7 items-center justify-center text-caption font-medium text-ink-subtle"
+                        className="flex h-7 items-center justify-center text-caption font-semibold text-ink-subtle"
                       >
                         {day}
                       </span>
@@ -678,7 +678,7 @@ export function IntakeDate({
                       setText("");
                       onChange(undefined);
                     }}
-                    className="inline-flex min-h-11 items-center rounded-control px-2 text-caption font-medium text-ink-muted transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 items-center rounded-control px-2 text-caption font-semibold text-ink-muted transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     Clear date
                   </button>

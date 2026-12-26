@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
 import { Check, Copy, WarningCircle } from "@phosphor-icons/react";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
@@ -64,10 +63,46 @@ const getServerIncomingFrom = () => null;
 const getCanNativeShare = () =>
   typeof navigator !== "undefined" && typeof navigator.share === "function";
 const getServerCanNativeShare = () => false;
-const fieldLabel = "block text-callout font-medium text-ink";
+const fieldLabel = "block text-callout font-semibold text-ink";
 const panel = "rounded-card border border-line bg-shell px-4 py-4 sm:px-5";
 const smallAction =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 text-footnote font-medium text-ink transition-[transform,background-color,border-color] duration-micro ease-ui active:scale-[0.97] active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-surface px-4 text-footnote font-semibold text-ink transition-[transform,background-color,border-color] duration-micro ease-ui active:scale-[0.97] active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+
+function householdCatch(text: string, children: number): { visible: string; hidden: boolean } {
+  if (children > 0) return { visible: text, hidden: false };
+  const sentences = text.split(/(?<=\.)\s+(?=[A-Z])/);
+  const kept = sentences.filter((sentence) => !/\b(?:child|children|dependant)/i.test(sentence));
+  if (kept.length === 0 || kept.length === sentences.length) {
+    return { visible: text, hidden: false };
+  }
+  return { visible: kept.join(" "), hidden: true };
+}
+
+function HouseholdCatch({ text, dependants }: { text: string; dependants: number }) {
+  const c = householdCatch(text, dependants);
+  return (
+    <div>
+      <p className="mt-1.5 flex items-start gap-1.5 text-pretty text-callout text-ink">
+        <WarningCircle aria-hidden className="mt-0.5 size-3.5 shrink-0 text-catch" weight="fill" />
+        <span>
+          <span className="font-semibold text-catch">The catch: </span>
+          <CatchText text={c.visible} />
+        </span>
+      </p>
+      {c.hidden && (
+        <Disclosure
+          label="All conditions"
+          triggerClassName="text-footnote text-ink-muted"
+          contentClassName="pb-1"
+        >
+          <p className="text-pretty text-callout text-ink">
+            <CatchText text={text} />
+          </p>
+        </Disclosure>
+      )}
+    </div>
+  );
+}
 
 function changeWords(monthlyZar: number, annualZar: number): string {
   if (monthlyZar === 0) return "No change against what you pay now.";
@@ -119,6 +154,7 @@ export function RenewalCheck() {
   const headingId = useId();
   const reduce = useAppReducedMotion();
   const resultRef = useRef<HTMLElement | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
   const [planChoice, setPlanChoice] = useState("");
   const [adults, setAdults] = useState("1");
   const [children, setChildren] = useState("0");
@@ -227,15 +263,15 @@ export function RenewalCheck() {
     });
     setOrigin(typeof window === "undefined" ? "" : window.location.origin);
     setResult(outcome);
-    if (outcome.status === "priced" || outcome.status === "not-in-tables") {
-      triggerHaptic("confirm");
-      window.requestAnimationFrame(() => {
-        resultRef.current?.scrollIntoView?.({
-          behavior: reduce ? "auto" : "smooth",
-          block: "start",
-        });
-      });
-    }
+    window.requestAnimationFrame(() => {
+      resultRef.current?.focus({ preventScroll: true });
+      if (outcome.status === "priced" || outcome.status === "not-in-tables") {
+        triggerHaptic("confirm");
+        resultRef.current?.scrollIntoView?.(
+          reduce ? { behavior: "auto", block: "start" } : { behavior: "smooth", block: "start" },
+        );
+      }
+    });
   }
 
   function previewLetter(parsed: RenewalLetterParse, source: "paste" | "file") {
@@ -333,11 +369,6 @@ export function RenewalCheck() {
   const shareText = result ? renewalShareText(result) : "";
   const shareable = result?.status === "priced" || result?.status === "not-in-tables";
   const packText = shareText && origin ? renewalPackText(shareText, origin, "pack") : shareText;
-  const steps = [
-    { label: "Current plan", done: Boolean(resolvedPlanChoice) },
-    { label: "Who is covered", done: true },
-    { label: "What you pay now", done: parseRandInput(premium) !== null },
-  ];
   const childCount = Math.min(Number(children) || 0, RENEWAL_MAX_CHILDREN);
   const selectedPlan =
     resolvedPlanChoice && resolvedPlanChoice !== NOT_IN_TABLES
@@ -354,11 +385,43 @@ export function RenewalCheck() {
   const priced = result?.status === "priced" ? result : null;
   const breakdown = priced ? priced.breakdown : null;
   const shareResult = result && shareable ? result : null;
+  const planCatch = priced ? householdCatch(priced.plan.finePrintCatch, priced.children) : null;
+  const resultReady = Boolean(result && result.status !== "invalid" && result.status !== "stale");
+  const summaryPlan =
+    resolvedPlanChoice === NOT_IN_TABLES
+      ? "Your plan, not in these tables"
+      : selectedPlan
+        ? `${selectedPlan.scheme} ${selectedPlan.plan}`
+        : "Your plan";
+  const editForm = () => {
+    setResult(null);
+    setNotice("");
+    setCopied("");
+    setShowPreview(false);
+    window.requestAnimationFrame(() => {
+      formRef.current?.querySelector<HTMLElement>("select, input, button")?.focus();
+    });
+  };
 
   return (
     <div className="renewal-check" data-renewal-source={incomingSource ?? undefined}>
       <div data-print-hide className="flex flex-col gap-6">
-        <div className={panel + " py-2"}>
+        {resultReady && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+            <p className="min-w-0 text-pretty text-body text-ink">
+              {summaryPlan}, {renewalHouseholdLabel(Number(adults), childCount)}, paying{" "}
+              {formatZar(parseRandInput(premium) ?? 0)} a month.
+            </p>
+            <button
+              type="button"
+              onClick={editForm}
+              className="inline-flex min-h-11 items-center rounded-full px-3 text-body font-semibold text-accent underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Edit
+            </button>
+          </div>
+        )}
+        <div className={resultReady ? "hidden" : panel + " py-2"}>
           <Disclosure
             label="Start from your renewal letter or card"
             triggerClassName="text-callout font-semibold text-ink"
@@ -393,7 +456,7 @@ export function RenewalCheck() {
                 <input
                   type="file"
                   aria-label="Renewal letter or card file"
-                  className="block min-h-11 w-full max-w-full text-footnote file:mr-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:text-footnote file:font-medium file:text-ink"
+                  className="block min-h-11 w-full max-w-full text-footnote file:mr-3 file:min-h-11 file:rounded-control file:border file:border-line file:bg-surface file:px-3 file:text-footnote file:font-semibold file:text-ink"
                   accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp,.bmp,image/*"
                   disabled={letterReading}
                   onChange={(event) => {
@@ -423,7 +486,7 @@ export function RenewalCheck() {
                 transition={{ duration: reduce ? 0 : duration.short, ease: ease.out }}
                 className="flex flex-col gap-2 rounded-row border border-line-strong bg-inset px-3.5 py-3.5"
               >
-                <p className="text-callout font-medium text-ink">
+                <p className="text-callout font-semibold text-ink">
                   Check these details against your letter
                 </p>
                 <dl className="flex flex-col gap-1 text-callout">
@@ -463,34 +526,13 @@ export function RenewalCheck() {
         </div>
 
         <form
-          className="flex flex-col gap-4"
+          ref={formRef}
+          className={resultReady ? "hidden" : "flex flex-col gap-4"}
           onSubmit={(event) => {
             event.preventDefault();
             check();
           }}
         >
-          <ol
-            aria-label="Renewal check steps"
-            className="flex flex-wrap gap-2 text-caption text-ink-muted"
-          >
-            {steps.map((step, index) => (
-              <li
-                key={step.label}
-                data-step-done={step.done ? "true" : undefined}
-                className={`inline-flex min-h-8 items-center gap-1.5 rounded-full border px-2.5 ${
-                  step.done ? "border-transparent bg-inset text-ink" : "border-line"
-                }`}
-              >
-                <span
-                  aria-hidden
-                  className="grid size-4 place-items-center rounded-full text-micro font-semibold"
-                >
-                  {step.done ? <Check className="size-3.5" weight="bold" /> : index + 1}
-                </span>
-                {step.label}
-              </li>
-            ))}
-          </ol>
           <div className="flex flex-col gap-1.5">
             <span className={fieldLabel}>Your current medical plan</span>
             <Select
@@ -587,49 +629,56 @@ export function RenewalCheck() {
             </div>
           )}
 
-          <fieldset className="flex flex-col gap-2">
-            <legend className={fieldLabel}>Late-joiner penalty (optional)</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="flex flex-col gap-1.5">
-                <label className={fieldLabel} htmlFor={headingId + "-age-years"}>
-                  Main member age
-                </label>
-                <Input
-                  id={headingId + "-age-years"}
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder={`${RENEWAL_MIN_AGE} to ${RENEWAL_MAX_AGE}`}
-                  value={ageYears}
-                  onChange={(event) => {
-                    edited();
-                    setAgeYears(event.target.value);
-                  }}
-                />
+          <Disclosure
+            label="Add late-joiner details"
+            className="border-t border-line"
+            triggerClassName="py-3 text-body font-semibold text-ink"
+            contentClassName="pb-2"
+          >
+            <fieldset className="flex flex-col gap-2">
+              <legend className="sr-only">Late-joiner penalty (optional)</legend>
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="flex flex-col gap-1.5">
+                  <label className={fieldLabel} htmlFor={headingId + "-age-years"}>
+                    Main member age
+                  </label>
+                  <Input
+                    id={headingId + "-age-years"}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder={`${RENEWAL_MIN_AGE} to ${RENEWAL_MAX_AGE}`}
+                    value={ageYears}
+                    onChange={(event) => {
+                      edited();
+                      setAgeYears(event.target.value);
+                    }}
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className={fieldLabel} htmlFor={headingId + "-cover-years"}>
+                    Years of prior scheme cover
+                  </label>
+                  <Input
+                    id={headingId + "-cover-years"}
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    placeholder={`0 to ${RENEWAL_MAX_COVER_YEARS}`}
+                    value={coverYears}
+                    onChange={(event) => {
+                      edited();
+                      setCoverYears(event.target.value);
+                    }}
+                  />
+                </div>
               </div>
-              <div className="flex flex-col gap-1.5">
-                <label className={fieldLabel} htmlFor={headingId + "-cover-years"}>
-                  Years of prior scheme cover
-                </label>
-                <Input
-                  id={headingId + "-cover-years"}
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder={`0 to ${RENEWAL_MAX_COVER_YEARS}`}
-                  value={coverYears}
-                  onChange={(event) => {
-                    edited();
-                    setCoverYears(event.target.value);
-                  }}
-                />
-              </div>
-            </div>
-            <p className="text-footnote text-ink-muted">
-              Only used for the late-joiner penalty. Leave both blank to leave the penalty out; the
-              result states that caveat.
-            </p>
-          </fieldset>
+              <p className="text-footnote text-ink-muted">
+                Only used for the late-joiner penalty. Leave both blank to leave the penalty out;
+                the result states that caveat.
+              </p>
+            </fieldset>
+          </Disclosure>
 
           <div className="flex flex-col gap-1.5">
             <label className={fieldLabel} htmlFor={headingId + "-premium"}>
@@ -657,28 +706,28 @@ export function RenewalCheck() {
                 <button
                   type="button"
                   onClick={() => adjustPremium(-500)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-semibold tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   -R500
                 </button>
                 <button
                   type="button"
                   onClick={() => adjustPremium(-100)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-semibold tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   -R100
                 </button>
                 <button
                   type="button"
                   onClick={() => adjustPremium(100)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-semibold tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   +R100
                 </button>
                 <button
                   type="button"
                   onClick={() => adjustPremium(500)}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-medium tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-full bg-inset px-3.5 text-caption font-semibold tabular-nums text-ink transition-[transform,background-color] duration-micro ease-ui active:scale-[0.97] active:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   +R500
                 </button>
@@ -705,9 +754,10 @@ export function RenewalCheck() {
 
         <section
           ref={resultRef}
+          tabIndex={-1}
           aria-live="polite"
           aria-labelledby={headingId + "-result"}
-          className="flex scroll-mt-20 flex-col gap-5"
+          className="flex scroll-mt-20 flex-col gap-5 outline-none"
         >
           {result?.status === "invalid" && (
             <p className={panel} role="alert">
@@ -735,14 +785,25 @@ export function RenewalCheck() {
                 >
                   {priced.plan.scheme} {priced.plan.plan} in 2027
                 </h2>
-                <div className="rounded-card-sm bg-catch-soft/65 px-4 py-3.5 dark:bg-catch-soft/75">
-                  <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
+                <div>
+                  <p className="flex items-center gap-1.5 text-subhead font-semibold text-catch">
                     <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
                     The catch
                   </p>
                   <p className="mt-1.5 text-pretty text-body text-ink">
-                    <CatchText text={priced.plan.finePrintCatch} />
+                    <CatchText text={planCatch?.visible ?? priced.plan.finePrintCatch} />
                   </p>
+                  {planCatch?.hidden && (
+                    <Disclosure
+                      label="All conditions"
+                      triggerClassName="text-subhead text-ink-muted"
+                      contentClassName="pb-1"
+                    >
+                      <p className="text-pretty text-body text-ink">
+                        <CatchText text={priced.plan.finePrintCatch} />
+                      </p>
+                    </Disclosure>
+                  )}
                 </div>
               </div>
 
@@ -789,19 +850,21 @@ export function RenewalCheck() {
                     </dt>
                     <dd className="text-ink">{formatZar(toZar(breakdown.adultCents))}</dd>
                   </div>
-                  <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
-                    <dt className="text-ink-muted">
-                      Child dependants
-                      {breakdown.childDependants > 0
-                        ? ` (${breakdown.chargedChildren} charged at ${formatZar(toZar(breakdown.childRateCents))}${
-                            breakdown.freeChildren > 0
-                              ? `, ${breakdown.freeChildren} covered free`
-                              : ""
-                          })`
-                        : ""}
-                    </dt>
-                    <dd className="text-ink">{formatZar(toZar(breakdown.childCents))}</dd>
-                  </div>
+                  {priced.children > 0 && (
+                    <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
+                      <dt className="text-ink-muted">
+                        Child dependants
+                        {breakdown.childDependants > 0
+                          ? ` (${breakdown.chargedChildren} charged at ${formatZar(toZar(breakdown.childRateCents))}${
+                              breakdown.freeChildren > 0
+                                ? `, ${breakdown.freeChildren} covered free`
+                                : ""
+                            })`
+                          : ""}
+                      </dt>
+                      <dd className="text-ink">{formatZar(toZar(breakdown.childCents))}</dd>
+                    </div>
+                  )}
                   {breakdown.lateJoinerCents !== null && (
                     <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5">
                       <dt className="text-ink-muted">
@@ -866,18 +929,26 @@ export function RenewalCheck() {
                 .
               </p>
 
-              <div className={panel + " flex flex-col gap-1.5"}>
-                <h3 className="text-callout font-semibold text-ink">Before you switch</h3>
+              <Disclosure
+                label="Before you switch"
+                className="border-t border-line"
+                triggerClassName="py-3 text-headline text-ink"
+                contentClassName="pb-2"
+              >
                 <p className="text-body text-ink-muted">
                   These tables start on 1 January 2027. The desk holds no sourced switch cut-off
                   date for your scheme, so it is not stated here: ask the scheme for the cut-off,
                   waiting periods and late-joiner position before you move.
                 </p>
-              </div>
+              </Disclosure>
 
               {priced.questions.length > 0 && (
-                <div className="flex flex-col gap-2">
-                  <h3 className="text-callout font-semibold text-ink">Ask the scheme</h3>
+                <Disclosure
+                  label="Ask the scheme"
+                  className="border-t border-line"
+                  triggerClassName="py-3 text-headline text-ink"
+                  contentClassName="flex flex-col gap-2 pb-2"
+                >
                   <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body text-ink-muted">
                     {priced.questions.map((question) => (
                       <li key={question}>{question}</li>
@@ -897,30 +968,32 @@ export function RenewalCheck() {
                       {copied === "questions" ? "Questions copied" : "Copy questions checklist"}
                     </button>
                   </div>
-                </div>
+                </Disclosure>
               )}
 
-              <div className="flex flex-col gap-3">
-                <h3 className="text-callout font-semibold text-ink">
+              <div className="flex flex-col gap-2">
+                <h3 className="text-headline font-semibold text-ink">
                   Other plans in these published tables
                 </h3>
                 <p className="text-body text-ink-muted">
                   Same household, {renewalHouseholdLabel(priced.adults, priced.children)}. These are
                   table figures, not recommendations, and the catch leads each one.
                 </p>
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col divide-y divide-line">
                   {priced.alternatives.map((alt) => (
-                    <li key={alt.planId} className={panel}>
-                      <h4 className="text-body font-semibold text-ink">
-                        {alt.scheme} {alt.plan}
-                      </h4>
-                      <p className="mt-1 text-body tabular-nums text-ink">
-                        {formatZar(alt.monthlyZar)} a month in 2027,{" "}
-                        {alternativeDelta(alt.monthlyChangeCents)}.
+                    <li key={alt.planId} className="py-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <h4 className="text-body font-semibold text-ink">
+                          {alt.scheme} {alt.plan}
+                        </h4>
+                        <p className="figure text-body font-semibold tabular-nums text-ink">
+                          {formatZar(alt.monthlyZar)} a month
+                        </p>
+                      </div>
+                      <p className="text-subhead text-secondary-label">
+                        {alternativeDelta(alt.monthlyChangeCents)} in 2027.
                       </p>
-                      <p className="mt-1 text-body text-ink-muted">
-                        The catch: <CatchText text={alt.finePrintCatch} />
-                      </p>
+                      <HouseholdCatch text={alt.finePrintCatch} dependants={priced.children} />
                     </li>
                   ))}
                 </ul>
@@ -967,25 +1040,31 @@ export function RenewalCheck() {
                 <p className="text-body text-ink-muted">
                   These are table figures, not recommendations, and the catch leads each one.
                 </p>
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col divide-y divide-line">
                   {result.alternatives.map((alt) => (
-                    <li key={alt.planId} className={panel}>
-                      <h4 className="text-body font-semibold text-ink">
-                        {alt.scheme} {alt.plan}
-                      </h4>
-                      <p className="mt-1 text-body tabular-nums text-ink">
-                        {formatZar(alt.monthlyZar)} a month in 2027,{" "}
-                        {alternativeDelta(alt.monthlyChangeCents)}.
+                    <li key={alt.planId} className="py-3">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                        <h4 className="text-body font-semibold text-ink">
+                          {alt.scheme} {alt.plan}
+                        </h4>
+                        <p className="figure text-body font-semibold tabular-nums text-ink">
+                          {formatZar(alt.monthlyZar)} a month
+                        </p>
+                      </div>
+                      <p className="text-subhead text-secondary-label">
+                        {alternativeDelta(alt.monthlyChangeCents)} in 2027.
                       </p>
-                      <p className="mt-1 text-body text-ink-muted">
-                        The catch: <CatchText text={alt.finePrintCatch} />
-                      </p>
+                      <HouseholdCatch text={alt.finePrintCatch} dependants={result.children} />
                     </li>
                   ))}
                 </ul>
               </div>
-              <div className="flex flex-col gap-2">
-                <h3 className="text-callout font-semibold text-ink">Ask the scheme</h3>
+              <Disclosure
+                label="Ask the scheme"
+                className="border-t border-line"
+                triggerClassName="py-3 text-headline text-ink"
+                contentClassName="flex flex-col gap-2 pb-2"
+              >
                 <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body text-ink-muted">
                   {result.questions.map((question) => (
                     <li key={question}>{question}</li>
@@ -1005,7 +1084,7 @@ export function RenewalCheck() {
                     {copied === "questions" ? "Questions copied" : "Copy questions checklist"}
                   </button>
                 </div>
-              </div>
+              </Disclosure>
             </motion.div>
           )}
 
@@ -1047,7 +1126,7 @@ export function RenewalCheck() {
                   type="button"
                   aria-expanded={showPreview}
                   onClick={() => setShowPreview((open) => !open)}
-                  className="inline-flex min-h-11 items-center rounded-control px-2 text-footnote font-medium text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center rounded-control px-2 text-footnote font-semibold text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {showPreview ? "Hide switch pack preview" : "Preview switch pack"}
                 </button>
@@ -1079,18 +1158,6 @@ export function RenewalCheck() {
               )}
             </div>
           )}
-
-          {result && (
-            <p className="text-callout">
-              <Link
-                href="/limits"
-                className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                What these tables cannot answer yet
-              </Link>
-              .
-            </p>
-          )}
         </section>
 
         {shareable && packText && shareResult && (
@@ -1113,7 +1180,7 @@ export function RenewalCheck() {
             <button
               type="button"
               onClick={() => window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" })}
-              className="inline-flex min-h-11 items-center justify-center rounded-full bg-inset px-4 text-footnote font-medium text-ink transition-transform duration-micro ease-ui active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 items-center justify-center rounded-full bg-inset px-4 text-footnote font-semibold text-ink transition-transform duration-micro ease-ui active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Edit inputs
             </button>
@@ -1123,7 +1190,7 @@ export function RenewalCheck() {
 
       {printing && shareable && packText && shareResult && (
         <section aria-label="Printable switch pack" className="renewal-print-sheet">
-          <p className="text-caption font-semibold uppercase text-ink">QuoteDesk renewal check</p>
+          <p className="text-caption font-semibold text-ink">QuoteDesk renewal check</p>
           <pre className="mt-2 whitespace-pre-wrap font-sans text-body text-ink">{packText}</pre>
           {shareResult.questions.length > 0 && (
             <pre className="mt-4 whitespace-pre-wrap font-sans text-body text-ink">

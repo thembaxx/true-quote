@@ -14,6 +14,9 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const reduce = useAppReducedMotion();
 
+  // The bell earns its place only when there is a notification to read.
+  if (notifications.length === 0 && !open) return null;
+
   return (
     <>
       <motion.button
@@ -72,9 +75,11 @@ export function NotificationBell() {
             have changed. Manage either in Settings.
           </p>
           {notifications.length === 0 ? (
-            <div className="rounded-row bg-inset px-4 py-8 text-center">
-              <p className="text-callout font-medium text-ink">You&apos;re all caught up</p>
-              <p className="mt-1 text-caption text-ink-muted">No notifications yet.</p>
+            <div className="px-1 py-6 text-center">
+              <p className="text-headline font-semibold text-ink">Price change reminders</p>
+              <p className="mt-1 text-body text-ink-muted">
+                Save a quote to hear when its figures may have changed.
+              </p>
             </div>
           ) : (
             <ul className="divide-y divide-line overflow-hidden rounded-row bg-inset">
@@ -122,7 +127,7 @@ export function NotificationBell() {
                           <button
                             type="button"
                             onClick={() => markRead(n.id)}
-                            className="inline-flex min-h-11 items-center rounded-control px-2.5 text-caption font-medium text-ink transition-colors duration-micro ease-ui active:bg-line/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            className="inline-flex min-h-11 items-center rounded-control px-2.5 text-caption font-semibold text-ink transition-colors duration-micro ease-ui active:bg-line/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                           >
                             Mark read
                           </button>
@@ -130,7 +135,7 @@ export function NotificationBell() {
                         <button
                           type="button"
                           onClick={() => remove(n.id)}
-                          className="inline-flex min-h-11 items-center rounded-control px-2.5 text-caption font-medium text-warn transition-colors duration-micro ease-ui active:bg-warn-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-warn-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                          className="inline-flex min-h-11 items-center rounded-control px-2.5 text-caption font-semibold text-warn transition-colors duration-micro ease-ui active:bg-warn-soft [@media(hover:hover)_and_(pointer:fine)]:hover:bg-warn-soft/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         >
                           Remove
                         </button>

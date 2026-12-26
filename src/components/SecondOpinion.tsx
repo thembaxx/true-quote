@@ -78,7 +78,7 @@ export default function SecondOpinion({
     "When do the terms expire, and what would cancellation cost?",
     "Can you offer a lower total cost without reducing the benefits? Please explain any trade-offs in writing.",
   ];
-  const action = "min-h-11 text-left font-medium text-accent";
+  const action = "min-h-11 text-left font-semibold text-accent";
   return (
     <details className="space-y-3 border-t border-line">
       <summary className={action}>Second opinion, search and review</summary>

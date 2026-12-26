@@ -23,7 +23,7 @@ const watch = (cb: () => void) => {
   m.addEventListener("change", cb);
   return () => m.removeEventListener("change", cb);
 };
-const button = "min-h-11 text-left font-medium text-accent hover:underline";
+const button = "min-h-11 text-left font-semibold text-accent hover:underline";
 function ComparisonContent({
   turn,
   messages,

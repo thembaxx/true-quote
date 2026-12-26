@@ -141,7 +141,7 @@ export function InsuranceLivePanel({
         summary={
           plan && selected ? (
             <>
-              <span className="font-medium text-ink">{selected.provider}</span>
+              <span className="font-semibold text-ink">{selected.provider}</span>
               <span className="text-ink-subtle">, </span>
               <span className="text-ink">{selected.plan}</span>
               <span className="text-ink-subtle">, </span>

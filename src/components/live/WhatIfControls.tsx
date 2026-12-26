@@ -59,7 +59,7 @@ export function WhatIfControls({
               onClick={onReset}
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-control px-1.5 text-caption font-medium text-ink-muted transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 self-start rounded-control px-1.5 text-caption font-semibold text-ink-muted transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <ArrowCounterClockwise aria-hidden className="size-3.5" />
               {resetLabel}

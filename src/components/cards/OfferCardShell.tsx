@@ -576,7 +576,7 @@ export function OfferCardShell({
             whileTap={reduce || compareBlocked ? undefined : press}
             transition={spring.snappy}
             onClick={() => compare.toggleCompare(productId)}
-            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-callout font-medium transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
+            className={`inline-flex min-h-12 shrink-0 items-center justify-center gap-1.5 rounded-full border px-3.5 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
               isCompared
                 ? "border-accent bg-accent-soft text-accent"
                 : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"

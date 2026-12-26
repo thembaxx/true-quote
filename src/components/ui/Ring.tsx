@@ -52,7 +52,7 @@ export function Ring({
         />
       </svg>
       <figcaption className="min-w-0">
-        <p className="text-callout font-medium text-ink">{label}</p>
+        <p className="text-callout font-semibold text-ink">{label}</p>
         <p className="text-title-3 font-semibold tabular-nums text-ink">{pct}%</p>
         {note && <p className="text-callout text-ink-muted">{note}</p>}
       </figcaption>

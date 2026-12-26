@@ -86,11 +86,12 @@ export function MetricCard({
     >
       <div className="flex flex-1 flex-col gap-3">
         <div className="flex items-baseline justify-between gap-3">
-          <p className="text-footnote font-medium text-ink-subtle">{label}</p>
+          <p className="text-footnote font-semibold text-ink-subtle">{label}</p>
           {tone === "amber" && (
             <span
               className={
-                "inline-flex shrink-0 items-center gap-1 text-footnote font-medium " + "text-catch"
+                "inline-flex shrink-0 items-center gap-1 text-footnote font-semibold " +
+                "text-catch"
               }
             >
               <WarningCircle aria-hidden className="size-3.5" weight="fill" /> Watch

@@ -10,7 +10,7 @@ import { Select } from "./ui/Select";
 import { RateCardNote } from "./RateCardNote";
 import { downloadText } from "@/lib/desk-export";
 import { dispatchFillIntent } from "@/lib/refine-event";
-const action = "min-h-11 px-2 text-left font-medium text-accent";
+const action = "min-h-11 px-2 text-left font-semibold text-accent";
 export default function ReadingRoom({
   offers,
   inputs,

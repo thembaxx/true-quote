@@ -33,7 +33,7 @@ export default function FollowUpPanel({
   );
   const current = offers[index] ?? offers[0];
   const label = (o: InlineOffer) => o.provider + ", " + o.name;
-  const button = "min-h-11 text-left font-medium text-accent";
+  const button = "min-h-11 text-left font-semibold text-accent";
   if (focus.panel === "studio") return <ScenarioStudio expanded offers={offers} scope={scope} />;
   if (focus.panel === "inputs")
     return (

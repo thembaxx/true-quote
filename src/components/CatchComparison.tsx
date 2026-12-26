@@ -26,7 +26,7 @@ export function CatchComparison({ offers }: { offers: readonly InlineOffer[] }) 
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-1 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-control px-1 text-callout font-semibold text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <span>Compare catches across all {offers.length} options</span>
         <CaretDown

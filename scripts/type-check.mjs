@@ -55,9 +55,9 @@ let total = 0;
 const globalsPath = path.join(srcDir, "app", "globals.css");
 const globalsCss = readFileSync(globalsPath, "utf8");
 const ramp = [
-  ["title-1", /--text-title-1:\s*clamp\(([\d.]+)rem/],
-  ["title-2", /--text-title-2:\s*clamp\(([\d.]+)rem/],
-  ["title-3", /--text-title-3:\s*([\d.]+)rem/],
+  ["large-title", /--text-large-title:\s*([\d.]+)rem/],
+  ["title-2", /--text-title-2:\s*([\d.]+)rem/],
+  ["headline", /--text-headline:\s*([\d.]+)rem/],
 ].map(([label, pattern]) => [label, Number(globalsCss.match(pattern)?.[1])]);
 total += 1;
 if (
@@ -65,7 +65,7 @@ if (
   !(ramp[0][1] > ramp[1][1] && ramp[1][1] > ramp[2][1])
 ) {
   failures.push(
-    `src/app/globals.css  title-ramp — expected title-1 > title-2 > title-3, read ${ramp
+    `src/app/globals.css  title-ramp — expected large-title > title-2 > headline, read ${ramp
       .map(([label, size]) => `${label} ${size}rem`)
       .join(", ")}`,
   );
@@ -80,6 +80,7 @@ for (const file of walk(srcDir)) {
       failures.push(`${where}  ${rule} — ${snippet.trim().slice(0, 110)}`);
 
     total++;
+    if (/font-medium|font-bold|font-\[(?:500|550|580|700)\]/.test(line)) fail("weight", line);
     if (!SIZE_ALLOWLIST.has(rel) && /text-\[\d/.test(line)) fail("size-arbitrary", line);
     if (/leading-tight/.test(line)) fail("leading-tight", line);
     if (/leading-relaxed/.test(line) && !line.includes("font-mono")) fail("leading-relaxed", line);

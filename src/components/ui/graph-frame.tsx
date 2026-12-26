@@ -91,7 +91,7 @@ function GraphTitle({
   return (
     <figcaption
       className={cn(
-        "tracking-wide whitespace-nowrap uppercase",
+        "whitespace-nowrap",
         placement === "edge"
           ? "absolute top-0 left-1/2 z-10 -translate-x-1/2 -translate-y-1/2 bg-[var(--graph-surface,var(--background))] px-2.5"
           : "mb-4 block truncate",

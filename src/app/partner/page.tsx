@@ -61,7 +61,7 @@ function RoleBadge({ role }: { role: ShareRole }) {
       : "border-line bg-inset text-ink-muted";
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption font-medium ${colours}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-caption font-semibold ${colours}`}
     >
       <Icon aria-hidden className="size-3.5 shrink-0" />
       {ROLE_LABELS[role]}
@@ -184,12 +184,12 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
       {/* How to use this link */}
       <div className="rounded-row border border-line/60 bg-inset/40 px-4 py-3">
         <p className="text-footnote text-ink-muted">
-          <span className="font-medium text-ink">Session reference: </span>
+          <span className="font-semibold text-ink">Session reference: </span>
           <span className="font-mono text-micro">{chatId}</span>
         </p>
         <p className="mt-1.5 text-footnote text-ink-muted">
           Ask your client to open{" "}
-          <Link href="/" className="font-medium text-ink underline underline-offset-2">
+          <Link href="/" className="font-semibold text-ink underline underline-offset-2">
             QuoteDesk
           </Link>{" "}
           and continue from their saved session to compare live. The comparison cards and the audit
@@ -199,7 +199,7 @@ function AdvisorProjection({ chatId, role }: { chatId: string; role: ShareRole }
 
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-semibold text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <ArrowLeft aria-hidden className="size-4" />
         Start a comparison
@@ -258,7 +258,7 @@ function SharedSnapshotView({
       </p>
       <Link
         href="/"
-        className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-semibold text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <ArrowLeft aria-hidden className="size-4" />
         Start your own comparison
@@ -268,6 +268,23 @@ function SharedSnapshotView({
 }
 
 // ── Main page ─────────────────────────────────────────────────────────────────
+
+function PartnerEmpty() {
+  return (
+    <div className="flex flex-col items-start gap-3">
+      <h1 className="text-title-2 font-semibold text-ink">See a shared comparison</h1>
+      <p className="text-body text-ink-muted">
+        Open the invite link you were sent to view it here.
+      </p>
+      <Link
+        href="/"
+        className="inline-flex min-h-12 items-center rounded-full bg-accent-fill px-5 text-body font-semibold text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        Start a comparison
+      </Link>
+    </div>
+  );
+}
 
 function PartnerContent() {
   const hashKey = useHashKey();
@@ -281,20 +298,7 @@ function PartnerContent() {
   if (hashKey !== null && hashKey.startsWith("compare=")) {
     const quotes = decodeComparisonHash(hashKey);
     if (quotes.length > 0) return <SharedSnapshotView quotes={quotes} role={role} />;
-    return (
-      <div className="flex flex-col gap-4">
-        <p className="text-callout text-ink-muted">
-          This shared comparison link could not be read. Ask the sender to copy it again, or start
-          your own comparison.
-        </p>
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink underline underline-offset-4"
-        >
-          Open QuoteDesk
-        </Link>
-      </div>
-    );
+    return <PartnerEmpty />;
   }
 
   // Legacy hash-based live room (existing /partner#<key> flow)
@@ -302,15 +306,7 @@ function PartnerContent() {
     if (/^[a-f0-9]{64}$/.test(hashKey)) {
       return <LivePartner key={hashKey} access={hashKey} />;
     }
-    return (
-      <p>
-        Ask your partner for the full invite link or{" "}
-        <Link className="underline" href="/">
-          start a comparison
-        </Link>
-        .
-      </p>
-    );
+    return <PartnerEmpty />;
   }
 
   // New role-scoped share projection
@@ -322,7 +318,7 @@ function PartnerContent() {
           <p className="text-callout text-ink-muted">This link is for the full comparison desk.</p>
           <Link
             href="/"
-            className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-medium text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="inline-flex min-h-11 items-center gap-2 self-start rounded-control px-3 text-callout font-semibold text-ink transition-colors duration-[200ms] ease-[cubic-bezier(0.16,1,0.3,1)] active:bg-inset hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ArrowLeft aria-hidden className="size-4" />
             Open QuoteDesk
@@ -335,15 +331,7 @@ function PartnerContent() {
 
   // No key at all
   if (hashKey === "") {
-    return (
-      <p>
-        Ask your partner for the full invite link or{" "}
-        <Link className="underline" href="/">
-          start a comparison
-        </Link>
-        .
-      </p>
-    );
+    return <PartnerEmpty />;
   }
 
   // Still hydrating

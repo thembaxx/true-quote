@@ -9,6 +9,7 @@ import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { QuoteLead } from "./QuoteLead";
 import { CatchComparison } from "@/components/CatchComparison";
+import { Disclosure } from "@/components/ui/Accordion";
 import { InlineGpAdjustment } from "@/components/InlineGpAdjustment";
 import type { AnnualRerunInputs, AnnualRerunRequest } from "@/lib/annual-handoff";
 import { BudgetMarkerBar } from "@/components/BudgetMarkerBar";
@@ -56,51 +57,24 @@ function MetricRow({ metric }: { metric: InlineMetric }) {
 /** Compact price-spread strip derived strictly from the turn's verified offers. */
 function OptionSpreadStrip({
   offers,
-  bestId,
   annual,
 }: {
   offers: readonly InlineOffer[];
-  bestId: string;
   annual: boolean;
 }) {
   if (offers.length < 2) return null;
   const values = offers.map((offer) =>
     annual && offer.annualTotalZar !== undefined ? offer.annualTotalZar : offer.monthlyZar,
   );
-  const min = Math.min(...values);
   const max = Math.max(...values);
-  const span = max - min;
-  if (span <= 0) return null;
-
+  const min = Math.min(...values);
+  if (max <= min) return null;
+  const noun = offers[0].category === "medical" ? "plans" : "options";
   return (
-    <div className="mt-2 pt-2 border-t border-line/45" data-option-spread="">
-      <div className="relative h-1.5 rounded-full bg-inset" aria-hidden>
-        {offers.map((offer) => {
-          const val =
-            annual && offer.annualTotalZar !== undefined ? offer.annualTotalZar : offer.monthlyZar;
-          const pct = ((val - min) / span) * 100;
-          const isBest = offer.productId === bestId;
-          return (
-            <span
-              key={offer.productId}
-              className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                isBest ? "z-10 size-3 bg-verify ring-2 ring-shell" : "size-2 bg-ink-subtle/70"
-              }`}
-              style={{ left: `clamp(4px, ${pct}%, calc(100% - 4px))` }}
-            />
-          );
-        })}
-      </div>
-      <p className="mt-1.5 flex items-baseline justify-between gap-2 text-caption tabular-nums text-ink-subtle">
-        <span>{formatZar(min)}</span>
-        {/* Quiet on phones so the low and high figures carry the strip; still
-            announced to screen readers. */}
-        <span className="text-ink-muted max-[399px]:sr-only">
-          {offers.length} priced {annual ? "/ yr" : "/ mo"}
-        </span>
-        <span>{formatZar(max)}</span>
-      </p>
-    </div>
+    <p data-option-spread="" className="text-pretty text-subhead text-secondary-label">
+      Lowest of {offers.length} {noun}. The highest is {formatZar(max)}{" "}
+      {annual ? "a year" : "a month"}.
+    </p>
   );
 }
 
@@ -218,6 +192,7 @@ export function InlineResult({
   const price =
     view === "year" && best.annualTotalZar !== undefined ? best.annualTotalZar : best.monthlyZar;
   const unit = view === "year" && best.annualTotalZar !== undefined ? "year" : "month";
+  const medicalCompact = best.category === "medical" && summary.offers.length > 1;
   const medicalAdjustment =
     context?.kind === "medical" && best.category === "medical" && summary.offers.length > 1 ? (
       <InlineGpAdjustment
@@ -286,30 +261,11 @@ export function InlineResult({
             </motion.span>
           </AnimatePresence>
         </div>
-        <AnimatePresence mode="popLayout" initial={false}>
-          {hasAnnual && view === "year" && best.annualShortfallZar !== undefined && (
-            <motion.p
-              key="annual-care"
-              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : -2 }}
-              transition={{ duration: duration.short, ease: ease.out }}
-              className="text-callout tabular-nums text-ink-muted"
-            >
-              incl. {formatZar(best.annualShortfallZar)} expected care
-            </motion.p>
-          )}
-        </AnimatePresence>
-
         {view === "month" && budgetZar !== undefined && (
           <BudgetMarkerBar monthlyZar={best.monthlyZar} budgetZar={budgetZar} />
         )}
 
-        <OptionSpreadStrip
-          offers={summary.offers}
-          bestId={best.productId}
-          annual={hasAnnual && view === "year"}
-        />
+        <OptionSpreadStrip offers={summary.offers} annual={hasAnnual && view === "year"} />
 
         {hasActions && (
           <div className="flex w-full flex-col gap-1 max-[379px]:gap-0">
@@ -337,19 +293,53 @@ export function InlineResult({
             </div>
           </Tooltip>
         )}
+
+        {/* Below the toggle so the annual care line never pushes the tapped
+            segment down when the view changes. */}
+        <AnimatePresence mode="popLayout" initial={false}>
+          {hasAnnual && view === "year" && best.annualShortfallZar !== undefined && (
+            <motion.p
+              key="annual-care"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: duration.short, ease: ease.out }}
+              className="text-callout tabular-nums text-ink-muted"
+            >
+              incl. {formatZar(best.annualShortfallZar)} expected care
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
 
-      {adjustment && (
+      {adjustment && medicalCompact && (
+        <div
+          className="min-w-0 border-t border-line @min-[48rem]:col-span-2"
+          data-inline-adjustment-slot=""
+        >
+          <Disclosure
+            label="Estimate a year of costs"
+            className="w-full"
+            triggerClassName="py-3 text-headline text-ink"
+            contentClassName="pb-2"
+          >
+            {adjustment}
+          </Disclosure>
+        </div>
+      )}
+      {adjustment && !medicalCompact && (
         <div className="min-w-0 @min-[48rem]:col-span-2" data-inline-adjustment-slot="">
           {adjustment}
         </div>
       )}
 
-      <div className="border-t border-line/50 pt-2 @min-[48rem]:col-span-2">
-        <CatchComparison offers={summary.offers} />
-      </div>
+      {!medicalCompact && (
+        <div className="border-t border-line/50 pt-2 @min-[48rem]:col-span-2">
+          <CatchComparison offers={summary.offers} />
+        </div>
+      )}
 
-      {summary.metrics.length > 0 && (
+      {!medicalCompact && summary.metrics.length > 0 && (
         <dl className="flex flex-col divide-y divide-line/50 @min-[48rem]:col-span-2">
           {summary.metrics.map((item, index) => (
             <MetricRow key={`${item.label}-${index}`} metric={item} />
@@ -357,19 +347,21 @@ export function InlineResult({
         </dl>
       )}
 
-      {best.highlight && (
+      {!medicalCompact && best.highlight && (
         <p className="flex items-start gap-2 text-callout text-ink-muted @min-[48rem]:col-span-2">
           <Check aria-hidden className="mt-1 size-3.5 shrink-0 text-verify" weight="bold" />
           <span>{keepMoneyTogether(best.highlight)}</span>
         </p>
       )}
 
-      <div className="flex flex-col items-start gap-1 text-callout text-ink-subtle @min-[48rem]:col-span-2">
-        <WhyThisPrice className="w-full" productId={best.productId} offer={best} />
-        <span className="first-letter:uppercase">
-          {productSource(best.category, best.productId)}
-        </span>
-      </div>
+      {!medicalCompact && (
+        <div className="flex flex-col items-start gap-1 text-callout text-ink-subtle @min-[48rem]:col-span-2">
+          <WhyThisPrice className="w-full" productId={best.productId} offer={best} />
+          <span className="first-letter:uppercase">
+            {productSource(best.category, best.productId)}
+          </span>
+        </div>
+      )}
     </motion.section>
   );
 }

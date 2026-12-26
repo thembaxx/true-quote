@@ -18,7 +18,9 @@ import {
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
+  Disclosure,
 } from "@/components/ui/Accordion";
+import { RateCardNote, WhyThisPrice } from "./RateCardNote";
 import { JSONUIProvider, Renderer, buildSpecFromParts, getTextFromParts } from "@json-render/react";
 import { AIResponse, AIResponseActions, AIResponseContent } from "@/components/easyui/ai-response";
 import { CaveatsCard } from "@/components/cards/CaveatsCard";
@@ -58,6 +60,7 @@ const ScenarioExplorer = dynamic(() => import("./ScenarioExplorer"), {
   loading: () => <p role="status">Loading comparison…</p>,
 });
 import { keepMoneyTogether } from "@/lib/keep-money";
+import { formatZar } from "@/lib/engine/money";
 import { readAnswerEvidence } from "@/lib/answer-evidence";
 import { selectAnswerPlan } from "@/lib/answer-plan";
 import { sendGpTelemetry } from "@/lib/gp-telemetry";
@@ -80,7 +83,9 @@ function ResultDetails({ label, children }: { label?: string; children: ReactNod
       }}
     >
       <AccordionItem value="result">
-        <AccordionTrigger className="py-2 text-body font-medium text-ink">{label}</AccordionTrigger>
+        <AccordionTrigger className="py-2 text-body font-semibold text-ink">
+          {label}
+        </AccordionTrigger>
         <AccordionContent>{visited && children}</AccordionContent>
       </AccordionItem>
     </Accordion>
@@ -182,6 +187,11 @@ export function AssistantReply({
             ? ["Explore GP costs", "Can GP visits change the ranking?"]
             : ["Check my budget", "Check my budget"];
   const showInline = Boolean(inline && report?.ok);
+  // Any medical answer with more than one plan collapses to the same short
+  // answer, whether the turn priced a search or a full year.
+  const medicalCompact = Boolean(
+    showInline && inline?.best?.category === "medical" && inline.offers.length > 1,
+  );
   // A projected comparison still needs its full deck. A single offer, a prose
   // answer or a scenario is already complete above, so its card would repeat it.
   const showDeck = Boolean(
@@ -357,6 +367,8 @@ export function AssistantReply({
     )
       ? { first, offers: inline.offers }
       : null;
+  // The medical answer collapses to plan, catch, price and two disclosures.
+  const medicalComparison = Boolean(comparison && first?.category === "medical");
   const principalZar = singleCall?.inputs.principalZar;
   const termMonths = singleCall?.inputs.termMonths;
   const loan =
@@ -417,7 +429,16 @@ export function AssistantReply({
     (scenario?.kind === "insurance" && scenario.product === "life");
   const inlineActionsReady =
     !composed && showInline && showDeck && inline && !pending && !blocked.has("*");
-  const collapsibleDeck = Boolean(inlineActionsReady && inline.best);
+  const medicalDeckReady = Boolean(
+    medicalComparison &&
+    comparison &&
+    checked &&
+    showDeck &&
+    inline &&
+    !pending &&
+    !blocked.has("*"),
+  );
+  const collapsibleDeck = Boolean((inlineActionsReady && inline?.best) || medicalDeckReady);
   const [openTurn, setOpenTurn] = useState<string | null>(null);
   const comparisonOpen = collapsibleDeck && openTurn === message.id;
   if (openTurn !== null && !comparisonOpen) setOpenTurn(null);
@@ -439,7 +460,11 @@ export function AssistantReply({
       aria-controls={comparisonOpen ? deckId : undefined}
       onClick={() => setOpenTurn(comparisonOpen ? null : message.id)}
     >
-      {comparisonOpen ? "Hide full comparison" : `Compare all ${inline.count} options`}
+      {comparisonOpen
+        ? "Hide full comparison"
+        : medicalCompact
+          ? `Compare ${inline.count} plans`
+          : `Compare all ${inline.count} options`}
       <CaretDown
         aria-hidden
         className={`size-4 shrink-0 motion-safe:transition-transform duration-short ease-ui ${comparisonOpen ? "rotate-180" : ""}`}
@@ -463,7 +488,7 @@ export function AssistantReply({
         data-secondary-action=""
         whileTap={reduceMotion ? undefined : press}
         transition={spring.snappy}
-        className="group inline-flex min-h-11 items-center rounded-full border border-line bg-shell px-4 text-callout font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="group inline-flex min-h-11 items-center rounded-full border border-line bg-shell px-4 text-callout font-semibold text-ink transition-colors duration-micro ease-strong-out active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={() => dispatchRefineQuery(suggestion[1])}
       >
         {suggestion[0]}
@@ -475,7 +500,7 @@ export function AssistantReply({
       </motion.button>
     ) : null;
   const sideBySideAction =
-    inlineActionsReady && checked && inline.best ? (
+    inlineActionsReady && checked && inline.best && !medicalCompact ? (
       <OfferPair
         key={inline.offers.map((o) => o.productId).join("|")}
         offers={inline.offers}
@@ -495,6 +520,10 @@ export function AssistantReply({
   // it does not belong on the verified path — it gets the retry affordance.
   const emptyTurn = !pending && !text && !interactiveText && !spec && !renderedSpec;
 
+  const saidCurrentPlan =
+    /\b(?:my|our)\s+current\s+(?:plan|medical aid|cover|scheme)|currently\s+(?:on|pay|have)|what\s+i\s+pay\s+now|paying\s+now|renewal\b/i.test(
+      refillText ?? "",
+    );
   const activity = pending
     ? hasToolActivity
       ? toolCalls.length > 0
@@ -504,6 +533,26 @@ export function AssistantReply({
         ? "Writing your reply"
         : "Reading your question"
     : undefined;
+  const auditFeedNode = hasToolActivity ? (
+    <AuditFeed
+      parts={message.parts}
+      pending={pending}
+      toolCalls={toolCalls.map<AuditToolCall>((call) => ({
+        tool: call.tool,
+        inputs: call.inputs,
+        verified: !blocked.has("*") && !blocked.has(call.tool),
+        blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
+      }))}
+      verified={checked}
+      report={report}
+      className="-mt-2"
+    />
+  ) : null;
+  const compactInline = medicalCompact && inline?.best ? inline : null;
+  const compactBest = compactInline?.best ?? null;
+  const compactScenario = compactInline
+    ? Boolean(scenario && (!termsOnly || compactInline.offers.length > 1))
+    : false;
 
   return (
     <GpSession
@@ -523,6 +572,15 @@ export function AssistantReply({
       <TurnStateProvider turnId={message.id} persistDraft>
         <OfferDetailProvider>
           <article className="assistant-turn relative flex flex-col gap-4">
+            <p role="status" aria-live="polite" className="sr-only">
+              {!pending && awaitingDetails
+                ? "A few details are needed."
+                : !pending && checked && inline?.best
+                  ? `Answer ready. ${inline.best.provider}, ${inline.best.name}, ${formatZar(inline.best.monthlyZar)} a month.`
+                  : !pending && (checked || inline?.offers.length)
+                    ? "Answer ready."
+                    : ""}
+            </p>
             {!awaitingDetails && (
               <ReplyByline
                 activity={activity}
@@ -540,21 +598,7 @@ export function AssistantReply({
                 category={showInline ? inline?.best?.category : undefined}
               />
             )}
-            {hasToolActivity && (
-              <AuditFeed
-                parts={message.parts}
-                pending={pending}
-                toolCalls={toolCalls.map<AuditToolCall>((call) => ({
-                  tool: call.tool,
-                  inputs: call.inputs,
-                  verified: !blocked.has("*") && !blocked.has(call.tool),
-                  blockedIds: [...blocked].filter((id) => id !== "*" && id !== call.tool),
-                }))}
-                verified={checked}
-                report={report}
-                className="-mt-2"
-              />
-            )}
+            {!medicalCompact && auditFeedNode}
             {showInline &&
               inline?.best?.category === "credit" &&
               /\b(?:car loans?|vehicle finance)\b/i.test(refillText ?? "") && (
@@ -592,7 +636,7 @@ export function AssistantReply({
                   disabled={retrying}
                   whileTap={reduceMotion || retrying ? undefined : press}
                   transition={spring.snappy}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-inset disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-semibold text-ink transition-colors duration-micro ease-strong-out active:bg-inset disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <ArrowClockwise aria-hidden className="size-4" />
                   {retrying ? "Generating answer…" : "Generate answer again"}
@@ -640,6 +684,14 @@ export function AssistantReply({
                         budget={budget}
                         checkBudget={checkBudget && !comparePair}
                         onSelectedOffer={onSelectedOffer}
+                        compact={medicalComparison}
+                        comparing={comparisonOpen}
+                        compareControlsId={deckId}
+                        onCompare={
+                          medicalDeckReady
+                            ? () => setOpenTurn(comparisonOpen ? null : message.id)
+                            : undefined
+                        }
                       />
                     ) : null}
                     {composed && text ? (
@@ -709,7 +761,7 @@ export function AssistantReply({
                       <button
                         type="button"
                         onClick={() => requestGp(true)}
-                        className="min-h-11 text-body font-medium text-ink"
+                        className="min-h-11 text-body font-semibold text-ink"
                       >
                         Choose plans for a GP comparison
                       </button>
@@ -735,27 +787,30 @@ export function AssistantReply({
                           finePrintCatch={inline.best.finePrintCatch}
                         />
                       )}
-                    {checked && !halted && inline?.best?.category === "medical" && (
-                      <Link
-                        href={`/renewal?from=desk&plan=${encodeURIComponent(inline.best.productId)}`}
-                        data-inline-renewal-card=""
-                        className="group mt-3 flex min-h-12 w-full items-center justify-between gap-3 rounded-card-sm bg-inset/80 px-4 py-2.5 text-left transition-[transform,background-color] duration-micro ease-ui active:scale-[0.99] active:bg-line/60 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                      >
-                        <span className="min-w-0">
-                          <span className="block text-caption font-semibold text-ink">
-                            Check 2027 renewal increase
+                    {checked &&
+                      !halted &&
+                      inline?.best?.category === "medical" &&
+                      saidCurrentPlan && (
+                        <Link
+                          href={`/renewal?from=desk&plan=${encodeURIComponent(inline.best.productId)}`}
+                          data-inline-renewal-card=""
+                          className="group mt-3 flex min-h-12 w-full items-center justify-between gap-3 rounded-full bg-fill px-4 py-2.5 text-left transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        >
+                          <span className="min-w-0">
+                            <span className="block text-caption font-semibold text-ink">
+                              Check 2027 renewal increase
+                            </span>
+                            <span className="block truncate text-micro text-ink-muted">
+                              Compare {inline.best.provider} {inline.best.name} against what you pay
+                              now
+                            </span>
                           </span>
-                          <span className="block truncate text-micro text-ink-muted">
-                            Compare {inline.best.provider} {inline.best.name} against what you pay
-                            now
-                          </span>
-                        </span>
-                        <ArrowUpRight
-                          aria-hidden
-                          className="size-4 shrink-0 text-ink-muted transition-transform duration-micro ease-ui group-active:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
-                        />
-                      </Link>
-                    )}
+                          <ArrowUpRight
+                            aria-hidden
+                            className="size-4 shrink-0 text-ink-muted transition-transform duration-micro ease-ui group-active:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
+                          />
+                        </Link>
+                      )}
                   </div>
 
                   {/* Reserve room for a priced answer, never for an intake form. */}
@@ -773,14 +828,18 @@ export function AssistantReply({
                           label={
                             household
                               ? "See the original household breakdown"
-                              : comparison
-                                ? "See all offer details"
-                                : undefined
+                              : medicalCompact
+                                ? undefined
+                                : comparison
+                                  ? "See all offer details"
+                                  : undefined
                           }
                         >
                           <div
                             id={deckId}
-                            data-answer-comparison={collapsibleDeck ? "" : undefined}
+                            data-answer-comparison={
+                              collapsibleDeck && !medicalDeckReady ? "" : undefined
+                            }
                             tabIndex={-1}
                             className="scroll-mt-20 focus-visible:outline-accent"
                           >
@@ -794,6 +853,14 @@ export function AssistantReply({
                               stated={stated}
                               refillText={refillText}
                             >
+                              {medicalCompact && comparisonOpen && inline && first && (
+                                <OfferPair
+                                  key={inline.offers.map((offer) => offer.productId).join("|")}
+                                  offers={inline.offers}
+                                  first={first}
+                                  expanded
+                                />
+                              )}
                               <ReplyRecovery pending={streaming} question={refillText}>
                                 <InlineAnswerProvider
                                   value={{ hasCadence: inlineHasCadence, stacked: collapsibleDeck }}
@@ -814,7 +881,7 @@ export function AssistantReply({
                             {comparisonOpen && (
                               <button
                                 type="button"
-                                className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full border border-line bg-shell text-body font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
+                                className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 text-center rounded-full border border-line bg-shell text-body font-semibold text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
                                 onClick={() => {
                                   setOpenTurn(null);
                                   comparisonTrigger.current?.focus({ preventScroll: true });
@@ -834,33 +901,37 @@ export function AssistantReply({
                   </DeckSlot>
                 </StreamingScope>
               </WidgetStageScope>
-              {scenario && inline && (!termsOnly || inline.offers.length > 1) && (
-                <div className="w-full max-w-[34rem] rounded-2xl border border-line/70 bg-shell px-4 py-0.5 text-body shadow-rest">
-                  <button
-                    type="button"
-                    aria-expanded={exploring}
-                    onClick={() => setExploring(!exploring)}
-                    className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-medium text-ink"
-                  >
-                    <ChartBarHorizontal aria-hidden className="size-5 shrink-0 text-ink-muted" />
-                    {termsOnly
-                      ? "Compare offer terms"
-                      : scenario.kind === "medical"
-                        ? "Explore care costs"
-                        : scenario.kind === "insurance"
-                          ? "Explore claim costs"
-                          : "Compare repayment scenarios"}
-                    <CaretRight
-                      aria-hidden
-                      className={`ml-auto shrink-0 ${exploring ? "rotate-90" : ""}`}
-                    />
-                  </button>
-                  {exploring && (
-                    <ScenarioExplorer key={message.id} input={scenario} offers={inline.offers} />
-                  )}
-                </div>
-              )}
-              {checked &&
+              {!medicalCompact &&
+                scenario &&
+                inline &&
+                (!termsOnly || inline.offers.length > 1) && (
+                  <div className="w-full max-w-[34rem] rounded-2xl border border-line/70 bg-shell px-4 py-0.5 text-body shadow-rest">
+                    <button
+                      type="button"
+                      aria-expanded={exploring}
+                      onClick={() => setExploring(!exploring)}
+                      className="flex min-h-14 w-full items-center gap-3 py-2 text-left font-semibold text-ink"
+                    >
+                      <ChartBarHorizontal aria-hidden className="size-5 shrink-0 text-ink-muted" />
+                      {termsOnly
+                        ? "Compare offer terms"
+                        : scenario.kind === "medical"
+                          ? "Explore care costs"
+                          : scenario.kind === "insurance"
+                            ? "Explore claim costs"
+                            : "Compare repayment scenarios"}
+                      <CaretRight
+                        aria-hidden
+                        className={`ml-auto shrink-0 ${exploring ? "rotate-90" : ""}`}
+                      />
+                    </button>
+                    {exploring && (
+                      <ScenarioExplorer key={message.id} input={scenario} offers={inline.offers} />
+                    )}
+                  </div>
+                )}
+              {!medicalCompact &&
+                checked &&
                 !failedCheck &&
                 inline?.best &&
                 inline.offers.every((o) => o.finePrintCatch && !blocked.has(o.productId)) && (
@@ -889,7 +960,8 @@ export function AssistantReply({
                     />
                   </ResultDetails>
                 )}
-              {!pending &&
+              {!medicalCompact &&
+                !pending &&
                 !failedCheck &&
                 !changed.length &&
                 Boolean(text || inline?.offers.length) &&
@@ -904,13 +976,138 @@ export function AssistantReply({
                   />
                 )}
 
+              {compactInline && compactBest && (
+                <div className="flex w-full max-w-[34rem] flex-col gap-1 text-body">
+                  <Disclosure
+                    label="How this was priced"
+                    className="border-t border-line"
+                    triggerClassName="py-3 text-headline text-ink"
+                    contentClassName="pb-3"
+                  >
+                    <div className="flex flex-col gap-4">
+                      <RateCardNote productId={compactBest.productId} />
+                      <WhyThisPrice offer={compactBest} productId={compactBest.productId} />
+                      {auditFeedNode}
+                      {caveats.map((props, index) => (
+                        <CaveatsCard key={index} title={props.title} items={props.items} />
+                      ))}
+                      {report?.ok && (
+                        <VerificationPill
+                          report={report}
+                          onRetry={onRetry}
+                          retrying={retrying}
+                          stale={changed.length > 0}
+                          offers={compactInline.offers}
+                        />
+                      )}
+                      {chips.length > 0 && (
+                        <AssumptionBar
+                          call={
+                            checked && !halted && isLatest && singleCall?.tool !== "planHousehold"
+                              ? singleCall
+                              : undefined
+                          }
+                          chips={chips}
+                          onChange={onChangeDetails}
+                          offers={compactInline.offers}
+                        />
+                      )}
+                    </div>
+                  </Disclosure>
+                  <Disclosure
+                    label="More"
+                    className="border-t border-line"
+                    triggerClassName="py-3 text-headline text-ink"
+                    contentClassName="pb-3"
+                  >
+                    <div className="flex flex-col gap-4">
+                      {compactScenario && scenario && (
+                        <div className="border-b border-line pb-3">
+                          <button
+                            type="button"
+                            aria-expanded={exploring}
+                            onClick={() => setExploring(!exploring)}
+                            className="flex min-h-12 w-full items-center gap-3 py-2 text-left text-body font-semibold text-ink"
+                          >
+                            <ChartBarHorizontal
+                              aria-hidden
+                              className="size-5 shrink-0 text-ink-muted"
+                            />
+                            {scenario.kind === "medical"
+                              ? "Explore care costs"
+                              : scenario.kind === "insurance"
+                                ? "Explore claim costs"
+                                : "Compare repayment scenarios"}
+                            <CaretRight
+                              aria-hidden
+                              className={`ml-auto shrink-0 ${exploring ? "rotate-90" : ""}`}
+                            />
+                          </button>
+                          {exploring && (
+                            <ScenarioExplorer
+                              key={message.id}
+                              input={scenario}
+                              offers={compactInline.offers}
+                            />
+                          )}
+                        </div>
+                      )}
+                      {comparison && isLatest && <NextMoves summary={compactInline} />}
+                      {checked &&
+                        !failedCheck &&
+                        compactInline.offers.every(
+                          (o) => o.finePrintCatch && !blocked.has(o.productId),
+                        ) && (
+                          <DecisionTools
+                            priority={
+                              suggestion[1] === "Side by side"
+                                ? "pair"
+                                : suggestion[1] === "Can GP visits change the ranking?"
+                                  ? "gp"
+                                  : "budget"
+                            }
+                            key={
+                              message.id + compactInline.offers.map((o) => o.productId).join("|")
+                            }
+                            storageKey={
+                              intake.chatId
+                                ? "truequote.gp." + intake.chatId + "." + message.id
+                                : undefined
+                            }
+                            offers={compactInline.offers}
+                            comparable={
+                              toolCalls.length === 1 && toolCalls[0].tool !== "planHousehold"
+                            }
+                            inputs={chips.map((chip) => chip.label)}
+                            caveats={caveats.flatMap((c) => c.items)}
+                          />
+                        )}
+                      {!pending &&
+                        !failedCheck &&
+                        !changed.length &&
+                        Boolean(text || compactInline.offers.length) && (
+                          <ReadAloud
+                            id={message.id}
+                            text={replySpeech(
+                              text,
+                              compactInline.offers,
+                              caveats.flatMap((c) => c.items),
+                            )}
+                          />
+                        )}
+                    </div>
+                  </Disclosure>
+                </div>
+              )}
+
               <OfferDetailSheet />
             </VerifiedScope>
 
-            {caveats.map((props, index) => (
-              <CaveatsCard key={index} title={props.title} items={props.items} />
-            ))}
-            {report?.ok && (
+            {!medicalCompact &&
+              caveats.map((props, index) => (
+                <CaveatsCard key={index} title={props.title} items={props.items} />
+              ))}
+            {!medicalCompact && report?.ok && (
               <VerificationPill
                 report={report}
                 onRetry={onRetry}
@@ -919,7 +1116,7 @@ export function AssistantReply({
                 offers={household?.parts ?? inline?.offers ?? []}
               />
             )}
-            {chips.length > 0 && (
+            {!medicalCompact && chips.length > 0 && (
               <ResultDetails label="Inputs used">
                 <AssumptionBar
                   call={
@@ -933,14 +1130,16 @@ export function AssistantReply({
                 />
               </ResultDetails>
             )}
-            <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
-              <LiveTuner
-                message={message}
-                profile={profile}
-                latest={isLatest}
-                verified={checked && !blocked.has("*")}
-              />
-            </div>
+            {!medicalCompact && (
+              <div id={"what-if-" + message.id} className="scroll-mt-4 empty:hidden">
+                <LiveTuner
+                  message={message}
+                  profile={profile}
+                  latest={isLatest}
+                  verified={checked && !blocked.has("*")}
+                />
+              </div>
+            )}
           </article>
         </OfferDetailProvider>
       </TurnStateProvider>

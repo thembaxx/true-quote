@@ -45,7 +45,7 @@ export function DecisionBudget({
           }
         }}
       >
-        <label className="block max-w-72 font-medium">
+        <label className="block max-w-72 font-semibold">
           Monthly budget in rand
           <Input
             type="text"
@@ -64,7 +64,7 @@ export function DecisionBudget({
           </p>
         )}
         <div className="flex flex-wrap gap-x-4">
-          <Button type="submit" variant="secondary" size="sm" className="font-medium">
+          <Button type="submit" variant="secondary" size="sm" className="font-semibold">
             Check budget
           </Button>
           {(budget !== initial || draft !== (initial === undefined ? "" : String(initial))) && (

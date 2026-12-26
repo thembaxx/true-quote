@@ -143,9 +143,9 @@ const CARD_LIMITS: readonly number[] = [5_000, 20_000, 50_000];
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY_BUTTON =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-6 text-callout font-medium text-on-accent  transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-6 text-callout font-semibold text-on-accent  transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
 const GHOST_BUTTON =
-  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink";
+  "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-semibold text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink";
 
 function SelectionMark({ selected }: { selected: boolean }) {
   return (
@@ -190,7 +190,7 @@ function ChoiceRow({
     >
       {leading}
       <span className="min-w-0">
-        <span className="block text-body font-medium text-ink [@media(max-height:700px)]:text-callout">
+        <span className="block text-body font-semibold text-ink [@media(max-height:700px)]:text-callout">
           {title}
         </span>
         {detail && (
@@ -237,7 +237,7 @@ function OptionTile({
       onClick={onClick}
       whileTap={{ scale: TAP_SCALE }}
       transition={SPRING_TACTILE}
-      className={`inline-flex min-h-13 items-center justify-center rounded-[1.25rem] border px-3 text-callout font-medium transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
+      className={`inline-flex min-h-13 items-center justify-center rounded-[1.25rem] border px-3 text-callout font-semibold transition-colors duration-micro ease-strong-out ${FOCUS_RING} ${
         selected
           ? "border-transparent bg-accent-fill text-on-accent "
           : "border-line bg-shell/70 text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
@@ -259,7 +259,7 @@ function ZarInput({
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <label htmlFor={`zar-${label}`} className="text-callout font-medium text-ink">
+      <label htmlFor={`zar-${label}`} className="text-callout font-semibold text-ink">
         {label}
       </label>
       <input
@@ -297,7 +297,7 @@ function StepperRow({
     "grid size-11 shrink-0 place-items-center rounded-full border border-line bg-shell text-ink  transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset disabled:cursor-not-allowed disabled:opacity-40";
   return (
     <div className="flex min-h-16 items-center justify-between gap-3 px-4 py-2">
-      <span className="text-body font-medium text-ink">{label}</span>
+      <span className="text-body font-semibold text-ink">{label}</span>
       <span className="flex items-center gap-2">
         <motion.button
           type="button"
@@ -345,7 +345,7 @@ function StepperRow({
 }
 
 function SectionLabel({ children }: { children: ReactNode }) {
-  return <p className="text-body font-medium text-ink">{children}</p>;
+  return <p className="text-body font-semibold text-ink">{children}</p>;
 }
 
 /**
@@ -859,8 +859,8 @@ export function OnboardingFlow({
             <Lock aria-hidden className="size-5" weight="bold" />
           </IconTile>
           <p className="text-footnote text-ink">
-            <span className="font-medium"> Optional, kept on this device.</span> You do not need an
-            account or phone number. These figures are sent only when you tap Show side-by-side
+            <span className="font-semibold"> Optional, kept on this device.</span> You do not need
+            an account or phone number. These figures are sent only when you tap Show side-by-side
             quotes or open a shared link.
           </p>
         </div>
@@ -916,7 +916,7 @@ export function OnboardingFlow({
           >
             <header className="shrink-0 px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
               <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 lg:max-w-4xl">
-                <span className="text-callout font-medium text-ink-muted">Quick setup</span>
+                <span className="text-callout font-semibold text-ink-muted">Quick setup</span>
                 <span className="flex items-center gap-2">
                   <span className="text-caption text-ink-subtle">Step {step} of 3</span>
                   <motion.button
@@ -1058,7 +1058,7 @@ export function OnboardingFlow({
                       onClick={dismiss}
                       whileTap={{ scale: TAP_SCALE }}
                       transition={SPRING_TACTILE}
-                      className={`inline-flex min-h-11 items-center px-2 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline ${FOCUS_RING}`}
+                      className={`inline-flex min-h-11 items-center px-2 text-caption font-semibold text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline ${FOCUS_RING}`}
                     >
                       Ask in your own words
                       <ArrowRight aria-hidden className="ml-1 size-3.5" weight="bold" />

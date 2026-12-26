@@ -81,7 +81,7 @@ export default function HelpPage() {
       <JsonLd data={HELP_FAQ_SCHEMA} />
       <PageHeader title="Help" />
       <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
-        <h1 className="text-balance text-title-1 font-semibold text-ink">How QuoteDesk works</h1>
+        <h1 className="text-balance text-title-2 font-semibold text-ink">How QuoteDesk works</h1>
 
         <div className="mt-8">
           <h2 className="sr-only">Frequently asked questions</h2>

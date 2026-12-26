@@ -78,7 +78,7 @@ export function TermComparison({
       className="grid min-w-0 gap-3 border-y border-line py-4 text-body wrap-anywhere"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="font-medium text-ink">Compare one term</span>
+        <span className="font-semibold text-ink">Compare one term</span>
         {rows.length > 1 ? (
           <Select
             label="Term to compare"
@@ -106,7 +106,7 @@ export function TermComparison({
                 type="button"
                 aria-pressed={active}
                 onClick={() => select(item.key)}
-                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 text-caption font-medium transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 text-caption font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   active
                     ? "border-transparent bg-ink text-canvas"
                     : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
@@ -134,18 +134,18 @@ export function TermComparison({
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5">
                   <div className="min-w-0 text-ink-muted">
-                    <span className="font-medium text-ink">{view.provider}</span>, {view.name}
+                    <span className="font-semibold text-ink">{view.provider}</span>, {view.name}
                   </div>
                   <div className="flex items-baseline gap-2">
                     {isBest && (
-                      <span className="text-micro font-medium text-verify">
+                      <span className="text-micro font-semibold text-verify">
                         {isCoverPct ? "Highest" : "Lowest"}
                       </span>
                     )}
                     {!isBest && deltaLabel && (
                       <span className="text-micro tabular-nums text-ink-subtle">{deltaLabel}</span>
                     )}
-                    <span className="figure font-medium tabular-nums text-ink">
+                    <span className="figure font-semibold tabular-nums text-ink">
                       <span className="sr-only">{row.label} </span>
                       {formatValue(row.key, row.format, value)}
                     </span>
@@ -214,7 +214,7 @@ export function ChargeComparison({
       data-deductible-comparison=""
       className="grid min-w-0 gap-2.5 border-y border-line py-4"
     >
-      <h4 className="text-callout font-medium text-ink">Deductibles and co-payments</h4>
+      <h4 className="text-callout font-semibold text-ink">Deductibles and co-payments</h4>
       <ul className="grid min-w-0 grid-cols-1 gap-2 md:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
         {rows.map((row, rowIndex) => {
           const delay = reduce ? 0 : entranceDelay + rowIndex * STAGGER_FAST;
@@ -237,7 +237,7 @@ export function ChargeComparison({
               className="flex min-w-0 flex-col gap-2 rounded-2xl border border-line/60 bg-inset/55 p-2.5"
             >
               <div className="flex min-w-0 items-center gap-2">
-                <span className="min-w-0 text-caption font-medium text-ink wrap-anywhere">
+                <span className="min-w-0 text-caption font-semibold text-ink wrap-anywhere">
                   {row.label}
                 </span>
               </div>
@@ -270,7 +270,7 @@ export function ChargeComparison({
                           {value === null ? "Not published" : formatZar(value)}
                         </span>
                         {isLowest && (
-                          <span className="text-micro font-medium text-verify">Lowest</span>
+                          <span className="text-micro font-semibold text-verify">Lowest</span>
                         )}
                       </dd>
                       {typeof value === "number" && peak > 0 && (
@@ -363,7 +363,7 @@ export function CompareTableCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-callout font-medium text-ink">{title ?? "How they differ"}</h3>
+          <h3 className="text-callout font-semibold text-ink">{title ?? "How they differ"}</h3>
           <p className="mt-0.5 text-caption tabular-nums text-ink-subtle">
             {diff.differing.length} differing, {views.length} options
           </p>
@@ -390,7 +390,7 @@ export function CompareTableCard({
                 onClick={() => setShowDiffsOnly(!showDiffsOnly)}
                 whileTap={reduce ? undefined : press}
                 transition={spring.snappy}
-                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-footnote font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-footnote font-semibold transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                   showDiffsOnly
                     ? "border-verify bg-verify-soft text-ink"
                     : "border-line/90 bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
@@ -418,7 +418,7 @@ export function CompareTableCard({
           <div className="divide-y divide-line @min-[40rem]:hidden">
             {sortedViews.map((view) => (
               <section key={view.id} aria-label={view.provider + " " + view.name} className="py-3">
-                <h4 className="font-medium">
+                <h4 className="font-semibold">
                   {view.provider}, {view.name}
                 </h4>
                 <dl>
@@ -447,7 +447,7 @@ export function CompareTableCard({
                   <th key={view.id} scope="col" className="min-w-0 px-1.5 pb-3 align-top">
                     <span className="flex flex-col items-end gap-1.5">
                       <ProviderTile name={view.provider} size="sm" />
-                      <span className="text-right text-footnote font-medium text-ink">
+                      <span className="text-right text-footnote font-semibold text-ink">
                         {view.provider}
                         <span className="block font-normal text-ink-muted">{view.name}</span>
                       </span>
@@ -475,7 +475,7 @@ export function CompareTableCard({
                       scope="row"
                       className={`sticky left-0 py-2.5 pr-3 text-left text-footnote transition-colors duration-micro ease-ui ${
                         pinned
-                          ? "bg-accent-soft/55 font-medium text-ink"
+                          ? "bg-accent-soft/55 font-semibold text-ink"
                           : "bg-shell font-normal text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset/70"
                       }`}
                     >

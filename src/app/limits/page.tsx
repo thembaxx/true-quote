@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { parseImpossible } from "@/lib/impossible-page";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMetadata("/limits");
 
@@ -28,7 +28,7 @@ export default function LimitsPage() {
       <JsonLd data={breadcrumbSchema([{ name: "Limits", path: "/limits" }])} />
       <PageHeader title="Limits" />
       <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
-        <h1 className="text-balance text-title-1 font-semibold text-ink">
+        <h1 className="text-balance text-title-2 font-semibold text-ink">
           What QuoteDesk cannot answer yet
         </h1>
         <p className="mt-4 text-pretty text-body text-ink-muted">
@@ -41,7 +41,7 @@ export default function LimitsPage() {
             The limits list could not be read right now. Try another comparison, or come back later.
           </p>
         ) : (
-          <ul className="mt-8 divide-y divide-line border-y border-line">
+          <ul className="mt-8 divide-y divide-line">
             {entries.map((entry) => (
               <li key={entry.id} className="py-5">
                 <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1">

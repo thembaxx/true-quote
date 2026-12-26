@@ -3,7 +3,7 @@ import { useState } from "react";
 import { tabOnly } from "@/lib/branches";
 import { Checkbox } from "./ui/Checkbox";
 import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
-const action = "min-h-11 text-left font-medium text-accent disabled:opacity-60";
+const action = "min-h-11 text-left font-semibold text-accent disabled:opacity-60";
 const database = "quotedesk-local-documents";
 type Item = { id: string; file: File };
 /**

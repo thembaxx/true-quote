@@ -47,7 +47,7 @@ function InlineControlBlock({ spec }: { spec: Extract<ReplyLeafBlockSpec, { kind
         className="rounded-card border border-line/75 bg-shell p-4"
       >
         <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 text-body text-ink">
-          <span className="font-medium">{spec.label}</span>
+          <span className="font-semibold">{spec.label}</span>
           <input
             type="checkbox"
             role="switch"
@@ -73,7 +73,7 @@ function InlineControlBlock({ spec }: { spec: Extract<ReplyLeafBlockSpec, { kind
         aria-label={spec.label}
         className="rounded-card border border-line/75 bg-shell p-4"
       >
-        <p className="mb-2 text-callout font-medium text-ink">{spec.label}</p>
+        <p className="mb-2 text-callout font-semibold text-ink">{spec.label}</p>
         <Segmented
           label={spec.label}
           value={selected}
@@ -193,7 +193,7 @@ function InlineGpReadoutBlock({
       <dl className="mt-2 grid gap-2.5 border-t border-line/60 pt-2.5 tabular-nums">
         {rows.map(({ plan, amount }) => (
           <div key={plan.id} className="grid gap-0.5">
-            <dt className="text-callout font-medium text-ink">
+            <dt className="text-callout font-semibold text-ink">
               {plan.scheme} {plan.plan}
             </dt>
             <dd className="flex flex-col gap-0.5">
@@ -347,7 +347,7 @@ function InlineExcessTradeoffBlock({
       <div className="mt-2 grid gap-3 border-t border-line/60 pt-2.5 tabular-nums">
         {result.rows.map((row) => (
           <div key={row.planId} className="grid gap-1">
-            <p className="text-callout font-medium text-ink">
+            <p className="text-callout font-semibold text-ink">
               {row.provider} {row.plan}
             </p>
             <p className="text-callout text-catch">{row.finePrintCatch}</p>
@@ -412,7 +412,7 @@ function InlineMedicalBreakevenBlock({
       <div className="mt-2 grid gap-3 border-t border-line/60 pt-2.5 tabular-nums">
         {rows.map((plan) => (
           <div key={plan.planId} className="grid gap-0.5">
-            <p className="text-callout font-medium text-ink">
+            <p className="text-callout font-semibold text-ink">
               {plan.scheme} {plan.plan}
             </p>
             <p className="text-callout text-catch">{plan.finePrintCatch}</p>
@@ -478,7 +478,7 @@ function InlineResetBlock({ spec }: { spec: Extract<ReplyLeafBlockSpec, { kind: 
       type="button"
       data-reply-block="reset"
       onClick={() => resetKeys(spec.defaults)}
-      className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line/75 bg-inset/50 px-3.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex min-h-11 items-center gap-2 rounded-control border border-line/75 bg-inset/50 px-3.5 text-callout font-semibold text-ink transition-colors duration-micro ease-ui hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
     >
       <ArrowCounterClockwise aria-hidden className="size-4 shrink-0" />
       <span>{spec.label ?? "Reset controls"}</span>

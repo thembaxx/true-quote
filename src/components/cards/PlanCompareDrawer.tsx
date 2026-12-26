@@ -115,7 +115,7 @@ export function PlanCompareDrawer({
               onClear();
               onClose();
             }}
-            className="inline-flex min-h-11 items-center rounded-control px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45"
+            className="inline-flex min-h-11 items-center rounded-control px-3 text-callout font-semibold text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45"
           >
             Clear selection
           </button>
@@ -182,7 +182,7 @@ export function PlanCompareDrawer({
                       type="button"
                       aria-pressed={active}
                       onClick={() => setCadenceOverride(mode)}
-                      className={`min-h-11 rounded-mini px-3 text-callout font-medium transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                      className={`min-h-11 rounded-mini px-3 text-callout font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                         active
                           ? "bg-shell text-ink shadow-rest"
                           : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
@@ -200,7 +200,7 @@ export function PlanCompareDrawer({
               aria-pressed={diffOnly}
               disabled={selectedPlans.length < 2}
               onClick={() => setDiffOnly((prev) => !prev)}
-              className={`min-h-11 rounded-control border px-3.5 text-callout font-medium transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
+              className={`min-h-11 rounded-control border px-3.5 text-callout font-semibold transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-45 ${
                 diffOnly
                   ? "border-accent bg-accent-soft text-accent"
                   : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"
@@ -249,7 +249,7 @@ export function PlanCompareDrawer({
 
         {selectedPlans.length < 2 ? (
           <div className="space-y-3 border-y border-line py-8 text-center">
-            <p className="text-body font-medium text-ink">
+            <p className="text-body font-semibold text-ink">
               Select at least two plans to compare side by side.
             </p>
             <p className="text-callout text-ink-muted">
@@ -262,7 +262,7 @@ export function PlanCompareDrawer({
                     key={plan.productId}
                     type="button"
                     onClick={() => onAdd(plan.productId)}
-                    className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-shell px-3.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 items-center gap-1.5 rounded-control border border-line bg-shell px-3.5 text-callout font-semibold text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <Plus aria-hidden className="size-4" />
                     {plan.provider} {plan.name}
@@ -290,7 +290,7 @@ export function PlanCompareDrawer({
                 <tr className="border-b border-line align-top">
                   <th
                     scope="col"
-                    className="sticky left-0 z-10 w-[10.5rem] bg-shell px-3.5 py-3.5 text-footnote font-medium text-ink-muted"
+                    className="sticky left-0 z-10 w-[10.5rem] bg-shell px-3.5 py-3.5 text-footnote font-semibold text-ink-muted"
                   >
                     Feature
                   </th>
@@ -345,7 +345,7 @@ export function PlanCompareDrawer({
                 <tr className="align-top">
                   <th
                     scope="row"
-                    className="sticky left-0 z-10 bg-shell px-3.5 py-3.5 text-footnote font-medium text-ink-muted"
+                    className="sticky left-0 z-10 bg-shell px-3.5 py-3.5 text-footnote font-semibold text-ink-muted"
                   >
                     {matrix.priceRow.label}
                   </th>
@@ -385,7 +385,7 @@ export function PlanCompareDrawer({
                   >
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 bg-shell px-3.5 py-3 text-footnote font-medium text-ink-muted"
+                      className="sticky left-0 z-10 bg-shell px-3.5 py-3 text-footnote font-semibold text-ink-muted"
                     >
                       {row.label}
                     </th>

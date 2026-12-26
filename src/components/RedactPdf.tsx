@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Checkbox } from "./ui/Checkbox";
 type Box = { x: number; y: number; width: number; height: number };
-const button = "min-h-11 px-2 font-medium text-accent disabled:text-ink-muted disabled:opacity-60";
+const button =
+  "min-h-11 px-2 font-semibold text-accent disabled:text-ink-muted disabled:opacity-60";
 async function draw(doc: PDFDocumentProxy, page: number, boxes: Box[]) {
   const source = await doc.getPage(page);
   const size = source.getViewport({ scale: 1 });

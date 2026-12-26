@@ -201,7 +201,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
                   }
             }
             transition={{ duration: instant ? 0 : duration.micro, ease: ease.out }}
-            className="pointer-events-none fixed z-[70] max-w-[16rem] rounded-control bg-ink px-2.5 py-1.5 text-caption font-medium text-canvas shadow-link-widget"
+            className="pointer-events-none fixed z-[70] max-w-[16rem] rounded-control bg-ink px-2.5 py-1.5 text-caption font-semibold text-canvas shadow-link-widget"
             style={{
               left: anchor.left,
               top: anchor.top,

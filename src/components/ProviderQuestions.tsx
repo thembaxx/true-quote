@@ -37,7 +37,7 @@ export function ProviderQuestions({
 
   return (
     <details data-provider-questions="" className={className}>
-      <summary className="min-h-11 cursor-pointer py-2 text-callout font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <summary className="min-h-11 cursor-pointer py-2 text-callout font-semibold text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         Ask the provider
       </summary>
       <div className="mt-1 rounded-row border border-line bg-inset px-3.5 py-3">
@@ -51,7 +51,7 @@ export function ProviderQuestions({
         <button
           type="button"
           onClick={() => void copy()}
-          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-control px-1 text-callout font-medium text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-control px-1 text-callout font-semibold text-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           {copied === "copied" ? (
             <Check aria-hidden className="size-4" weight="bold" />

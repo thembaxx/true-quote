@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { AnnualCostCard } from "@/components/cards/AnnualCostCard";
@@ -79,7 +79,7 @@ describe("Comparison card staggered entrance during streaming", () => {
     ]);
   });
 
-  it("re-indexes stagger delays cleanly when filtering by provider and caps the deck at three steps", async () => {
+  it("caps the deck stagger at three steps and hides provider chips for eight options or fewer", async () => {
     const items = Array.from({ length: 8 }, (_, index) => ({
       id: `opt-${index + 1}`,
       provider: index < 2 ? "Discovery Health" : "Bonitas",
@@ -124,23 +124,8 @@ describe("Comparison card staggered entrance during streaming", () => {
       3 * STAGGER_FAST,
     ]);
 
-    const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
-    fireEvent.click(within(filterGroup).getByRole("button", { name: /Bonitas/ }));
-    // The grid now wraps cards in AnimatePresence, so filtered-out cards
-    // leave on the next frame even with no exit running at this width.
-    await waitFor(() => {
-      const filteredDelays = [...container.querySelectorAll("article[data-entrance-delay]")].map(
-        (card) => Number(card.getAttribute("data-entrance-delay")),
-      );
-      expect(filteredDelays).toEqual([
-        0,
-        STAGGER_FAST,
-        2 * STAGGER_FAST,
-        3 * STAGGER_FAST,
-        3 * STAGGER_FAST,
-        3 * STAGGER_FAST,
-      ]);
-    });
+    // Brief: with eight options or fewer, the scheme chips are removed.
+    expect(screen.queryByRole("group", { name: "Filter by provider" })).toBeNull();
   });
 
   it("staggers MetricCard, ScenarioSimulatorCard, and UnavailableCard inside SectionGrid during streaming", () => {
@@ -231,9 +216,9 @@ describe("Comparison card staggered entrance during streaming", () => {
     expect(delays).toEqual([0, 0]);
   });
 
-  it("moves roving focus across provider filter pills on arrow keys", () => {
+  it("keeps provider filtering and roving arrow focus above eight options", () => {
     render(
-      <SectionGrid title="Hospital plans" columns={2}>
+      <SectionGrid title="Hospital plans" columns={3}>
         <MedicalAidCard
           productId="plan-1"
           category="medical"
@@ -252,6 +237,18 @@ describe("Comparison card staggered entrance during streaming", () => {
           finePrintCatch="Designated service providers."
           rank={2}
         />
+        {Array.from({ length: 7 }, (_, index) => (
+          <MedicalAidCard
+            key={`extra-${index}`}
+            productId={`extra-${index}`}
+            category="medical"
+            provider={index % 2 === 0 ? "Discovery Health" : "Bonitas"}
+            name={`Extra ${index + 1}`}
+            monthlyZar={2300 + index * 50}
+            finePrintCatch="Network rules apply."
+            rank={index + 3}
+          />
+        ))}
       </SectionGrid>,
     );
 

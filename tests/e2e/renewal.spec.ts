@@ -100,6 +100,7 @@ test.describe("renewal check", () => {
     await openRenewal(page, "pack");
     await priceBonitas(page);
 
+    await page.getByRole("button", { name: "Ask the scheme" }).click();
     await page.getByRole("button", { name: "Copy questions checklist" }).click();
     await expect(page.getByRole("button", { name: "Questions copied" })).toBeVisible();
     const checklist = await page.evaluate(() => navigator.clipboard.readText());
@@ -151,10 +152,9 @@ test.describe("renewal check", () => {
     await page.goto("/");
     const entry = page.locator("[data-renewal-entry]");
     await expect(entry).toBeVisible();
-    await expect(entry.getByRole("link", { name: "Check your renewal" })).toHaveAttribute(
-      "href",
-      "/renewal?from=desk",
-    );
+    await expect(
+      entry.getByRole("link", { name: "Check your 2027 medical aid renewal" }),
+    ).toHaveAttribute("href", "/renewal?from=desk");
     await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
   });
 });

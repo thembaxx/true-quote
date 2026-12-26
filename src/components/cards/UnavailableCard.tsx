@@ -46,14 +46,14 @@ export function UnavailableCard({
     >
       <div className="gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h3 className="text-pretty text-title-3 font-medium text-ink">{title}</h3>
+          <h3 className="text-pretty text-title-3 font-semibold text-ink">{title}</h3>
           <p className="text-pretty break-words text-body text-ink-muted">{reason}</p>
         </div>
       </div>
 
       {canStill && (
         <div className="pt-4">
-          <p className="text-caption font-medium text-ink-subtle">What I can still do</p>
+          <p className="text-caption font-semibold text-ink-subtle">What I can still do</p>
           <p className="mt-1.5 text-pretty break-words text-body text-ink">{canStill}</p>
         </div>
       )}
@@ -65,7 +65,7 @@ export function UnavailableCard({
         onClick={() => document.getElementById("intent")?.focus()}
         whileTap={press}
         transition={spring.snappy}
-        className="mx-1 mb-1 inline-flex min-h-11 items-center self-start rounded-control px-1 text-footnote font-medium text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="mx-1 mb-1 inline-flex min-h-11 items-center self-start rounded-control px-1 text-footnote font-semibold text-accent hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Ask something else
       </motion.button>

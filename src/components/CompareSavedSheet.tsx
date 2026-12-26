@@ -11,7 +11,6 @@ import { Figure } from "@/components/ui/Figure";
 import { Pill } from "@/components/ui/Pill";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { CatchText } from "@/components/ui/CatchText";
-import { EditorialSpot } from "@/components/ui/EditorialSpot";
 import { Sheet } from "@/components/ui/Sheet";
 import { formatZar } from "@/lib/engine/money";
 import { triggerHaptic } from "@/lib/haptics";
@@ -645,14 +644,13 @@ export function CompareSavedSheet({
         )}
 
         {groups.length === 0 && (
-          <div className="flex flex-col items-start gap-2.5 rounded-card bg-inset/75 px-5 py-8 text-left">
-            <EditorialSpot variant="saved" />
-            <p className="text-callout font-medium text-ink">Nothing saved yet</p>
-            <p className="max-w-narrow text-footnote text-ink-muted">
-              Keep offers from any comparison to weigh them side by side here.
+          <div className="flex flex-col items-start gap-2 px-1 py-8 text-left">
+            <p className="text-title-2 font-semibold text-ink">Compare your favourites</p>
+            <p className="max-w-narrow text-body text-ink-muted">
+              Keep two offers to see price and catch side by side.
             </p>
-            <Button variant="secondary" size="sm" onClick={onClose} className="mt-1">
-              Back to the comparison
+            <Button variant="secondary" size="sm" onClick={onClose} className="mt-2">
+              Back to results
             </Button>
           </div>
         )}
@@ -690,7 +688,7 @@ export function CompareSavedSheet({
                         onClick={() => setDiffOnly(!diffOnly)}
                         whileTap={press}
                         transition={spring.snappy}
-                        className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+                        className={`inline-flex min-h-11 items-center rounded-full border px-3 text-caption font-semibold transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
                           diffOnly
                             ? "border-verify bg-verify-soft text-ink"
                             : "border-line bg-inset/80 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
@@ -756,47 +754,60 @@ export function CompareSavedSheet({
                           onReopen={quote.evidence ? () => onReopen(quote) : undefined}
                           reopenDisabled={openingProductId === quote.productId || !online}
                         >
-                          <article className="rounded-card border border-line bg-page/55 px-5 py-4">
+                          <article className="px-3 py-3">
                             <header className="flex items-start justify-between gap-3">
                               <div className="flex min-w-0 items-center gap-3">
-                                <ProviderTile name={quote.provider} size="md" />
+                                <ProviderTile name={quote.provider} size="sm" />
                                 <div className="min-w-0">
-                                  <p className="min-w-0 break-words text-footnote text-ink-subtle">
+                                  <p className="min-w-0 break-words text-subhead text-secondary-label">
                                     {quote.provider}
                                   </p>
-                                  <h4 className="mt-0.5 text-pretty text-callout font-semibold leading-snug text-ink">
+                                  <h4 className="text-pretty text-headline font-semibold text-ink">
                                     {quote.name}
                                   </h4>
                                 </div>
                               </div>
-                              <Tooltip label="Remove from shelf">
-                                <motion.button
-                                  type="button"
-                                  onClick={() => handleRemove(quote)}
-                                  whileTap={press}
-                                  transition={spring.snappy}
-                                  aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
-                                  className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                                >
-                                  <X aria-hidden className="size-4" />
-                                </motion.button>
-                              </Tooltip>
+                              <div className="flex shrink-0 items-start gap-1">
+                                <div className="flex flex-col items-end gap-1 pt-1">
+                                  <div className="flex items-baseline gap-1">
+                                    <Figure
+                                      value={formatZar(quote.monthlyZar)}
+                                      size="row"
+                                      announce={false}
+                                    />
+                                    <span className="text-subhead text-secondary-label">
+                                      / month
+                                    </span>
+                                  </div>
+                                  {cheapest && <Pill tone="verify">Cheapest here</Pill>}
+                                </div>
+                                <Tooltip label="Remove from shelf">
+                                  <motion.button
+                                    type="button"
+                                    onClick={() => handleRemove(quote)}
+                                    whileTap={press}
+                                    transition={spring.snappy}
+                                    aria-label={`Remove ${quote.provider} ${quote.name} from saved quotes`}
+                                    className="-mr-1 -mt-1 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-subtle transition-[color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                                  >
+                                    <X aria-hidden className="size-4" />
+                                  </motion.button>
+                                </Tooltip>
+                              </div>
                             </header>
 
                             {quote.finePrintCatch && (
-                              <div className="mt-3 rounded-row border border-line/70 bg-inset px-3.5 py-3">
-                                <p className="flex items-center gap-1.5 text-caption font-semibold leading-snug text-catch">
+                              <p className="mt-2 text-pretty text-body text-ink">
+                                <span className="mr-1.5 inline-flex items-center gap-1 align-middle text-subhead font-semibold text-catch">
                                   <WarningCircle
                                     aria-hidden
                                     className="size-3.5 shrink-0"
                                     weight="fill"
                                   />
                                   The catch
-                                </p>
-                                <p className="mt-1.5 text-pretty text-callout text-ink">
-                                  <CatchText text={quote.finePrintCatch} />
-                                </p>
-                              </div>
+                                </span>
+                                <CatchText text={quote.finePrintCatch} />
+                              </p>
                             )}
 
                             {(() => {
@@ -807,7 +818,7 @@ export function CompareSavedSheet({
                                     Figures checked {savedDateLabel(quote.savedAt)}
                                   </p>
                                   {rateNotice && (
-                                    <p className="mt-2 rounded-row border border-line/70 bg-inset px-3 py-2 text-footnote text-ink">
+                                    <p className="mt-2 text-subhead text-secondary-label">
                                       {rateNotice}
                                     </p>
                                   )}
@@ -815,20 +826,8 @@ export function CompareSavedSheet({
                               );
                             })()}
 
-                            <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-t border-line pt-3">
-                              <div className="flex items-baseline gap-1.5">
-                                <Figure value={formatZar(quote.monthlyZar)} size="figure" />
-                                <span className="text-caption text-ink-subtle">/ month</span>
-                              </div>
-                              {cheapest && (
-                                <Pill tone="verify" dot>
-                                  Cheapest here
-                                </Pill>
-                              )}
-                            </div>
-
                             {group.quotes.length > 1 && !cheapest && (
-                              <p className="mt-1.5 text-caption tabular-nums text-ink-subtle">
+                              <p className="mt-1 text-subhead tabular-nums text-secondary-label">
                                 +{formatZar(quote.monthlyZar - group.cheapest.monthlyZar)} a month
                                 over the cheapest here
                               </p>
@@ -902,7 +901,7 @@ export function CompareSavedSheet({
             className="flex flex-col gap-3 rounded-row border border-warn/35 bg-warn-soft/40 p-4"
           >
             <div className="flex flex-col gap-1">
-              <p className="text-callout font-medium text-ink">
+              <p className="text-callout font-semibold text-ink">
                 Clear all {total} saved {total === 1 ? "quote" : "quotes"}?
               </p>
               <p className="text-footnote text-ink-muted">This cannot be undone.</p>

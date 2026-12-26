@@ -35,7 +35,7 @@ export function AskSelection() {
     >
       <button
         type="button"
-        className="min-h-11 font-medium text-accent"
+        className="min-h-11 font-semibold text-accent"
         onClick={() => {
           dispatchFillIntent(
             "Please explain this passage from the answer, keeping my inputs unchanged. “" +

@@ -182,7 +182,7 @@ describe("IntakeCard with stated counts", () => {
     expect(screen.getByText("Already given")).toBeTruthy();
     expect(screen.getByText("2 adults")).toBeTruthy();
     expect(screen.getByText("2 children")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Compare plans" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show prices" }));
 
     expect(onSubmit).toHaveBeenCalledWith(
       expect.objectContaining({ childAges: [7, 9], children: 2, adults: 2 }),
@@ -209,7 +209,7 @@ describe("IntakeCard with stated counts", () => {
 
     expect(screen.getByText("No extra details needed")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Review" }));
-    fireEvent.click(screen.getByRole("button", { name: "Compare plans" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show prices" }));
     expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({ children: 0, adults: 2 }));
   });
 });
@@ -631,7 +631,7 @@ describe("DeskMenu details", () => {
         onProfileChange={onProfileChange}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /edit your details/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Your details" }));
     const income = screen.getByLabelText("Monthly income") as HTMLInputElement;
     expect(income.value).toBe("45000");
     fireEvent.change(income, { target: { value: "" } });

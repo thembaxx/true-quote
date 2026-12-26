@@ -84,11 +84,11 @@ export function DeskHeader({
   return (
     <header
       data-material="chrome"
-      className={`desk-header-vt sticky top-0 z-40 border-b bg-page/75 pt-[env(safe-area-inset-top)] text-ink backdrop-blur-xl saturate-150 transition-colors duration-short ease-ui ${
+      className={`desk-header-vt sticky top-0 z-40 border-b bg-page pt-[env(safe-area-inset-top)] text-ink transition-colors duration-short ease-ui ${
         hasMessages && scrolled ? "border-line/70" : "border-transparent"
       }`}
     >
-      <div className="mx-auto flex min-h-14 w-full max-w-[52rem] items-center justify-between gap-2 px-4 sm:px-6">
+      <div className="mx-auto flex min-h-14 w-full max-w-[52rem] items-center justify-between gap-2 px-5 sm:px-6">
         <Link
           href="/"
           aria-label="QuoteDesk home"

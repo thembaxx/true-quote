@@ -251,6 +251,7 @@ test("live voice handles a call or keeps typing available without Web Audio", as
       });
     }
   }
+  await page.getByRole("button", { name: "Composer options" }).click();
   await page.getByRole("button", { name: "Open voice comparison" }).click();
   const room = page.getByRole("dialog", { name: "Voice comparison" });
   await room.getByRole("button", { name: "Live conversation" }).click();
@@ -375,6 +376,7 @@ test("live voice handles a call or keeps typing available without Web Audio", as
   await expect(widgets.last().getByRole("heading", { name: /60 months/ })).toBeVisible();
   expect(sessions).toBe(2);
   touched = "";
+  await page.getByRole("button", { name: "Composer options" }).click();
   await page.getByRole("button", { name: "Open voice comparison" }).click();
   await expect(room).toBeHidden();
   await expect(bar.getByRole("checkbox")).toBeChecked();
@@ -393,6 +395,7 @@ test("live voice handles a call or keeps typing available without Web Audio", as
   await expect(widgets).toHaveCount(4);
   await expect.poll(track).toBe("ended");
   touched = "";
+  await page.getByRole("button", { name: "Composer options" }).click();
   await page.getByRole("button", { name: "Open voice comparison" }).click();
   await expect(room).toBeHidden();
   await bar.getByRole("checkbox").uncheck();

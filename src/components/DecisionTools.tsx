@@ -42,7 +42,7 @@ import { GpPairPicker, GpAnnualCounts } from "./GpComparisonControls";
 import { Textarea } from "./ui/Textarea";
 
 const action =
-  "inline-flex min-h-11 items-center gap-2 rounded-control text-left text-body font-medium text-ink underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
+  "inline-flex min-h-11 items-center gap-2 rounded-control text-left text-body font-semibold text-ink underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-50";
 const field =
   "block min-h-11 w-full min-w-0 rounded-input border border-line-strong bg-shell px-3 text-body text-ink";
 const questions = {
@@ -196,7 +196,7 @@ function VisitChart({
       <p className="text-ink-muted">
         Drag to explore the annual difference, {a.name} minus {b.name}
       </p>
-      <p className="font-medium tabular-nums">
+      <p className="font-semibold tabular-nums">
         {gap === 0
           ? "Equal annual costs"
           : cheaper.name + " costs " + formatZar(Math.abs(gap)) + " less a year"}{" "}
@@ -411,7 +411,7 @@ export function GpComparison({
         ))}
         {/* Shared wording: the same spoken status and switch/tie/identical
             statement the inline adjustment renders, in the same units. */}
-        <p className="font-medium">{outcome.statusText}</p>
+        <p className="font-semibold">{outcome.statusText}</p>
         <p>{outcome.statement}</p>
       </div>
       <form
@@ -563,7 +563,7 @@ function Decision({
         Ask about the catch <ArrowBendUpLeft aria-hidden />
       </button>
       <OfferGuide offer={o} />
-      <p className="font-medium">Choose a figure to ask Tru</p>
+      <p className="font-semibold">Choose a figure to ask Tru</p>
       <div className="divide-y divide-line">
         {[
           { key: "monthlyZar", label: "Monthly cost", value: formatZar(o.monthlyZar) },
@@ -600,7 +600,7 @@ function Decision({
       </div>
       <Disclosure
         label="Decision summary and provider questions"
-        triggerClassName="py-2 font-medium"
+        triggerClassName="py-2 font-semibold"
         contentClassName="pb-0"
       >
         <div className="space-y-3 pt-1">
@@ -691,7 +691,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
   return (
     <Disclosure
       label="Compare with what I pay and set limits"
-      triggerClassName="py-2 font-medium"
+      triggerClassName="py-2 font-semibold"
       contentClassName="pb-0"
       defaultOpen={expanded}
     >
@@ -758,7 +758,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                     {matches.length === 0 && "Adjust a limit or clear your filters."}
                   </p>
                   {lower !== null && matches.length > 0 && (
-                    <p className="my-2 font-medium">
+                    <p className="my-2 font-semibold">
                       {lower === 0
                         ? "No matching option has a lower monthly payment."
                         : lower === 1
@@ -777,7 +777,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                         const gap = monthlyGap(o.monthlyZar, limits.monthly)!;
                         return (
                           <div key={o.productId}>
-                            <p className="font-medium">{offerName(o)}</p>
+                            <p className="font-semibold">{offerName(o)}</p>
                             <p className="text-catch">{keepMoneyTogether(o.finePrintCatch)}</p>
                             <div
                               className="my-2 h-2 overflow-hidden rounded-full bg-inset"
@@ -809,7 +809,7 @@ export function Limits({ offers, expanded }: { offers: InlineOffer[]; expanded?:
                       const gap = monthlyGap(o.monthlyZar, baseline);
                       return (
                         <div key={o.productId} className="space-y-1.5 border-b border-line py-3">
-                          <p className="font-medium">{offerName(o)}</p>
+                          <p className="font-semibold">{offerName(o)}</p>
                           <p className="text-catch">{o.finePrintCatch}</p>
                           {options
                             .filter(
@@ -868,7 +868,7 @@ function ReviewDisclosure({
   return (
     <Disclosure
       label={summary}
-      triggerClassName="py-2 text-left font-medium text-ink"
+      triggerClassName="py-2 text-left font-semibold text-ink"
       contentClassName="pb-0"
       onOpenChange={(open) => {
         if (open) show(true);

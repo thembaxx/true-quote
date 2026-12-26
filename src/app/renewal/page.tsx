@@ -16,17 +16,12 @@ export default function RenewalPage() {
       <PageHeader title="Renewal check" />
       <main className="mx-auto w-full max-w-[48rem] px-5 pb-24 pt-6 sm:px-8 sm:pb-20 sm:pt-10 print:max-w-none print:p-0">
         <div data-print-hide className="print:hidden">
-          <h1 className="text-balance text-title-1 font-semibold text-ink">
+          <h1 className="text-balance text-title-2 font-semibold text-ink">
             Check your medical aid renewal
           </h1>
           <p className="mt-4 max-w-[38rem] text-pretty text-body text-ink-muted">
-            What the published 2027 tables say your household will pay a month, set against the
-            figure you pay now. The catch comes first, and every rand names the table it was read
-            from.
-          </p>
-          <p className="mt-2 max-w-[38rem] text-pretty text-callout text-ink-muted">
-            These tables hold {MEDICAL_PLANS.length} published 2027 medical plans. That is not the
-            whole market, and the desk says so rather than ranking a short list as if it were.
+            See what your plan costs in 2027. These tables cover {MEDICAL_PLANS.length} plans, not
+            the whole market.
           </p>
         </div>
         <div className="mt-8 print:mt-0">

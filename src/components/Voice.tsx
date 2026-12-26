@@ -131,7 +131,7 @@ export function VoiceSession({ children, latest }: { children: ReactNode; latest
 }
 
 const action =
-  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xs px-2 text-center text-body font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent";
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xs px-2 text-center text-body font-semibold text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent";
 
 export function ReadAloud({
   text,
@@ -343,7 +343,7 @@ function Settings({
             session.save(options, automatic, conversation);
             close();
           }}
-          className="min-h-11 w-full rounded-control bg-accent-fill px-4 font-medium text-on-accent disabled:opacity-50"
+          className="min-h-11 w-full rounded-control bg-accent-fill px-4 font-semibold text-on-accent disabled:opacity-50"
         >
           Save settings
         </button>
@@ -351,7 +351,7 @@ function Settings({
     >
       <div className="space-y-4 text-body text-ink">
         <div className="block space-y-1">
-          <span className="font-medium">Voice provider</span>
+          <span className="font-semibold">Voice provider</span>
           <Select
             label="Voice provider"
             value={provider}
@@ -396,7 +396,7 @@ function Settings({
           </label>
         )}
         <div className="block space-y-1">
-          <span className="font-medium">Playback voice</span>
+          <span className="font-semibold">Playback voice</span>
           <Select
             label="Playback voice"
             value={voice}

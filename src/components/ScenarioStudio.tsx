@@ -14,7 +14,8 @@ import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
 const field =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 tabular-nums";
-const action = "min-h-11 text-left font-medium text-accent hover:underline disabled:text-ink-muted";
+const action =
+  "min-h-11 text-left font-semibold text-accent hover:underline disabled:text-ink-muted";
 type Snapshot = { limit: string; extra: string; claims: number };
 type Trial = Snapshot & { name: string; versions?: Snapshot[] };
 function validSnapshot(x: Snapshot) {

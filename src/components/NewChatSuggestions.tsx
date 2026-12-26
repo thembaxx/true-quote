@@ -23,7 +23,7 @@ export function NewChatSuggestions({ ready = true }: { ready?: boolean }) {
             disabled={!ready}
             onClick={() => dispatchFillIntent(prompt, false)}
           >
-            <Symbol aria-hidden weight="duotone" className="size-5 shrink-0 text-accent" />
+            <Symbol aria-hidden weight="regular" className="size-5 shrink-0 text-ink-muted" />
             {label}
           </button>
         );

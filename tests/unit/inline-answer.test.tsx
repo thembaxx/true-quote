@@ -38,9 +38,7 @@ describe("short answer", () => {
     const card = container.querySelector('[data-inline-result][data-surface="reply"]')!;
     const primary = card.querySelector("[data-primary-action]")!;
     expect(primary.classList.contains("w-full")).toBe(true);
-    expect(card.querySelector("[data-secondary-action]")?.className).not.toContain(
-      "bg-accent-soft",
-    );
+    expect(card.querySelector("[data-secondary-action]")).toBeNull();
     expect(card.querySelector("[data-inline-figure]")?.classList.contains("flex-wrap")).toBe(true);
     expect(
       card
@@ -50,8 +48,11 @@ describe("short answer", () => {
     expect(
       primary.compareDocumentPosition(screen.getByRole("radiogroup", { name: "Price period" })),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(card.querySelectorAll("[data-inline-adjustment] dt.truncate")).toHaveLength(0);
     expect(card.querySelector("[data-rank-caption] .text-verify")).toBeNull();
+    // The yearly estimate is a closed disclosure on the compact medical answer.
+    expect(card.querySelector("[data-inline-adjustment]")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Estimate a year of costs$/ }));
+    expect(card.querySelectorAll("[data-inline-adjustment] dt.truncate")).toHaveLength(0);
     expect((screen.getByLabelText("GP visits per year") as HTMLInputElement).value).toBe("4");
     const before = card.querySelector("[data-inline-adjustment] [data-gp-breakdown]")!.textContent;
     fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
@@ -76,6 +77,7 @@ describe("short answer", () => {
       />,
     );
     const original = container.querySelector("[data-inline-figure]")!.textContent;
+    fireEvent.click(screen.getByRole("button", { name: /^Estimate a year of costs$/ }));
     const second = screen.getByLabelText("GP plan 2", { exact: true }) as HTMLSelectElement;
     const first = (screen.getByLabelText("GP plan 1", { exact: true }) as HTMLSelectElement).value;
     fireEvent.change(second, { target: { value: second.options[2].value } });
@@ -142,7 +144,7 @@ describe("short answer", () => {
       const { container } = render(
         <AssistantReply isLatest message={message} streaming={false} profile={DEFAULT_PROFILE} />,
       );
-      const toggle = screen.getByRole("button", { name: "Compare all 5 options" });
+      const toggle = screen.getByRole("button", { name: "Compare 5 plans" });
       expect(toggle.hasAttribute("aria-controls")).toBe(false);
       expect(toggle.getAttribute("aria-expanded")).toBe("false");
       expect(container.querySelector("[data-answer-comparison]")).toBeNull();

@@ -6,7 +6,7 @@ import { draftFields, applyDraftField, draftHint } from "@/lib/draft-fields";
 import { draftPreview } from "@/lib/feedforward";
 import { formatZar } from "@/lib/engine/money";
 const tap =
-  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-body font-medium text-accent hover:bg-accent-soft active:bg-accent-soft";
+  "inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control px-2 text-body font-semibold text-accent hover:bg-accent-soft active:bg-accent-soft";
 export function DraftControls({
   text,
   profile,
@@ -48,7 +48,9 @@ export function DraftControls({
   // read from the same fail-closed parser the fast path uses on submit. It
   // exists only when a deterministic run exists, so it never promises a
   // figure the engine did not read from these words.
-  const preview = useMemo(() => draftPreview(text), [text]);
+  const rawPreview = useMemo(() => draftPreview(text), [text]);
+  // The strip earns its space only when it restates a real value from the draft.
+  const preview = rawPreview && rawPreview.chips.length > 0 ? rawPreview : null;
   if (hidden || (!fields.length && !hint && !preview)) return null;
   const next = field ? applyDraftField(text, field, typed) : null;
   function step(delta: number) {
@@ -168,7 +170,7 @@ export function DraftControls({
                   <Lightning aria-hidden className="size-3.5" />
                   Will price
                 </span>
-                <span className="text-caption font-medium text-ink">{preview.product}</span>
+                <span className="text-caption font-semibold text-ink">{preview.product}</span>
               </>
             )}
             {preview

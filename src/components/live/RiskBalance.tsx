@@ -62,7 +62,7 @@ export function RiskBalance({
 
   return (
     <section aria-label={title} className="rounded-row border border-line/60 bg-shell p-4">
-      <p className="text-caption font-medium text-ink-subtle">{title}</p>
+      <p className="text-caption font-semibold text-ink-subtle">{title}</p>
 
       {mode === "split" ? (
         <>

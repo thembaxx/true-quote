@@ -79,7 +79,7 @@ describe("GP assumption changes", () => {
 
   it("shows the original GP share even when no prior count was recorded, then resets", () => {
     render(<ControlledGpPreview />);
-    fireEvent.click(screen.getByRole("button", { name: /Compare yearly costs/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Estimate a year of costs/ }));
     fireEvent.click(screen.getByRole("button", { name: "Increase gp visits a year" }));
 
     const region = screen.getByRole("region", { name: "What changed" });

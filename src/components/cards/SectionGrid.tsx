@@ -182,11 +182,9 @@ export function SectionGrid({
   // Model-written titles often contain ages and rand amounts; keep both whole at
   // narrow widths instead of breaking inside "40-year-old" or "R3 500".
   const parenthetical = heading.match(/^(.*?)\s*\((.+)\)$/);
-  const headingMain = (parenthetical?.[1] ?? heading).trim();
   const headingMeta = parenthetical?.[2]?.trim() ?? "";
   const keepWhole = (text: string) => keepMoneyTogether(text).replace(/-/g, "\u2011");
   const displayHeading = keepWhole(heading);
-  const displayMain = keepWhole(headingMain);
   const displayMeta = keepWhole(headingMeta);
   const scroller = useRef<HTMLDivElement>(null);
   const filterId = useId();
@@ -326,7 +324,7 @@ export function SectionGrid({
     [rowById],
   );
 
-  const providerOptions = useMemo(() => {
+  const providerOptions = (() => {
     const counts = new Map<string, number>();
     const fromItems = items
       .map(providerOf)
@@ -343,9 +341,9 @@ export function SectionGrid({
       }
     }
     return Array.from(counts, ([name, count]) => ({ name, count }));
-  }, [items, sourceRows]);
+  })();
 
-  const deckEntries = useMemo(() => {
+  const deckEntries = (() => {
     const fromItems = items
       .filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? ""))
       .map(entryOf);
@@ -359,16 +357,17 @@ export function SectionGrid({
       admissionCopayZar: row.admissionCopayZar,
       monthlyZar: row.monthlyZar,
     }));
-  }, [items, entryOf, sourceRows]);
+  })();
 
-  const deductibleMeta = useMemo(() => deriveDeductibleMeta(deckEntries), [deckEntries]);
+  const deductibleMeta = deriveDeductibleMeta(deckEntries);
   const activeMaxDeductible =
     deductibleMeta &&
     maxDeductible !== null &&
     deductibleMeta.thresholds.some((threshold) => threshold.maxZar === maxDeductible)
       ? maxDeductible
       : null;
-  const activeSortOrder: DeductibleSort = deductibleMeta ? sortOrder : "default";
+  const activeSortOrder: DeductibleSort =
+    deductibleMeta || sortOrder === "price-asc" ? sortOrder : "default";
 
   const activeProvider =
     selectedProvider && providerOptions.some((option) => option.name === selectedProvider)
@@ -394,7 +393,7 @@ export function SectionGrid({
           deductibleMeta.thresholds.findIndex((t) => t.maxZar === activeMaxDeductible) + 1,
         ));
 
-  const visibleItems = useMemo(() => {
+  const visibleItems = (() => {
     const filtered = items.filter((child) => {
       const isDeck = !NON_DECK_TYPES.has(elementTypeOf(child) ?? "");
       if (activeProvider) {
@@ -407,18 +406,28 @@ export function SectionGrid({
       }
       return true;
     });
-    if (activeSortOrder === "default" || !deductibleMeta) return filtered;
+    if (activeSortOrder === "default") return filtered;
     const deckCards: ReactElement[] = [];
     const extras: ReactElement[] = [];
     for (const child of filtered) {
       if (NON_DECK_TYPES.has(elementTypeOf(child) ?? "")) extras.push(child);
       else deckCards.push(child);
     }
-    const sortedDeck = [...deckCards].sort((a, b) =>
-      compareByDeductibleSort(entryOf(a), entryOf(b), activeSortOrder, deductibleMeta.kind),
-    );
+    const sortedDeck = [...deckCards].sort((a, b) => {
+      if (deductibleMeta) {
+        return compareByDeductibleSort(
+          entryOf(a),
+          entryOf(b),
+          activeSortOrder,
+          deductibleMeta.kind,
+        );
+      }
+      const av = entryOf(a).monthlyZar ?? Number.POSITIVE_INFINITY;
+      const bv = entryOf(b).monthlyZar ?? Number.POSITIVE_INFINITY;
+      return av - bv;
+    });
     return [...sortedDeck, ...extras];
-  }, [items, activeProvider, activeMaxDeductible, activeSortOrder, deductibleMeta, entryOf]);
+  })();
   const visibleDeckCount = visibleItems.filter(
     (child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? ""),
   ).length;
@@ -428,7 +437,7 @@ export function SectionGrid({
   // or a reorder, so Motion can glide the same node to its new slot instead
   // of unmounting it and dealing a fresh copy in. A duplicated identity
   // (the same plan twice in one spec) falls back to the positional key.
-  const keyedVisibleItems = useMemo(() => {
+  const keyedVisibleItems = (() => {
     const seen = new Set<string>();
     return visibleItems.map((child, index) => {
       const identity = cardIdentityOf(child);
@@ -438,7 +447,7 @@ export function SectionGrid({
       }
       return { child, key: child.key ?? index };
     });
-  }, [visibleItems]);
+  })();
 
   const deckCount = visibleItems.filter(
     (child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? ""),
@@ -449,6 +458,14 @@ export function SectionGrid({
       : deckCount > 0
         ? deckCount
         : visibleItems.length;
+  // Eight options or fewer stay a plain list: no provider or co-payment chips.
+  // Count the options before filtering, so choosing a provider never hides the
+  // control that restores the rest of the list.
+  const optionCount = (() => {
+    const deck = items.filter((child) => !NON_DECK_TYPES.has(elementTypeOf(child) ?? "")).length;
+    return deck > 0 ? deck : items.length;
+  })();
+  const compactCompare = optionCount > 0 && optionCount <= 8;
 
   // The annual view is offered only while every registered row publishes a
   // like-for-like annual figure and none is an annual-cost card (whose hero
@@ -829,7 +846,7 @@ export function SectionGrid({
         className="mx-auto flex w-full max-w-3xl flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4"
       >
         <div className="flex w-full flex-col gap-3">
-          <p className="text-callout font-medium text-ink">
+          <p className="text-callout font-semibold text-ink">
             This comparison couldn&apos;t be laid out
           </p>
         </div>
@@ -838,7 +855,7 @@ export function SectionGrid({
           onClick={adjustAndAskAgain}
           whileTap={press}
           transition={spring.snappy}
-          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Ask again
         </motion.button>
@@ -877,7 +894,7 @@ export function SectionGrid({
                 }
               >
                 {heading && (
-                  <h2 className="font-sans text-caption font-medium text-ink-subtle">
+                  <h2 className="font-sans text-caption font-semibold text-ink-subtle">
                     {displayHeading}
                   </h2>
                 )}
@@ -891,10 +908,9 @@ export function SectionGrid({
           ) : (
             <header className="flex flex-col gap-1.5 px-1">
               <div className="min-w-0">
-                {heading && (
-                  <h2 className="quote-section-title text-balance font-sans text-title-3 font-medium text-ink">
-                    <span className="min-[360px]:hidden">{displayMain || displayHeading}</span>
-                    <span className="hidden min-[360px]:inline">{displayHeading}</span>
+                {heading && displayHeading.trim().toLowerCase() !== "comparison" && (
+                  <h2 className="quote-section-title break-words text-balance font-sans text-title-3 font-semibold text-ink">
+                    {displayHeading}
                   </h2>
                 )}
                 {displayMeta && (
@@ -923,7 +939,7 @@ export function SectionGrid({
               className="flex flex-col gap-2.5 rounded-row border border-line bg-shell px-3.5 py-3 sm:flex-row sm:items-center sm:justify-between"
             >
               <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
-                <p className="text-footnote font-medium text-ink-muted tabular-nums">
+                <p className="text-footnote font-semibold text-ink-muted tabular-nums">
                   {selectedComparePlans.length} of {MAX_COMPARE_PLANS} selected
                 </p>
                 <div className="flex flex-wrap items-center gap-2">
@@ -933,7 +949,7 @@ export function SectionGrid({
                       type="button"
                       aria-label={`Remove ${plan.provider} ${plan.name} from compare tray`}
                       onClick={() => removeCompare(plan.productId)}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-inset px-2.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-control bg-inset px-2.5 text-callout font-semibold text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     >
                       <span className="max-w-[12rem] truncate">{plan.provider}</span>
                       <X aria-hidden className="size-3.5 shrink-0 text-ink-muted" />
@@ -945,7 +961,7 @@ export function SectionGrid({
                 <button
                   type="button"
                   onClick={clearCompare}
-                  className="inline-flex min-h-11 items-center rounded-control px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center rounded-control px-3 text-callout font-semibold text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Clear
                 </button>
@@ -1022,7 +1038,7 @@ export function SectionGrid({
                 </div>
                 {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
                   <p className="px-1 text-caption text-ink-muted">
-                    <span className="font-medium text-ink">Lowest:</span>{" "}
+                    <span className="font-semibold text-ink">Lowest:</span>{" "}
                     {priceSummary.cheapest.join(", ")}
                   </p>
                 )}
@@ -1030,7 +1046,7 @@ export function SectionGrid({
             </>
           )}
 
-          {!wrapsGrid && providerOptions.length >= 2 && items.length > 0 && (
+          {!compactCompare && !wrapsGrid && providerOptions.length >= 2 && items.length > 0 && (
             <div
               role="group"
               aria-label="Filter by provider"
@@ -1081,7 +1097,7 @@ export function SectionGrid({
                 whileTap={reducedMotion ? undefined : press}
                 transition={spring.snappy}
                 className={
-                  "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                  "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-semibold transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                   (activeProvider === null
                     ? "border-transparent text-canvas"
                     : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
@@ -1125,7 +1141,7 @@ export function SectionGrid({
                     whileTap={reducedMotion ? undefined : press}
                     transition={spring.snappy}
                     className={
-                      "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                      "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-semibold transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                       (selected
                         ? "border-transparent text-canvas"
                         : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
@@ -1159,7 +1175,7 @@ export function SectionGrid({
             </div>
           )}
 
-          {!wrapsGrid && deductibleMeta && items.length > 0 && (
+          {!compactCompare && !wrapsGrid && deductibleMeta && items.length > 0 && (
             <div className="flex flex-col gap-2 px-1">
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <div
@@ -1198,7 +1214,7 @@ export function SectionGrid({
                     target?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
                   }}
                 >
-                  <span className="mr-0.5 text-caption font-medium text-ink-muted">
+                  <span className="mr-0.5 text-caption font-semibold text-ink-muted">
                     Max {deductibleMeta.shortLabel}
                   </span>
                   <motion.button
@@ -1215,7 +1231,7 @@ export function SectionGrid({
                     whileTap={reducedMotion ? undefined : press}
                     transition={spring.snappy}
                     className={
-                      "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                      "relative inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-caption font-semibold transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                       (activeMaxDeductible === null
                         ? "border-transparent text-canvas"
                         : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
@@ -1253,7 +1269,7 @@ export function SectionGrid({
                         whileTap={reducedMotion ? undefined : press}
                         transition={spring.snappy}
                         className={
-                          "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-caption font-medium transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
+                          "relative inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full border px-3.5 text-caption font-semibold transition-[color,border-color,background-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent " +
                           (selected
                             ? "border-transparent text-canvas"
                             : "border-line/90 bg-shell text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink")
@@ -1283,14 +1299,6 @@ export function SectionGrid({
                     );
                   })}
                 </div>
-
-                <Select
-                  label="Sort options"
-                  className="w-full min-w-0 sm:w-52"
-                  value={activeSortOrder}
-                  onChange={selectSortOrder}
-                  options={deductibleSortOptions(deductibleMeta.kind)}
-                />
               </div>
 
               {deductibleMeta.unpublishedCount > 0 && activeMaxDeductible !== null && (
@@ -1304,6 +1312,25 @@ export function SectionGrid({
             </div>
           )}
 
+          {!wrapsGrid && items.length > 0 && cardCount > 1 && (
+            <div className="flex justify-end px-1">
+              <Select
+                label="Sort options"
+                className="w-full min-w-0 sm:w-52"
+                value={activeSortOrder}
+                onChange={selectSortOrder}
+                options={
+                  deductibleMeta
+                    ? deductibleSortOptions(deductibleMeta.kind)
+                    : [
+                        { value: "default", label: "Default order" },
+                        { value: "price-asc", label: "Lowest price first" },
+                      ]
+                }
+              />
+            </div>
+          )}
+
           {/* Pop the placeholder out of flow on exit so the first card takes its
           place immediately while the skeleton fades over it. */}
           <AnimatePresence initial={false} mode="popLayout">
@@ -1311,9 +1338,7 @@ export function SectionGrid({
               <motion.div
                 key="deck-skeleton"
                 aria-hidden
-                exit={
-                  reducedMotion ? { opacity: 0 } : { opacity: 0, filter: "blur(4px)", scale: 0.992 }
-                }
+                exit={{ opacity: 0 }}
                 transition={{ duration: duration.micro, ease: ease.out }}
                 className="grid w-full gap-4 md:grid-cols-2"
               >
@@ -1343,14 +1368,14 @@ export function SectionGrid({
               className="flex flex-col gap-3 rounded-card border border-line bg-shell px-5 py-4"
             >
               <div className="flex w-full flex-col items-start gap-3">
-                <p className="text-title-3 font-medium text-ink">Nothing matched these details</p>
+                <p className="text-title-3 font-semibold text-ink">Nothing matched these details</p>
               </div>
               <motion.button
                 type="button"
                 onClick={adjustAndAskAgain}
                 whileTap={press}
                 transition={spring.snappy}
-                className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="mx-1 mb-1 inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Adjust and ask again
               </motion.button>
@@ -1363,7 +1388,7 @@ export function SectionGrid({
               transition={spring.gentle}
               className="flex flex-col items-start gap-3 rounded-card border border-line bg-shell px-5 py-4"
             >
-              <p className="text-body font-medium text-ink">
+              <p className="text-body font-semibold text-ink">
                 No options match
                 {activeProvider ? ` ${activeProvider}` : ""}
                 {activeProvider && activeMaxDeductible !== null ? " with" : ""}
@@ -1377,7 +1402,7 @@ export function SectionGrid({
                 onClick={resetAllFilters}
                 whileTap={reducedMotion ? undefined : press}
                 transition={spring.snappy}
-                className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-medium text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center rounded-control border border-line-strong bg-shell px-4 text-footnote font-semibold text-ink transition-[border-color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 Reset filters
               </motion.button>
@@ -1425,8 +1450,8 @@ export function SectionGrid({
                           })}
                         </span>
                       )}
-                      <span className="inline-flex min-w-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-medium tabular-nums text-ink-muted">
-                        <span className="font-medium text-ink">
+                      <span className="inline-flex min-w-9 shrink-0 items-center justify-center gap-1 whitespace-nowrap text-center text-caption font-semibold tabular-nums text-ink-muted">
+                        <span className="font-semibold text-ink">
                           {Math.min(active + 1, cardCount)}
                         </span>
                         <span className="text-ink-subtle">/ {cardCount}</span>

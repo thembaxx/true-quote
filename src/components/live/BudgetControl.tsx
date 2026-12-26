@@ -88,7 +88,7 @@ export function BudgetControl({
               whileTap={press}
               transition={spring.snappy}
               aria-label={`Remove the ${formatZar(budget)} a month budget`}
-              className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-semibold text-ink-muted transition-[color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Remove budget
             </motion.button>

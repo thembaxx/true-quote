@@ -11,7 +11,7 @@ test.describe("Verified decisions", () => {
       sessionStorage.setItem("truequote.messages." + chatId, JSON.stringify(messages));
     }, fixture);
     await page.reload();
-    await page.getByText("Inputs used", { exact: true }).click();
+    await page.getByRole("button", { name: "How this was priced", exact: true }).click();
     await page.getByRole("button", { name: "Edit 2 adults" }).waitFor();
   });
   test("an edit can be cancelled without repricing, then submitted once", async ({ page }) => {
@@ -35,12 +35,12 @@ test.describe("Verified decisions", () => {
     expect(JSON.parse(calls[0]).messages.at(-1).parts[0].text).toContain("adults: 3");
   });
   test("the preferred offer is visible before opening the decision journal", async ({ page }) => {
-    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByText("Review decision", { exact: true }).click();
     await expect(page.getByRole("button", { name: "Preferred offer" })).toBeVisible();
   });
   test("a preferred offer survives reload after saving the decision", async ({ page }) => {
-    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByText("Review decision", { exact: true }).click();
     await settledClick(page.getByRole("button", { name: "Preferred offer" }));
     await settledClick(
@@ -51,14 +51,14 @@ test.describe("Verified decisions", () => {
     await page.evaluate(() => sessionStorage.clear());
     await page.reload();
     await page.getByRole("button", { name: /Continue saved comparison/ }).click();
-    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByText("Review decision", { exact: true }).click();
     await expect(page.getByRole("button", { name: "Preferred offer" })).not.toHaveText(
       "Still deciding",
     );
   });
   test("a private decision survives reload and is excluded from the report", async ({ page }) => {
-    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByText("Review decision", { exact: true }).click();
     const note = page.getByText(/^Private note,/).first();
     await note.click();
@@ -71,7 +71,7 @@ test.describe("Verified decisions", () => {
     await page.evaluate(() => sessionStorage.clear());
     await page.reload();
     await page.getByRole("button", { name: /Continue saved comparison/ }).click();
-    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByText("Review decision", { exact: true }).click();
     await note.click();
     await expect(page.getByLabel(/^Note for/).first()).toHaveValue("Personal reminder");
@@ -89,7 +89,7 @@ test.describe("Verified decisions", () => {
       requests++;
       return route.abort();
     });
-    await page.getByRole("button", { name: "Compare all 5 options" }).click();
+    await page.getByRole("button", { name: "Compare 5 plans" }).click();
     await page
       .getByRole("button", { name: /View details for Bonitas BonStart Plus/ })
       .first()
@@ -102,7 +102,7 @@ test.describe("Verified decisions", () => {
     expect(requests).toBe(0);
   });
   test("saved GP scenarios compare like for like and support undo", async ({ page }) => {
-    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page.getByText("Can GP visits change which plan costs less?").click();
     for (const n of ["1", "8"]) {
       await page

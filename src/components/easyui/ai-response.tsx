@@ -20,6 +20,7 @@ import {
   ArrowSquareOut,
   CaretDown,
   Check,
+  CircleNotch,
   Copy,
   ThumbsDown,
   ThumbsUp,
@@ -318,7 +319,7 @@ function Link({ href, children }: { href: string | undefined; children: React.Re
             referrerPolicy: "no-referrer" as const,
           }
         : {})}
-      className={`inline-flex items-baseline gap-0.5 break-words font-medium text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-current ${focus} rounded-mini`}
+      className={`inline-flex items-baseline gap-0.5 break-words font-semibold text-ink underline decoration-line-strong underline-offset-[3px] transition-[text-decoration-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:decoration-current ${focus} rounded-mini`}
     >
       {children}
       {external && (
@@ -376,11 +377,11 @@ function renderInline(text: string): React.ReactNode[] {
 }
 
 function Caret() {
-  const reduce = useReducedMotion();
   return (
-    <span
+    <CircleNotch
       aria-hidden
-      className={`ml-1 inline-block size-2 rounded-full bg-accent ${reduce ? "opacity-70" : "caret-blink"}`}
+      weight="bold"
+      className="ml-1 inline-block size-4 shrink-0 animate-spin align-text-bottom text-ink-subtle [animation-duration:800ms]"
     />
   );
 }
@@ -404,9 +405,6 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
 }) => {
   const { copied, copy } = useCopy();
   const reduceMotion = useReducedMotion();
-  // Copy -> Copied crossfades under a 2px blur mask (opacity only when
-  // reduced motion is preferred), so icon and label morph as one surface.
-  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
   return (
     <figure className={cx("my-4 overflow-hidden rounded-card", wash, hair, className)}>
       <figcaption className="flex min-h-11 items-center justify-between pl-3.5 pr-1.5">
@@ -422,10 +420,10 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               key={copied ? "copied" : "copy"}
-              initial={{ opacity: 0, filter: blur }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, filter: blur }}
-              transition={{ duration: duration.micro, ease: ease.out }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : duration.micro, ease: ease.out }}
               className="inline-flex items-center gap-1.5"
             >
               {copied ? (
@@ -475,7 +473,7 @@ export const AIResponseHeader: React.FC<AIResponseHeaderProps> = ({
     <header className={cx("flex items-center justify-between gap-3", className)}>
       <div className="flex min-w-0 items-center gap-2.5">
         {icon}
-        <span className="truncate text-footnote font-medium text-ink">{title}</span>
+        <span className="truncate text-footnote font-semibold text-ink">{title}</span>
         {badge && <span className={`truncate text-caption ${muted}`}>{badge}</span>}
       </div>
 
@@ -530,7 +528,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
       >
         <WarningCircle aria-hidden weight="fill" className="mt-0.5 h-4 w-4 shrink-0 text-warn" />
         <div className="min-w-0 flex-1 text-footnote">
-          <p className="font-medium text-ink">Couldn’t finish this response</p>
+          <p className="font-semibold text-ink">Couldn’t finish this response</p>
           <p className={`mt-0.5 break-words ${muted}`}>
             {content || "The connection dropped or the model timed out."}
           </p>
@@ -540,7 +538,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
               onClick={onRegenerate}
               whileTap={press}
               transition={spring.snappy}
-              className={`mt-2 inline-flex min-h-11 items-center rounded-control px-1 text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
+              className={`mt-2 inline-flex min-h-11 items-center rounded-control px-1 text-footnote font-semibold text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
             >
               Try again
             </motion.button>
@@ -607,7 +605,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
                     return wrap(
                       <Tag
                         className={cx(
-                          "space-y-2 pl-5 marker:font-medium marker:text-ink-subtle",
+                          "space-y-2 pl-5 marker:font-semibold marker:text-ink-subtle",
                           b.ordered ? "list-decimal marker:tabular-nums" : "list-disc",
                         )}
                       >
@@ -634,9 +632,9 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
                       <div className={`overflow-x-auto rounded-card ${hair}`}>
                         <table className="w-full min-w-[320px] border-collapse text-left text-callout tabular-nums">
                           <thead>
-                            <tr className={`${wash} text-caption font-medium ${muted}`}>
+                            <tr className={`${wash} text-caption font-semibold ${muted}`}>
                               {b.headers.map((h, j) => (
-                                <th key={j} scope="col" className="px-3.5 py-2.5 font-medium">
+                                <th key={j} scope="col" className="px-3.5 py-2.5 font-semibold">
                                   {renderInline(h)}
                                 </th>
                               ))}
@@ -713,7 +711,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
             return wrap(
               <Tag
                 className={cx(
-                  "space-y-2 pl-5 marker:font-medium marker:text-ink-subtle",
+                  "space-y-2 pl-5 marker:font-semibold marker:text-ink-subtle",
                   b.ordered ? "list-decimal marker:tabular-nums" : "list-disc",
                 )}
               >
@@ -740,9 +738,9 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
               <div className={`overflow-x-auto rounded-card ${hair}`}>
                 <table className="w-full min-w-[320px] border-collapse text-left text-callout tabular-nums">
                   <thead>
-                    <tr className={`${wash} text-caption font-medium ${muted}`}>
+                    <tr className={`${wash} text-caption font-semibold ${muted}`}>
                       {b.headers.map((h, j) => (
-                        <th key={j} scope="col" className="px-3.5 py-2.5 font-medium">
+                        <th key={j} scope="col" className="px-3.5 py-2.5 font-semibold">
                           {renderInline(h)}
                         </th>
                       ))}
@@ -832,7 +830,9 @@ export const AIResponseSources: React.FC<AIResponseSourcesProps> = ({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-2">
-                      <span className="truncate text-footnote font-medium text-ink">{s.title}</span>
+                      <span className="truncate text-footnote font-semibold text-ink">
+                        {s.title}
+                      </span>
                       {host && (
                         <span className="shrink-0 text-caption text-ink-subtle">{host}</span>
                       )}
@@ -999,7 +999,7 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
         title={copied ? "Copied" : "Copy"}
       >
         {copied ? (
-          <span className="flex items-center gap-1 text-caption font-medium text-ink">
+          <span className="flex items-center gap-1 text-caption font-semibold text-ink">
             <Check aria-hidden weight="bold" className="h-[15px] w-[15px] text-verify" />
             Copied
           </span>

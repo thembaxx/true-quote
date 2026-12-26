@@ -12,9 +12,9 @@ import { Disclosure } from "./ui/Accordion";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 const primary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-body font-semibold text-on-accent disabled:opacity-60";
 const action =
-  "min-h-11 px-2 text-body font-medium text-ink underline-offset-4 hover:underline disabled:opacity-60";
+  "min-h-11 px-2 text-body font-semibold text-ink underline-offset-4 hover:underline disabled:opacity-60";
 const field =
   "min-h-11 w-full rounded-input border border-line-strong bg-shell px-3 text-body text-ink";
 function call(body: object, signal?: AbortSignal) {
@@ -419,7 +419,7 @@ export function LivePartner({
           </p>
           <Disclosure
             label="Agree on a change"
-            triggerClassName="py-2 font-medium text-ink"
+            triggerClassName="py-2 font-semibold text-ink"
             className="border-y border-line"
             contentClassName="pb-0"
           >
@@ -527,7 +527,7 @@ export function LivePartner({
               Share proposal
             </button>
           </Disclosure>
-          <label className="block font-medium">
+          <label className="block font-semibold">
             Your priority
             {view.blind && (
               <span className="block font-normal">
@@ -572,7 +572,7 @@ export function LivePartner({
                     {q.provider}, {q.name}
                   </strong>
                   {other.pick === i && (
-                    <span className="text-callout font-medium text-ink-muted">Partner pick</span>
+                    <span className="text-callout font-semibold text-ink-muted">Partner pick</span>
                   )}
                 </div>
                 <p className="text-catch">
@@ -608,7 +608,7 @@ export function LivePartner({
                 <Disclosure
                   label={<>Questions and checks {other.comments?.[i] ? ", Partner comment" : ""}</>}
                   className="space-y-3 pb-2"
-                  triggerClassName="py-2 font-medium text-ink"
+                  triggerClassName="py-2 font-semibold text-ink"
                   contentClassName="pb-0"
                 >
                   <div className="block">
@@ -720,7 +720,7 @@ export function LivePartner({
           </div>
           <div role="status" className="min-h-14">
             {shared ? (
-              <p className="confirmed rounded-input border border-line bg-inset p-3 font-medium text-ink">
+              <p className="confirmed rounded-input border border-line bg-inset p-3 font-semibold text-ink">
                 You both picked {view.offers[mine.pick!].name}.
                 <button
                   type="button"
@@ -795,7 +795,7 @@ export function LivePartner({
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            className="min-h-11 font-medium text-catch"
+            className="min-h-11 font-semibold text-catch"
             onClick={() => (closing ? void update() : setClosing(true))}
           >
             {closing ? "Confirm end for everyone" : "End live review"}

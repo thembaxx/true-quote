@@ -2,7 +2,7 @@
 
 import { useGpSession } from "./GpSession";
 import { PlanPicker } from "./PlanPicker";
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Copy, Scales, ArrowUpRight, CaretDown, WarningCircle } from "@phosphor-icons/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
@@ -13,11 +13,17 @@ import { splitCatch } from "@/lib/catch-preview";
 import { formatZar } from "@/lib/engine/money";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { dispatchFillIntent } from "@/lib/refine-event";
-import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 
 const nameOf = (offer: InlineOffer) => offer.provider + ", " + offer.name;
 const amount = (value?: number) => (value == null ? "Unavailable" : formatZar(value));
+const PHONE_QUERY = "(max-width: 40rem)";
+const subscribePhone = (onChange: () => void) => {
+  const query = window.matchMedia(PHONE_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+const getPhone = () => window.matchMedia(PHONE_QUERY).matches;
 
 export function OfferPair({
   offers,
@@ -40,7 +46,10 @@ export function OfferPair({
   ]);
   const ids = session?.ids ?? localIds;
   const [full, setFull] = useState(false);
-  const [different, setDifferent] = useState(false);
+  // Side by side starts on differences on phones; Show all reveals matching rows.
+  const phone = useSyncExternalStore(subscribePhone, getPhone, () => false);
+  const [differentChoice, setDifferentChoice] = useState<boolean | null>(null);
+  const different = differentChoice ?? phone;
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
   const [left, right] = ids.map((key) => choices.find((o) => o.productId === key));
   if (!left || !right || left === right) return null;
@@ -101,7 +110,7 @@ export function OfferPair({
         data-secondary-action=""
         whileTap={reduce ? undefined : press}
         transition={spring.snappy}
-        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-shell px-4 text-callout font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line bg-shell px-4 text-callout font-semibold text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         onClick={(event) => {
           const trigger = event.currentTarget;
           setOpen(!open);
@@ -143,23 +152,24 @@ export function OfferPair({
                 />
               ))}
             </div>
-            <label className="inline-flex min-h-11 items-center gap-2 text-callout font-medium text-ink-muted">
-              <Checkbox checked={different} onCheckedChange={setDifferent} />
-              Differences only
-            </label>
+            <button
+              type="button"
+              aria-pressed={!different}
+              onClick={() => setDifferentChoice(different)}
+              className="inline-flex min-h-11 items-center rounded-full px-2 text-body font-semibold text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Show all
+            </button>
             <dl className="divide-y divide-line">
               {rows
                 .filter((row) => row.catch || !different || row.values[0] !== row.values[1])
                 .map((row) => (
-                  <div
-                    key={row.title}
-                    className={row.catch ? "rounded-2xl bg-inset px-4 py-3 text-catch" : "py-3"}
-                  >
+                  <div key={row.title} className="py-3">
                     <dt
                       className={
                         row.catch
-                          ? "mb-2 flex items-center gap-1.5 text-callout font-semibold"
-                          : "mb-1 text-caption font-medium text-ink-muted"
+                          ? "mb-2 flex items-center gap-1.5 text-subhead font-semibold text-catch"
+                          : "mb-1 text-footnote font-semibold text-secondary-label"
                       }
                     >
                       {row.catch && <WarningCircle aria-hidden className="size-4" weight="fill" />}
@@ -182,7 +192,7 @@ export function OfferPair({
                         >
                           <span
                             className={
-                              row.catch ? "pair-name block font-semibold text-catch" : "sr-only"
+                              row.catch ? "pair-name block font-semibold text-ink-muted" : "sr-only"
                             }
                           >
                             {row.catch && left.provider !== right.provider
@@ -197,7 +207,7 @@ export function OfferPair({
                       <button
                         type="button"
                         aria-expanded={full}
-                        className="mt-1 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-ink-muted"
+                        className="mt-1 inline-flex min-h-11 items-center gap-1 text-callout font-semibold text-ink-muted"
                         onClick={() => setFull(!full)}
                       >
                         {full ? "Show less" : "Read all conditions"}{" "}
@@ -219,7 +229,7 @@ export function OfferPair({
                 type="button"
                 whileTap={reduce ? undefined : press}
                 transition={spring.snappy}
-                className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-12 grow items-center justify-center gap-2 rounded-full bg-accent-fill px-4 text-body font-semibold text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() =>
                   dispatchFillIntent(
                     "What are the main trade-offs between " +

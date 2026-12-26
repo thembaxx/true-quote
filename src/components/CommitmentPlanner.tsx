@@ -10,7 +10,7 @@ import { Checkbox } from "./ui/Checkbox";
 import { OfferName } from "./ui/OfferName";
 const input =
   "block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2 text-body tabular-nums";
-const button = "min-h-11 text-left font-medium text-accent hover:underline";
+const button = "min-h-11 text-left font-semibold text-accent hover:underline";
 export function CommitmentPlanner({
   items,
   close,

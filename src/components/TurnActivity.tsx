@@ -107,7 +107,7 @@ function StepRow({ step, pending }: { step: TurnStep; pending: boolean }) {
       >
         <KindIcon className="mt-0.5 size-4 shrink-0 text-ink-subtle" />
         <span className="min-w-0 flex-1">
-          <span className="block text-callout font-medium text-ink">
+          <span className="block text-callout font-semibold text-ink">
             {running ? step.runningLabel : step.pastLabel}
           </span>
           {step.argument && (
@@ -118,7 +118,7 @@ function StepRow({ step, pending }: { step: TurnStep; pending: boolean }) {
         </span>
         <span
           className={`mt-0.5 inline-flex shrink-0 items-center gap-1.5 text-caption tabular-nums ${
-            step.status === "failed" ? "font-medium text-catch" : "text-ink-muted"
+            step.status === "failed" ? "font-semibold text-catch" : "text-ink-muted"
           }`}
         >
           {running ? (
@@ -152,7 +152,7 @@ function StepRow({ step, pending }: { step: TurnStep; pending: boolean }) {
           >
             <div className="mb-2 grid gap-3 rounded-input border border-line/70 bg-shell/70 p-3 @min-[30rem]:grid-cols-2">
               <div className="min-w-0">
-                <p className="text-caption font-medium text-ink-subtle">Input</p>
+                <p className="text-caption font-semibold text-ink-subtle">Input</p>
                 {step.inputRows.length > 0 ? (
                   <dl className="mt-1.5 grid gap-y-1.5">
                     {step.inputRows.map((row) => (
@@ -170,7 +170,7 @@ function StepRow({ step, pending }: { step: TurnStep; pending: boolean }) {
                 )}
               </div>
               <div className="min-w-0">
-                <p className="text-caption font-medium text-ink-subtle">Output</p>
+                <p className="text-caption font-semibold text-ink-subtle">Output</p>
                 <p className="mt-1.5 whitespace-pre-wrap break-words text-footnote text-ink">
                   {step.status === "running"
                     ? "Still running. The result lands here when the check settles."
@@ -278,7 +278,7 @@ export function TurnActivity({
           <SealCheck aria-hidden weight="fill" className="size-4 shrink-0 text-verify" />
         )}
         <span
-          className="min-w-0 flex-1 text-pretty text-callout font-medium text-ink-muted"
+          className="min-w-0 flex-1 text-pretty text-callout font-semibold text-ink-muted"
           {...(pending && model.active
             ? { role: "status", "aria-live": "polite", "aria-atomic": "true" }
             : {})}
@@ -286,7 +286,7 @@ export function TurnActivity({
           {activeLabel}
         </span>
         {warningNote ? (
-          <span className="shrink-0 text-caption font-medium tabular-nums text-catch">
+          <span className="shrink-0 text-caption font-semibold tabular-nums text-catch">
             {warningNote}
           </span>
         ) : (
@@ -316,7 +316,7 @@ export function TurnActivity({
           >
             <div className="border-t border-line/60 px-3 pb-2">
               {verificationIssue && (
-                <p className="pt-2 text-caption font-medium text-ink-muted">
+                <p className="pt-2 text-caption font-semibold text-ink-muted">
                   Figures checked - see warnings below
                 </p>
               )}
@@ -341,7 +341,7 @@ export function TurnActivity({
                     aria-hidden
                   />
                   <p className="text-footnote text-ink">
-                    <span className="font-medium">Could not verify:</span> {blockedIds.join(", ")}
+                    <span className="font-semibold">Could not verify:</span> {blockedIds.join(", ")}
                   </p>
                 </div>
               )}

@@ -33,7 +33,7 @@ function AccordionTrigger({
       <AccordionPrimitive.Trigger
         data-slot="accordion-trigger"
         className={cn(
-          "group flex min-h-11 flex-1 items-center justify-between gap-3 rounded-control py-2 text-left text-body font-medium text-ink transition-colors duration-micro ease-ui active:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50",
+          "group flex min-h-11 flex-1 items-center justify-between gap-3 rounded-control py-2 text-left text-body font-semibold text-ink transition-colors duration-micro ease-ui active:bg-inset/60 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:opacity-50",
           className,
         )}
         {...props}

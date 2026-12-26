@@ -37,7 +37,7 @@ export function GpChangeSummary({
       <dl className="divide-y divide-line">
         {change.rows.map((row) => (
           <div className="space-y-1 py-2 last:pb-0" key={row.productId}>
-            <dt className="font-medium wrap-anywhere text-ink">{row.label}</dt>
+            <dt className="font-semibold wrap-anywhere text-ink">{row.label}</dt>
             <dd className="text-callout text-ink-muted">
               Your GP share: {keepMoneyTogether(formatZar(row.beforeCareZar))} →{" "}
               {keepMoneyTogether(formatZar(row.afterCareZar))}

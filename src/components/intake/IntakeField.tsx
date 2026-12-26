@@ -89,6 +89,7 @@ export function IntakeField({
   const [years, setYears] = useState(() => termOptions(question) === terms.home);
   const [raw, setRaw] = useState<string | null>(null);
   if (id === "loanTerm") {
+    const termInputId = `${baseId}-term`;
     const { min, max, choices } = termOptions(question);
     const months = typeof value === "number" ? value : undefined;
     const exact = months === undefined || months % 12 === 0;
@@ -107,41 +108,46 @@ export function IntakeField({
                 if (option % 12) setYears(false);
                 onChange(option);
               }}
-              className="min-h-11 min-w-11 flex-1 rounded-control border border-line px-1 text-callout font-medium tabular-nums aria-pressed:border-verify aria-pressed:bg-verify-soft aria-pressed:text-verify"
+              className="min-h-11 min-w-11 flex-1 rounded-control border border-line px-1 text-callout font-semibold tabular-nums aria-pressed:border-verify aria-pressed:bg-verify-soft aria-pressed:text-verify"
             >
               {quickLabel(id, option)}
             </button>
           ))}
         </div>
-        <div className="flex flex-wrap items-center gap-2">
-          <input
-            className={FIELD_INPUT + " min-w-20 flex-1 basis-20"}
-            aria-invalid={invalid || undefined}
-            aria-describedby={describedBy}
-            aria-label={"Loan term in " + (inYears ? "years" : "months")}
-            inputMode="numeric"
-            value={months === undefined ? "" : months / (inYears ? 12 : 1)}
-            onChange={(e) => {
-              const v = e.target.value;
-              if (/^\d{0,4}$/.test(v)) onChange(v ? Number(v) * (inYears ? 12 : 1) : undefined);
-            }}
-          />
-          <div className="flex rounded-input bg-inset p-1">
-            {["Months", "Years"].map((unit, i) => (
-              <button
-                key={unit}
-                type="button"
-                disabled={!!i && !exact}
-                aria-pressed={!!i === inYears}
-                onClick={() => setYears(!!i)}
-                className="min-h-11 rounded-control px-2 text-callout aria-pressed:bg-shell aria-pressed:text-verify disabled:opacity-60"
-              >
-                {unit}
-              </button>
-            ))}
+        <div className="flex flex-col gap-1.5">
+          <label htmlFor={termInputId} className="text-subhead text-secondary-label">
+            Loan term in {inYears ? "years" : "months"}
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              id={termInputId}
+              className={FIELD_INPUT + " min-w-20 flex-1 basis-20"}
+              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy}
+              inputMode="numeric"
+              value={months === undefined ? "" : months / (inYears ? 12 : 1)}
+              onChange={(e) => {
+                const v = e.target.value;
+                if (/^\d{0,4}$/.test(v)) onChange(v ? Number(v) * (inYears ? 12 : 1) : undefined);
+              }}
+            />
+            <div className="flex rounded-input bg-fill p-1">
+              {["Months", "Years"].map((unit, i) => (
+                <button
+                  key={unit}
+                  type="button"
+                  disabled={!!i && !exact}
+                  aria-pressed={!!i === inYears}
+                  onClick={() => setYears(!!i)}
+                  className="min-h-11 rounded-control px-2 text-callout aria-pressed:bg-surface aria-pressed:text-ink disabled:opacity-60"
+                >
+                  {unit}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
-        <p className="text-footnote text-ink-muted">
+        <p className="text-subhead text-secondary-label">
           {inYears ? Math.ceil(min / 12) : min} to {inYears ? max / 12 : max}{" "}
           {inYears ? "years" : "months"}.
           {!exact
@@ -199,7 +205,7 @@ export function IntakeField({
               onClick={() => onChange(option)}
               whileTap={press}
               transition={spring.snappy}
-              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-medium text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-semibold text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {quickLabel(id, option)}
             </motion.button>
@@ -220,7 +226,7 @@ export function IntakeField({
               whileTap={press}
               transition={spring.snappy}
               aria-label={`More ${config.unit || field.label.toLowerCase()}`}
-              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-medium text-ink-muted transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 min-w-11 grow items-center justify-center rounded-control border border-line bg-surface px-1 text-footnote font-semibold text-ink-muted transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               More
             </motion.button>
@@ -511,8 +517,12 @@ export function IntakeField({
   const moneyDescribedBy =
     [describedBy, range ? rangeId : undefined].filter(Boolean).join(" ") || undefined;
 
+  const amountId = `${baseId}-amount`;
   return (
     <div ref={shakeRef} className={`flex flex-col gap-2 ${shake}`}>
+      <label htmlFor={amountId} className="text-subhead text-secondary-label">
+        {field.label}
+      </label>
       <div className="relative">
         <span
           aria-hidden
@@ -521,6 +531,7 @@ export function IntakeField({
           R
         </span>
         <input
+          id={amountId}
           type="text"
           inputMode="decimal"
           enterKeyHint="next"
@@ -536,7 +547,6 @@ export function IntakeField({
               setRaw(formatZar(readRand(raw)!).replace(/^R\s*/, ""));
           }}
           placeholder={field.placeholder ?? "0"}
-          aria-label={field.label}
           aria-invalid={
             invalid ||
             outOfRange ||
@@ -557,7 +567,9 @@ export function IntakeField({
           id={rangeId}
           className={
             "tabular-nums " +
-            (outOfRange ? "text-footnote font-medium text-warn" : "text-caption text-ink-subtle")
+            (outOfRange
+              ? "text-subhead font-semibold text-warn"
+              : "text-subhead text-secondary-label")
           }
         >
           {outOfRange ? rangeWarnText : rangeText}

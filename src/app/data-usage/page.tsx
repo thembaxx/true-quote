@@ -32,19 +32,19 @@ function CatchGraphic() {
       <div className="flex items-center gap-3">
         <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Co-payment</span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">
-          <span className="block h-full w-2/3 rounded-mini bg-warn/60" />
+          <span className="block h-full w-2/3 rounded-mini bg-catch" />
         </span>
       </div>
       <div className="flex items-center gap-3">
         <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Excess</span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">
-          <span className="block h-full w-1/2 rounded-mini bg-warn/60" />
+          <span className="block h-full w-1/2 rounded-mini bg-catch" />
         </span>
       </div>
       <div className="flex items-center gap-3">
         <span className="w-24 shrink-0 text-caption font-semibold text-ink-muted">Premium</span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">
-          <span className="block h-full w-1/3 rounded-mini bg-accent-fill" />
+          <span className="block h-full w-1/3 rounded-mini bg-ink-subtle" />
         </span>
       </div>
     </div>
@@ -59,7 +59,7 @@ function SourceGraphic() {
           Published card
         </span>
         <span className="h-2.5 flex-1 rounded-mini bg-line">
-          <span className="block h-full w-3/5 rounded-mini bg-accent-fill" />
+          <span className="block h-full w-3/5 rounded-mini bg-ink-subtle" />
         </span>
       </div>
       <div className="flex items-center gap-3">
@@ -70,7 +70,7 @@ function SourceGraphic() {
           <span className="block h-full w-2/5 rounded-mini bg-line-strong" />
         </span>
       </div>
-      <span className="mt-1 inline-flex w-fit rounded-mini bg-accent-soft px-2.5 py-1 text-caption font-semibold text-accent">
+      <span className="mt-1 inline-flex w-fit rounded-mini bg-fill px-2.5 py-1 text-caption font-semibold text-secondary-label">
         Labelled on the card
       </span>
     </div>
@@ -119,7 +119,7 @@ export default function DataUsagePage() {
             Three checks run on every comparison, before you see a figure.
           </p>
 
-          <article className="flex flex-col gap-4 rounded-sheet border border-line bg-shell p-5">
+          <article className="flex flex-col gap-3">
             <CheckGraphic />
             <h3 className="text-callout font-semibold text-ink">Checked against the rate table</h3>
             <p className="text-body text-ink-muted">
@@ -129,7 +129,7 @@ export default function DataUsagePage() {
             </p>
             <a
               href="#how-a-comparison-is-made"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-semibold transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Read how a comparison is made
               <span
@@ -141,7 +141,7 @@ export default function DataUsagePage() {
             </a>
           </article>
 
-          <article className="flex flex-col gap-4 rounded-sheet border border-line bg-shell p-5">
+          <article className="flex flex-col gap-3">
             <CatchGraphic />
             <h3 className="text-callout font-semibold text-ink">The catch leads</h3>
             <p className="text-body text-ink-muted">
@@ -150,7 +150,7 @@ export default function DataUsagePage() {
             </p>
             <Link
               href="/help"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-semibold transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               See where the prices come from
               <span
@@ -162,7 +162,7 @@ export default function DataUsagePage() {
             </Link>
           </article>
 
-          <article className="flex flex-col gap-4 rounded-sheet border border-line bg-shell p-5">
+          <article className="flex flex-col gap-3">
             <SourceGraphic />
             <h3 className="text-callout font-semibold text-ink">Traced to a dated source</h3>
             <p className="text-body text-ink-muted">
@@ -172,7 +172,7 @@ export default function DataUsagePage() {
             </p>
             <a
               href="#what-is-stored-and-for-how-long"
-              className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-medium transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group inline-flex min-h-11 items-center gap-2 rounded-mini text-callout font-semibold transition-colors duration-short ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Read what is stored, and for how long
               <span

@@ -39,7 +39,7 @@ export function Units({
   return (
     <figure className="flex flex-col gap-2" data-units="">
       <div className="flex flex-wrap items-baseline justify-between gap-2 text-callout">
-        <span className="font-medium text-ink">{label}</span>
+        <span className="font-semibold text-ink">{label}</span>
         <span className="tabular-nums text-ink-muted">
           {used} / {count}
           {unit ? ` ${unit}` : ""}

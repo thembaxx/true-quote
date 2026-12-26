@@ -56,7 +56,7 @@ export function Slider({
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <label
           htmlFor={id}
-          className="text-body font-medium text-ink transition-colors duration-short ease-ui group-focus-within/slider:text-ink"
+          className="text-body font-semibold text-ink transition-colors duration-short ease-ui group-focus-within/slider:text-ink"
         >
           {label}
         </label>

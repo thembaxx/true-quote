@@ -4,7 +4,7 @@ import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
-import { duration, ease, spring } from "@/lib/motion";
+import { ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface SegmentOption<V extends string> {
@@ -63,7 +63,7 @@ export function Segmented<V extends string>({
         }
       }}
       className={cn(
-        "inline-flex min-h-11 items-center gap-0.5 rounded-pill-tab bg-inset p-1",
+        "inline-flex min-h-11 items-center gap-0.5 rounded-pill-tab bg-fill p-1",
         className,
       )}
     >
@@ -85,22 +85,22 @@ export function Segmented<V extends string>({
                 layoutId={`segmented-${layoutId}`}
                 aria-hidden
                 transition={reduce || keyboardModality ? { duration: 0 } : spring.snappy}
-                className="absolute inset-0 rounded-pill bg-shell shadow-[0_1px_2px_rgb(17_17_19_/_0.08),0_4px_10px_-4px_rgb(17_17_19_/_0.10)] dark:shadow-[inset_0_1px_0_rgb(255_255_255_/_0.07)]"
+                className="absolute inset-0 rounded-pill bg-surface"
               />
             )}
             {/* Press feedback lives on the item itself (active:scale above):
                 a second whileTap spring here compounded to ~0.94. */}
             {/* Selection does not change the label's width or weight. */}
-            <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap font-medium">
+            <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap font-semibold">
               {(option.icon || option.activeIcon) && (
                 <AnimatePresence initial={false} mode="popLayout">
                   <motion.span
                     key={checked && option.activeIcon ? "active" : "regular"}
-                    initial={{ opacity: 0, filter: reduce ? "blur(0px)" : "blur(2px)" }}
-                    animate={{ opacity: 1, filter: "blur(0px)" }}
-                    exit={{ opacity: 0, filter: reduce ? "blur(0px)" : "blur(2px)" }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
                     transition={{
-                      duration: reduce || keyboardModality ? 0 : duration.micro,
+                      duration: reduce || keyboardModality ? 0 : 0.15,
                       ease: ease.out,
                     }}
                     className="inline-flex"

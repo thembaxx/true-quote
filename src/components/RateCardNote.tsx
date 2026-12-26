@@ -97,12 +97,12 @@ export function WhyThisPrice({
   if (!source || facts.length === 0) return null;
   return (
     <details data-why-price="" className={className}>
-      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <summary className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-callout font-semibold text-ink-muted underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         <span>Why this price?</span>
         {/* An indicative dataset is the catch: keep that label outside the
             disclosure, where it is visible before the figures are read. */}
         {!source.published && (
-          <span className="ml-auto rounded-full bg-inset px-2.5 py-1 text-caption font-medium text-ink-muted">
+          <span className="ml-auto rounded-full bg-inset px-2.5 py-1 text-caption font-semibold text-ink-muted">
             Indicative rates
           </span>
         )}
@@ -114,7 +114,7 @@ export function WhyThisPrice({
             The rate-table row behind every figure for {source.publisher}.
           </p>
           {source.published && (
-            <span className="rounded-full bg-inset px-2.5 py-1 text-caption font-medium text-ink-muted">
+            <span className="rounded-full bg-inset px-2.5 py-1 text-caption font-semibold text-ink-muted">
               Published rates
             </span>
           )}
@@ -133,7 +133,7 @@ export function WhyThisPrice({
           {facts.map((fact) => (
             <div key={fact.label} className="flex items-baseline justify-between gap-3 py-1.5">
               <dt className="text-ink-muted">{fact.label}</dt>
-              <dd className="min-w-0 px-0.5 text-right font-medium wrap-anywhere text-ink tabular-nums">
+              <dd className="min-w-0 px-0.5 text-right font-semibold wrap-anywhere text-ink tabular-nums">
                 {fact.value}
               </dd>
             </div>
@@ -144,7 +144,7 @@ export function WhyThisPrice({
             href={source.meta.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-2 inline-flex min-h-11 items-center gap-1 text-callout font-medium text-ink underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-2 inline-flex min-h-11 items-center gap-1 text-callout font-semibold text-ink underline-offset-4 transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Open the publisher&apos;s rate table
             <ArrowSquareOut aria-hidden className="size-3.5" />
@@ -180,7 +180,7 @@ export function RateCardNote({
             className={`mr-1 inline size-3.5 align-[-2px] ${current ? "text-verify" : "text-warn"}`}
             weight="fill"
           />
-          <span className="font-medium text-ink">{publisher}</span>{" "}
+          <span className="font-semibold text-ink">{publisher}</span>{" "}
           {published ? "rate card" : "indicative dataset"}, effective{" "}
           <span className="tabular-nums">{formatEffectiveDate(meta.effectiveFrom)}</span>
           {current ? "" : ", this may be out of date"}
@@ -191,7 +191,7 @@ export function RateCardNote({
             href={meta.sourceUrl}
             target="_blank"
             rel="noreferrer"
-            className="mt-1 inline-flex min-h-11 items-center gap-1 font-medium text-ink underline-offset-4 transition-colors duration-micro ease-ui active:underline [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-1 inline-flex min-h-11 items-center gap-1 font-semibold text-ink underline-offset-4 transition-colors duration-micro ease-ui active:underline [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             Open the publisher&apos;s rate table
             <ArrowSquareOut aria-hidden className="size-3.5" />

@@ -217,7 +217,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                 <button
                   type="button"
                   disabled={!ready}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xs px-3 text-center text-body font-medium text-ink-muted disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xs px-3 text-center text-body font-semibold text-ink-muted disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted focus-visible:outline-2 focus-visible:outline-accent"
                   onClick={handlePreview}
                 >
                   {previewing ? (
@@ -319,7 +319,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                 <Link
                   href="/privacy"
                   onClick={onClose}
-                  className="font-medium text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="font-semibold text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Privacy Policy
                 </Link>

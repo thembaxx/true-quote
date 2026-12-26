@@ -6,7 +6,7 @@ import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { useReading } from "./ReadingPreferences";
 import { useWorkingLimit } from "./WorkingArea";
 import { Select } from "./ui/Select";
-const button = "min-h-11 text-left font-medium text-accent";
+const button = "min-h-11 text-left font-semibold text-accent";
 export default function TradeOff({
   offers,
   scope,

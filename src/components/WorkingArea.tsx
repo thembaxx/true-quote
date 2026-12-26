@@ -77,7 +77,7 @@ export function LimitInsight({
         </p>
       </div>
       <details>
-        <summary className="min-h-11 cursor-pointer py-2 font-medium text-ink">
+        <summary className="min-h-11 cursor-pointer py-2 font-semibold text-ink">
           Check each gap
         </summary>
         {offers.map((o) => (
@@ -104,7 +104,7 @@ export function LimitInsight({
     </section>
   );
 }
-const action = "min-h-11 px-2 text-left font-medium text-ink";
+const action = "min-h-11 px-2 text-left font-semibold text-ink";
 type ComposerHistory = {
   chatId: string;
   history: UIMessage[];

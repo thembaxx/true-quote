@@ -54,6 +54,7 @@ test.describe("GP pilot", () => {
     }, pilotFixture);
     await page.reload();
     await openReady(page);
+    await page.getByRole("button", { name: "Estimate a year of costs", exact: true }).click();
     await page.getByLabel("GP plan 2", { exact: true }).waitFor();
   });
   test("restores the edited pair and visit count after a reload", async ({ page }) => {
@@ -65,6 +66,7 @@ test.describe("GP pilot", () => {
     await page.reload();
     await openReady(page);
 
+    await page.getByRole("button", { name: "Estimate a year of costs", exact: true }).click();
     await expect(first).toHaveValue(firstId);
     await expect(second).toHaveValue(id);
     await expect(page.getByText("Showing 5 visits, recorded 4")).toBeVisible();
@@ -72,7 +74,7 @@ test.describe("GP pilot", () => {
   test("expanded controls edit the inline preview", async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 780 });
     await page.getByLabel("GP plan 2", { exact: true }).selectOption({ index: 2 });
-    await page.getByText("More comparison tools", { exact: true }).click();
+    await page.getByRole("button", { name: "More", exact: true }).click();
     await page
       .getByRole("button", { name: "Can GP visits change which plan costs less?", exact: true })
       .click();

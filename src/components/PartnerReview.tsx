@@ -7,7 +7,7 @@ import type { SavedQuote } from "@/lib/saved-quotes";
 import { Select } from "./ui/Select";
 import { Disclosure } from "./ui/Accordion";
 import { Textarea } from "./ui/Textarea";
-const action = "min-h-11 text-left font-medium text-accent";
+const action = "min-h-11 text-left font-semibold text-accent";
 const field =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-2 text-body";
 export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
@@ -49,7 +49,7 @@ export function PartnerReview({ quotes }: { quotes: SavedQuote[] }) {
         <HostRoom quotes={quotes} />
         <Disclosure
           label="Share a text copy instead"
-          triggerClassName="py-2 font-medium"
+          triggerClassName="py-2 font-semibold"
           contentClassName="pb-0"
         >
           <p>

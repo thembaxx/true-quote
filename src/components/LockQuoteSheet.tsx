@@ -32,7 +32,7 @@ import {
   type IntakeValue,
 } from "@/lib/intake";
 import { triggerHaptic } from "@/lib/haptics";
-import { duration, ease, press, spring } from "@/lib/motion";
+import { ease, press, spring } from "@/lib/motion";
 import { BET_WHATSAPP } from "@/lib/bets";
 import { buildShareText, buildWhatsAppShareUrl } from "@/lib/quote-text";
 import type { Profile } from "@/lib/profile";
@@ -67,7 +67,6 @@ export function LockQuoteSheet({
 }) {
   const reduceMotion = useReducedMotion();
   const { prefs } = useSettings();
-  const blurMask = reduceMotion ? "blur(0px)" : "blur(2px)";
   // Session draft keyed by product (a reopen proposes a fresh decisionId, so
   // the decision cannot key it): closing the sheet mid-fill keeps the details
   // and the callback choice for the next open in this tab, instead of losing
@@ -338,10 +337,10 @@ export function LockQuoteSheet({
       <AnimatePresence initial={false} mode="popLayout">
         <motion.span
           key={downloaded ? "again" : "schedule"}
-          initial={{ opacity: 0, filter: blurMask }}
-          animate={{ opacity: 1, filter: "blur(0px)" }}
-          exit={{ opacity: 0, filter: blurMask }}
-          transition={{ duration: duration.micro, ease: ease.out }}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: reduceMotion ? 0 : 0.15, ease: ease.out }}
         >
           {downloaded ? "Download again" : bound ? "Download PDF" : "Download schedule"}
         </motion.span>
@@ -417,7 +416,7 @@ export function LockQuoteSheet({
                 aria-controls="lock-details-fields"
                 whileTap={press}
                 transition={spring.snappy}
-                className="inline-flex w-full min-h-12 items-center justify-between gap-2 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex w-full min-h-12 items-center justify-between gap-2 text-left text-callout font-semibold text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 {detailsOpen ? "Hide details" : "Add details (optional)"}
                 <CaretDown
@@ -442,7 +441,7 @@ export function LockQuoteSheet({
                       return (
                         <div key={id} className="grid gap-1">
                           <div className="flex items-center gap-1">
-                            <p className="text-callout font-medium text-ink">
+                            <p className="text-callout font-semibold text-ink">
                               {FIELDS[id].question}
                             </p>
                             <FieldHint label={FIELDS[id].label} text={FIELDS[id].helper} />
@@ -511,7 +510,7 @@ export function LockQuoteSheet({
                         <dt className="text-caption text-ink-subtle">
                           {FIELDS[id as FieldId].label}
                         </dt>
-                        <dd className="text-right text-footnote font-medium text-ink">
+                        <dd className="text-right text-footnote font-semibold text-ink">
                           {String(value)}
                         </dd>
                       </div>
@@ -618,7 +617,10 @@ export function LockQuoteSheet({
                 />
               </span>
               <span className="min-w-0 flex-1">
-                <span id="lock-callback-label" className="block text-callout font-medium text-ink">
+                <span
+                  id="lock-callback-label"
+                  className="block text-callout font-semibold text-ink"
+                >
                   I want one callback
                 </span>
                 <span
@@ -679,10 +681,10 @@ export function LockQuoteSheet({
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   key={isSaved ? "kept" : "keep"}
-                  initial={{ opacity: 0, filter: blurMask }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, filter: blurMask }}
-                  transition={{ duration: duration.micro, ease: ease.out }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.15, ease: ease.out }}
                   className="inline-flex items-center gap-1.5"
                 >
                   <BookmarkSimple
@@ -704,10 +706,10 @@ export function LockQuoteSheet({
               <AnimatePresence initial={false} mode="popLayout">
                 <motion.span
                   key={copied ? "copied" : "copy"}
-                  initial={{ opacity: 0, filter: blurMask }}
-                  animate={{ opacity: 1, filter: "blur(0px)" }}
-                  exit={{ opacity: 0, filter: blurMask }}
-                  transition={{ duration: duration.micro, ease: ease.out }}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: reduceMotion ? 0 : 0.15, ease: ease.out }}
                 >
                   {copied ? "Copied" : "Copy quote summary"}
                 </motion.span>
@@ -719,7 +721,7 @@ export function LockQuoteSheet({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Share on WhatsApp"
-                className="inline-flex min-h-11 grow items-center justify-center gap-1.5 rounded-xl px-3 text-footnote font-medium text-ink-muted transition-colors hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 grow items-center justify-center gap-1.5 rounded-xl px-3 text-footnote font-semibold text-ink-muted transition-colors hover:bg-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <WhatsappLogo aria-hidden className="size-4.5" />
                 <span>WhatsApp</span>
@@ -735,7 +737,7 @@ export function LockQuoteSheet({
         {bound && (
           <button
             type="button"
-            className="mt-1 min-h-11 text-callout font-medium text-ink underline underline-offset-4 hover:text-ink-muted"
+            className="mt-1 min-h-11 text-callout font-semibold text-ink underline underline-offset-4 hover:text-ink-muted"
             aria-label="Reopen details to revise and re-save"
             onClick={() => {
               setBound(null);

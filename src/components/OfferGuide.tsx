@@ -68,7 +68,9 @@ export function OfferGuide({ offer }: { offer: InlineOffer }) {
   const amount = offer.attributes?.[key];
   return (
     <details>
-      <summary className="cursor-pointer min-h-11 py-2 font-medium">Explain in my language</summary>
+      <summary className="cursor-pointer min-h-11 py-2 font-semibold">
+        Explain in my language
+      </summary>
       <div className="flex min-h-14 items-center gap-2">
         <span className="shrink-0">Short guide</span>
         <Select

@@ -193,7 +193,7 @@ export function LiveWidget({
                 </span>
               </h4>
               <div className="rounded-2xl bg-inset/80 px-3.5 py-3">
-                <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
+                <p className="flex items-center gap-1.5 text-footnote font-semibold text-catch">
                   <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
                   The catch
                 </p>

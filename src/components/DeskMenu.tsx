@@ -3,16 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import { CreditLine } from "@/components/CreditLine";
-import {
-  ArrowCounterClockwise,
-  ArrowRight,
-  CaretDown,
-  Check,
-  Monitor,
-  Moon,
-  Sun,
-  UserCircle,
-} from "@phosphor-icons/react";
+import { ArrowRight, CaretDown, Check, Monitor, Moon, Sun } from "@phosphor-icons/react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
@@ -200,7 +191,7 @@ function DetailsForm({
         return (
           <div key={id} data-field={id} className="flex flex-col gap-1">
             <div className="flex items-center gap-1">
-              <p className="text-callout font-medium text-ink">{FIELDS[id].label}</p>
+              <p className="text-callout font-semibold text-ink">{FIELDS[id].label}</p>
               {FIELDS[id].helper && <FieldHint label={FIELDS[id].label} text={FIELDS[id].helper} />}
             </div>
             <div className="mt-1.5">
@@ -229,7 +220,7 @@ function DetailsForm({
       {!tabOnly() && (
         <button
           type="button"
-          className="min-h-11 font-medium text-ink"
+          className="min-h-11 font-semibold text-ink"
           onClick={() => {
             try {
               rememberHousehold(answers);
@@ -266,7 +257,7 @@ function DetailsForm({
         onClick={save}
         whileTap={press}
         transition={spring.snappy}
-        className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-footnote font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-footnote font-semibold text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         Save details
       </motion.button>
@@ -352,157 +343,120 @@ export function DeskMenu({
           onClick={onClose}
           whileTap={reduce ? undefined : press}
           transition={spring.snappy}
-          className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-callout font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-callout font-semibold text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Done
         </motion.button>
       }
     >
-      <div className="desk-menu-sections flex flex-col gap-7 pb-2">
-        <div className="divide-y divide-line">
-          {conversationTools && (
-            <Disclosure
-              label="Conversation tools"
-              triggerClassName="py-3 text-body font-medium text-ink"
-              className="review-disclosure"
-              contentClassName="pb-0"
-            >
-              {conversationTools}
-            </Disclosure>
-          )}
+      <div className="desk-menu-sections flex flex-col gap-4 pb-2">
+        <div className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-fill">
           <Disclosure
-            label="Comparison history"
-            triggerClassName="py-3 text-body font-medium text-ink"
-            className="review-disclosure"
-            contentClassName="pb-0"
+            label="History"
+            triggerClassName="min-h-12 px-4 py-3 text-body font-semibold text-ink"
+            contentClassName="flex flex-col gap-3 px-4"
           >
+            {conversationTools && (
+              <div>
+                <p className="text-subhead font-semibold text-secondary-label">
+                  Conversation tools
+                </p>
+                {conversationTools}
+              </div>
+            )}
             <ComparisonLibrary />
           </Disclosure>
-        </div>
-        <section aria-labelledby="menu-details" className="flex flex-col gap-3">
-          <motion.button
-            type="button"
-            onClick={() => {
-              setDetailsMounted(true);
-              setDetailsOpen((value) => !value);
-            }}
-            aria-expanded={detailsOpen}
-            aria-controls="menu-details-fields"
-            whileTap={press}
-            transition={spring.snappy}
-            className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-0 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
-          >
-            <span className="inline-flex items-center gap-2.5">
-              <UserCircle aria-hidden className="size-4.5 text-ink-muted" />
-              {hasDetails ? "Edit your details" : "Add your details"}
-            </span>
-            <CaretDown
-              aria-hidden
-              className={`size-4 shrink-0 text-ink-subtle transition-transform duration-short ease-ui ${
-                detailsOpen ? "rotate-180" : ""
-              }`}
-              weight="bold"
-            />
-          </motion.button>
-
-          <div
-            id="menu-details-fields"
-            className="reveal"
-            data-open={detailsOpen}
-            inert={!detailsOpen}
-          >
-            <div>
-              {detailsMounted && (
-                <div className="pt-2">
-                  <DetailsForm profile={profile} onSave={onProfileChange} />
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
-
-        {onReplayOnboarding && (
-          <section aria-labelledby="menu-onboarding" className="flex flex-col gap-3">
-            <div>
-              <h3 id="menu-onboarding" className="font-sans text-title-3 font-semibold text-ink">
-                Getting started
-              </h3>
-            </div>
+          <div>
             <motion.button
               type="button"
-              onClick={onReplayOnboarding}
-              whileTap={press}
+              onClick={() => {
+                setDetailsMounted(true);
+                setDetailsOpen((value) => !value);
+              }}
+              aria-expanded={detailsOpen}
+              aria-controls="menu-details-fields"
+              whileTap={reduce ? undefined : press}
               transition={spring.snappy}
-              className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-row bg-inset pl-2.5 pr-4 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="flex min-h-12 w-full items-center justify-between gap-2.5 px-4 py-3 text-left text-body font-semibold text-ink focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
             >
-              <span className="inline-flex items-center gap-2.5">
-                <span className="grid size-8 place-items-center rounded-xs bg-accent-fill text-on-accent">
-                  <ArrowCounterClockwise aria-hidden weight="bold" className="size-4.5" />
-                </span>
-                Set comparison defaults
-              </span>
+              Your details
+              <CaretDown
+                aria-hidden
+                className={`size-4 shrink-0 text-ink-subtle transition-transform duration-short ease-ui ${
+                  detailsOpen ? "rotate-180" : ""
+                }`}
+                weight="bold"
+              />
             </motion.button>
-          </section>
-        )}
-
-        <section aria-labelledby="menu-help" className="flex flex-col gap-3">
-          <div>
-            <h3 id="menu-help" className="font-sans text-title-3 font-semibold text-ink">
-              Help &amp; privacy
-            </h3>
-          </div>
-          <ul className="flex flex-col divide-y divide-line overflow-hidden rounded-row bg-inset">
-            {HELP_LINKS.map((link) => (
-              <li key={link.href}>
-                {link.label === "Settings" && onSettings ? (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      onClose();
-                      onSettings();
-                    }}
-                    className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <span className="text-callout font-medium text-ink">{link.label}</span>
-                    <ArrowRight
-                      aria-hidden
-                      className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
-                      weight="bold"
-                    />
-                  </button>
-                ) : (
-                  <Link
-                    href={link.href}
-                    className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    <span className="text-callout font-medium text-ink">{link.label}</span>
-                    <ArrowRight
-                      aria-hidden
-                      className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
-                      weight="bold"
-                    />
-                  </Link>
+            <div
+              id="menu-details-fields"
+              className="reveal"
+              data-open={detailsOpen}
+              inert={!detailsOpen}
+            >
+              <div>
+                {detailsMounted && (
+                  <div className="px-4 pb-3">
+                    <p className="pb-2 text-subhead text-secondary-label">
+                      {hasDetails ? "Edit your saved details" : "Add saved details"}
+                    </p>
+                    <DetailsForm profile={profile} onSave={onProfileChange} />
+                  </div>
                 )}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <ReadingPreferences />
-        <section aria-labelledby="menu-theme" className="flex flex-col gap-3">
-          <div>
-            <h3 id="menu-theme" className="font-sans text-title-3 font-semibold text-ink">
-              Appearance
-            </h3>
+              </div>
+            </div>
           </div>
-          <Segmented<ThemeMode>
-            value={mode}
-            onValueChange={setMode}
-            label="Appearance"
-            options={THEME_OPTIONS}
-            className="self-start"
-          />
-        </section>
+          {onSettings && (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onSettings();
+              }}
+              className="flex min-h-12 w-full items-center justify-between gap-2.5 px-4 py-3 text-left text-body font-semibold text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Settings
+              <ArrowRight aria-hidden className="size-4 shrink-0 text-ink-subtle" weight="bold" />
+            </button>
+          )}
+          <Disclosure
+            label="Help"
+            triggerClassName="min-h-12 px-4 py-3 text-body font-semibold text-ink"
+            contentClassName="flex flex-col gap-1 px-4"
+          >
+            {HELP_LINKS.filter((link) => link.label !== "Settings").map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-11 items-center rounded-mini text-body text-ink underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </Disclosure>
+          {onReplayOnboarding && (
+            <button
+              type="button"
+              onClick={onReplayOnboarding}
+              className="flex min-h-12 w-full items-center px-4 py-3 text-left text-body font-semibold text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              Set comparison defaults
+            </button>
+          )}
+          <div className="flex flex-col gap-2 px-4 py-3">
+            <h3 className="text-subhead font-semibold text-secondary-label">Appearance</h3>
+            <Segmented<ThemeMode>
+              value={mode}
+              onValueChange={setMode}
+              label="Appearance"
+              options={THEME_OPTIONS}
+              className="self-start"
+            />
+          </div>
+          <div className="px-4 py-3">
+            <ReadingPreferences />
+          </div>
+        </div>
         <CreditLine />
       </div>
     </Sheet>

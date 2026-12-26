@@ -20,7 +20,7 @@ describe("scenario consequence feedback", { tags: ["cards", "followup"] }, () =>
       return null;
     }, JSON.stringify(fixture));
     await app.open("/");
-    await screen.getByRole("button", "More comparison tools").waitFor();
+    await screen.getByRole("button", "More").waitFor();
   });
 
   test("explains and resets the same pair's GP assumption on a phone", async ({
@@ -28,7 +28,7 @@ describe("scenario consequence feedback", { tags: ["cards", "followup"] }, () =>
     browser,
   }) => {
     await browser.setViewport({ width: 360, height: 800 });
-    await screen.getByRole("button", "More comparison tools").tap();
+    await screen.getByRole("button", "More").tap();
     await screen.getByText("Can GP visits change which plan costs less?").tap();
     const comparison = screen.getByRole("region", "GP scenario comparison");
     await comparison.getByLabel("GP visits per year").fill("5");
@@ -68,7 +68,7 @@ describe("scenario consequence feedback", { tags: ["cards", "followup"] }, () =>
     await expect(screen.getByLabel("Monthly budget (R)")).toHaveValue("8000");
     await expect(screen.getByRole("button", "Clear limit")).toHaveCount(1);
     await expect(screen.getByRole("button", "Undo")).toHaveCount(1);
-    await screen.getByRole("button", "More comparison tools").press("Enter");
+    await screen.getByRole("button", "More").press("Enter");
     await screen.getByRole("button", "Review decision").waitFor();
     await expect(screen.getByRole("region", "Budget change")).toHaveCount(1);
     await expect(screen.getByRole("button", "Clear limit")).toHaveCount(1);

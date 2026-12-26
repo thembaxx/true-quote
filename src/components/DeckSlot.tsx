@@ -38,10 +38,8 @@ export function DeckSlot({
             style={{
               opacity: hasDeck ? 0 : 1,
               pointerEvents: hasDeck ? "none" : "auto",
-              filter: hasDeck && !reduce ? "blur(4px)" : "blur(0px)",
-              transform: hasDeck && !reduce ? "scale(0.992)" : "scale(1)",
             }}
-            className="[grid-area:1/1] self-start transition-[opacity,filter,transform] duration-short ease-strong-out"
+            className="[grid-area:1/1] self-start transition-opacity duration-short ease-ui"
           >
             {skeleton}
           </div>

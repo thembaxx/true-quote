@@ -114,7 +114,7 @@ export function PlanPicker({
           <button
             type="button"
             onClick={close}
-            className="inline-flex min-h-11 items-center gap-2 font-medium text-accent"
+            className="inline-flex min-h-11 items-center gap-2 font-semibold text-accent"
           >
             <Check aria-hidden />
             Done

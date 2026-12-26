@@ -70,7 +70,7 @@ export function ReportFigure({
         type="button"
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
-        className="inline-flex min-h-11 items-center gap-2 rounded-control px-1 text-callout font-medium text-ink-muted underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        className="inline-flex min-h-11 items-center gap-2 rounded-control px-1 text-callout font-semibold text-ink-muted underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
         <Flag aria-hidden className="size-4" />
         Report a wrong figure
@@ -91,7 +91,7 @@ export function ReportFigure({
             type="button"
             onClick={() => void submit()}
             disabled={state === "sending"}
-            className="mt-2 min-h-11 rounded-control border border-line-strong bg-shell px-4 text-callout font-medium text-ink disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mt-2 min-h-11 rounded-control border border-line-strong bg-shell px-4 text-callout font-semibold text-ink disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {state === "sending" ? "Sending report" : "Send report"}
           </button>

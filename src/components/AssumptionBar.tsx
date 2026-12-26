@@ -38,7 +38,7 @@ const fields = {
 } as const;
 type Key = keyof typeof fields;
 const button =
-  "inline-flex min-h-11 items-center gap-1 rounded-control px-1 sm:px-2 text-body font-medium text-accent hover:bg-accent-soft focus-visible:outline-2";
+  "inline-flex min-h-11 items-center gap-1 rounded-control px-1 sm:px-2 text-body font-semibold text-accent hover:bg-accent-soft focus-visible:outline-2";
 function Edit({
   target,
   call,
@@ -177,7 +177,7 @@ function Edit({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className="min-h-11 rounded-control bg-accent-fill px-4 font-medium text-on-accent disabled:opacity-60"
+          className="min-h-11 rounded-control bg-accent-fill px-4 font-semibold text-on-accent disabled:opacity-60"
           disabled={busy || !!issue || !changed}
           onClick={apply}
         >

@@ -152,14 +152,14 @@ export function ChartCard({
     >
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <h3 className="text-callout font-medium text-ink">{title}</h3>
+          <h3 className="text-callout font-semibold text-ink">{title}</h3>
           {subtitle && (
             <p className="mt-1 text-footnote text-ink-muted">{keepMoneyTogether(subtitle)}</p>
           )}
           {seriesLabel && <p className="mt-1 text-caption text-ink-subtle">{seriesLabel}</p>}
         </div>
         {totalDelta !== 0 && (
-          <p className="shrink-0 text-right text-caption font-medium tabular-nums text-ink-muted">
+          <p className="shrink-0 text-right text-caption font-semibold tabular-nums text-ink-muted">
             {totalDelta < 0 ? "-" : "+"}
             {formatZar(Math.abs(totalDelta))}
             <span className="block text-micro font-normal text-ink-subtle">

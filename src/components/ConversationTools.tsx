@@ -24,7 +24,7 @@ function ManageRoom() {
   }, []);
   return active ? (
     <details className="review-disclosure" onToggle={(e) => setShow(e.currentTarget.open)}>
-      <summary className="min-h-11 cursor-pointer px-2 py-2 text-body font-medium text-ink">
+      <summary className="min-h-11 cursor-pointer px-2 py-2 text-body font-semibold text-ink">
         Manage live review
       </summary>
       {show && <HostRoom quotes={[]} />}
@@ -105,7 +105,7 @@ export function ConversationTools({
           disabled={disabled}
         />
       )}
-      <p className="px-2 py-2 text-footnote font-medium text-ink-muted">In this conversation</p>
+      <p className="px-2 py-2 text-footnote font-semibold text-ink-muted">In this conversation</p>
       <Input
         type="search"
         aria-label="Search this conversation"
@@ -163,7 +163,7 @@ export function ConversationTools({
         );
       })}
       <div className="mt-3 border-t border-line pt-3">
-        <p className="px-2 py-2 text-footnote font-medium text-ink-muted">Add to your draft</p>
+        <p className="px-2 py-2 text-footnote font-semibold text-ink-muted">Add to your draft</p>
         {(category
           ? questions[category]
           : ["Explain that in simpler terms.", "What details do you still need?"]

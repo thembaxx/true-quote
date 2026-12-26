@@ -164,7 +164,7 @@ export function ReadingPreferences() {
       </div>
       <div className="divide-y divide-line overflow-hidden rounded-row bg-inset px-4">
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2.5">
-          <span className="text-callout font-medium text-ink">Writing language</span>
+          <span className="text-callout font-semibold text-ink">Writing language</span>
           <Select
             label="Writing language"
             className="min-w-36"

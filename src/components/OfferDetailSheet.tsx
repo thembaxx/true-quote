@@ -260,7 +260,7 @@ export function OfferDetailSheet() {
                       <dt className="min-w-0 flex-1 basis-32 text-pretty text-ink-muted">
                         {row.label}
                       </dt>
-                      <dd className="ml-auto min-w-0 wrap-anywhere text-right font-medium tabular-nums text-ink">
+                      <dd className="ml-auto min-w-0 wrap-anywhere text-right font-semibold tabular-nums text-ink">
                         {blocked ? (
                           row.value
                         ) : (

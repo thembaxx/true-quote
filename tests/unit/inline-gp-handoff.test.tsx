@@ -90,20 +90,26 @@ describe("GP session", () => {
       />
     );
     const view = render(preview(0));
-    const toggle = screen.getByRole("button", { name: /Compare yearly costs/ });
+    const toggle = screen.getByRole("button", { name: /Estimate a year of costs/ });
     expect(toggle.getAttribute("aria-expanded")).toBe("false");
     fireEvent.click(toggle);
     expect(screen.getByLabelText("GP visits per year")).toBeTruthy();
     view.unmount();
     render(preview(4));
     expect(
-      screen.getByRole("button", { name: /Compare yearly costs/ }).getAttribute("aria-expanded"),
+      screen
+        .getByRole("button", { name: /Estimate a year of costs/ })
+        .getAttribute("aria-expanded"),
     ).toBe("true");
     expect((screen.getByLabelText("GP visits per year") as HTMLInputElement).value).toBe("4");
   });
   it("keeps the chosen pair and shares the edited count into a full-care request", () => {
     const send = mount();
-    expect(inlinePair().textContent).toContain(plans[0].finePrintCatch);
+    // The estimate no longer repeats the long catch: it links to the conditions.
+    expect(inlinePair().textContent).not.toContain(plans[0].finePrintCatch);
+    expect(
+      within(inlinePair()).getAllByRole("button", { name: "View plan conditions" }).length,
+    ).toBeGreaterThan(0);
     expect(inlineCounts().getAllByLabelText("GP visits per year")).toHaveLength(1);
     fireEvent.change(within(inlinePair()).getByLabelText("GP plan 2"), {
       target: { value: plans[2].productId },

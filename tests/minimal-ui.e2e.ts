@@ -26,7 +26,7 @@ describe("Minimal UI", () => {
       ).toBe(0);
       await screen.getByRole("button", "Medical aid").click();
       await expect(screen.getByLabel("What are you comparing?")).toHaveValue(
-        "Compare medical aid for 2 adults and 2 children in Gauteng.",
+        "Compare medical aid for my household",
       );
       await browser.setViewport({ width: 320, height: 800 });
       await expect(screen.getByRole("button", "Send and compare")).toBeVisible();

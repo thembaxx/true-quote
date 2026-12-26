@@ -19,7 +19,7 @@ export function KnownGaps({
   if (gaps.length === 0) return null;
   return (
     <details data-known-gaps="" className={className}>
-      <summary className="min-h-11 cursor-pointer py-2 text-callout font-medium text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+      <summary className="min-h-11 cursor-pointer py-2 text-callout font-semibold text-accent underline-offset-4 transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
         What this does not confirm
       </summary>
       <ul className="mt-1 flex flex-col gap-2.5 rounded-row border border-line bg-inset px-3.5 py-3">

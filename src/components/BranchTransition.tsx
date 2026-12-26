@@ -134,7 +134,7 @@ export function BranchBar({
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <GitBranch aria-hidden className="size-4 shrink-0 text-ink-muted" weight="bold" />
           <div className="min-w-0">
-            <p className="truncate font-medium text-ink">
+            <p className="truncate font-semibold text-ink">
               {current.name}
               <span className="ml-2 text-caption font-normal tabular-nums text-ink-subtle">
                 {currentIndex + 1} of {branches.length}
@@ -185,7 +185,7 @@ export function BranchBar({
               whileTap={disabled || reduce ? undefined : press}
               transition={spring.snappy}
               onClick={() => onSwitch(branches[0].id)}
-              className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-footnote font-medium text-ink underline underline-offset-4 transition-colors duration-micro ease-ui disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-footnote font-semibold text-ink underline underline-offset-4 transition-colors duration-micro ease-ui disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               Back to original
             </motion.button>

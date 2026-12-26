@@ -36,7 +36,7 @@ export function QuoteLead({
         </div>
         {children}
       </header>
-      <div className="quote-conditions rounded-2xl bg-inset/80 px-4 py-3.5">
+      <div className="quote-conditions">
         <CatchBlock
           key={offer.productId}
           variant="inline"
@@ -49,13 +49,13 @@ export function QuoteLead({
             {showExcess && (
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <dt className="text-ink-muted">Excess per claim</dt>
-                <dd className="figure font-semibold text-catch">{formatZar(excess)}</dd>
+                <dd className="figure font-semibold text-ink">{formatZar(excess)}</dd>
               </div>
             )}
             {showFee && (
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
                 <dt className="text-ink-muted">Once-off initiation fee</dt>
-                <dd className="figure font-semibold text-catch">{formatZar(fee)}</dd>
+                <dd className="figure font-semibold text-ink">{formatZar(fee)}</dd>
               </div>
             )}
           </dl>

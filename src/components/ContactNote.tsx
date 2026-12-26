@@ -7,17 +7,13 @@ import { CONTACT_EMAIL, CONTACT_PHONE, hasContactChannel } from "@/lib/contact";
  */
 export function ContactNote({ variant }: { variant: "rights" | "help" }) {
   if (!hasContactChannel) {
+    // A production build cannot ship without a contact channel (next.config.ts
+    // fails the build). This fallback only covers local development and tests
+    // and still tells the person what to quote with a privacy request.
     return variant === "rights" ? (
-      <>
-        Quote that id in any request you make. This build publishes no contact email yet, so keep
-        your dated summary: it carries the reference a request needs, and the operator should print
-        a reachable address on it.
-      </>
+      <>Quote your comparison id in any request you make.</>
     ) : (
-      <>
-        This build publishes no contact email yet. Your dated summary carries the reference for your
-        comparison, and the operator should print a reachable address on it.
-      </>
+      <>Quote your comparison reference if you have one.</>
     );
   }
 

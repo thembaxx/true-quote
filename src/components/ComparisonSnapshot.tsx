@@ -113,7 +113,7 @@ export function ComparisonSnapshot({ chatId, quotes, className = "" }: Compariso
               ? "Comparison link copied to clipboard"
               : `Share this comparison (${quotes.length} ${quotes.length === 1 ? "quote" : "quotes"})`
           }
-          className={`inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-callout font-medium text-accent transition-[color,background-color] duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
+          className={`inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-callout font-semibold text-accent transition-[color,background-color] duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-soft/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${className}`}
         >
           <AnimatePresence mode="wait" initial={false}>
             <motion.span

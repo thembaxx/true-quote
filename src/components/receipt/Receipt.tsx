@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 
 /**
  * The receipt: the same object everywhere True Quote records a decision.
@@ -27,8 +27,7 @@ export function Receipt({
   note?: string;
 }) {
   const reduceMotion = useReducedMotion();
-  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
-
+  void stamped;
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -66,14 +65,8 @@ export function Receipt({
   return (
     <div className="relative overflow-hidden">
       <div className="relative flex items-center gap-3">
-        <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-[0_1px_2px_rgb(23_22_15/0.2)]">
-          <motion.span
-            initial={stamped ? { scale: 0.9, rotate: -6, opacity: 0 } : false}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            transition={{ ...spring.bouncy, delay: 0.06 }}
-          >
-            <SealCheck weight="fill" aria-hidden className="size-5" />
-          </motion.span>
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-verify text-on-verify">
+          <SealCheck weight="fill" aria-hidden className="size-5" />
         </span>
         <div>
           <p role="status" className="text-callout font-semibold text-ink">
@@ -106,20 +99,17 @@ export function Receipt({
                 ? "Copy sample reference"
                 : "Copy quote reference"
           }
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line-strong bg-shell px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/50 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line-strong bg-shell px-3 text-footnote font-semibold text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/50 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {/* PopLayout crossfade under the blur mask (the Button pattern):
-              mode="wait" serialised the swap through a dead gap, and the
-              check rode spring.bouncy, which the house reserves for the
-              seal stamp above — a copy check pops on snappy instead. */}
+          {/* Content swap cross-fades in opacity only. */}
           <AnimatePresence mode="popLayout" initial={false}>
             {copied ? (
               <motion.span
                 key="check"
-                initial={{ scale: 0.9, opacity: 0, filter: blur }}
-                animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-                exit={{ scale: 0.9, opacity: 0, filter: blur }}
-                transition={spring.snappy}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.15 }}
                 className="inline-flex items-center gap-1.5 text-verify"
               >
                 <Check weight="bold" aria-hidden className="size-3.5" />
@@ -128,10 +118,10 @@ export function Receipt({
             ) : (
               <motion.span
                 key="copy"
-                initial={{ scale: 0.9, opacity: 0, filter: blur }}
-                animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-                exit={{ scale: 0.9, opacity: 0, filter: blur }}
-                transition={spring.snappy}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: reduceMotion ? 0 : 0.15 }}
                 className="inline-flex items-center gap-1.5"
               >
                 <Copy aria-hidden className="size-3.5" />
@@ -151,18 +141,7 @@ export function Receipt({
         data-barcode=""
       >
         {bars.map((bar) => (
-          <motion.span
-            key={bar.key}
-            className="bg-ink"
-            style={{ width: `${bar.width}px`, transformOrigin: "bottom" }}
-            initial={stamped ? { scaleY: 0 } : false}
-            animate={{ scaleY: 1 }}
-            transition={{
-              duration: duration.short,
-              ease: ease.out,
-              delay: Math.min(staggerDelay(bar.key), 0.12),
-            }}
-          />
+          <span key={bar.key} className="bg-ink" style={{ width: `${bar.width}px` }} />
         ))}
       </div>
       {note && <p className="relative mt-2.5 text-footnote text-ink-subtle">{note}</p>}

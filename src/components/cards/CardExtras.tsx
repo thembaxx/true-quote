@@ -184,7 +184,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
       {rows.map((row) =>
         row.stack ? (
           <div key={row.label} className="flex flex-col gap-0.5 py-2 last:pb-0">
-            <dt className="min-w-0 text-caption font-medium text-ink-muted">
+            <dt className="min-w-0 text-caption font-semibold text-ink-muted">
               <LabelWords label={row.label} />
             </dt>
             <dd className="min-w-0 text-pretty text-footnote text-ink">{row.value}</dd>
@@ -194,7 +194,7 @@ export function AttributeRows({ attributes }: { attributes: OfferAttributes }) {
             key={row.label}
             className="grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-baseline gap-x-3 py-2 last:pb-0"
           >
-            <dt className="min-w-0 text-caption font-medium text-ink-muted">
+            <dt className="min-w-0 text-caption font-semibold text-ink-muted">
               <LabelWords label={row.label} />
             </dt>
             <dd className="figure min-w-0 text-right text-footnote text-ink">{row.value}</dd>
@@ -275,7 +275,7 @@ export function CatchBlock({
     return (
       <div ref={wrapRef} data-catch-block className="flow-root text-left">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
+          <p className="flex items-center gap-1.5 text-footnote font-semibold text-catch">
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
           </p>
@@ -284,7 +284,7 @@ export function CatchBlock({
               type="button"
               aria-expanded={catchExpanded}
               aria-controls={catchId}
-              className="-my-2.5 inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-left text-footnote font-medium text-ink-muted transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:hidden"
+              className="-my-2.5 inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 text-left text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:hidden"
               onClick={toggleCatch}
             >
               {catchExpanded ? "Show less" : "See all conditions"}
@@ -312,12 +312,9 @@ export function CatchBlock({
 
   return (
     <div data-card-catch="">
-      <div
-        className="quote-conditions mb-4 rounded-card-sm bg-catch-soft/65 px-4 py-3.5 dark:bg-catch-soft/75"
-        data-catch-expanded={catchExpanded ? "true" : "false"}
-      >
+      <div className="quote-conditions mb-4" data-catch-expanded={catchExpanded ? "true" : "false"}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-footnote font-medium text-catch">
+          <p className="flex items-center gap-1.5 text-footnote font-semibold text-catch">
             <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
             The catch
           </p>
@@ -332,7 +329,7 @@ export function CatchBlock({
                   ? `Show less of the conditions for ${provider} ${name}`
                   : `See all conditions for ${provider} ${name}`
               }
-              className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control px-1.5 text-footnote font-medium text-ink-muted transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="card-sheet-open -my-2.5 text-left min-h-11 items-center gap-1 rounded-control px-1.5 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               {catchExpanded ? "Show less" : <span>See all conditions</span>}
               <CaretDown

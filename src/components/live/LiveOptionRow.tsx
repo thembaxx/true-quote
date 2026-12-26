@@ -54,7 +54,7 @@ export function LiveOptionRow({
 
       {provider && <ProviderTile name={provider} size="md" className="relative" />}
       <span className="relative min-w-0 flex-1">
-        <span className="block truncate text-callout font-medium text-ink">{title}</span>
+        <span className="block truncate text-callout font-semibold text-ink">{title}</span>
         <span className="block truncate text-footnote text-ink-muted">{subtitle}</span>
       </span>
 

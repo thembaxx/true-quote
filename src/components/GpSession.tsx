@@ -23,6 +23,8 @@ import { describeGpOutcome, offerSeriesLabel, resolveGpPair } from "@/lib/gp-com
 import type { InlineOffer } from "@/lib/inline-result";
 import { GpAnnualCounts, GpCountSummary, GpPairPicker } from "./GpComparisonControls";
 import { formatZar } from "@/lib/engine/money";
+import { productSource } from "@/lib/categories";
+import { useOfferDetail } from "./offer-detail-context";
 import {
   completeScenario,
   createScenarioState,
@@ -346,6 +348,7 @@ export function AnnualResult({
   inputs?: AnnualRerunInputs | null;
 }) {
   const session = useGpSession();
+  const { openOffer } = useOfferDetail();
   const draft = session?.draft ?? { ...request, ids: [...request.ids] as [string, string] };
   const ids = draft.ids;
   const visits = draft.visits;
@@ -369,8 +372,21 @@ export function AnnualResult({
           {pair.pair.map((o) => (
             <p key={o.productId}>
               <strong>{offerSeriesLabel(o)}</strong>,{" "}
-              <span className="text-catch">{o.finePrintCatch}</span>, {formatZar(o.annualTotalZar!)}{" "}
-              per year
+              <button
+                type="button"
+                onClick={() =>
+                  openOffer({
+                    ...o,
+                    source: productSource(o.category, o.productId),
+                    sharedMorph: false,
+                    instant: true,
+                  })
+                }
+                className="inline-flex min-h-11 items-center rounded-mini text-body font-semibold text-accent underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                View conditions
+              </button>
+              , {formatZar(o.annualTotalZar!)} per year
             </p>
           ))}
           <OrderNote pair={pair.pair} count={request.visits} />

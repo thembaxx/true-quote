@@ -52,14 +52,14 @@ export function CaveatsCard({
       className="flex max-w-wide flex-col gap-3 rounded-2xl border border-line/70 bg-shell p-4 shadow-rest"
     >
       <div>
-        <p className="flex items-center gap-1.5 text-callout font-medium text-ink">
+        <p className="flex items-center gap-1.5 text-callout font-semibold text-ink">
           <WarningCircle aria-hidden className="size-5 shrink-0 text-catch" weight="fill" />
           {title}
         </p>
         {list(long ? items.slice(0, 1) : items)}
         {long && (
           <details className="group mt-1">
-            <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-callout font-medium text-ink-muted">
+            <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-callout font-semibold text-ink-muted">
               <span className="group-open:hidden">See {items.length - 1} more assumptions</span>
               <span className="hidden group-open:inline">Show fewer assumptions</span>
               <CaretDown

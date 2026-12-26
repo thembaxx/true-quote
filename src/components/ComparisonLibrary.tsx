@@ -207,10 +207,13 @@ export function ComparisonLibrary({
 
   if (!items.length) {
     return recentOnly ? null : (
-      <div className="space-y-3 py-3">
-        <p className="text-title-3 font-semibold text-ink">No saved comparisons</p>
+      <div className="flex flex-col items-start gap-2 py-3">
+        <p className="text-headline font-semibold text-ink">Pick up where you left off</p>
+        <p className="max-w-narrow text-subhead text-secondary-label">
+          Past comparisons will appear here with their prices and date.
+        </p>
         {onReturn && (
-          <Button variant="secondary" onClick={onReturn}>
+          <Button variant="secondary" size="sm" onClick={onReturn} className="mt-1">
             Start a comparison
           </Button>
         )}
@@ -280,7 +283,7 @@ export function ComparisonLibrary({
         className="review-disclosure relative mt-2 w-full text-body text-ink"
       >
         <AccordionItem value="saved">
-          <AccordionTrigger className="py-2 font-medium text-ink">
+          <AccordionTrigger className="py-2 font-semibold text-ink">
             Saved comparisons
           </AccordionTrigger>
           <AccordionContent>
@@ -346,7 +349,7 @@ export function ComparisonLibrary({
                       >
                         <GitBranch aria-hidden className="size-5 shrink-0 text-ink-muted" />
                         <span className="min-w-0 flex-1">
-                          <strong className="block font-medium wrap-anywhere">
+                          <strong className="block font-semibold wrap-anywhere">
                             {a.title || a.name}
                           </strong>
                           {preview?.needsRecheck && (

@@ -1,6 +1,6 @@
 "use client";
 
-import { Receipt, SealCheck } from "@phosphor-icons/react";
+import { Receipt, SealCheck, WarningCircle } from "@phosphor-icons/react";
 import { motion, useReducedMotion } from "motion/react";
 import { ENTRY_PROOF } from "@/lib/entry-proof";
 import { formatZar } from "@/lib/engine/money";
@@ -21,10 +21,10 @@ export function EntryProofReceipt({ className = "" }: { className?: string }) {
       transition={reduce ? { duration: duration.micro } : spring.gentle}
       className={className}
     >
-      <div className="overflow-hidden rounded-card border border-line bg-shell">
+      <div className="overflow-hidden rounded-card bg-surface">
         <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
           <span className="inline-flex items-center gap-2 text-caption font-semibold text-ink-muted">
-            <Receipt aria-hidden className="size-4.5 shrink-0 text-accent" weight="duotone" />
+            <Receipt aria-hidden className="size-4.5 shrink-0 text-ink-muted" weight="regular" />
             Rate-table specimen
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-verify-soft px-2.5 py-1 text-caption font-semibold text-verify">
@@ -35,17 +35,16 @@ export function EntryProofReceipt({ className = "" }: { className?: string }) {
 
         <div className="flex flex-col gap-4 px-5 py-5">
           <div>
-            <p className="text-caption font-medium text-ink-muted">{ENTRY_PROOF.provider}</p>
+            <p className="text-caption font-semibold text-ink-muted">{ENTRY_PROOF.provider}</p>
             <p className="mt-0.5 text-title-3 font-semibold text-ink">{ENTRY_PROOF.plan}</p>
           </div>
 
-          <div className="rounded-row border border-catch/25 bg-catch-soft px-4 py-3">
-            <p className="text-caption font-semibold uppercase tracking-normal text-catch">
+          <div>
+            <p className="flex items-center gap-1.5 text-subhead font-semibold text-catch">
+              <WarningCircle aria-hidden className="size-3.5 shrink-0" weight="fill" />
               The catch
             </p>
-            <p className="mt-1.5 text-pretty text-callout font-medium text-catch">
-              {ENTRY_PROOF.catchLead}
-            </p>
+            <p className="mt-1.5 text-pretty text-body text-ink">{ENTRY_PROOF.catchLead}</p>
           </div>
 
           <div className="border-t border-line pt-4">
@@ -60,7 +59,7 @@ export function EntryProofReceipt({ className = "" }: { className?: string }) {
 
           <div className="flex flex-col gap-1.5 border-t border-line pt-4 text-caption text-ink-muted">
             <p className="text-pretty">
-              <span className="font-medium text-ink">Source:</span> {ENTRY_PROOF.sourceHost} ·
+              <span className="font-semibold text-ink">Source:</span> {ENTRY_PROOF.sourceHost} ·
               effective {ENTRY_PROOF.effectiveLabel}
             </p>
             <p className="text-pretty">

@@ -10,43 +10,23 @@
  *   interactive states are the house exception (they repaint, not move);
  *   box-shadow and border-radius are never transitioned — a focus ring is a
  *   ring pseudo-element fading in on opacity, a radius is set, not animated.
- *   The second exception is a 2px filter blur that masks icon crossfades
- *   (Button loading swap, CodeBlock copy confirmation): blur bridges the
- *   gap between two glyphs so the swap reads as one morph, never decoration.
+ * - No filter blur on crossfades. Content swaps cross-fade in opacity only.
  * - One spring per element; a child never runs a second spring while its
  *   parent is moving.
- * - One stagger rhythm: 40ms per item, maximum six items, then the rest
- *   arrive together. The one scoped exception is the Figure digit roll,
- *   capped at 140ms so a scrubbed readout never lags the thumb.
- * - spring.bouncy is reserved for the receipt stamp and the verified seal.
- *
- * Editorial exception (components/motion/primitives.tsx): the Origin-style
- * entrance voice for the hero, the onboarding flow and the comparison deck
- * rides the EASE_EDITORIAL / SPRING_TACTILE / STAGGER_FAST tokens below
- * (weighted quintic, zero-bounce tactile spring, 55ms deck stagger). These
- * are additive: the house tokens above keep every in-place list, chart and
- * sheet exactly as calm as before, and the deck names its own delay helper
- * (`deckDelay`) so the two rhythms never blur into one another.
+ * - Press feedback is a short scale to 0.97 (100-150ms).
+ * - Reduced Motion keeps opacity only: no scale, translate or rotation.
  *
  * Apple HIG alignment:
- * - Springs use natural damping ratios (0.6-0.9 mass) for Settling without
- *   overshoot on standard interactions, bouncy only for celebratory micro-interactions.
- * - Ease curves mirror UIKit's standard ease-out (0.16, 1, 0.3, 1) for decisive
- *   deceleration, and in-out (0.32, 0.72, 0, 1) for symmetric moves.
- * - Durations follow Apple's UI tier: micro (150ms), short (200ms), medium (300ms),
- *   long (500ms-750ms) for orchestrated sequences.
+ * - Sheets use the gentle spring; drag follows the finger.
+ * - Disclosure height and fade 200-250ms; content swaps 150-200ms.
  * - projectMomentum uses Apple's exponential projection (WWDC 2018) for gesture coasting.
  */
 export const spring = {
   /** Press, toggle, segmented indicator, check pops, micro-interactions.
    * Settles in ~180ms: press feedback is read on contact, not watched. */
   snappy: { type: "spring", stiffness: 700, damping: 40, mass: 0.6 },
-  /** Cards, layout shifts, sheets, intake steps, hover lifts, entrances:
-   * the one arrival voice. Sheets and steps used to carry near-identical
-   * springs of their own (360/380 stiffness); they ride this one now. */
+  /** Cards, layout shifts, sheets, intake steps: the one arrival voice. */
   gentle: { type: "spring", stiffness: 320, damping: 30, mass: 0.8 },
-  /** Receipt stamp and verified seal only. */
-  bouncy: { type: "spring", stiffness: 380, damping: 20, mass: 0.7 },
 } as const;
 /** Mirror of --duration-* in globals.css (seconds here, ms there). The
  * values are the spec tiers mapped by speed: micro and short share
@@ -79,14 +59,14 @@ export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 export const SPRING_TACTILE = { type: "spring", stiffness: 380, damping: 32, mass: 0.9 } as const;
 /** The editorial stagger step: comparison deck cards and hero example chips. */
 export const STAGGER_FAST = 0.055;
-/** Subtle physical press for editorial surfaces (buttons, chips, category tiles). */
-export const TAP_SCALE = 0.975;
-/** The stepper press: small round controls read a deeper press than full-row tiles. */
-export const stepperPress = { scale: 0.92 } as const;
+/** Press feedback: one tactile scale for every pressable surface. */
+export const TAP_SCALE = 0.97;
+/** The stepper press uses the same 0.97 press. */
+export const stepperPress = { scale: 0.97 } as const;
 /** Press feedback: one tactile scale for every pressable surface. */
 export const press = { scale: 0.97 } as const;
-/** Card press feedback: the same press, a touch lighter for large surfaces. */
-export const cardPress = { scale: 0.98 } as const;
+/** Large pressable surfaces use the same 0.97 press. */
+export const cardPress = { scale: 0.97 } as const;
 /** The one stagger step between items in a list or grid arrival. */
 export const STAGGER_MS = 40;
 /** Maximum items that get their own stagger step; the rest arrive together. */

@@ -3,6 +3,14 @@ import createMDX from "@next/mdx";
 
 const isDev = process.env.NODE_ENV === "development";
 
+// Privacy requests need a reachable operator channel. A production build must
+// not ship the "no contact email yet" placeholder; fail the build instead.
+if (process.env.NODE_ENV === "production" && !process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim()) {
+  throw new Error(
+    "NEXT_PUBLIC_CONTACT_EMAIL must be set for a production build so Privacy and Help can publish a contact channel.",
+  );
+}
+
 // Voice defaults to same-origin access. The browser still asks for permission.
 const cameraPolicy = process.env.NEXT_PUBLIC_BET_PHOTO === "1" ? "camera=(self)" : "camera=()";
 const microphonePolicy =

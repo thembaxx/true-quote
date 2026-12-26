@@ -25,7 +25,7 @@ export function CrossCategoryMock({ parts }: { parts: readonly CrossCategoryPart
   return (
     <div className="flex flex-col gap-3 rounded-row border border-line bg-page/55 px-4 py-4">
       <form onSubmit={submit} className="flex flex-col gap-2">
-        <label htmlFor={inputId} className="text-callout font-medium text-ink">
+        <label htmlFor={inputId} className="text-callout font-semibold text-ink">
           What do you value most?
         </label>
         <div className="flex flex-wrap items-start gap-2">

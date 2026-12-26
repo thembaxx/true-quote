@@ -36,8 +36,8 @@ import {
   BookmarkSimple,
   Camera,
   Microphone,
+  Plus,
   Waveform,
-  DotsThree,
   SlidersHorizontal,
   Stop,
   X,
@@ -718,13 +718,21 @@ export function IntentBar({
   const removeSavedCheck = (check: SavedCheck) => {
     if (busy || !onRemoveSavedCheck) return;
     onRemoveSavedCheck(check.key);
-    bookmarkRef.current?.focus();
+    // The toggle hides with the last check, so focus lands on the composer
+    // instead of the page body.
+    if ((savedChecks?.length ?? 0) <= 1) {
+      setChecksOpen(false);
+      fieldRef.current?.focus();
+    } else {
+      bookmarkRef.current?.focus();
+    }
   };
 
   const clearSavedChecks = () => {
     if (busy || !onClearSavedChecks) return;
     onClearSavedChecks();
-    bookmarkRef.current?.focus();
+    setChecksOpen(false);
+    fieldRef.current?.focus();
   };
 
   // A saved check fills the box for editing, exactly like an example row: it
@@ -779,7 +787,7 @@ export function IntentBar({
   const hasExtras =
     checksOpen ||
     BET_PHOTO ||
-    (BET_VOICE && voiceSupported) ||
+    (BET_VOICE && (voiceSupported || liveAvailable)) ||
     (whatIfAvailable && !!onWhatIf) ||
     !!history;
 
@@ -816,7 +824,7 @@ export function IntentBar({
           {history?.some((m) => m.role === "assistant") && !busy && !value && (
             <button
               type="button"
-              className="block min-h-11 font-medium text-ink underline underline-offset-4"
+              className="block min-h-11 font-semibold text-ink underline underline-offset-4"
               onClick={() => onSubmit("Help me decide")}
             >
               Explore the latest answer offline
@@ -878,7 +886,14 @@ export function IntentBar({
                   Saved checks
                 </p>
                 {savedChecks.length === 0 ? (
-                  <p className="px-3 py-2 text-footnote text-ink-muted">No saved checks yet</p>
+                  <div className="px-3 py-3">
+                    <p className="text-headline font-semibold text-ink">
+                      Your checks, ready to rerun
+                    </p>
+                    <p className="mt-1 text-subhead text-secondary-label">
+                      Save a check to see it here and compare it against newer rates.
+                    </p>
+                  </div>
                 ) : (
                   <>
                     <ul className="flex flex-col">
@@ -899,14 +914,14 @@ export function IntentBar({
                               transition={spring.snappy}
                               className="flex min-h-13 min-w-0 flex-1 flex-col justify-center rounded-row px-3 py-2 text-left transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                             >
-                              <span className="text-callout font-medium text-ink">
+                              <span className="text-callout font-semibold text-ink">
                                 {check.label}
                               </span>
                               <span className="truncate text-caption tabular-nums text-ink-muted">
                                 {check.detail}, {savedCheckAgeLabel(check.savedAt, mountedAt)}
                               </span>
                               {due && (
-                                <span className="text-caption font-medium text-warn">{due}</span>
+                                <span className="text-caption font-semibold text-warn">{due}</span>
                               )}
                             </motion.button>
                             {onRemoveSavedCheck && (
@@ -1008,7 +1023,7 @@ export function IntentBar({
               >
                 <div className="flex items-center gap-2">
                   <div id={referenceId} role="status" className="my-2 min-w-0 flex-1">
-                    <p className="truncate text-callout font-medium text-ink">
+                    <p className="truncate text-callout font-semibold text-ink">
                       {reply.provider}, {reply.name}
                     </p>
                     <p className="line-clamp-2 text-callout text-ink-muted">
@@ -1038,7 +1053,7 @@ export function IntentBar({
                       <button
                         type="button"
                         key={q}
-                        className="min-h-11 shrink-0 rounded-control px-2.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                        className="min-h-11 shrink-0 rounded-control px-2.5 text-callout font-semibold text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                         onClick={() => {
                           setValue(q);
                           fieldRef.current?.focus();
@@ -1160,7 +1175,7 @@ export function IntentBar({
               </span>
               <button
                 type="button"
-                className="inline-flex min-h-11 items-center rounded-control px-2.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                className="inline-flex min-h-11 items-center rounded-control px-2.5 text-callout font-semibold text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => {
                   stopFill();
                   setValue("");
@@ -1297,7 +1312,7 @@ export function IntentBar({
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   aria-pressed={listening}
                   disabled={capture === "finishing"}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xs px-2 font-medium text-ink hover:bg-muted aria-pressed:bg-accent-fill aria-pressed:text-on-accent"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xs px-2 font-semibold text-ink hover:bg-muted aria-pressed:bg-accent-fill aria-pressed:text-on-accent"
                 >
                   {listening ? "Stop" : "Speak"}
                 </button>
@@ -1459,7 +1474,7 @@ export function IntentBar({
                       transition={spring.snappy}
                       className="pointer-events-none absolute right-0 bottom-full z-40 mb-3 w-[min(19.5rem,calc(100vw-2.5rem))] origin-bottom-right rounded-2xl border border-line/70 bg-shell/95 px-4 py-3 text-left shadow-overlay backdrop-blur-md"
                     >
-                      <div className="flex items-center gap-2 text-caption font-medium text-ink-muted">
+                      <div className="flex items-center gap-2 text-caption font-semibold text-ink-muted">
                         <span
                           aria-hidden
                           className="dictate-wave dictate-wave--mini"
@@ -1585,10 +1600,10 @@ export function IntentBar({
                   setExtrasOpen(!extrasOpen);
                 }}
               >
-                <DotsThree aria-hidden className="options-icon size-5" weight="bold" />
+                <Plus aria-hidden className="options-icon size-5" weight="regular" />
               </motion.button>
             )}
-            {savedChecks && !busy && (
+            {savedChecks && savedChecks.length > 0 && !busy && (
               <Tooltip label="Saved checks">
                 <motion.button
                   ref={bookmarkRef}
@@ -1612,38 +1627,7 @@ export function IntentBar({
                 </motion.button>
               </Tooltip>
             )}
-            {BET_VOICE && (voiceSupported || liveAvailable) && !busy && (
-              <Tooltip label="Open voice comparison">
-                <button
-                  type="button"
-                  ref={studioOpener}
-                  aria-label="Open voice comparison"
-                  aria-haspopup="dialog"
-                  onClick={() => {
-                    voiceSession?.interrupt();
-                    stopFill();
-                    setExtrasOpen(false);
-                    setVoiceOpen(false);
-                    setVoiceError("");
-                    if (!!history?.length && liveAvailable) {
-                      setStudio(false);
-                      setLive(true);
-                    } else {
-                      setLive(false);
-                      setStudio(true);
-                    }
-                  }}
-                  data-primary={!value.trim() && !listening ? "" : undefined}
-                  className={`voice-launch grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    !value.trim() && !listening
-                      ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-                      : "bg-inset text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-line"
-                  }`}
-                >
-                  <Waveform aria-hidden className="size-5.5" weight="bold" />
-                </button>
-              </Tooltip>
-            )}
+
             <AnimatePresence initial={false}>
               {(busy && onStop) ||
               (BET_VOICE && (voiceSupported || liveAvailable) && !value.trim() && !busy) ? null : (
@@ -1694,6 +1678,33 @@ export function IntentBar({
                 className="composer-options flex flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
                 aria-label="Composer options"
               >
+                {BET_VOICE && (voiceSupported || liveAvailable) && (
+                  <button
+                    type="button"
+                    ref={studioOpener}
+                    aria-label="Open voice comparison"
+                    aria-haspopup="dialog"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-2 rounded-control px-3 text-body text-ink transition-[background-color,color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    onClick={() => {
+                      voiceSession?.interrupt();
+                      stopFill();
+                      setExtrasOpen(false);
+                      setVoiceOpen(false);
+                      setVoiceError("");
+                      if (!!history?.length && liveAvailable) {
+                        setStudio(false);
+                        setLive(true);
+                      } else {
+                        setLive(false);
+                        setStudio(true);
+                      }
+                    }}
+                  >
+                    <Waveform aria-hidden className="size-5" weight="bold" />
+                    <span>Voice conversation</span>
+                  </button>
+                )}
+
                 {BET_VOICE && voiceSupported && (
                   <button
                     type="button"
@@ -1818,7 +1829,7 @@ export function IntentBar({
           {BET_PHOTO && photoOpen && (
             <div className="flex flex-col gap-2 rounded-input border border-line-strong bg-shell p-3 shadow-rest">
               <p className="text-field text-ink">Nothing was uploaded.</p>
-              <span className="text-field font-medium text-ink">Current cover in the photo</span>
+              <span className="text-field font-semibold text-ink">Current cover in the photo</span>
               <Select
                 label="Current cover in the photo"
                 value={photoChoice}
@@ -1835,7 +1846,7 @@ export function IntentBar({
                 <button
                   type="button"
                   onClick={confirmPhotoChoice}
-                  className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent-fill px-4 text-field font-medium text-on-accent transition-[background-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center justify-center rounded-control bg-accent-fill px-4 text-field font-semibold text-on-accent transition-[background-color] duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   Fill the composer with this cover
                 </button>

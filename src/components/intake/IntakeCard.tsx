@@ -154,12 +154,12 @@ export function IntakeCard({
   title,
   intro,
   fields,
-  submitLabel,
 }: {
   title: string;
   intro?: string;
   fields: FieldId[];
-  submitLabel: string;
+  /** Kept in the catalog for older cards; the end action always reads Show prices. */
+  submitLabel?: string;
 }) {
   const { chatId, messageId, onSubmit, onDecline, profile, busy, stated, refillText } = useIntake();
   const active = useContext(ActiveIntake);
@@ -181,6 +181,16 @@ export function IntakeCard({
     clear,
   } = useIntakeDraft(draftKey, seedFromStated(profile, safeFields, stated));
   const steps = deriveSteps(safeFields, answers);
+  // Only values the person previously saved are prefilled; each one is
+  // labelled as saved instead of looking like something they just answered.
+  const savedValues = Object.fromEntries(
+    safeFields
+      .map((id) => [id, seedFromProfile(profile, [id])[id]] as const)
+      .filter((entry) => entry[1] !== undefined),
+  ) as IntakeAnswers;
+  const isSaved = (id: FieldId) =>
+    savedValues[id] !== undefined &&
+    JSON.stringify(savedValues[id]) === JSON.stringify(answers[id]);
   // Answers that are context rather than steps (counts the prompt already
   // stated), shown on review so nothing inferred rides along invisibly.
   const contextEntries = (Object.keys(answers) as FieldId[]).filter(
@@ -437,7 +447,7 @@ export function IntakeCard({
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2
             id={titleId}
-            className={picking ? "sr-only" : "text-footnote font-medium text-ink-muted"}
+            className={picking ? "sr-only" : "text-footnote font-semibold text-ink-muted"}
           >
             {comparisonTitle}
           </h2>
@@ -500,6 +510,11 @@ export function IntakeCard({
               </h3>
               <FieldHint label={FIELDS[currentId].question} text={FIELDS[currentId].helper} />
             </div>
+            {isSaved(currentId) && (
+              <p className="text-footnote text-ink-muted">
+                Saved from your details. Change it if anything is different.
+              </p>
+            )}
 
             <div className="mt-3.5">
               <IntakeField
@@ -533,25 +548,36 @@ export function IntakeCard({
 
             <div className={picking && !currentValue ? "hidden" : "flex items-center gap-2"}>
               {stepIndex > 0 && (
-                <Button
-                  variant="ghost"
-                  className="px-2 sm:px-4"
+                <button
+                  type="button"
                   onClick={back}
                   disabled={declined || submitted}
-                  icon={<ArrowLeft aria-hidden className="size-4" weight="bold" />}
+                  className="inline-flex min-h-11 items-center gap-1 rounded-full px-3 text-body font-semibold text-ink-muted disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
+                  <ArrowLeft aria-hidden className="size-4" weight="bold" />
                   Back
+                </button>
+              )}
+              {canSkip ? (
+                <button
+                  type="button"
+                  onClick={advance}
+                  disabled={declined || submitted}
+                  className="min-h-11 flex-1 rounded-full px-3 text-body font-semibold text-ink-muted underline-offset-4 disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                >
+                  Skip for now
+                </button>
+              ) : (
+                <Button
+                  fullWidth
+                  onClick={advance}
+                  disabled={declined || submitted}
+                  className="flex-1 rounded-full px-3 font-semibold"
+                  icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
+                >
+                  {stepIndex === stepCount - 1 ? "Review" : "Continue"}
                 </Button>
               )}
-              <Button
-                fullWidth
-                onClick={advance}
-                disabled={declined || submitted}
-                className="flex-1 rounded-full px-3 font-semibold"
-                icon={<ArrowRight aria-hidden className="size-4" weight="bold" />}
-              >
-                {canSkip ? "Skip for now" : stepIndex === stepCount - 1 ? "Review" : "Continue"}
-              </Button>
             </div>
           </motion.div>
         ) : phase === "form" && steps.length === 0 ? (
@@ -605,9 +631,6 @@ export function IntakeCard({
               >
                 Check your details
               </h3>
-              <p className="mt-1 max-w-wide text-footnote text-ink-subtle">
-                Used for this comparison only. Nothing is sent to a provider.
-              </p>
             </div>
 
             <ul className="flex flex-col rounded-row border border-line/60 bg-inset px-3.5">
@@ -625,9 +648,12 @@ export function IntakeCard({
                 >
                   <div className="min-w-0">
                     <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>
-                    <p className="mt-0.5 break-words text-footnote font-medium text-ink">
+                    <p className="mt-0.5 break-words text-footnote font-semibold text-ink">
                       {formatAnswer(id, answers[id])}
                     </p>
+                    {isSaved(id) && (
+                      <p className="mt-1 text-caption text-ink-subtle">Saved from your details</p>
+                    )}
                   </div>
                   <motion.button
                     type="button"
@@ -636,7 +662,7 @@ export function IntakeCard({
                     whileTap={declined || submitted ? undefined : press}
                     transition={spring.snappy}
                     aria-label={`Edit ${FIELDS[id].label}`}
-                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-medium text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-control px-2.5 text-caption font-semibold text-ink-muted transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <PencilSimple aria-hidden className="size-3.5" />
                     Edit
@@ -663,9 +689,14 @@ export function IntakeCard({
                     >
                       <div className="min-w-0">
                         <p className="text-caption text-ink-subtle">{FIELDS[id].label}</p>
-                        <p className="mt-0.5 break-words text-footnote font-medium text-ink">
+                        <p className="mt-0.5 break-words text-footnote font-semibold text-ink">
                           {formatAnswer(id, answers[id])}
                         </p>
+                        {isSaved(id) && (
+                          <p className="mt-1 text-caption text-ink-subtle">
+                            Saved from your details
+                          </p>
+                        )}
                       </div>
                     </motion.li>
                   ))}
@@ -692,18 +723,10 @@ export function IntakeCard({
                 <AnimatePresence initial={false} mode="popLayout">
                   <motion.span
                     key={submitted ? "sent" : "submit"}
-                    initial={
-                      reduce
-                        ? { opacity: 0, filter: "blur(0px)" }
-                        : { opacity: 0, y: 4, filter: "blur(2px)" }
-                    }
-                    animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                    exit={
-                      reduce
-                        ? { opacity: 0, filter: "blur(0px)" }
-                        : { opacity: 0, y: -4, filter: "blur(2px)" }
-                    }
-                    transition={{ duration: duration.micro, ease: ease.out }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: reduce ? 0 : 0.15, ease: ease.out }}
                     className="inline-flex items-center gap-1.5"
                   >
                     {submitted ? (
@@ -712,7 +735,7 @@ export function IntakeCard({
                         Details sent
                       </>
                     ) : (
-                      submitLabel
+                      "Show prices"
                     )}
                   </motion.span>
                 </AnimatePresence>
@@ -727,12 +750,6 @@ export function IntakeCard({
           </motion.div>
         ) : null}
       </AnimatePresence>
-
-      {!picking && phase === "form" && (
-        <p data-intake-trust="" className="border-t border-line pt-3 text-caption text-ink-muted">
-          No account or phone number needed. Nothing goes to a provider.
-        </p>
-      )}
 
       {busyNotice && !submitted && !declined && (
         <p role="status" className="flex items-start gap-1.5 text-footnote text-ink-muted">
@@ -756,7 +773,7 @@ export function IntakeCard({
             onClick={decline}
             whileTap={press}
             transition={spring.snappy}
-            className="-my-1 inline-flex min-h-11 items-center self-center rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="-my-1 inline-flex min-h-11 items-center self-center rounded-control px-1 text-caption font-semibold text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {picking ? "Skip this question" : <>I can&apos;t share these</>}
           </motion.button>
@@ -770,7 +787,7 @@ export function IntakeCard({
         <BylineBrand />
         <button
           type="button"
-          className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-medium text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="inline-flex min-h-11 items-center self-start rounded-control px-1 text-caption font-semibold text-ink-muted underline-offset-4 transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           aria-expanded={!typing}
           onClick={() => {
             setTyping(!typing);

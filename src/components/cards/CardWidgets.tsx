@@ -27,7 +27,7 @@ import { SPRING_TACTILE, duration, ease, spring } from "@/lib/motion";
  */
 
 function WidgetLabel({ children, className = "" }: { children: string; className?: string }) {
-  return <p className={`text-micro font-medium text-ink-muted ${className}`}>{children}</p>;
+  return <p className={`text-micro font-semibold text-ink-muted ${className}`}>{children}</p>;
 }
 
 /** Medical aid: what the scheme pays for each kind of care, with interactive tap-to-inspect shortfall. */
@@ -76,7 +76,9 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
                 }`}
               >
                 <span className="min-w-0 whitespace-normal break-words hyphens-auto text-footnote text-ink-muted">
-                  <span className={isLowest ? "font-medium text-ink" : undefined}>{row.label}</span>
+                  <span className={isLowest ? "font-semibold text-ink" : undefined}>
+                    {row.label}
+                  </span>
                 </span>
                 <span
                   aria-hidden
@@ -92,7 +94,7 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
                     transition={barTransition}
                   />
                 </span>
-                <span className="figure text-right text-footnote font-medium tabular-nums text-ink">
+                <span className="figure text-right text-footnote font-semibold tabular-nums text-ink">
                   {row.pct}%
                 </span>
               </button>
@@ -105,14 +107,14 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
                     transition={{ duration: reduce ? 0 : duration.micro, ease: ease.out }}
                     className="px-2 pb-2 pt-0.5 text-caption tabular-nums text-ink-muted"
                   >
-                    Scheme covers <span className="font-medium text-ink">{clamped}%</span>
+                    Scheme covers <span className="font-semibold text-ink">{clamped}%</span>
                     {gap > 0 ? (
                       <>
-                        Your share <span className="font-medium text-catch">{gap}%</span> (subject
+                        Your share <span className="font-semibold text-catch">{gap}%</span> (subject
                         to network and benefit rules)
                       </>
                     ) : (
-                      <span className="font-medium text-verify">
+                      <span className="font-semibold text-verify">
                         100% scheme cover (subject to network rules)
                       </span>
                     )}
@@ -126,7 +128,7 @@ export function CoverBars({ cover }: { cover: CoverShares; entranceDelay?: numbe
       <p className="mt-2.5 grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-3 border-t border-line/45 pt-2.5 text-footnote">
         <span className="text-ink-muted">Lowest cover</span>
         <span
-          className={`font-medium tabular-nums ${lowest.pct < 100 ? "text-catch" : "text-ink"}`}
+          className={`font-semibold tabular-nums ${lowest.pct < 100 ? "text-catch" : "text-ink"}`}
         >
           {lowest.label} {lowest.pct}%
         </span>
@@ -268,13 +270,15 @@ export function InstalmentBreakdown({
                   aria-hidden
                   className={`size-2.5 shrink-0 rounded-full ${segment.barClass}`}
                 />
-                <span className={`min-w-0 ${isActive ? "font-medium text-ink" : "text-ink-muted"}`}>
+                <span
+                  className={`min-w-0 ${isActive ? "font-semibold text-ink" : "text-ink-muted"}`}
+                >
                   {segment.label}
                 </span>
                 <span className="figure text-right tabular-nums text-ink-subtle">
                   {Math.round((segment.value / total) * 100)}%
                 </span>
-                <span className="figure text-right font-medium text-ink">
+                <span className="figure text-right font-semibold text-ink">
                   {formatZar(segment.value)}
                 </span>
               </button>
@@ -345,7 +349,7 @@ export function LimitRangeBar({
                 initial={reduce ? { opacity: 0 } : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={spring.snappy}
-                className="absolute -top-8 -translate-x-1/2 whitespace-nowrap rounded-control border border-line bg-shell px-2 py-0.5 text-caption font-medium tabular-nums text-ink shadow-lift"
+                className="absolute -top-8 -translate-x-1/2 whitespace-nowrap rounded-control border border-line bg-shell px-2 py-0.5 text-caption font-semibold tabular-nums text-ink shadow-lift"
                 style={{ left: `clamp(2.5rem, ${markerPct}%, calc(100% - 2.5rem))` }}
               >
                 {formatZar(desiredLimitZar as number)}
@@ -399,7 +403,7 @@ export function CostSpotlight({
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <span className="flex items-center gap-1.5">
           <Coins aria-hidden className="size-4 shrink-0 text-catch" />
-          <span className="text-footnote font-medium text-ink-muted">{label}</span>
+          <span className="text-footnote font-semibold text-ink-muted">{label}</span>
         </span>
         <Figure value={formatZar(amountZar)} size="figure" tone="catch" className="shrink-0" />
       </div>

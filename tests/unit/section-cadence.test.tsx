@@ -2,7 +2,7 @@
 // The annual view's definition must be visible on the card, not only in the
 // cadence toggle's hover tooltip: a medical annual figure includes expected
 // out-of-pocket care, other families' annual figures do not.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SectionGrid } from "@/components/cards/SectionGrid";
 import { useDeckRegistration } from "@/components/deck-context";
@@ -126,14 +126,14 @@ describe("SectionGrid mobile deck pager navigation", () => {
   });
 });
 
-describe("SectionGrid provider filter pill row", () => {
+describe("SectionGrid compare controls", () => {
   it("hides the provider filter row when all cards belong to a single provider", () => {
     renderDeck("medical");
     expect(screen.queryByRole("group", { name: "Filter by provider" })).toBeNull();
   });
 
-  it("filters cards by provider, preserves the cadence toggle, and restores all options", () => {
-    render(
+  it("hides provider and co-payment chips for eight options or fewer, with one Sort menu", () => {
+    const { container } = render(
       <SectionGrid title="Hospital plans" columns={3}>
         <StubCard
           category="medical"
@@ -159,95 +159,43 @@ describe("SectionGrid provider filter pill row", () => {
       </SectionGrid>,
     );
 
-    const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
-    expect(filterGroup).toBeTruthy();
-
-    const allButton = screen.getByRole("button", { name: /All\s*3/ });
-    const discoveryButton = screen.getByRole("button", { name: /Discovery Health\s*2/ });
-    const bonitasButton = screen.getByRole("button", { name: "Bonitas" });
-
-    expect(allButton.getAttribute("aria-pressed")).toBe("true");
-    expect(discoveryButton.getAttribute("aria-pressed")).toBe("false");
-    expect(bonitasButton.getAttribute("aria-pressed")).toBe("false");
-    expect(screen.getByRole("status").textContent).toBe("Option 1 of 3");
-
-    fireEvent.click(discoveryButton);
-
-    expect(discoveryButton.getAttribute("aria-pressed")).toBe("true");
-    expect(allButton.getAttribute("aria-pressed")).toBe("false");
-    expect(screen.queryByText("discovery-essential")).not.toBeNull();
-    expect(screen.queryByText("discovery-coastal")).not.toBeNull();
-    expect(screen.queryByText("bonitas-bonessential")).toBeNull();
-    expect(screen.getByRole("status").textContent).toBe("Option 1 of 2");
-
-    fireEvent.click(bonitasButton);
-
-    expect(bonitasButton.getAttribute("aria-pressed")).toBe("true");
-    expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
-    expect(screen.queryByText("discovery-essential")).toBeNull();
-    // Monthly/Annual toggle stays available even when filtering down to 1 option
-    expect(screen.getByRole("radio", { name: /Annual/ })).toBeTruthy();
-
-    // Clicking the already selected provider toggles back to All
-    fireEvent.click(bonitasButton);
-    expect(allButton.getAttribute("aria-pressed")).toBe("true");
-    expect(screen.queryByText("discovery-essential")).not.toBeNull();
-    expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
-    expect(screen.getByRole("status").textContent).toBe("Option 1 of 3");
-
-    // Switching back via the All button also restores every card
-    fireEvent.click(discoveryButton);
-    expect(screen.queryByText("bonitas-bonessential")).toBeNull();
-    fireEvent.click(allButton);
-    expect(allButton.getAttribute("aria-pressed")).toBe("true");
-    expect(screen.queryByText("bonitas-bonessential")).not.toBeNull();
+    expect(screen.queryByRole("group", { name: /Filter by/ })).toBeNull();
+    expect(screen.getByRole("button", { name: /Sort options/i })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Sort options/i }));
+    fireEvent.click(screen.getByRole("option", { name: "Lowest price first" }));
+    const text = container.textContent ?? "";
+    expect(text.indexOf("bonitas-bonessential")).toBeLessThan(text.indexOf("discovery-essential"));
   });
 
-  it("keeps the provider filter to one tab stop and moves focus with arrow keys", () => {
+  it("keeps provider filtering and roving focus above eight options", () => {
     render(
       <SectionGrid title="Hospital plans" columns={3}>
-        <StubCard
-          category="medical"
-          provider="Discovery Health"
-          productId="discovery-essential"
-          monthlyZar={2200}
-          annualFigureZar={28400}
-        />
-        <StubCard
-          category="medical"
-          provider="Bonitas"
-          productId="bonitas-bonessential"
-          monthlyZar={1950}
-          annualFigureZar={25400}
-        />
+        {Array.from({ length: 9 }, (_, index) => (
+          <StubCard
+            key={index}
+            category="medical"
+            provider={index < 7 ? "Discovery Health" : "Bonitas"}
+            productId={`plan-${index + 1}`}
+            monthlyZar={1500 + index * 100}
+            annualFigureZar={(1500 + index * 100) * 12}
+          />
+        ))}
       </SectionGrid>,
     );
 
-    const allButton = screen.getByRole("button", { name: /All\s*2/ }) as HTMLButtonElement;
-    const discoveryButton = screen.getByRole("button", {
+    const filterGroup = screen.getByRole("group", { name: "Filter by provider" });
+    const allButton = within(filterGroup).getByRole("button", { name: /All/ }) as HTMLButtonElement;
+    const discoveryButton = within(filterGroup).getByRole("button", {
       name: /Discovery Health/,
     }) as HTMLButtonElement;
-    const bonitasButton = screen.getByRole("button", { name: "Bonitas" }) as HTMLButtonElement;
-
     expect(allButton.tabIndex).toBe(0);
     expect(discoveryButton.tabIndex).toBe(-1);
-    expect(bonitasButton.tabIndex).toBe(-1);
-
     allButton.focus();
     fireEvent.keyDown(allButton, { key: "ArrowRight" });
     expect(document.activeElement).toBe(discoveryButton);
     expect(discoveryButton.tabIndex).toBe(0);
-    expect(allButton.tabIndex).toBe(-1);
-    fireEvent.keyDown(discoveryButton, { key: "ArrowRight" });
-    expect(document.activeElement).toBe(bonitasButton);
-    fireEvent.keyDown(bonitasButton, { key: "Home" });
-    expect(document.activeElement).toBe(allButton);
-    fireEvent.keyDown(allButton, { key: "End" });
-    expect(document.activeElement).toBe(bonitasButton);
-
-    fireEvent.click(bonitasButton);
-    expect(bonitasButton.tabIndex).toBe(0);
-    expect(allButton.tabIndex).toBe(-1);
-    expect(discoveryButton.tabIndex).toBe(-1);
+    fireEvent.click(discoveryButton);
+    expect(screen.queryByText("plan-9")).toBeNull();
+    expect(screen.queryByText("plan-1")).not.toBeNull();
   });
 });
