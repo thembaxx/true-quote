@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
 import createMDX from "@next/mdx";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -155,4 +156,14 @@ const nextConfig: NextConfig = {
 /* MDX pilot (plans/019): compiles .mdx only; .md stays plain docs. */
 const withMDX = createMDX();
 
-export default withMDX(nextConfig);
+export default function config(phase: string) {
+  if (
+    phase === PHASE_PRODUCTION_BUILD &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(process.env.NEXT_PUBLIC_CONTACT_EMAIL?.trim() ?? "")
+  ) {
+    throw new Error(
+      "Set NEXT_PUBLIC_CONTACT_EMAIL to a reachable privacy and support address before building.",
+    );
+  }
+  return withMDX(nextConfig);
+}

@@ -1,24 +1,8 @@
 import { CONTACT_EMAIL, CONTACT_PHONE, hasContactChannel } from "@/lib/contact";
 
-/**
- * The reachable-operator sentence for the legal pages. When a contact
- * channel is configured it prints it; until then it says so plainly, so the
- * privacy promise never depends on details nobody published.
- */
 export function ContactNote({ variant }: { variant: "rights" | "help" }) {
   if (!hasContactChannel) {
-    return variant === "rights" ? (
-      <>
-        Quote that id in any request you make. This build publishes no contact email yet, so keep
-        your dated summary: it carries the reference a request needs, and the operator should print
-        a reachable address on it.
-      </>
-    ) : (
-      <>
-        This build publishes no contact email yet. Your dated summary carries the reference for your
-        comparison, and the operator should print a reachable address on it.
-      </>
-    );
+    return <>Keep your comparison reference. Email support is currently unavailable.</>;
   }
 
   return (

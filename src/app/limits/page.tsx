@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/PageHeader";
 import { parseImpossible } from "@/lib/impossible-page";
 import { pageMetadata } from "@/lib/seo";
 
-export const dynamic = "force-static";
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = pageMetadata("/limits");
 

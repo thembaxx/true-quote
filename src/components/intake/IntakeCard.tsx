@@ -502,6 +502,11 @@ export function IntakeCard({
             </div>
 
             <div className="mt-3.5">
+              {currentValue !== undefined &&
+                stated?.[currentId] === undefined &&
+                seedFromProfile(profile, safeFields)[currentId] === currentValue && (
+                  <p className="text-callout text-ink-muted">Saved in your details</p>
+                )}
               <IntakeField
                 key={currentId}
                 question={productQuestion}

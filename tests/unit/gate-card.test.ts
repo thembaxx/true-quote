@@ -2,6 +2,7 @@
 // unpriceable asks) emit their IntakeCard/UnavailableCard server-side
 // without invoking the selected model at all, and the recorded turn stays
 // clean (no figures, nothing lockable). Priced turns still use the model.
+import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
 import { describe, it } from "vitest";
 
 import assert from "node:assert/strict";
@@ -82,6 +83,16 @@ async function post(texts: string[]) {
 }
 
 describe("deterministic gate cards", () => {
+  for (const { label, prompt } of ENTRY_SUGGESTIONS) {
+    it(label + " starts intake without supplying figures", async () => {
+      const r = await post([prompt]);
+      assert.doesNotMatch(prompt, /\d/);
+      assert.match(r.body, /IntakeCard/);
+      assert.equal(r.turn?.figures, 0);
+      assert.equal(r.factoryUsed, false);
+    });
+  }
+
   it("missing child ages emit an IntakeCard without invoking the model", async () => {
     const r = await post(["Compare medical aid for 2 adults and 2 children in Gauteng."]);
     assert.equal(r.status, 200);

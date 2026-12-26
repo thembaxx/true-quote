@@ -11,7 +11,7 @@ test.describe("mobile desk", () => {
       await page.getByRole("button", { name: "Car cover", exact: true }).click();
 
       await expect(page.getByRole("textbox", { name: "What are you comparing?" })).toHaveValue(
-        "Compare car cover for a car worth R250\u00a0000.",
+        "Compare car cover",
       );
       await expect(
         page.getByRole("heading", { name: "What do you want to compare?" }),

@@ -43,6 +43,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build
+        env:
+          NEXT_PUBLIC_CONTACT_EMAIL: tests@example.invalid
       - name: Start the production server
         run: |
           nohup pnpm start > server.log 2>&1 &

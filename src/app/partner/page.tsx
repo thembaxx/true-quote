@@ -298,7 +298,7 @@ function PartnerContent() {
   }
 
   // Legacy hash-based live room (existing /partner#<key> flow)
-  if (hashKey !== null) {
+  if (hashKey) {
     if (/^[a-f0-9]{64}$/.test(hashKey)) {
       return <LivePartner key={hashKey} access={hashKey} />;
     }
@@ -336,13 +336,16 @@ function PartnerContent() {
   // No key at all
   if (hashKey === "") {
     return (
-      <p>
-        Ask your partner for the full invite link or{" "}
-        <Link className="underline" href="/app">
-          start a comparison
-        </Link>
-        .
-      </p>
+      <div className="space-y-2">
+        <h1 className="text-title-2 font-semibold">Shared comparison</h1>
+        <p>
+          Ask your partner for the full invite link or{" "}
+          <Link className="underline" href="/app">
+            start a comparison
+          </Link>
+          .
+        </p>
+      </div>
     );
   }
 

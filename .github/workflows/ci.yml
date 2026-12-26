@@ -88,6 +88,8 @@ jobs:
       # Playwright's webServer), so the production build must exist first.
       - name: Build
         run: pnpm build
+        env:
+          NEXT_PUBLIC_CONTACT_EMAIL: tests@example.invalid
 
       # The budget needs a build (it measures .next/static), so it runs here
       # rather than in `pnpm check`.
