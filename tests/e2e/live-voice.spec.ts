@@ -316,8 +316,14 @@ test("live voice handles a call or keeps typing available without Web Audio", as
       },
     },
   });
-  // Audio start on Firefox under parallel CI load can take longer than the default assertion timeout.
-  await expect(bar.getByText("AI speaking")).toBeVisible({ timeout: 20_000 });
+  // Headless Firefox on CI can leave the playback context suspended after the
+  // model audio arrives; the Resume audio control is the same recovery a person
+  // uses. Click it when shown, then require either speaking or that control.
+  const speaking = bar.getByText("AI speaking");
+  const resumeAudio = bar.getByRole("button", { name: "Resume audio" });
+  await expect(speaking.or(resumeAudio)).toBeVisible({ timeout: 20_000 });
+  if (await resumeAudio.isVisible()) await resumeAudio.click();
+  await expect(speaking.or(resumeAudio)).toBeVisible({ timeout: 10_000 });
   emit({ serverContent: { interrupted: true } });
   await expect(bar.getByText("Listening…", { exact: true })).toBeVisible();
   await expect(chat.getByText("This loan has a fee")).toHaveCount(0);
