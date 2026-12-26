@@ -11,7 +11,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
-import { Check } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { cn } from "@/lib/utils";
 import { Button } from "./Button";
 import { Sheet } from "./Sheet";

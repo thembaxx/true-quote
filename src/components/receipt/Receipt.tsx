@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy, SealCheck } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Copy } from "@phosphor-icons/react/dist/csr/Copy";
+import { SealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
 import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 

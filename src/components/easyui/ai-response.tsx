@@ -15,17 +15,15 @@ import React, {
   useRef,
   useState,
 } from "react";
-import {
-  ArrowClockwise,
-  ArrowSquareOut,
-  CaretDown,
-  Check,
-  Copy,
-  ThumbsDown,
-  ThumbsUp,
-  WarningCircle,
-  Wrench,
-} from "@phosphor-icons/react";
+import { ArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { ArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Copy } from "@phosphor-icons/react/dist/csr/Copy";
+import { ThumbsDown } from "@phosphor-icons/react/dist/csr/ThumbsDown";
+import { ThumbsUp } from "@phosphor-icons/react/dist/csr/ThumbsUp";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { Wrench } from "@phosphor-icons/react/dist/csr/Wrench";
 import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { parseReplyBlocks, stripReplyBlocks, type ReplyBlockPart } from "@/lib/reply-blocks";

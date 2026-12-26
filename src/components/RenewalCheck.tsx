@@ -2,7 +2,9 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
-import { Check, Copy, WarningCircle } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Copy } from "@phosphor-icons/react/dist/csr/Copy";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { BET_WHATSAPP } from "@/lib/bets";

@@ -1,6 +1,6 @@
 "use client";
 
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { motion } from "motion/react";
 import { QuoteLead } from "./QuoteLead";
 import { Figure } from "./ui/Figure";

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowLeft } from "@phosphor-icons/react";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
 import { BrandMark } from "@/components/brand";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 

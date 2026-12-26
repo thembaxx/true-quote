@@ -1,6 +1,7 @@
 "use client";
 
-import { Receipt, SealCheck } from "@phosphor-icons/react";
+import { Receipt } from "@phosphor-icons/react/dist/csr/Receipt";
+import { SealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
 import { motion, useReducedMotion } from "motion/react";
 import { ENTRY_PROOF } from "@/lib/entry-proof";
 import { formatZar } from "@/lib/engine/money";

@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Minus, Plus } from "@phosphor-icons/react";
+import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { press, spring } from "@/lib/motion";

@@ -3,17 +3,15 @@
 import { experimental_useRealtime as useRealtime } from "@ai-sdk/react";
 import { google } from "@ai-sdk/google";
 import { useState, useRef, useEffect, useMemo, useCallback, type FormEvent } from "react";
-import {
-  ArrowUp,
-  Keyboard,
-  Microphone,
-  MicrophoneSlash,
-  SpeakerHigh,
-  SpeakerSlash,
-  PhoneDisconnect,
-  Waveform,
-  X,
-} from "@phosphor-icons/react";
+import { ArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { Keyboard } from "@phosphor-icons/react/dist/csr/Keyboard";
+import { Microphone } from "@phosphor-icons/react/dist/csr/Microphone";
+import { MicrophoneSlash } from "@phosphor-icons/react/dist/csr/MicrophoneSlash";
+import { SpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
+import { SpeakerSlash } from "@phosphor-icons/react/dist/csr/SpeakerSlash";
+import { PhoneDisconnect } from "@phosphor-icons/react/dist/csr/PhoneDisconnect";
+import { Waveform } from "@phosphor-icons/react/dist/csr/Waveform";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import { AnimatePresence, motion } from "motion/react";
 import { createPortal } from "react-dom";
 import { callDuration, liveConfig, liveModel } from "@/lib/realtime";

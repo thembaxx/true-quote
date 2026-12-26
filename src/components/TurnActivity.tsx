@@ -14,18 +14,16 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import {
-  Calculator,
-  CaretDown,
-  ChartBarHorizontal,
-  Check,
-  CircleNotch,
-  MagnifyingGlass,
-  SealCheck,
-  Sigma,
-  WarningCircle,
-  XCircle,
-} from "@phosphor-icons/react";
+import { Calculator } from "@phosphor-icons/react/dist/csr/Calculator";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { ChartBarHorizontal } from "@phosphor-icons/react/dist/csr/ChartBarHorizontal";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { CircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
+import { SealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
+import { Sigma } from "@phosphor-icons/react/dist/csr/Sigma";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { XCircle } from "@phosphor-icons/react/dist/csr/XCircle";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { EASE_EDITORIAL, duration } from "@/lib/motion";

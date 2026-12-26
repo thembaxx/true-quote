@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidersHorizontal } from "@phosphor-icons/react";
+import { SlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { useState } from "react";
 import { Select } from "@/components/ui/Select";
 import type { AttributeDiff } from "@/lib/compare";

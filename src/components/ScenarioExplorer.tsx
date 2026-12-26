@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { ArrowCounterClockwise, CaretDown } from "@phosphor-icons/react";
+import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { BalanceChart } from "./BalanceChart";
 import { ComparisonMic } from "./ComparisonMic";
 import { TermComparison } from "./cards/CompareTableCard";

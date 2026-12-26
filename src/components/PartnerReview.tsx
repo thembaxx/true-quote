@@ -1,5 +1,6 @@
 "use client";
-import { UsersThree, CalendarBlank } from "@phosphor-icons/react";
+import { UsersThree } from "@phosphor-icons/react/dist/csr/UsersThree";
+import { CalendarBlank } from "@phosphor-icons/react/dist/csr/CalendarBlank";
 import { HostRoom } from "./LivePartner";
 import { useState } from "react";
 import { calendarFile, partnerBrief, priorities } from "@/lib/partner";

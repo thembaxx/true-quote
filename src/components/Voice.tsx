@@ -8,7 +8,10 @@ import {
   useCallback,
   type ReactNode,
 } from "react";
-import { SpeakerHigh, Pause, Play, Stop } from "@phosphor-icons/react";
+import { SpeakerHigh } from "@phosphor-icons/react/dist/csr/SpeakerHigh";
+import { Pause } from "@phosphor-icons/react/dist/csr/Pause";
+import { Play } from "@phosphor-icons/react/dist/csr/Play";
+import { Stop } from "@phosphor-icons/react/dist/csr/Stop";
 import { Sheet } from "./ui/Sheet";
 import { Select } from "./ui/Select";
 import { Slider } from "./ui/Slider";

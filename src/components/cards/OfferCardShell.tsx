@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef } from "react";
-import { CaretRight, Check, Scales } from "@phosphor-icons/react";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Scales } from "@phosphor-icons/react/dist/csr/Scales";
 import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { formatZar } from "@/lib/engine/money";

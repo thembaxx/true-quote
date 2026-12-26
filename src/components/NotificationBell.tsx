@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Bell, Check } from "@phosphor-icons/react";
+import { Bell } from "@phosphor-icons/react/dist/csr/Bell";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Button } from "@/components/ui/Button";

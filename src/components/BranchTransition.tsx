@@ -1,7 +1,9 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { CaretLeft, CaretRight, GitBranch } from "@phosphor-icons/react";
+import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { GitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
 import { motion } from "motion/react";
 import type { Branch, BranchDirection, BranchTransition } from "@/lib/branches";
 import { EASE_EDITORIAL, SPRING_TACTILE, duration, press, spring } from "@/lib/motion";

@@ -1,6 +1,9 @@
 "use client";
 
-import { Car, CreditCard, Heartbeat, HandCoins } from "@phosphor-icons/react";
+import { Car } from "@phosphor-icons/react/dist/csr/Car";
+import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
+import { Heartbeat } from "@phosphor-icons/react/dist/csr/Heartbeat";
+import { HandCoins } from "@phosphor-icons/react/dist/csr/HandCoins";
 import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
 import { dispatchFillIntent } from "@/lib/refine-event";
 

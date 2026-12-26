@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { X } from "@phosphor-icons/react";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";

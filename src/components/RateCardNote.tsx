@@ -2,7 +2,9 @@
 
 import type { InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
-import { ArrowSquareOut, CaretDown, SealCheck } from "@phosphor-icons/react";
+import { ArrowSquareOut } from "@phosphor-icons/react/dist/csr/ArrowSquareOut";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { SealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
 import { MEDICAL_PLANS, type MedicalPlan } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";

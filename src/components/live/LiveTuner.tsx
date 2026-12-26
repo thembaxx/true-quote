@@ -2,7 +2,8 @@
 
 import { useRef, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { isToolUIPart, type UIMessage } from "ai";
-import { CaretDown, SlidersHorizontal } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { SlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { AnimatePresence, motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
 import dynamic from "next/dynamic";

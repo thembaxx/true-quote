@@ -1,6 +1,9 @@
 "use client";
 import { useRef, useState } from "react";
-import { ArrowsOutSimple, Columns, Rows, WarningCircle } from "@phosphor-icons/react";
+import { ArrowsOutSimple } from "@phosphor-icons/react/dist/csr/ArrowsOutSimple";
+import { Columns } from "@phosphor-icons/react/dist/csr/Columns";
+import { Rows } from "@phosphor-icons/react/dist/csr/Rows";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { motion } from "motion/react";
 import { careEvents } from "@/lib/realtime";
 import { comparisonDelta, type Comparison } from "@/lib/voice-thread";

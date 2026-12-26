@@ -3,7 +3,10 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import type { UIMessage } from "ai";
-import { ArrowRight, GitBranch, PushPin, Trash } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { GitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
+import { PushPin } from "@phosphor-icons/react/dist/csr/PushPin";
+import { Trash } from "@phosphor-icons/react/dist/csr/Trash";
 import { animate, motion, useMotionValue } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { triggerHaptic } from "@/lib/haptics";

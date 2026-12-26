@@ -1,6 +1,6 @@
 "use client";
 
-import { WarningCircle } from "@phosphor-icons/react";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { motion, useReducedMotion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";

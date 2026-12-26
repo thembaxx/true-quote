@@ -1,17 +1,15 @@
 "use client";
 
 import { useState, useSyncExternalStore } from "react";
-import {
-  BookmarkSimple,
-  CaretDown,
-  CheckCircle,
-  DownloadSimple,
-  MinusCircle,
-  SealCheck,
-  ShareNetwork,
-  WarningCircle,
-  WhatsappLogo,
-} from "@phosphor-icons/react";
+import { BookmarkSimple } from "@phosphor-icons/react/dist/csr/BookmarkSimple";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { DownloadSimple } from "@phosphor-icons/react/dist/csr/DownloadSimple";
+import { MinusCircle } from "@phosphor-icons/react/dist/csr/MinusCircle";
+import { SealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
+import { ShareNetwork } from "@phosphor-icons/react/dist/csr/ShareNetwork";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { WhatsappLogo } from "@phosphor-icons/react/dist/csr/WhatsappLogo";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { IntakeField } from "@/components/intake/IntakeField";

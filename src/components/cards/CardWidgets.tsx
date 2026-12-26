@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Coins, WarningCircle } from "@phosphor-icons/react";
+import { Coins } from "@phosphor-icons/react/dist/csr/Coins";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { AnimatePresence, motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import type { CoverShares } from "@/components/cards/CardExtras";

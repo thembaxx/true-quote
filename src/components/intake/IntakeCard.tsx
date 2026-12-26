@@ -2,7 +2,11 @@
 import { signal } from "@/lib/quality";
 
 import { useContext, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, PencilSimple, WarningCircle } from "@phosphor-icons/react";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { PencilSimple } from "@phosphor-icons/react/dist/csr/PencilSimple";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BylineBrand } from "@/components/ReplyByline";
 import { Button } from "@/components/ui/Button";

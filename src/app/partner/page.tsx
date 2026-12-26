@@ -18,7 +18,10 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useSyncExternalStore } from "react";
-import { ArrowLeft, Eye, ShieldCheck, UsersThree } from "@phosphor-icons/react";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { Eye } from "@phosphor-icons/react/dist/csr/Eye";
+import { ShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
+import { UsersThree } from "@phosphor-icons/react/dist/csr/UsersThree";
 import { LivePartner } from "@/components/LivePartner";
 import { PageHeader } from "@/components/PageHeader";
 import {

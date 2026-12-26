@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { motion } from "motion/react";
 import { Figure } from "@/components/ui/Figure";
 import { ProviderTile } from "@/components/ui/ProviderMark";

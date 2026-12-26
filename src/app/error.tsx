@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
-import { ArrowClockwise, WarningCircle } from "@phosphor-icons/react";
+import { ArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { Button } from "@/components/ui/Button";
 
 /**

@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 // Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
-import { CaretRight } from "@phosphor-icons/react/ssr";
+import { CaretRight } from "@phosphor-icons/react/dist/ssr/CaretRight";
 import { CreditLine } from "@/components/CreditLine";
 import { PageHeader } from "@/components/PageHeader";
 

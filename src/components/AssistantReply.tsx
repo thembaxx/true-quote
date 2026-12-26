@@ -3,14 +3,18 @@
 import { ReplyByline } from "@/components/ReplyByline";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ChartBarHorizontal, CaretRight } from "@phosphor-icons/react";
+import { ChartBarHorizontal } from "@phosphor-icons/react/dist/csr/ChartBarHorizontal";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { ReadAloud } from "./Voice";
 import { replySpeech } from "@/lib/speech";
 import { ReplyRecovery } from "./ReplyRecovery";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { isToolUIPart, type UIMessage } from "ai";
-import { ArrowClockwise, ArrowUpRight, CaretDown, WarningCircle } from "@phosphor-icons/react";
+import { ArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { press, spring } from "@/lib/motion";
 import {

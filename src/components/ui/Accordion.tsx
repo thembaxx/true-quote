@@ -1,7 +1,7 @@
 "use client";
 import * as React from "react";
 import * as AccordionPrimitive from "@radix-ui/react-accordion";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { cn } from "@/lib/utils";
 /**
  * The desk's accordion: Radix owns the disclosure semantics (button trigger,

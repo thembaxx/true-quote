@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 // Server component: Phosphor's ssr entry (the main entry's createContext is client-only).
-import { ArrowRight, Check } from "@phosphor-icons/react/ssr";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { Check } from "@phosphor-icons/react/dist/ssr/Check";
 import { LegalPage } from "@/components/LegalPage";
 import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { pageMetadata } from "@/lib/seo";

@@ -1,4 +1,6 @@
-import { ArrowBendUpLeft, ChatCircleText, WarningCircle } from "@phosphor-icons/react";
+import { ArrowBendUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendUpLeft";
+import { ChatCircleText } from "@phosphor-icons/react/dist/csr/ChatCircleText";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { formatZar } from "@/lib/engine/money";
 import { splitCatch } from "@/lib/catch-preview";
 import { priceScopeNote } from "@/lib/price-scope";

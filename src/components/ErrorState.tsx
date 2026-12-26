@@ -1,6 +1,7 @@
 "use client";
 
-import { ArrowClockwise, WarningCircle } from "@phosphor-icons/react";
+import { ArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { motion } from "motion/react";
 import { Button } from "@/components/ui/Button";
 import { duration, ease } from "@/lib/motion";

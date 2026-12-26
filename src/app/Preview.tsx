@@ -1,7 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowRight, Car, FirstAidKit, Bank, WarningCircle } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { Car } from "@phosphor-icons/react/dist/csr/Car";
+import { FirstAidKit } from "@phosphor-icons/react/dist/csr/FirstAidKit";
+import { Bank } from "@phosphor-icons/react/dist/csr/Bank";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import styles from "./home.module.css";
 
 const examples = [

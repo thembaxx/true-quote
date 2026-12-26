@@ -1,6 +1,6 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
-import { PencilSimple } from "@phosphor-icons/react";
+import { PencilSimple } from "@phosphor-icons/react/dist/csr/PencilSimple";
 import { assumptionChips, type AssumptionChip } from "@/lib/assumptions";
 import type { ToolCallInputs } from "@/lib/saved-checks";
 import { FIELDS, validateStep, type IntakeAnswers, type IntakeValue } from "@/lib/intake";

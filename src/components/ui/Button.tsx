@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, type ComponentProps, type ReactNode } from "react";
-import { CircleNotch } from "@phosphor-icons/react";
+import { CircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { duration, ease, spring } from "@/lib/motion";

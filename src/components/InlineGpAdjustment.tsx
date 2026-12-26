@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { CaretDown, PaperPlaneRight } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { PaperPlaneRight } from "@phosphor-icons/react/dist/csr/PaperPlaneRight";
 import { Disclosure } from "./ui/Accordion";
 import { GpAnnualCounts, GpPairPicker, type GpAnnualCare } from "./GpComparisonControls";
 import { gpBreakdown } from "@/lib/engine/explore";

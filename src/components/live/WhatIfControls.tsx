@@ -2,7 +2,7 @@
 
 import { ScenarioContext } from "./useLiveDraft";
 import { createContext, useContext, useLayoutEffect, type ReactNode } from "react";
-import { ArrowCounterClockwise } from "@phosphor-icons/react";
+import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
 

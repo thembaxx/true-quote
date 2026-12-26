@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { useDeskBusy, useStreaming } from "@/components/streaming-context";
 import { Button } from "@/components/ui/Button";
 import { dispatchRefineQuery } from "@/lib/refine-event";

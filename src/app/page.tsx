@@ -1,5 +1,7 @@
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowDown } from "@phosphor-icons/react/dist/ssr/ArrowDown";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { BrandMark } from "@/components/brand";
 import { Preview } from "./Preview";
 import styles from "./home.module.css";

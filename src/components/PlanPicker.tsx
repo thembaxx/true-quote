@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
-import { CaretDown, Check } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import type { InlineOffer } from "@/lib/inline-result";
 import { Sheet } from "./ui/Sheet";
 import { RadioGroup, RadioOption } from "./ui/RadioGroup";

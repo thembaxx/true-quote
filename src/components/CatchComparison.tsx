@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CaretDown } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { ProviderTile } from "@/components/ui/ProviderMark";

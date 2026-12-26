@@ -2,7 +2,9 @@
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
 import Link from "next/link";
-import { List, Plus, Scales } from "@phosphor-icons/react";
+import { List } from "@phosphor-icons/react/dist/csr/List";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
+import { Scales } from "@phosphor-icons/react/dist/csr/Scales";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Brand } from "@/components/brand";

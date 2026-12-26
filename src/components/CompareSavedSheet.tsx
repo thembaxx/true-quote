@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
-import { ArrowRight, DownloadSimple, Trash, WarningCircle, X } from "@phosphor-icons/react";
+import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { DownloadSimple } from "@phosphor-icons/react/dist/csr/DownloadSimple";
+import { Trash } from "@phosphor-icons/react/dist/csr/Trash";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { PartnerReview } from "./PartnerReview";
 import { ComparisonSnapshot } from "./ComparisonSnapshot";

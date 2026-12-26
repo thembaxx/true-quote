@@ -1,20 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import {
-  ArrowCounterClockwise,
-  ArrowLeft,
-  ArrowRight,
-  Bank,
-  Car,
-  Check,
-  CreditCard,
-  Heartbeat,
-  Lock,
-  Minus,
-  Plus,
-  X,
-} from "@phosphor-icons/react";
+import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
+import { ArrowLeft } from "@phosphor-icons/react/dist/csr/ArrowLeft";
+import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { Bank } from "@phosphor-icons/react/dist/csr/Bank";
+import { Car } from "@phosphor-icons/react/dist/csr/Car";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
+import { Heartbeat } from "@phosphor-icons/react/dist/csr/Heartbeat";
+import { Lock } from "@phosphor-icons/react/dist/csr/Lock";
+import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import * as Dialog from "@radix-ui/react-dialog";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";

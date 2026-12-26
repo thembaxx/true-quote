@@ -16,7 +16,8 @@
  */
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Link as LinkIcon } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Link as LinkIcon } from "@phosphor-icons/react/dist/csr/Link";
 import { AnimatePresence, motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
 import { useAppReducedMotion } from "@/components/motion/primitives";

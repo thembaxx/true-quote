@@ -1,6 +1,7 @@
 "use client";
 
-import { CaretDown, WarningCircle } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { motion } from "motion/react";
 import { useDeckEntranceDelay, useDeckLayoutTransitions } from "@/components/deck-context";
 import { useAppReducedMotion } from "@/components/motion/primitives";

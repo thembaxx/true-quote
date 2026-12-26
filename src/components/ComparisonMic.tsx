@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { Microphone, Stop } from "@phosphor-icons/react";
+import { Microphone } from "@phosphor-icons/react/dist/csr/Microphone";
+import { Stop } from "@phosphor-icons/react/dist/csr/Stop";
 import { BET_VOICE } from "@/lib/bets";
 import { speechRecognitionCtor, type SpeechRecognitionLike } from "@/lib/recognition";
 import { useVoice } from "./Voice";

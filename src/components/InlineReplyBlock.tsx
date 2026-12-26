@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowCounterClockwise, WarningCircle } from "@phosphor-icons/react";
+import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { motion } from "motion/react";
 import { MicroTool } from "@/components/MicroTool";
 import { useAppReducedMotion } from "@/components/motion/primitives";

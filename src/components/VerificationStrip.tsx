@@ -1,7 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowClockwise, CaretRight, SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { ArrowClockwise } from "@phosphor-icons/react/dist/csr/ArrowClockwise";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { SealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { motion } from "motion/react";
 import { ProviderTile } from "@/components/ui/ProviderMark";
 import { Sheet } from "@/components/ui/Sheet";

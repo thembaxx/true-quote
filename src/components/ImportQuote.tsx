@@ -1,7 +1,9 @@
 "use client";
 import { useReading } from "./ReadingPreferences";
 import { signal } from "@/lib/quality";
-import { Check, FilePdf, SpinnerGap } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { FilePdf } from "@phosphor-icons/react/dist/csr/FilePdf";
+import { SpinnerGap } from "@phosphor-icons/react/dist/csr/SpinnerGap";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { readQuoteFile, type Candidate } from "@/lib/import-quote";
 import { readRand } from "@/lib/entry-values";

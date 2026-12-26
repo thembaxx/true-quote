@@ -23,7 +23,7 @@ import { useTurnId } from "./verify-context";
 import { keepTree, tabOnly } from "@/lib/branches";
 import { OfferGuide } from "./OfferGuide";
 import { ImportQuote } from "./ImportQuote";
-import { ArrowBendUpLeft } from "@phosphor-icons/react";
+import { ArrowBendUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendUpLeft";
 import { Disclosure } from "./ui/Accordion";
 import { motion, useReducedMotion } from "motion/react";
 import { duration, ease } from "@/lib/motion";

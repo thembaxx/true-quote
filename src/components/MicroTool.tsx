@@ -1,6 +1,6 @@
 "use client";
 
-import { SlidersHorizontal } from "@phosphor-icons/react";
+import { SlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { useTurnValue } from "@/components/turn-state-context";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { MICRO_TOOL_LABELS, runMicroTool, type MicroToolId } from "@/lib/micro-tool";

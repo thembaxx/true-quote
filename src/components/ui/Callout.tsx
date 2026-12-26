@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
-import { Info, SealCheck, WarningCircle } from "@phosphor-icons/react";
+import { Info } from "@phosphor-icons/react/dist/csr/Info";
+import { SealCheck } from "@phosphor-icons/react/dist/csr/SealCheck";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { CatchText } from "@/components/ui/CatchText";
 
 export type CalloutTone = "catch" | "verified" | "info";

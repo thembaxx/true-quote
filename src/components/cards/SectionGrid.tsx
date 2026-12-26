@@ -14,7 +14,10 @@ import {
   type ReactElement,
   type ReactNode,
 } from "react";
-import { CaretLeft, CaretRight, Scales, X } from "@phosphor-icons/react";
+import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
+import { Scales } from "@phosphor-icons/react/dist/csr/Scales";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import { AnimatePresence, motion } from "motion/react";
 import { DeckCardSkeleton } from "@/components/cards/ResultSkeleton";
 import { PlanCompareDrawer } from "@/components/cards/PlanCompareDrawer";

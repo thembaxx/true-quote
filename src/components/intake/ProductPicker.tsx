@@ -1,23 +1,21 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import {
-  Armchair,
-  Bank,
-  CreditCard,
-  Wallet,
-  Hospital,
-  Heartbeat,
-  PiggyBank,
-  type Icon,
-  Car,
-  CaretDown,
-  Check,
-  DeviceMobile,
-  Heart,
-  House,
-  MagnifyingGlass,
-} from "@phosphor-icons/react";
+import { Armchair } from "@phosphor-icons/react/dist/csr/Armchair";
+import { Bank } from "@phosphor-icons/react/dist/csr/Bank";
+import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
+import { Wallet } from "@phosphor-icons/react/dist/csr/Wallet";
+import { Hospital } from "@phosphor-icons/react/dist/csr/Hospital";
+import { Heartbeat } from "@phosphor-icons/react/dist/csr/Heartbeat";
+import { PiggyBank } from "@phosphor-icons/react/dist/csr/PiggyBank";
+import type { Icon } from "@phosphor-icons/react/dist/lib/types";
+import { Car } from "@phosphor-icons/react/dist/csr/Car";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { DeviceMobile } from "@phosphor-icons/react/dist/csr/DeviceMobile";
+import { Heart } from "@phosphor-icons/react/dist/csr/Heart";
+import { House } from "@phosphor-icons/react/dist/csr/House";
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import {
   INSURANCE_PRODUCT_OPTIONS,
   FIELDS,

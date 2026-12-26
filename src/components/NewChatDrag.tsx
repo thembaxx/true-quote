@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { spring } from "@/lib/motion";
 import { useAppReducedMotion } from "@/components/motion/primitives";
-import { Pencil } from "@phosphor-icons/react";
+import { Pencil } from "@phosphor-icons/react/dist/csr/Pencil";
 import { Icon } from "@/components/ui/Icon";
 
 /* ------------------------------------------------------------------ *

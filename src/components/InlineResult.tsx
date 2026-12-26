@@ -1,7 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useRef, type ReactNode } from "react";
-import { Check, CaretDown } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Segmented } from "@/components/ui/Segmented";

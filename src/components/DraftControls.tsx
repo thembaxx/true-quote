@@ -1,7 +1,9 @@
 "use client";
 import { useMemo, useState } from "react";
 import { Button } from "./ui/Button";
-import { PencilSimple, ArrowUpLeft, Lightning } from "@phosphor-icons/react";
+import { PencilSimple } from "@phosphor-icons/react/dist/csr/PencilSimple";
+import { ArrowUpLeft } from "@phosphor-icons/react/dist/csr/ArrowUpLeft";
+import { Lightning } from "@phosphor-icons/react/dist/csr/Lightning";
 import { draftFields, applyDraftField, draftHint } from "@/lib/draft-fields";
 import { draftPreview } from "@/lib/feedforward";
 import { formatZar } from "@/lib/engine/money";

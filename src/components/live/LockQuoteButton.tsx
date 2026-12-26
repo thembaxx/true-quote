@@ -1,6 +1,7 @@
 "use client";
 
-import { Lock, WarningCircle } from "@phosphor-icons/react";
+import { Lock } from "@phosphor-icons/react/dist/csr/Lock";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { Button } from "@/components/ui/Button";
 import { useQuote, type QuoteCategory } from "@/components/quote-context";
 

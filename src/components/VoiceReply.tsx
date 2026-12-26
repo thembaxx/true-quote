@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { UIMessage } from "ai";
-import { Waveform } from "@phosphor-icons/react";
+import { Waveform } from "@phosphor-icons/react/dist/csr/Waveform";
 import { voiceNote, VoiceThread, requestComparison, type Comparison } from "@/lib/voice-thread";
 import { LiveWidget } from "./LiveWidget";
 

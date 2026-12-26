@@ -1,4 +1,4 @@
-import { Info } from "@phosphor-icons/react";
+import { Info } from "@phosphor-icons/react/dist/csr/Info";
 import { Tooltip } from "./Tooltip";
 
 /** Optional guidance, available beside the input label without taking page space. */

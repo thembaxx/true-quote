@@ -20,7 +20,7 @@ const ComposerCommands = dynamic(() => import("./ComposerCommands"), { loading: 
 import { LanguageStarters, useReading } from "./ReadingPreferences";
 import { DraftControls } from "./DraftControls";
 import { useQuoteDrop } from "./QuoteDrop";
-import { Paperclip } from "@phosphor-icons/react";
+import { Paperclip } from "@phosphor-icons/react/dist/csr/Paperclip";
 import { signal } from "@/lib/quality";
 
 import {
@@ -34,17 +34,15 @@ import {
   type FormEvent,
   type KeyboardEvent,
 } from "react";
-import {
-  ArrowUp,
-  BookmarkSimple,
-  Camera,
-  Microphone,
-  Waveform,
-  Plus,
-  SlidersHorizontal,
-  Stop,
-  X,
-} from "@phosphor-icons/react";
+import { ArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
+import { BookmarkSimple } from "@phosphor-icons/react/dist/csr/BookmarkSimple";
+import { Camera } from "@phosphor-icons/react/dist/csr/Camera";
+import { Microphone } from "@phosphor-icons/react/dist/csr/Microphone";
+import { Waveform } from "@phosphor-icons/react/dist/csr/Waveform";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
+import { SlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
+import { Stop } from "@phosphor-icons/react/dist/csr/Stop";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import { useAppReducedMotion } from "./motion/primitives";
 import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";

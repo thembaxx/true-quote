@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ArrowRight } from "@phosphor-icons/react/ssr";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { NewChatSuggestions } from "./NewChatSuggestions";
 
 /**

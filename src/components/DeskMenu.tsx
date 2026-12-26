@@ -3,16 +3,14 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import { CreditLine } from "@/components/CreditLine";
-import {
-  ArrowCounterClockwise,
-  ArrowRight,
-  CaretDown,
-  Check,
-  Monitor,
-  Moon,
-  Sun,
-  UserCircle,
-} from "@phosphor-icons/react";
+import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
+import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Monitor } from "@phosphor-icons/react/dist/csr/Monitor";
+import { Moon } from "@phosphor-icons/react/dist/csr/Moon";
+import { Sun } from "@phosphor-icons/react/dist/csr/Sun";
+import { UserCircle } from "@phosphor-icons/react/dist/csr/UserCircle";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";

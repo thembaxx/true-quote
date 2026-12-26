@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { UIMessage } from "ai";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { dispatchFillIntent } from "@/lib/refine-event";
 import { userFacingText } from "@/lib/intake";
 import dynamic from "next/dynamic";

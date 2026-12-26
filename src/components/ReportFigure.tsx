@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Flag } from "@phosphor-icons/react";
+import { Flag } from "@phosphor-icons/react/dist/csr/Flag";
 import { useIntake } from "@/components/quote-context";
 import { useTurnId } from "@/components/verify-context";
 import { RadioGroup, RadioOption } from "@/components/ui/RadioGroup";

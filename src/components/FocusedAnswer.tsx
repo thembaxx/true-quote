@@ -11,7 +11,7 @@ import { formatZar } from "@/lib/engine/money";
 import { compareTurnSummaries } from "@/lib/turn-summary";
 import { RateCardNote } from "./RateCardNote";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { ArrowUp } from "@phosphor-icons/react";
+import { ArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
 import { PlanPicker } from "./PlanPicker";
 import { OfferPair } from "./OfferPair";
 import dynamic from "next/dynamic";

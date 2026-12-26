@@ -1,7 +1,9 @@
 "use client";
 import { createContext, useContext, useState, type ReactNode } from "react";
 import dynamic from "next/dynamic";
-import { FilePlus, LockSimple, CheckCircle } from "@phosphor-icons/react";
+import { FilePlus } from "@phosphor-icons/react/dist/csr/FilePlus";
+import { LockSimple } from "@phosphor-icons/react/dist/csr/LockSimple";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { Button } from "./ui/Button";
 import { Sheet } from "./ui/Sheet";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";

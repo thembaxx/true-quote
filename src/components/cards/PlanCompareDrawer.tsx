@@ -2,7 +2,11 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, Copy, Plus, WarningCircle, X } from "@phosphor-icons/react";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { Copy } from "@phosphor-icons/react/dist/csr/Copy";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import type { DeckCardRow } from "@/components/deck-context";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { CatchText } from "@/components/ui/CatchText";

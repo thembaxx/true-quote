@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useRef } from "react";
-import { Minus, Plus } from "@phosphor-icons/react";
+import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
+import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { motion } from "motion/react";
 import { formatZar } from "@/lib/engine/money";
 import {

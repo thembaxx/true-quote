@@ -10,7 +10,10 @@ import {
   type KeyboardEvent,
   type Ref,
 } from "react";
-import { CalendarDots, CaretDown, CaretLeft, CaretRight } from "@phosphor-icons/react";
+import { CalendarDots } from "@phosphor-icons/react/dist/csr/CalendarDots";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 import {

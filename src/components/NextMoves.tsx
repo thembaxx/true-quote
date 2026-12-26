@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { motion } from "motion/react";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import type { InlineSummary } from "@/lib/inline-result";
 import { nextMoves } from "@/lib/next-moves";
 import { dispatchRefineQuery } from "@/lib/refine-event";

@@ -1,7 +1,8 @@
 "use client";
 
 import { useLayoutEffect, useId, useRef, useState } from "react";
-import { CaretDown, WarningCircle } from "@phosphor-icons/react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { formatEffectiveDate, rateCardFor } from "@/components/RateCardNote";
 import { CatchText } from "@/components/ui/CatchText";
 import { Pill } from "@/components/ui/Pill";

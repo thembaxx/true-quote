@@ -1,6 +1,8 @@
 "use client";
 
-import { GitBranch, Check, CaretRight } from "@phosphor-icons/react";
+import { GitBranch } from "@phosphor-icons/react/dist/csr/GitBranch";
+import { Check } from "@phosphor-icons/react/dist/csr/Check";
+import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { useState } from "react";
 import { motion } from "motion/react";
 import type { UIMessage } from "ai";
