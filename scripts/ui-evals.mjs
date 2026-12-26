@@ -745,7 +745,7 @@ try {
         height: 900,
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.getByRole("button", { name: "Compare all 5 options" }).click();
+      await page.getByRole("button", { name: "Compare 5 plans" }).click();
       const deck = page.locator("[data-answer-comparison]");
       const firstCard = deck.locator("[data-deck-card]").first();
       await firstCard.waitFor({ timeout: 25000 });
@@ -755,8 +755,10 @@ try {
         "results: restored turn makes no model call",
         `${requests.length} calls`,
       );
-      // The verification strip is now a button ("Sources and checks") that
-      // opens a sheet stating how many figures were re-derived.
+      // The verification strip is now a button ("Sources and checks") inside
+      // the closed "How this was priced" disclosure; it opens a sheet stating
+      // how many figures were re-derived.
+      await page.getByRole("button", { name: "How this was priced", exact: true }).click();
       const verification = page.getByRole("button", { name: "Sources and checks" }).first();
       check((await verification.count()) > 0, "results: source summary is present");
       let matchedFigures = false;
@@ -830,21 +832,14 @@ try {
         async () => (await heroFigure.innerText()).replace(/[^\d]/g, "") === String(monthlyDigits),
         4000,
       );
-      const catchComparison = inline.getByText(/Compare catches across all \d+ options/);
-      check((await catchComparison.count()) === 1, "results: catch comparison covers every option");
-      if ((await catchComparison.count()) > 0) {
-        await catchComparison.click();
-        const catchText = await inline.innerText();
-        const claimed = Number(
-          (catchText.match(/Compare catches across all (\d+) options/) ?? [])[1] ?? 0,
-        );
-        const listed = await inline.locator("[data-catch-comparison] li").count();
-        check(
-          claimed > 0 && listed === claimed,
-          "results: catch comparison lists every option's catch",
-          `${listed}/${claimed}`,
-        );
-      }
+      // The compact medical answer states the spread in one sentence and
+      // keeps the repeated per-plan catch paragraphs out of the answer.
+      const spread = inline.getByText(/Lowest of 5 plans\. The highest is/);
+      check((await spread.count()) === 1, "results: price spread stated in one line");
+      check(
+        (await inline.locator("[data-catch-comparison]").count()) === 0,
+        "results: repeated catch comparison removed from the answer",
+      );
       await page.screenshot({ path: join(OUT, "results-desktop.png") });
 
       // Detail sheet: catch, source, focus restore.
@@ -1019,6 +1014,7 @@ try {
 
       // Conversation tools: the phone trigger opens the menu and a prompt fills the draft.
       await page.getByRole("button", { name: "Open settings and history" }).click();
+      await page.getByRole("button", { name: "History", exact: true }).click();
       await page.getByText("Conversation tools", { exact: true }).click();
       const toolsNav = page.getByRole("navigation", { name: "Conversation tools" });
       await toolsNav.waitFor({ timeout: 10000 });
@@ -1042,7 +1038,7 @@ try {
         check(false, "conversation tools: suggestion available");
       }
 
-      await page.getByText("More comparison tools", { exact: true }).click();
+      await page.getByRole("button", { name: "More", exact: true }).click();
       await page.getByText("Can GP visits change which plan costs less?").click();
       const visits = page
         .getByRole("region", { name: "GP scenario comparison" })
@@ -1084,7 +1080,7 @@ try {
       check(true, "decision: private note saves");
 
       await page.reload({ waitUntil: "domcontentloaded" });
-      await page.getByText("More comparison tools", { exact: true }).click();
+      await page.getByRole("button", { name: "More", exact: true }).click();
       await page.getByText("Review decision", { exact: true }).click();
       await page
         .getByText(/^Private note, /)
@@ -1173,8 +1169,10 @@ try {
         check(focusBack, "keyboard: focus returns to the details button");
       }
 
-      const reachedTools = await tabTo(
-        () => document.activeElement?.textContent?.trim() === "More comparison tools",
+      const reachedTools = await tabTo(() =>
+        ["More", "More comparison tools"].includes(
+          document.activeElement?.textContent?.trim() ?? "",
+        ),
       );
       check(reachedTools, "keyboard: Tab reaches comparison tools");
       if (reachedTools) await page.keyboard.press("Enter");
@@ -1463,7 +1461,7 @@ try {
       );
       check(reviewVisible, "intake: review step summarises stated details");
       check(
-        (await page.getByRole("button", { name: "Compare plans" }).count()) > 0,
+        (await page.getByRole("button", { name: "Show prices" }).count()) > 0,
         "intake: submit stays the explicit final step",
       );
       check(

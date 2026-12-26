@@ -222,6 +222,8 @@ const summary = { base: BASE, checks: [], failures: [] };
     await page.getByRole("button", { name: label, exact: true }).click();
     const list = page.getByRole("listbox", { name: label });
     await list.waitFor();
+    // Arrow keys act on the focused option, which lands on the next frame.
+    await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "option");
     for (let step = 0; step < steps; step++) await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await list.waitFor({ state: "hidden" });
@@ -246,6 +248,9 @@ const summary = { base: BASE, checks: [], failures: [] };
     /Late-joiner penalty not included/.test(resultText),
     "renewal: omitted late-joiner penalty caveat is stated",
   );
+  // Secondary renewal disclosures start closed; open the checklist one to
+  // reach its copy control.
+  await page.getByRole("button", { name: "Ask the scheme", exact: true }).click();
   const copyCount = await page
     .getByRole("button", { name: /Copy (switch pack|questions checklist)/ })
     .count();

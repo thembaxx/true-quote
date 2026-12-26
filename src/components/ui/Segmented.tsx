@@ -75,9 +75,7 @@ export function Segmented<V extends string>({
             value={option.value}
             className={cn(
               "relative inline-flex min-h-11 cursor-pointer select-none items-center justify-center rounded-pill px-3.5 text-footnote transition-[color,transform] duration-micro ease-ui active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-              checked
-                ? "text-ink"
-                : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink",
+              "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink",
             )}
           >
             {checked && (
