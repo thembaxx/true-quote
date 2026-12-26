@@ -35,7 +35,11 @@ export function EmptyState({
       <div className="welcome-composer">{composer}</div>
       <NewChatSuggestions ready={ready} />
       <p className="mt-4 text-center text-callout text-balance text-ink-muted">
-        No sign-up. Sharing contact details is optional.
+        No sign-up. Your question may be processed by{" "}
+        <Link href="/data-usage" className="text-link underline underline-offset-4">
+          Google Gemini or a fallback provider
+        </Link>
+        .
       </p>
       <div data-renewal-entry={seasonal || undefined} className="welcome-renewal">
         <CalendarBlank aria-hidden className="size-5 shrink-0 text-ink-muted" />

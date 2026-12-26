@@ -254,9 +254,9 @@ test("an example chip fills the composer instead of sending", async ({ page }) =
 
   await page.getByRole("button", { name: "Medical aid", exact: true }).click();
 
-  // The full worked prompt lands in the composer for editing; nothing is sent.
+  // The category intent lands in the composer for editing; nothing is sent.
   await expect(page.getByLabel("What are you comparing?")).toHaveValue(
-    "Compare medical aid for 2 adults and 2 children in Gauteng.",
+    "Compare medical aid for my household",
   );
   await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
   await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
@@ -276,7 +276,7 @@ test("example fill holds the full prompt in the composer while it types in", asy
     .poll(async () => page.getByLabel("What are you comparing?").inputValue(), {
       timeout: 400,
     })
-    .toBe("Compare medical aid for 2 adults and 2 children in Gauteng.");
+    .toBe("Compare medical aid for my household");
 });
 
 test("onboarding calibrates medical aid and runs the comparison", async ({ page }) => {
@@ -1479,7 +1479,7 @@ test.describe("new chat suggestions", () => {
     await page.keyboard.press("Enter");
 
     await expect(page.getByLabel(composerLabel)).toHaveValue(
-      "Compare medical aid for 2 adults and 2 children in Gauteng.",
+      "Compare medical aid for my household",
     );
     await expect(page.getByLabel(composerLabel)).toBeFocused();
     await expect(page.getByRole("heading", { name: "What do you want to compare?" })).toBeVisible();
@@ -1493,9 +1493,7 @@ test.describe("new chat suggestions", () => {
 
       await suggestionGroup(page).getByRole("button", { name: "Car cover", exact: true }).tap();
 
-      await expect(page.getByLabel(composerLabel)).toHaveValue(
-        "Compare car cover for a car worth R250\u00a0000.",
-      );
+      await expect(page.getByLabel(composerLabel)).toHaveValue("Compare car cover");
       await expect(page.getByLabel(composerLabel)).toBeFocused();
     });
 

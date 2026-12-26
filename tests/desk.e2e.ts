@@ -333,7 +333,7 @@ describe("desk", () => {
 
       await screen.getByRole("button", "Compare medical aid for my family").click();
 
-      // The full worked prompt lands in the composer for editing; nothing is sent.
+      // The category intent lands in the composer for editing; nothing is sent.
       await expect(screen.getByLabel("What are you comparing?")).toHaveValue(
         "Compare medical aid for my family",
       );
@@ -1238,8 +1238,8 @@ describe("new chat suggestions", { tags: ["desk"] }, () => {
   }
 
   const COMPOSER = "What are you comparing?";
-  const MEDICAL_PROMPT = "Compare medical aid for 2 adults and 2 children in Gauteng.";
-  const CAR_PROMPT = "Compare car cover for a car worth R250\u00a0000.";
+  const MEDICAL_PROMPT = "Compare medical aid for my household";
+  const CAR_PROMPT = "Compare car cover";
 
   test("Enter on a focused suggestion pill fills the composer instead of sending", async ({
     app,
