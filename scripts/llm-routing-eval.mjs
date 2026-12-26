@@ -8,7 +8,7 @@
 //
 // Run with `pnpm eval:routing`. Needs GOOGLE_GENERATIVE_AI_API_KEY (loaded
 // from .env.local); without it the deterministic half still reports and the
-// model half is skipped. This is a report, not a gate: it exits 0.
+// model half is skipped. Any miss or failed request in an active half fails the run.
 //
 // First run (2026-12-09, 17 paraphrases, gemini-3.5-flash-lite):
 // deterministic 13/17, raw model 15/17. The model's two misses were the
@@ -28,7 +28,8 @@ import { dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 // Load .env.local the way Next does, for the key only.
-if (!process.env.GOOGLE_GENERATIVE_AI_API_KEY && existsSync(".env.local")) {
+const offline = process.argv.includes("--offline");
+if (!offline && !process.env.GOOGLE_GENERATIVE_AI_API_KEY && existsSync(".env.local")) {
   for (const line of readFileSync(".env.local", "utf8").split(/\r?\n/)) {
     const match = line.match(/^\s*([A-Z_][A-Z0-9_]*)=(.*)$/);
     if (match && process.env[match[1]] === undefined) {
@@ -41,7 +42,7 @@ const { toolsForText, missingRequiredDetails } = await import("../src/lib/requir
 const { cannotBePricedWithTools, declinedDetails } = await import("../src/lib/intake.ts");
 const { tools } = await import("../src/lib/tools.ts");
 const { SYSTEM_RULES } = await import("../src/lib/system-prompt.ts");
-const { modelIdsFromEnv } = await import("../src/lib/model-fallback.ts");
+const { modelIdsFromEnv, routingOptions } = await import("../src/lib/model-fallback.ts");
 
 /** accept: tool names that correctly answer the turn ([] = must call none). */
 export const CASES = [
@@ -94,6 +95,7 @@ export const CASES = [
   {
     text: "Compare medical aid for 2 adults and 2 children aged 7 and 9, and car cover for my R250 000 car, I am 40",
     accept: ["searchMedicalPlans", "searchInsuranceQuotes"],
+    requireAll: true,
   },
   {
     text: "What would a GP visit cost me out of pocket? We have 2 adults and 1 child aged 8.",
@@ -112,8 +114,9 @@ export function deterministicRoute(text) {
   return toolsForText(text);
 }
 
-export function hits(predicted, accept) {
+export function hits(predicted, accept, requireAll = false) {
   if (accept.length === 0) return predicted.length === 0;
+  if (requireAll) return accept.every((tool) => predicted.includes(tool));
   return predicted.some((tool) => accept.includes(tool));
 }
 
@@ -127,6 +130,7 @@ async function modelRoute(text, modelId) {
     abortSignal: AbortSignal.timeout(30_000),
     maxRetries: 0,
     model: google(modelId),
+    ...routingOptions(modelId),
     system: SYSTEM_RULES,
     messages: [{ role: "user", content: text }],
     tools,
@@ -141,7 +145,7 @@ async function modelRoute(text, modelId) {
 }
 
 export async function run() {
-  const key = process.env.GOOGLE_GENERATIVE_AI_API_KEY;
+  const key = !offline && process.env.GOOGLE_GENERATIVE_AI_API_KEY;
   const modelId = modelIdsFromEnv().primary;
   let detHits = 0;
   let modelHits = 0;
@@ -159,7 +163,7 @@ export async function run() {
   console.log("");
   for (const test of CASES) {
     const det = deterministicRoute(test.text);
-    const detOk = hits(det, test.accept);
+    const detOk = hits(det, test.accept, test.requireAll);
     if (detOk) detHits += 1;
 
     let model = null;
@@ -173,7 +177,7 @@ export async function run() {
         modelMsTotal += model.ms;
         modelMsMax = Math.max(modelMsMax, model.ms);
         modelTokens += model.tokens;
-        modelOk = hits(model.tools, test.accept);
+        modelOk = hits(model.tools, test.accept, test.requireAll);
         if (modelOk) modelHits += 1;
       } catch (error) {
         modelOk = false;
@@ -191,6 +195,7 @@ export async function run() {
     results.push({
       text: test.text,
       accept: test.accept,
+      requireAll: test.requireAll ?? false,
       detTools: det,
       detOk,
       modelTools: model ? model.tools : null,
@@ -239,12 +244,16 @@ export async function run() {
     );
     console.log(`wrote ${outPath}`);
   }
-  return { failed: 0, total: CASES.length };
+  return {
+    failed: results.filter((row) => !row.detOk || row.modelOk === false).length,
+    total: CASES.length,
+  };
 }
 
 if (
   process.argv[1] &&
   pathToFileURL(process.argv[1]).href === pathToFileURL(fileURLToPath(import.meta.url)).href
 ) {
-  await run();
+  const { failed } = await run();
+  if (failed) process.exitCode = 1;
 }

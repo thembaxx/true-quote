@@ -19,6 +19,7 @@ import {
   createModelSelector,
   isModelUnavailableError,
   modelIdsFromEnv,
+  routingOptions,
 } from "@/lib/model-fallback";
 
 class NoSuchModelError extends Error {
@@ -29,6 +30,17 @@ class NoSuchModelError extends Error {
 }
 
 const CASES = [
+  [
+    "only the tested Flash Lite version uses the routing settings",
+    () => {
+      assert.deepEqual(routingOptions("gemini-3.5-flash-lite"), {
+        temperature: 0,
+        providerOptions: { google: { thinkingConfig: { thinkingLevel: "medium" } } },
+      });
+      for (const stage of ["gemini-3.5-flash", "flovia", "custom-a"])
+        assert.deepEqual(routingOptions(stage), {});
+    },
+  ],
   [
     "the limiter allows up to the limit, then blocks with a retry delay",
     () => {

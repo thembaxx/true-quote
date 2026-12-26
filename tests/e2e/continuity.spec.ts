@@ -80,7 +80,10 @@ test("offline navigation retains a draft without caching the conversation", asyn
   browserName,
   baseURL,
 }) => {
-  test.skip(process.env.CI !== "1", "Production service worker");
+  test.skip(
+    ["", "0", "false"].includes(process.env.CI?.trim().toLowerCase() ?? ""),
+    "Production service worker",
+  );
   // Firefox's Playwright offline mode does not reliably disconnect worker fetches.
   // Drop requests at a private loopback origin while its actual worker stays active.
   let disconnected = false;

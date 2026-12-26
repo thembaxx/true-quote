@@ -109,7 +109,7 @@ test("keeps text available without a browser audio stack", async ({ page }) => {
   await expect(page.getByLabel("What are you comparing?")).toBeEditable();
 });
 
-test("live voice shares a scenario across speech, interruptions and touch, then releases the mic", async ({
+test("live voice handles a call or keeps typing available without Web Audio", async ({
   page,
   browserName,
 }, info) => {
@@ -124,8 +124,7 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
     // mic. Patching the prototype as well as shadowing the navigator property
     // keeps the stub in place when WebKit attaches its media stack later (the
     // real getUserMedia finds no microphone in CI and the call ends with
-    // "Allow microphone access"). (The test skips engines that cannot route
-    // audio.)
+    // "Allow microphone access").
     const mediaDevices = {
       getUserMedia: async () => {
         const context = new AudioContext();
@@ -211,11 +210,46 @@ test("live voice shares a scenario across speech, interruptions and touch, then 
   // that never speaks. A click first: browsers gate an AudioContext on user
   // activation, and the probe builds one to see whether this build delivers.
   if (browserName !== "chromium") {
+    if (!(await page.evaluate(() => typeof window.AudioContext === "function"))) {
+      info.annotations.push({
+        type: "unsupported-audio",
+        description: "No Web Audio API. Verify the text path without opening a realtime session.",
+      });
+      const draft = page.getByLabel("What are you comparing?");
+      await draft.fill("Compare personal loans");
+      await expect(draft).toHaveValue("Compare personal loans");
+      await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
+      await expect(page.getByRole("button", { name: "Start live call" })).toHaveCount(0);
+      await expect(page.getByRole("region", { name: "Live voice" })).toHaveCount(0);
+      expect(sessions).toBe(0);
+      expect(
+        await page.evaluate(() => (window as Window & { liveMicCalls?: number }).liveMicCalls ?? 0),
+      ).toBe(0);
+      return;
+    }
     await page.locator("#intent").click();
-    test.skip(
-      !(await canRouteAudio(page)),
-      "This browser build cannot route audio frames through Web Audio.",
-    );
+    if (!(await canRouteAudio(page))) {
+      info.annotations.push({
+        type: "audio-fixture",
+        description: "Headless capture graph produced no frames. Inject one PCM input per capture.",
+      });
+      // Supply the missing input at the browser boundary. Leave SDK encoding,
+      // transport, mute, reconnect and real MediaStreamTrack cleanup intact.
+      await page.evaluate(() => {
+        const original = AudioContext.prototype.createScriptProcessor;
+        AudioContext.prototype.createScriptProcessor = function (...args) {
+          const node = original.apply(this, args);
+          const buffer = this.createBuffer(1, node.bufferSize, this.sampleRate);
+          buffer.getChannelData(0).fill(0.125);
+          queueMicrotask(() => {
+            const event = new Event("audioprocess");
+            Object.defineProperty(event, "inputBuffer", { value: buffer });
+            node.dispatchEvent(event);
+          });
+          return node;
+        };
+      });
+    }
   }
   await page.getByRole("button", { name: "Open voice comparison" }).click();
   const room = page.getByRole("dialog", { name: "Voice comparison" });

@@ -84,6 +84,57 @@ function pdfText(buffer) {
 
 const grouped = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, " ");
 
+it("masks split dates and incomes across interleaved replay streams", async () => {
+  const id = "split-canary";
+  const journal = await openRunJournal(id, {
+    redact: ["R4500", "R45000", "1990-05-12"],
+    startRetention: false,
+  });
+  await journal.push({ type: "start", messageId: id });
+  await journal.push({ type: "text-delta", id: "a", delta: "Income R4500" });
+  for (const delta of "1990-05-12") {
+    await journal.push({ type: "reasoning-delta", id: "b", delta });
+  }
+  await journal.push({ type: "text-delta", id: "a", delta: "0. Cost R45" });
+  await journal.push({ type: "text-end", id: "a" });
+  await journal.push({ type: "reasoning-end", id: "b" });
+  await journal.end();
+  const frames = readFileSync(streamFile(id), "utf8")
+    .split("\n")
+    .filter((line) => line.startsWith("data: {"))
+    .map((line) => JSON.parse(line.slice(6)));
+  const replay = (part) =>
+    frames
+      .filter((frame) => frame.id === part)
+      .map((frame) => frame.delta)
+      .join("");
+  assert.equal(replay("a"), "Income [redacted]. Cost R45");
+  assert.equal(replay("b"), "[redacted]");
+});
+
+it("masks deep inputs and escaped prose without corrupting numeric replay values", async () => {
+  const id = "nested-canary";
+  const journal = await openRunJournal(id, {
+    redact: ["45000", 'secret"phrase'],
+    startRetention: false,
+  });
+  let nested = { monthlyIncomeZar: 978123 };
+  for (let i = 0; i < 15; i++) nested = { nested };
+  await journal.push({ type: "start", messageId: id });
+  await journal.push({
+    type: "tool-output-available",
+    toolCallId: "example",
+    output: { nested, annualCostZar: 145000, note: '45000 secret"phrase' },
+  });
+  await journal.end();
+  const raw = readFileSync(streamFile(id), "utf8");
+  assert.ok(!raw.includes("978123"));
+  const frame = raw.split("\n").find((line) => line.includes("annualCostZar"));
+  const { output } = JSON.parse(frame.slice(6));
+  assert.equal(output.annualCostZar, 145000);
+  assert.equal(output.note, "[redacted] [redacted]");
+});
+
 async function surfaces() {
   const chatId = "canary-chat";
   const evidence = `Profile: date of birth ${CANARIES.dateOfBirth}, monthly income R${CANARIES.monthlyIncomeZar} (budget ceiling only)`;

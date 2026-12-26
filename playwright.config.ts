@@ -13,6 +13,9 @@ const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // Playwright clears its output directory at startup. Keep the live
+  // product eval reports and accessibility captures alongside it in CI.
+  outputDir: "test-results/playwright",
   // The phone-deck scroll/snap interplay in Firefox can outlast a single
   // attempt under CI load (see clickSettledCardButton in desk.spec.ts);
   // retries absorb that one known flake class without masking a

@@ -291,6 +291,11 @@ if (BASE) {
 
   const home = await fetchChecked("/");
   check("live", "home 200", home.ok);
+  check(
+    "live",
+    "home publishes South African Open Graph locale",
+    /<meta[^>]*property="og:locale"[^>]*content="en_ZA"/.test(home.text),
+  );
   const canonicalTag = home.text.match(/<link[^>]*rel="canonical"[^>]*>/)?.[0] ?? "";
   check(
     "live",

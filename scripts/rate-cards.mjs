@@ -12,6 +12,8 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
 const { INSURANCE_PLANS } = await import("../src/lib/data/insurance-plans.ts");
 const { CREDIT_OFFERS } = await import("../src/lib/data/credit-offers.ts");
+const { CREDIT_CARD_OFFERS } = await import("../src/lib/data/credit-cards.ts");
+const { HOME_LOAN_OFFERS } = await import("../src/lib/data/home-loans.ts");
 const { RATE_CARD_DUE_SOON_DAYS, isPublishedRateCard, rateCardFreshness } =
   await import("../src/lib/data/rate-card.ts");
 
@@ -72,7 +74,21 @@ export function collectRows(now = new Date()) {
       `${members.length} offers across ${new Set(members.map((m) => m.lender)).size} lenders`,
     now,
   );
-  return [...medical, ...insurance, ...credit].sort((a, b) => {
+  const cards = collapse(
+    CREDIT_CARD_OFFERS,
+    "Credit cards (indicative dataset)",
+    (members) =>
+      `${members.length} offers across ${new Set(members.map((m) => m.issuer)).size} issuers`,
+    now,
+  );
+  const homeLoans = collapse(
+    HOME_LOAN_OFFERS,
+    "Home loans (indicative dataset)",
+    (members) =>
+      `${members.length} offers across ${new Set(members.map((m) => m.lender)).size} lenders`,
+    now,
+  );
+  return [...medical, ...insurance, ...credit, ...cards, ...homeLoans].sort((a, b) => {
     const days = (row) => row.daysUntilStale ?? Number.NEGATIVE_INFINITY;
     return days(a) - days(b);
   });

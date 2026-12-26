@@ -5,12 +5,14 @@
 ### 1. `src/app/globals.css` - Enhanced Visual Design
 
 **Typography Scales (refined):**
+
 - `--text-body--line-height: 1.6` (was 1.5)
 - Added letter spacing on headline scales (`--text-title-1--letter-spacing: -0.025em`, etc.)
 - New `text-reveal-up` animation utility with `var(--ease-editorial)` curve
 - Improved clamp ranges for all text sizes
 
 **Animations & Transitions:**
+
 - `reveal-up` keyframes: entrance animation from y:12px with editorial ease
 - `hover-lift` component class: transform + shadow on hover (150ms)
 - Enhanced `:focus-visible`: 2px solid var(--color-accent), 2px offset
@@ -18,6 +20,7 @@
 - Reduced motion media query support (`@media (prefers-reduced-motion: reduce)`)
 
 **Color & Accessibility:**
+
 - High-contrast media query support (`@media (forced-colors: active)`)
 - Improved selection colors (`::selection`)
 - Enhanced scrollbar styling
@@ -26,6 +29,7 @@
 ### 2. `src/components/ui/Button.tsx` - Press Feedback
 
 **Added tactile press response:**
+
 - `whileTap` now scales button down to 0.97x on press, springs back with `spring.snappy`
 - `pressScale` variable: 1.0 for reduced motion, 0.97 for normal
 - Removed unused `press` import from `lib/motion`
@@ -37,6 +41,7 @@
 ### 3. `src/components/ui/Card.tsx` - Hover Enhancement
 
 **Added hover lift effect:**
+
 - Added `hover-lift` class to card element
 - Smooth transform translateY(-2px) on hover
 - Shadow lift effect matching Apple's minimal shadow spec
@@ -57,18 +62,18 @@
 ## Reference inspirations applied
 
 - shadcnlabs tactile micro-interactions and press feedback
-- sensory-ui.com sensory-rich but functional design systems  
+- sensory-ui.com sensory-rich but functional design systems
 - Chrome modern web guidance on accessible focus and contrast
 - transitions.dev refined easing curves and transition timing
 - Accessibility-first approach throughout
 
 ## Files Modified
 
-| File | Lines Change |
-|------|-------------|
-| `src/app/globals.css` | +242, -38 |
-| `src/components/ui/Button.tsx` | +7, -1 |
-| `src/components/ui/Card.tsx` | +2 |
+| File                           | Lines Change |
+| ------------------------------ | ------------ |
+| `src/app/globals.css`          | +242, -38    |
+| `src/components/ui/Button.tsx` | +7, -1       |
+| `src/components/ui/Card.tsx`   | +2           |
 
 ## Results
 

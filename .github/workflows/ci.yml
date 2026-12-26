@@ -32,6 +32,7 @@ jobs:
       # Agent/SEO surfaces (sitemap, robots, llms briefings, structured
       # data) scored from source; the live half runs in the e2e job.
       - run: pnpm eval:agents
+      - run: pnpm eval:routing --offline
       # pnpm check = text-policy script checks + the full Vitest run.
       - run: pnpm check
 
@@ -125,6 +126,8 @@ jobs:
           status=0
           pnpm eval:api || status=1
           pnpm eval:ui || status=1
+          pnpm accessibility:audit || status=1
+          pnpm visual:audit || status=1
           exit $status
 
       # Hand the port back to Playwright's own webServer.

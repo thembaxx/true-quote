@@ -42,7 +42,7 @@ const simulateSchema = z.object({
 
 export const searchMedicalPlans = tool({
   description:
-    "Compare South African medical aid plans for a household. Returns indicative monthly premiums, sorted cheapest first.",
+    "Compare South African medical aid premiums only for a known household. Requires stated adult and child counts. Never infer counts from family or use for hospital coverage or network lookups. Returns indicative monthly premiums, sorted cheapest first.",
   inputSchema: medicalSchema,
   execute: async (input) => ({ inputs: input, ...searchMedical(input) }),
 });

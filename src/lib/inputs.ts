@@ -16,7 +16,14 @@ export { INSURANCE_PRODUCTS };
  * among them, because the Medical Schemes Act forbids age-based contributions.
  */
 export const medicalMemberFields = {
-  children: z.number().int().min(0).max(10).describe("Number of child dependants"),
+  children: z
+    .number()
+    .int()
+    .min(0)
+    .max(10)
+    .describe(
+      "Number of child dependants stated by the user. Zero means explicitly no children. If unknown, ask for the count before calling.",
+    ),
   childAges: z
     .array(z.number().int().min(0).max(30))
     .max(10)

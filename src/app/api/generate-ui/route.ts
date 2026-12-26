@@ -60,7 +60,12 @@ import {
   parseGlobalRateLimitPerMinute,
   parseRateLimitPerMinute,
 } from "@/lib/rate-limit";
-import { createModelSelector, FLOVIA_STAGE, modelIdsFromEnv } from "@/lib/model-fallback";
+import {
+  createModelSelector,
+  FLOVIA_STAGE,
+  modelIdsFromEnv,
+  routingOptions,
+} from "@/lib/model-fallback";
 import { floviaConfigFromEnv } from "@/lib/flovia";
 import { createFloviaLanguageModel } from "@/lib/flovia-model";
 import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
@@ -547,6 +552,7 @@ export function createGenerateHandler(
 
     const result = streamText({
       model,
+      ...routingOptions(stage),
       // The journal must finish even when a tab disconnects. Bound the entire
       // tool loop independently and reserve time for recording the outcome.
       timeout: Math.max(1, generationBudgetMs - (Date.now() - requestStartedAt)),

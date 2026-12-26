@@ -7,12 +7,13 @@
 // in this tree is never mutated). Nightly, not per-push: each fault costs
 // a targeted Vitest run. Run with `pnpm test:mutations`.
 import { execFileSync } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
-const PNPM = process.platform === "win32" ? "pnpm.cmd" : "pnpm";
+const VITEST = join(ROOT, "node_modules", "vitest", "vitest.mjs");
 
 const MUTATIONS = [
   {
@@ -136,16 +137,29 @@ function countOccurrences(haystack, needle) {
 }
 
 function runSuite(testFiles) {
+  const dir = mkdtempSync(join(tmpdir(), "quotedesk-mutations-"));
+  const report = join(dir, "result.json");
   try {
-    execFileSync(PNPM, ["exec", "vitest", "run", ...testFiles], {
-      cwd: ROOT,
-      encoding: "utf8",
-      timeout: 240_000,
-      stdio: "pipe",
-    });
+    execFileSync(
+      process.execPath,
+      [VITEST, "run", "--reporter=json", "--outputFile", report, ...testFiles],
+      {
+        cwd: ROOT,
+        encoding: "utf8",
+        timeout: 240_000,
+        stdio: "pipe",
+      },
+    );
     return { caught: false };
   } catch (error) {
-    return { caught: error.status !== 0 && error.status !== undefined, error };
+    // A launch failure, collection error or timeout does not prove a test
+    // detected the planted fault. Require an actual failing test case.
+    if (error.status !== 1) throw error;
+    const result = JSON.parse(readFileSync(report, "utf8"));
+    if (!(result.numFailedTests > 0)) throw error;
+    return { caught: true };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
   }
 }
 
@@ -162,6 +176,10 @@ export async function run() {
   }
 
   console.log("mutation check (each fault must be caught by its suite)");
+  if (runSuite([...new Set(MUTATIONS.flatMap((m) => m.tests))]).caught) {
+    console.log("  FAIL  unmodified tests already failing");
+    return { failed: 1, total: MUTATIONS.length };
+  }
   let survived = 0;
   for (const mutation of MUTATIONS) {
     const path = join(ROOT, mutation.file);

@@ -15,6 +15,20 @@ const has = (values, expected) =>
 
 const CASES = [
   [
+    "four-digit income remains private when respelled",
+    () => {
+      const tokens = incomeRedactions("monthly income 4500");
+      assert.equal(redactText("R 4 500 or 4500", tokens), "[redacted] or [redacted]");
+    },
+  ],
+  [
+    "longer overlapping secrets and slash dates are masked completely",
+    () => {
+      assert.equal(redactText("R45000", ["4500", "R45000"]), "[redacted]");
+      has(dobRedactions("DOB: 1990/05/12"), "1990-05-12");
+    },
+  ],
+  [
     "an income is redacted in its formatted forms",
     () => {
       const tokens = incomeRedactions(

@@ -9,7 +9,9 @@ import assert from "node:assert/strict";
 
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
+import { liveDatasets } from "@/lib/freshness-guard";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
+import { collectRows } from "../../scripts/rate-cards.mjs";
 import {
   INDICATIVE_2026_META,
   INDICATIVE_REVIEW_WINDOW_MONTHS,
@@ -56,8 +58,14 @@ const CASES = [
   [
     "every credit row carries the indicative vintage and no invented source",
     () => {
-      assert.ok(CREDIT_OFFERS.length > 0);
-      for (const offer of CREDIT_OFFERS) {
+      const offers = liveDatasets().credit;
+      assert.ok(offers.length > 0);
+      const now = new Date("2028-12-08T00:00:00Z");
+      const report = collectRows(now);
+      for (const offer of offers) {
+        const matches = report.filter((row) => row.detail.split(/: |, /).includes(offer.id));
+        assert.equal(matches.length, 1, `${offer.id} should appear once in the refresh report`);
+        assert.equal(matches[0].status, rateCardFreshness(offer, now).status);
         assertDated(offer, offer.id);
         assert.equal(offer.effectiveFrom, INDICATIVE_2026_META.effectiveFrom, offer.id);
         assert.equal(offer.rateCardVersion, INDICATIVE_2026_META.rateCardVersion, offer.id);

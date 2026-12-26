@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { openReady } from "./open-ready";
-import { settledBox } from "./settle";
+import { settledBox, settledClick } from "./settle";
 
 // No agent steps here: exact locators and assertions only, so the suite needs no model
 // key and gives the same result on every run.
@@ -1084,13 +1084,9 @@ test("settings sheet swipes down to dismiss", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeHidden();
 });
 
-test("saved shelf card swipes right to remove", async ({ page }, testInfo) => {
-  // Swipe-remove is a fine-pointer gesture by design (plans/017 item 8);
-  // the touch project keeps the X buttons.
-  test.skip(
-    testInfo.project.name === "mobile-chromium",
-    "swipe-remove is fine-pointer only by design",
-  );
+test("saved shelf removes only the chosen card by swipe or touch button", async ({
+  page,
+}, testInfo) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const now = Date.now();
@@ -1128,19 +1124,25 @@ test("saved shelf card swipes right to remove", async ({ page }, testInfo) => {
   await page.goto("/");
   await page.getByRole("button", { name: /Compare 2 saved/ }).click();
   await expect(page.getByRole("heading", { name: "Saved quotes" })).toBeVisible();
-  const card = page.locator("article", { hasText: "BonStart Plus" }).first();
-  const box = await settledBox(card);
-  if (!box) throw new Error("saved card has no box");
-  await dragPointer(page, { x: box.x + 36, y: box.y + 28 }, { x: box.x + 320, y: box.y + 28 });
-  await expect(page.getByText("Removed Bonitas BonStart Plus.")).toBeVisible();
-  await expect(page.locator("article", { hasText: "BonStart Plus" })).toHaveCount(0);
+  const shelf = page.getByRole("dialog", { name: "Saved quotes" });
+  const card = shelf.getByRole("article").filter({ hasText: "MedMove" });
+  await card.scrollIntoViewIfNeeded();
+  if (testInfo.project.use.hasTouch) {
+    await card.getByRole("button", { name: "Remove Medihelp MedMove from saved quotes" }).tap();
+  } else {
+    const box = await settledBox(card);
+    if (!box) throw new Error("saved card has no box");
+    await dragPointer(page, { x: box.x + 36, y: box.y + 28 }, { x: box.x + 320, y: box.y + 28 });
+  }
+  await expect(page.getByText("Removed Medihelp MedMove.")).toBeVisible();
+  await expect(card).toHaveCount(0);
+  await expect(shelf.getByRole("article").filter({ hasText: "BonStart Plus" })).toBeVisible();
 });
 
-test("phone deck swipes to the next card", async ({ browser }, testInfo) => {
-  test.skip(
-    !["chromium", "mobile-chromium"].includes(testInfo.project.name),
-    "touch drag needs CDP (Chromium projects)",
-  );
+test("phone deck scrolls to the next card by swipe or horizontal wheel", async ({
+  browser,
+  browserName,
+}, testInfo) => {
   test.setTimeout(120_000);
   // Own touch context: the desktop Chromium project has no touch input, and
   // CDP touch events are ignored without it.
@@ -1206,20 +1208,27 @@ test("phone deck swipes to the next card", async ({ browser }, testInfo) => {
     const before = await scroller.evaluate((el) => el.scrollLeft);
     const y = box.y + box.height / 2;
     const x0 = box.x + box.width * 0.75;
-    const session = await context.newCDPSession(page);
-    const pt = (x: number) => ({ x, y, id: 0, radiusX: 12, radiusY: 12, force: 1 });
-    await session.send("Input.dispatchTouchEvent", {
-      type: "touchStart",
-      touchPoints: [pt(x0)],
-    });
-    for (let i = 1; i <= 12; i++) {
+    if (browserName === "chromium") {
+      const session = await context.newCDPSession(page);
+      const pt = (x: number) => ({ x, y, id: 0, radiusX: 12, radiusY: 12, force: 1 });
       await session.send("Input.dispatchTouchEvent", {
-        type: "touchMove",
-        touchPoints: [pt(x0 - i * 22)],
+        type: "touchStart",
+        touchPoints: [pt(x0)],
       });
-      await page.waitForTimeout(24);
+      for (let i = 1; i <= 12; i++) {
+        await session.send("Input.dispatchTouchEvent", {
+          type: "touchMove",
+          touchPoints: [pt(x0 - i * 22)],
+        });
+        await page.waitForTimeout(24);
+      }
+      await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    } else {
+      // Playwright exposes native touch drags only through Chromium CDP.
+      // Exercise the same overflow and snap behavior with real wheel input.
+      await page.mouse.move(x0, y);
+      await page.mouse.wheel(300, 0);
     }
-    await session.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await expect
       .poll(() => scroller.evaluate((el) => el.scrollLeft), { timeout: 10_000 })
       .toBeGreaterThan(before + 100);
@@ -1382,7 +1391,9 @@ test.describe("Interactive comparisons", () => {
   test("scenario B never replaces the tab draft on dismissal", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await seedTranscript(page);
-    await page.getByRole("button", { name: "Composer options" }).click();
+    // The restored reply can move the dock after the field becomes editable.
+    const options = page.getByRole("button", { name: "Composer options" });
+    await settledClick(options);
     const adjust = page.getByRole("button", { name: "Open adjust details controls" });
     const sheet = page.getByRole("dialog", { name: "Adjust details" });
     await adjust.click();
@@ -1392,7 +1403,7 @@ test.describe("Interactive comparisons", () => {
     await increment.click();
     await sheet.getByRole("button", { name: "Close", exact: true }).click();
     await sheet.waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "Composer options" }).click();
+    await settledClick(options);
     await adjust.click();
 
     await expect(sheet.getByRole("radio", { name: "Scenario A" })).toBeChecked();

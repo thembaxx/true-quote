@@ -53,10 +53,11 @@
 import "./lib/alias-hooks.mjs";
 import { CASES, hits } from "./llm-routing-eval.mjs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
 
 const { SYSTEM_RULES } = await import("../src/lib/system-prompt.ts");
 const { tools } = await import("../src/lib/tools.ts");
-const { modelIdsFromEnv } = await import("../src/lib/model-fallback.ts");
+const { modelIdsFromEnv, routingOptions } = await import("../src/lib/model-fallback.ts");
 
 const STOP_CHECK_HEADING = "STOP CHECK BEFORE ANY TOOL";
 const INTAKE_LIST_LINE =
@@ -125,7 +126,9 @@ function conditions() {
 /** Digit strings a numeric argument may legitimately be copied from. */
 function digitForms(text) {
   const forms = new Set();
-  for (const match of text.matchAll(/\d[\d\s,]*/g)) forms.add(match[0].replace(/[\s,]/g, ""));
+  // An age list such as "5, 7 and 10" is three inputs, never 57 and 10.
+  for (const match of text.matchAll(/\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+(?!\d)|\d+/g))
+    forms.add(match[0].replace(/[\s,]/g, ""));
   for (const match of text.matchAll(/(\d[\d\s,]*)\s*(million|billion)/gi)) {
     const base = Number(match[1].replace(/[\s,]/g, ""));
     forms.add(String(base * (match[2].toLowerCase() === "billion" ? 1e9 : 1e6)));
@@ -155,6 +158,8 @@ async function modelCall(text, modelId, system) {
   ]);
   const result = await generateText({
     model: google(modelId),
+    ...routingOptions(modelId),
+    abortSignal: AbortSignal.timeout(30_000),
     system,
     messages: [{ role: "user", content: text }],
     tools,
@@ -176,6 +181,9 @@ function describeConditions(rows) {
 
 function selfCheck(rows) {
   const problems = [];
+  const forms = digitForms("Ages 5, 7 and 10, income R45 000, cover R1 million");
+  if (forms.has("57") || ["5", "7", "10", "45000", "1000000"].some((n) => !forms.has(n)))
+    problems.push("numeric evidence confused separate ages with a grouped amount");
   const [a, b, c] = rows.map(([, prompt]) => prompt);
   if (!a.includes(STOP_CHECK_HEADING)) problems.push("A lost the STOP CHECK heading");
   if (b.includes(STOP_CHECK_HEADING)) problems.push("B still has the STOP CHECK heading");
@@ -226,6 +234,9 @@ export async function run({ reps = 1, dryRun = false } = {}) {
   const modelId = modelIdsFromEnv().primary;
   console.log(`model ${modelId}`);
   const summary = [];
+  // Use the same request spacing as the standalone routing suite. Bursts
+  // otherwise push the later conditions into the provider's minute limit.
+  let nextCall = 0;
   for (const [name, prompt] of rows) {
     let hitCount = 0;
     let runCount = 0;
@@ -239,21 +250,27 @@ export async function run({ reps = 1, dryRun = false } = {}) {
       for (let rep = 0; rep < reps; rep += 1) {
         let outcome;
         try {
+          await delay(Math.max(0, nextCall - Date.now()));
+          nextCall = Date.now() + 4500;
           outcome = await modelCall(test.text, modelId, prompt);
-        } catch {
-          misses.push(`${test.text.slice(0, 40)} (error)`);
+        } catch (error) {
+          misses.push(
+            `${test.text.slice(0, 40)} (error ${error?.statusCode ?? error?.name ?? "unknown"})`,
+          );
           continue;
         }
         runCount += 1;
         const predicted = [...new Set(outcome.calls.map((call) => call.toolName))];
-        const ok = hits(predicted, test.accept);
+        const ok = hits(predicted, test.accept, test.requireAll);
         if (ok) hitCount += 1;
         else misses.push(`${test.text.slice(0, 40)} -> [${predicted.join(",")}]`);
         if (test.accept.length === 0) {
           noneRun += 1;
           if (ok) noneHits += 1;
         }
-        invented += inventedArgs(outcome.calls, test.text).length;
+        const flags = inventedArgs(outcome.calls, test.text);
+        invented += flags.length;
+        if (flags.length) console.log(`  ungrounded numeric inputs: ${flags.join(", ")}`);
         if (outcome.totalTokens !== null) {
           tokens += outcome.totalTokens;
           tokenRuns += 1;
@@ -276,7 +293,15 @@ export async function run({ reps = 1, dryRun = false } = {}) {
     console.log(
       `  ${row.name.padEnd(28)} hits ${row.hitCount}  must-call-none ${row.noneHits}/${row.noneRun}  invented ${row.invented}`,
     );
-  return { failed: 0, total: CASES.length };
+  // A and B are historical controls. Report their scores independently,
+  // but fail an incomplete experiment or a regression in the shipped prompt.
+  const planned = CASES.length * reps;
+  const shipped = summary.at(-1);
+  const errors = summary.reduce((sum, row) => sum + planned - row.runCount, 0);
+  return {
+    failed: errors + shipped.runCount - shipped.hitCount + shipped.invented,
+    total: planned * rows.length,
+  };
 }
 
 if (

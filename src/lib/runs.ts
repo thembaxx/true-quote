@@ -71,6 +71,8 @@ export interface TurnRecord {
 /** The chunk shape the journal reads, kept structural so it does not track the SDK types. */
 export interface RunChunk {
   type: string;
+  id?: string;
+  delta?: string;
   messageId?: string;
   finishReason?: string;
   toolCallId?: string;
@@ -445,15 +447,19 @@ const SENSITIVE_JOURNAL_KEYS = new Set([
   "sumInsuredZar",
 ]);
 
-function redactSensitiveValues(value: unknown, depth: number): unknown {
-  if (depth > 12) return value;
-  if (Array.isArray(value)) return value.map((entry) => redactSensitiveValues(entry, depth + 1));
+function redactSensitiveValues(value: unknown, secrets: readonly string[], depth = 0): unknown {
+  // Never persist an unexamined subtree. Mask prose before serialization so
+  // matching digits in a numeric offer cannot corrupt the replay frame.
+  if (depth > 64) return "[redacted]";
+  if (typeof value === "string") return redactText(value, secrets);
+  if (Array.isArray(value))
+    return value.map((entry) => redactSensitiveValues(entry, secrets, depth + 1));
   if (typeof value !== "object" || value === null) return value;
   const out: Record<string, unknown> = {};
   for (const [key, inner] of Object.entries(value)) {
     out[key] = SENSITIVE_JOURNAL_KEYS.has(key)
       ? "[redacted]"
-      : redactSensitiveValues(inner, depth + 1);
+      : redactSensitiveValues(inner, secrets, depth + 1);
   }
   return out;
 }
@@ -463,7 +469,7 @@ function redactSensitiveValues(value: unknown, depth: number): unknown {
  * before this), so stripping tool inputs and the echoed `inputs` block here changes only
  * what the replay log retains — never what the turn is verified or locked against.
  */
-function journalChunkForDisk(chunk: RunChunk): unknown {
+function journalChunkForDisk(chunk: RunChunk, secrets: readonly string[]): unknown {
   const copy: Record<string, unknown> = { ...(chunk as unknown as Record<string, unknown>) };
   if (chunk.type === "tool-input-available") copy.input = {};
   if (chunk.type === "tool-input-delta") {
@@ -478,7 +484,7 @@ function journalChunkForDisk(chunk: RunChunk): unknown {
     delete output.assumptions;
     copy.output = output;
   }
-  return redactSensitiveValues(copy, 0);
+  return redactSensitiveValues(copy, secrets);
 }
 
 /** One live journal per chat per store: a second concurrent run would truncate and interleave frames. */
@@ -529,6 +535,48 @@ export async function openRunJournal(
     aborted: false,
   };
   let buffer = "";
+  const secrets = (options.redact ?? [])
+    .filter((s) => s.trim().length >= 4)
+    .sort((a, b) => b.length - a.length);
+  const tails = new Map<string, string>();
+  function append(chunk: RunChunk) {
+    buffer += `data: ${JSON.stringify(journalChunkForDisk(chunk, secrets))}\n\n`;
+  }
+
+  // A model can split a date or income anywhere, even between two digits.
+  // Hold only a possible secret prefix, independently for interleaved parts.
+  function appendStreamChunk(chunk: RunChunk) {
+    const part = /^(text|reasoning)-(delta|end)$/.exec(chunk.type);
+    if (!part || !secrets.length) return append(chunk);
+    const key = `${part[1]}:${chunk.id ?? ""}`;
+    const tail = tails.get(key) ?? "";
+    tails.delete(key);
+    if (part[2] === "end") {
+      if (tail) append({ type: `${part[1]}-delta`, id: chunk.id, delta: tail });
+      return append(chunk);
+    }
+    const text = tail + (chunk.delta ?? "");
+    // Consume complete matches longest first. Defer an ambiguous suffix
+    // until the next delta distinguishes e.g. R4500 from R45000.
+    let safe = "";
+    for (let i = 0; i < text.length;) {
+      const match = secrets.find((secret) =>
+        text.length - i < secret.length
+          ? secret.startsWith(text.slice(i))
+          : text.startsWith(secret, i),
+      );
+      if (!match) {
+        safe += text[i++];
+      } else if (i + match.length > text.length) {
+        tails.set(key, text.slice(i));
+        break;
+      } else {
+        safe += "[redacted]";
+        i += match.length;
+      }
+    }
+    if (safe) append({ ...chunk, delta: safe });
+  }
   let writing: Promise<void> = Promise.resolve();
   let closed = false;
 
@@ -546,7 +594,7 @@ export async function openRunJournal(
     chatId,
     push(chunk) {
       apply(chunk, evidence);
-      buffer += `data: ${redactText(JSON.stringify(journalChunkForDisk(chunk)), options.redact ?? [])}\n\n`;
+      appendStreamChunk(chunk);
       return buffer.length >= FLUSH_BYTES ? flush() : writing;
     },
     async end() {

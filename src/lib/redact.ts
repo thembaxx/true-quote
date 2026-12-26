@@ -9,8 +9,10 @@
 const MIN_SECRET_LENGTH = 4;
 
 export function redactText(text: string, secrets: readonly string[]): string {
+  if (!secrets.length) return text;
   return secrets
     .filter((secret) => secret.trim().length >= MIN_SECRET_LENGTH)
+    .sort((a, b) => b.length - a.length)
     .reduce((current, secret) => current.split(secret).join("[redacted]"), text);
 }
 
@@ -53,7 +55,7 @@ export function dobRedactions(text: string): string[] {
   const label = String.raw`(?:dateOfBirth|date of birth|d\.?o\.?b\.?|born)(?![a-z])`;
 
   const numeric = new RegExp(
-    String.raw`\b${label}[^\d]{0,12}(\d{4}-\d{2}-\d{2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})`,
+    String.raw`\b${label}[^\d]{0,12}(\d{4}[-/]\d{2}[-/]\d{2}|\d{1,2}[-/]\d{1,2}[-/]\d{4})`,
     "gi",
   );
   for (const match of text.matchAll(numeric)) {
@@ -91,20 +93,22 @@ export function dobRedactions(text: string): string[] {
 
 /**
  * The exact rand strings a turn may repeat back from a submitted income.
- * Only the formatted, R-prefixed forms are masked: a bare number could be a
- * premium, and the budget the engines use is a different value anyway.
+ * Include common currency spacing variants and bare amounts in prose.
+ * Numeric tool results are handled separately by the journal.
  */
 export function incomeRedactions(text: string): string[] {
   const values = new Set<string>();
   const addAmount = (amount: number): void => {
     const grouped = new Intl.NumberFormat("en-ZA", { maximumFractionDigits: 0 }).format(amount);
     for (const candidate of [
-      `R${grouped}`,
-      `R${grouped.replace(/\u00a0/g, " ")}`,
-      `R${grouped.replace(/\u00a0/g, ",")}`,
-      `R${amount}`,
+      grouped,
+      grouped.replace(/\u00a0/g, " "),
+      grouped.replace(/\u00a0/g, ","),
+      String(amount),
     ]) {
-      values.add(candidate);
+      values.add(`R${candidate}`);
+      values.add(`R ${candidate}`);
+      if (amount >= 1000) values.add(candidate);
     }
   };
 
@@ -127,12 +131,12 @@ export function incomeRedactions(text: string): string[] {
   // The same figure stated without the R ("monthly income 45000") redacts too: the bare
   // digit string and its grouped spelling join the secret set. Short strings are skipped so
   // an ordinary small figure elsewhere in the log is never masked by coincidence.
-  const barePattern = /\b(?:monthlyIncomeZar|monthly income)\b[^\dR]{0,12}([\d\s\u00a0.,]{5,})/gi;
+  const barePattern = /\b(?:monthlyIncomeZar|monthly income)\b[^\dR]{0,12}([\d\s\u00a0.,]{4,})/gi;
   for (const match of text.matchAll(barePattern)) {
     const raw = match[1].replace(/[\s\u00a0.,]+$/, "").trim();
     const wholePart = raw.replace(/[.,]\d{1,2}$/, "");
     const digits = wholePart.replace(/\D/g, "");
-    if (digits.length < 5) continue;
+    if (digits.length < 4) continue;
     const amount = Number(digits);
     if (!Number.isFinite(amount) || amount <= 0) continue;
     values.add(raw);

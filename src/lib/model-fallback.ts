@@ -22,6 +22,18 @@ export const FLOVIA_STAGE = "flovia";
 export const DEFAULT_PRIMARY_MODEL = "gemini-3.5-flash-lite";
 export const DEFAULT_FALLBACK_MODEL = "gemini-3.5-flash";
 
+/** Keep raw routing diagnostics and the live tool loop on the same settings.
+ * Give Flash Lite time to check required inputs before choosing a tool.
+ * Other providers and model versions retain their defaults.
+ */
+export function routingOptions(modelId: string) {
+  if (modelId !== DEFAULT_PRIMARY_MODEL) return {};
+  return {
+    temperature: 0,
+    providerOptions: { google: { thinkingConfig: { thinkingLevel: "medium" } } },
+  };
+}
+
 /** The env pair, trimmed, with the defaults above. */
 export function modelIdsFromEnv(env: NodeJS.ProcessEnv = process.env): {
   primary: string;
