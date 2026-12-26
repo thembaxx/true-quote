@@ -1497,7 +1497,7 @@ function DeskSession({
                 <main id="main" tabIndex={-1} className={mainClass}>
                   {hasMessages && <h1 className="sr-only">QuoteDesk</h1>}
                   {!hasMessages && (
-                    <div className="welcome-body mx-auto flex w-full flex-1 flex-col justify-center px-4 sm:px-6">
+                    <div className="welcome-body mx-auto flex w-full flex-1 flex-col justify-center px-5 sm:px-6">
                       {restored === null && (
                         <div role="alert" className="relative mx-auto max-w-prose text-body">
                           Could not open your saved conversation. New messages here won’t be saved.
@@ -1755,9 +1755,9 @@ function DeskSession({
                   <div
                     ref={dockRef}
                     data-material="chrome"
-                    className="conversation-dock sticky bottom-0 z-20 border-t border-line/50 bg-page/75 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl saturate-150"
+                    className="conversation-dock sticky bottom-0 z-20 border-t border-line/50 bg-page pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-2"
                   >
-                    <div className="mx-auto w-full max-w-[52rem] px-4 sm:px-6">
+                    <div className="mx-auto w-full max-w-[52rem] px-5 sm:px-6">
                       <p className="sr-only" role="status" aria-live="polite">
                         {annualSummary
                           ? `Annual view: ${annualSummary.headlineLabel} ${formatZar(annualSummary.headlineZar)} ${annualSummary.cadence}. ${annualSummary.basis}`

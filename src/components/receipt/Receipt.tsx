@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Check, Copy, SealCheck } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring, staggerDelay } from "@/lib/motion";
 
 /**
@@ -26,9 +26,6 @@ export function Receipt({
   sample?: boolean;
   note?: string;
 }) {
-  const reduceMotion = useReducedMotion();
-  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
-
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -66,14 +63,8 @@ export function Receipt({
   return (
     <div className="relative overflow-hidden">
       <div className="relative flex items-center gap-3">
-        <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent shadow-[0_1px_2px_rgb(23_22_15/0.2)]">
-          <motion.span
-            initial={stamped ? { scale: 0.9, rotate: -6, opacity: 0 } : false}
-            animate={{ scale: 1, rotate: 0, opacity: 1 }}
-            transition={{ ...spring.bouncy, delay: 0.06 }}
-          >
-            <SealCheck weight="fill" aria-hidden className="size-5" />
-          </motion.span>
+        <span className="relative grid size-9 shrink-0 place-items-center rounded-control bg-accent-fill text-on-accent">
+          <SealCheck weight="fill" aria-hidden className="size-5" />
         </span>
         <div>
           <p role="status" className="text-callout font-semibold text-ink">
@@ -108,17 +99,13 @@ export function Receipt({
           }
           className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-control border border-line-strong bg-shell px-3 text-footnote font-medium text-ink-muted transition-[border-color,color,background-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-accent/50 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          {/* PopLayout crossfade under the blur mask (the Button pattern):
-              mode="wait" serialised the swap through a dead gap, and the
-              check rode spring.bouncy, which the house reserves for the
-              seal stamp above — a copy check pops on snappy instead. */}
           <AnimatePresence mode="popLayout" initial={false}>
             {copied ? (
               <motion.span
                 key="check"
-                initial={{ scale: 0.9, opacity: 0, filter: blur }}
-                animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-                exit={{ scale: 0.9, opacity: 0, filter: blur }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={spring.snappy}
                 className="inline-flex items-center gap-1.5 text-verify"
               >
@@ -128,9 +115,9 @@ export function Receipt({
             ) : (
               <motion.span
                 key="copy"
-                initial={{ scale: 0.9, opacity: 0, filter: blur }}
-                animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
-                exit={{ scale: 0.9, opacity: 0, filter: blur }}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
                 transition={spring.snappy}
                 className="inline-flex items-center gap-1.5"
               >

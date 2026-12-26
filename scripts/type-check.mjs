@@ -56,7 +56,7 @@ const globalsPath = path.join(srcDir, "app", "globals.css");
 const globalsCss = readFileSync(globalsPath, "utf8");
 const ramp = [
   ["title-1", /--text-title-1:\s*clamp\(([\d.]+)rem/],
-  ["title-2", /--text-title-2:\s*clamp\(([\d.]+)rem/],
+  ["title-2", /--text-title-2:\s*(?:clamp\()?([\d.]+)rem/],
   ["title-3", /--text-title-3:\s*([\d.]+)rem/],
 ].map(([label, pattern]) => [label, Number(globalsCss.match(pattern)?.[1])]);
 total += 1;

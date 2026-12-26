@@ -26,7 +26,7 @@ import {
   WarningCircle,
   Wrench,
 } from "@phosphor-icons/react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
 import { parseReplyBlocks, stripReplyBlocks, type ReplyBlockPart } from "@/lib/reply-blocks";
 
@@ -376,13 +376,7 @@ function renderInline(text: string): React.ReactNode[] {
 }
 
 function Caret() {
-  const reduce = useReducedMotion();
-  return (
-    <span
-      aria-hidden
-      className={`ml-1 inline-block size-2 rounded-full bg-accent ${reduce ? "opacity-70" : "caret-blink"}`}
-    />
-  );
+  return <span aria-hidden className={`ml-1 inline-block size-2 rounded-full bg-accent`} />;
 }
 
 /* ========================================================================== */
@@ -403,10 +397,6 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
   className,
 }) => {
   const { copied, copy } = useCopy();
-  const reduceMotion = useReducedMotion();
-  // Copy -> Copied crossfades under a 2px blur mask (opacity only when
-  // reduced motion is preferred), so icon and label morph as one surface.
-  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
   return (
     <figure className={cx("my-4 overflow-hidden rounded-card", wash, hair, className)}>
       <figcaption className="flex min-h-11 items-center justify-between pl-3.5 pr-1.5">
@@ -422,9 +412,9 @@ export const CodeBlock: React.FC<CodeBlockProps> = ({
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               key={copied ? "copied" : "copy"}
-              initial={{ opacity: 0, filter: blur }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, filter: blur }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{ duration: duration.micro, ease: ease.out }}
               className="inline-flex items-center gap-1.5"
             >
@@ -904,7 +894,7 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
   className,
 }) => {
   const [open, setOpen] = useState(false);
-  const reduce = useReducedMotion();
+
   if (toolCount <= 0) return null;
 
   return (
@@ -948,16 +938,6 @@ export const AIResponseToolsSummary: React.FC<AIResponseToolsSummaryProps> = ({
                   <motion.span
                     aria-hidden
                     className={cx("h-1.5 w-1.5 shrink-0 rounded-full", DOT[t.status ?? "success"])}
-                    animate={
-                      (t.status ?? "success") === "running" && !reduce
-                        ? { opacity: [1, 0.4, 1] }
-                        : { opacity: 1 }
-                    }
-                    transition={
-                      (t.status ?? "success") === "running" && !reduce
-                        ? { repeat: Infinity, duration: 1.4, ease: ease.inOut }
-                        : undefined
-                    }
                   />
                   <span className="truncate font-mono text-ink">{t.name}</span>
                   <span className="sr-only">{t.status ?? "success"}</span>

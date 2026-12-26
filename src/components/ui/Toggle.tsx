@@ -70,9 +70,9 @@ export function Toggle({
           <AnimatePresence initial={false} mode="popLayout">
             <motion.span
               key={trailing}
-              initial={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(2px)" }}
-              animate={{ opacity: 1, filter: "blur(0px)" }}
-              exit={{ opacity: 0, filter: reduceMotion ? "blur(0px)" : "blur(2px)" }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
               transition={{
                 duration: reduceMotion || keyboardModality ? 0 : duration.micro,
                 ease: ease.out,
@@ -108,7 +108,7 @@ export function Toggle({
             layout={!reduceMotion}
             transition={reduceMotion || keyboardModality ? { duration: 0 } : spring.snappy}
             className={cn(
-              "block size-6 rounded-full shadow-[0_1px_3px_rgb(0_0_0/0.18),0_1px_1px_rgb(0_0_0/0.08)] transition-[scale,background-color] duration-micro ease-ui",
+              "block size-6 rounded-full transition-[scale,background-color] duration-micro ease-ui",
               !disabled && !reduceMotion && "group-active/toggle:scale-x-[1.16]",
               checked ? "origin-right bg-canvas" : "origin-left bg-shell",
             )}

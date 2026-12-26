@@ -12,7 +12,7 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
+    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
   secondary:
     "border border-line bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   ghost:
@@ -25,7 +25,7 @@ const VARIANT: Record<ButtonVariant, string> = {
     "border border-line-strong bg-transparent text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   /** Navy pill CTA: the decisive exit on every card. */
   brand:
-    "rounded-full bg-accent-fill text-on-accent shadow-[inset_0_1px_0_rgb(255_255_255_/_0.14)] [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "rounded-full bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
 };
 
 /**
@@ -73,10 +73,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const blocked = disabled || loading;
   const reduceMotion = useAppReducedMotion();
   const pressScale = reduceMotion ? 1 : 0.97;
-  // The leading slot crossfades icon <-> spinner under a 2px blur mask, so
-  // the swap reads as one surface morphing instead of two glyphs trading
-  // places. Reduced motion drops the blur and keeps the opacity fade.
-  const blur = reduceMotion ? "blur(0px)" : "blur(2px)";
   return (
     <motion.button
       ref={ref}
@@ -99,9 +95,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
           <motion.span
             key={loading ? "loading" : "icon"}
             aria-hidden
-            initial={{ opacity: 0, filter: blur }}
-            animate={{ opacity: 1, filter: "blur(0px)" }}
-            exit={{ opacity: 0, filter: blur }}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
             transition={{ duration: duration.micro, ease: ease.out }}
             className="grid place-items-center"
           >
