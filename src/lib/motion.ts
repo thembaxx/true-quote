@@ -69,25 +69,19 @@ export function staggerFastDelay(index: number): number {
 export function deckDelay(index: number): number {
   return Math.min(Math.max(index || 0, 0), 3) * STAGGER_FAST;
 }
-/** Shared entrance state for comparison cards arriving on the desk. */
+/** Show comparable amounts together, without moving their reading position. */
 export function cardEntranceInitial(reduce: boolean | null) {
-  return reduce ? ({ opacity: 0 } as const) : ({ opacity: 0, y: 12, scale: 0.975 } as const);
+  return { opacity: reduce ? 1 : 0 } as const;
 }
-/** Shared settled state for comparison cards. */
-export function cardEntranceAnimate(reduce: boolean | null) {
-  return reduce ? ({ opacity: 1 } as const) : ({ opacity: 1, y: 0, scale: 1 } as const);
+export function cardEntranceAnimate(_reduce: boolean | null) {
+  return { opacity: 1 } as const;
 }
-/** Tactile spring + short editorial fade arrival aligned to each card's stagger beat. */
-export function cardEntranceTransition(delay: number, reduce: boolean | null, withLayout = false) {
-  if (reduce) {
-    return { duration: duration.micro, ease: EASE_EDITORIAL } as const;
-  }
+export function cardEntranceTransition(_delay: number, reduce: boolean | null, withLayout = false) {
   return {
-    ...SPRING_TACTILE,
-    delay,
-    opacity: { duration: duration.short, ease: EASE_EDITORIAL, delay },
-    ...(withLayout ? { layout: { ...spring.gentle } } : {}),
-  };
+    duration: reduce ? 0 : duration.micro,
+    ease: ease.out,
+    ...(withLayout && !reduce ? { layout: spring.gentle } : {}),
+  } as const;
 }
 /** Shared exit state for a comparison card leaving the desktop grid when the
  * provider filter (or a reorder) takes it out: a short fade and settle back

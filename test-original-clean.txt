@@ -1,0 +1,243 @@
+
+Running 60 tests using 2 workers
+
+(node:20876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19660) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  1 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ / fits a narrow viewport at double text size (7.5s)
+  ok  3 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ / renders under the page security policy (5.3s)
+  ok  2 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:28:3 ΓÇ║ Answer grammar ΓÇ║ breaks annual GP costs into premiums and visits in dark mode (15.2s)
+  x   4 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size (9.7s)
+(node:22116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  6 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /app renders under the page security policy (3.9s)
+  x   5 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer (9.8s)
+(node:19420) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  8 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ opens five keyboard-accessible offers (7.5s)
+  x   7 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size (8.9s)
+(node:7664) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  9 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ closes the full comparison (13.3s)
+  ok 10 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /quote renders under the page security policy (14.6s)
+  ok 11 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ changes the annual view without clipping (16.3s)
+  ok 12 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /renewal fits a narrow viewport at double text size (11.2s)
+  ok 14 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /renewal renders under the page security policy (4.1s)
+  ok 13 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ copies both offers or exposes the manual summary (10.6s)
+  ok 15 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /partner fits a narrow viewport at double text size (7.3s)
+  ok 17 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /partner renders under the page security policy (7.8s)
+  ok 18 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /limits fits a narrow viewport at double text size (5.8s)
+  ok 19 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /limits renders under the page security policy (5.0s)
+  x  16 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer (14.4s)
+(node:13604) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 20 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /help fits a narrow viewport at double text size (5.9s)
+  ok 21 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /help renders under the page security policy (6.0s)
+  ok 23 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /accessibility fits a narrow viewport at double text size (6.2s)
+  ok 22 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ opens five keyboard-accessible offers (14.7s)
+  ok 24 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /accessibility renders under the page security policy (7.4s)
+  ok 26 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /privacy fits a narrow viewport at double text size (7.5s)
+  ok 25 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ closes the full comparison (15.9s)
+  ok 27 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /privacy renders under the page security policy (7.9s)
+  ok 29 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /data-usage fits a narrow viewport at double text size (6.0s)
+  ok 28 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ changes the annual view without clipping (14.2s)
+  ok 30 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /data-usage renders under the page security policy (6.6s)
+  ok 31 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ copies both offers or exposes the manual summary (11.2s)
+  x  32 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer (13.0s)
+(node:21560) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 33 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ opens five keyboard-accessible offers (9.4s)
+  ok 34 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ closes the full comparison (10.3s)
+  ok 35 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ changes the annual view without clipping (9.3s)
+  ok 36 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ copies both offers or exposes the manual summary (6.7s)
+  x  37 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer (7.0s)
+(node:7876) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 38 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ opens five keyboard-accessible offers (8.9s)
+  ok 39 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ closes the full comparison (7.4s)
+  ok 40 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ changes the annual view without clipping (6.0s)
+  ok 41 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ copies both offers or exposes the manual summary (8.8s)
+  x  42 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ keeps the answer above the composer (6.1s)
+(node:25592) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 43 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ opens five keyboard-accessible offers (9.1s)
+  ok 44 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ closes the full comparison (10.8s)
+  ok 45 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ changes the annual view without clipping (10.6s)
+  ok 46 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ copies both offers or exposes the manual summary (11.2s)
+  ok 47 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:197:3 ΓÇ║ Answer grammar ΓÇ║ the selected offer stays readable when its grid changes width (14.2s)
+  ok 48 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:218:3 ΓÇ║ Answer grammar ΓÇ║ updates GP costs in dark mode (9.2s)
+  ok 49 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:237:3 ΓÇ║ Answer grammar ΓÇ║ recalculates a verified home loan term (9.9s)
+  ok 50 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:265:3 ΓÇ║ Answer grammar ΓÇ║ shows all conditions on a narrow phone (7.5s)
+  ok 51 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:276:3 ΓÇ║ Answer grammar ΓÇ║ stacks compared attributes without losing regulated rows (12.7s)
+  ok 52 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore care costs (10.8s)
+  ok 53 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore claim costs (11.3s)
+  ok 54 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Compare repayment scenarios (14.2s)
+  ok 55 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:398:3 ΓÇ║ Answer grammar ΓÇ║ keeps the selected loan and fee through mobile review and saves without contact (10.5s)
+  ok 56 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:463:3 ΓÇ║ Answer grammar ΓÇ║ a final spoken account fee selects only the open comparison (8.0s)
+  ok 57 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchInsuranceQuotes (5.8s)
+  ok 58 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditOptions (6.0s)
+  ok 59 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchCreditCards (4.4s)
+  ok 60 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditCardOptions (4.4s)
+
+
+  1) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-f7177-e-answer-above-the-composer-chromium\error-context.md
+
+  2) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-a10c0-e-answer-above-the-composer-chromium\error-context.md
+
+  3) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-fd1b4-e-answer-above-the-composer-chromium\error-context.md
+
+  4) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-0d52d-e-answer-above-the-composer-chromium\error-context.md
+
+  5) [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ keeps the answer above the composer 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "DIV",
+    + ]
+
+      110 |           };
+      111 |         });
+    > 112 |         expect(m.wide).toEqual([]);
+          |                        ^
+      113 |         expect(m.overflow).toBe(0);
+      114 |         expect(m.field).toBeLessThanOrEqual(1);
+      115 |         await primary.scrollIntoViewIfNeeded();
+        at C:\Users\PC\Documents\true-quote\tests\e2e\answer-grammar.spec.ts:112:24
+
+    Error Context: test-results\playwright\answer-grammar-Answer-gram-3ba50-e-answer-above-the-composer-chromium\error-context.md
+
+  6) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 320
+    Received:    335
+
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+    > 23 |       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+         |                                                                               ^
+      24 |         320,
+      25 |       );
+      26 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:23:79
+
+    Error Context: test-results\playwright\public-routes-Public-pages-0308b-iewport-at-double-text-size-chromium\error-context.md
+
+  7) [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 320
+    Received:    335
+
+      21 |       await page.addStyleTag({ content: "html {font-size: 200% !important}" });
+      22 |       await page.evaluate(() => document.fonts.ready);
+    > 23 |       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+         |                                                                               ^
+      24 |         320,
+      25 |       );
+      26 |     });
+        at C:\Users\PC\Documents\true-quote\tests\e2e\public-routes.spec.ts:23:79
+
+    Error Context: test-results\playwright\public-routes-Public-pages-dc6d6-iewport-at-double-text-size-chromium\error-context.md
+
+  7 failed
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ keeps the answer above the composer 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size 
+    [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size 
+  53 passed (8.0m)

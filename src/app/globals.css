@@ -117,10 +117,10 @@
   --text-micro: 0.8125rem;
   --text-micro--line-height: 1.3846;
   --text-micro--letter-spacing: 0;
-  --text-figure-hero: 2.125rem;
+  --text-figure-hero: 2rem;
   --text-figure-hero--line-height: 1.2059;
   --text-figure-hero--letter-spacing: normal;
-  --text-figure: 2.125rem;
+  --text-figure: 1.75rem;
   --text-figure--line-height: 1.2059;
   --text-figure--letter-spacing: normal;
   --text-figure-row: 1.0625rem;
@@ -952,37 +952,10 @@
   }
 }
 
-/* Compact deck cards on phones: the header, the catch (its lead sentences,
- * see the rest rule below), the figure, its structured costs (excess,
- * co-payments, fees), the budget verdict and the provenance line stay
- * visible. The catch and the charges lead the flattering number, per the
- * desk rules, and the source/date stays next to the figure it prices.
- * Only cover shares and the highlight (`[data-card-more]`) wait off-card,
- * and the footer's View details button opens the detail sheet that
- * carries them (cover shares ride along in its rows) with the whole
- * catch and the shortlist path. The Read full catch toggle expands the
- * catch in place on phones and stays hidden on wider surfaces, where the
- * whole catch already shows. */
-.card-sheet-open {
-  display: none;
-}
-
+/* Only supplemental details move into the sheet. */
 @container (max-width: 40rem) {
   .result-grid [data-card-more] {
     display: none;
-  }
-
-  /* The catch prose is the one unbounded block on a phone card (300+
-   * characters sets the whole swipe row's height), so the card shows only
-   * whole sentences up to a budget (lib/catch-preview). The rest waits
-   * behind Read full catch, which expands the card in place. The structured
-   * charges below it are never cut: they carry the material terms. */
-  .result-grid [data-catch-expanded="false"] [data-catch-rest] {
-    display: none;
-  }
-
-  .card-sheet-open {
-    display: inline-flex;
   }
 }
 
@@ -1358,7 +1331,7 @@
 }
 
 @media (min-width: 720px) {
-  .entry-field :is(textarea, .composer-typed-fill) {
+  .entry-field textarea {
     font-size: 1.125rem;
   }
 }
@@ -1723,6 +1696,14 @@ html:has([data-lite]) .working-change {
     }
   }
 }
+[data-answer-comparison] > [data-secondary-action] {
+  margin-bottom: 0.75rem;
+}
+[data-offer-heading]:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+  border-radius: var(--radius-mini);
+}
 [data-surface="reply"] summary {
   display: flex;
   justify-content: space-between;
@@ -1745,6 +1726,7 @@ html:has([data-lite]) .working-change {
     }
   }
 }
+[data-surface="reply"] details[open] > summary > svg:last-child,
 :is([data-why-price], [data-catch-comparison])[open] > summary > svg,
 [data-catch-block] button[aria-expanded="true"] > svg {
   transform: rotate(180deg);
@@ -1977,8 +1959,10 @@ html:has([data-lite]) .working-change {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  [data-answer-comparison] {
-    animation: comparison-open 230ms var(--ease-editorial);
+  /* Keep controls stationary while focus and scroll move to the result.
+     Individual cards already fade in, so avoid moving the entire list. */
+  [data-answer-comparison] .section-grid > header > ul:not([hidden]) {
+    animation: answer-fade var(--duration-micro) var(--ease-ui);
   }
   [data-option-spread] [aria-hidden] span {
     transition: left 220ms var(--ease-editorial);
@@ -2071,23 +2055,13 @@ html:has([data-lite]) .working-change {
   outline: 2px solid var(--color-accent);
   outline-offset: -1px;
 }
-@media (max-width: 34rem) {
-  /* Keep the field on its own full-width row once the composer has more
-     than a send button. Without a mic (WebKit, or a browser without voice)
-     the bookmark and options buttons otherwise squeeze the field to a sliver
-     and wrap its placeholder. */
-  .desk-stage .conversation-dock .composer-focus-ring[data-long-draft],
-  .desk-stage
-    .conversation-dock
-    .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch) {
+/* The dock keeps the same arrangement before and after the first key. */
+@media (max-width: 639px) {
+  .desk-stage .conversation-dock .composer-focus-ring {
     flex-wrap: wrap;
     border-radius: 1.5rem;
   }
-  .desk-stage .conversation-dock .composer-focus-ring[data-long-draft] .intent-content,
-  .desk-stage
-    .conversation-dock
-    .composer-focus-ring:has(.composer-mic, .composer-bookmark, .voice-launch)
-    .intent-content {
+  .desk-stage .conversation-dock .intent-content {
     order: -1;
     flex-basis: 100%;
     padding-inline: 0.25rem;
@@ -2095,12 +2069,14 @@ html:has([data-lite]) .working-change {
 }
 /* The question and its controls share a single reading column. */
 .desk-stage .welcome-body {
-  padding-block: 0 max(1.5rem, env(safe-area-inset-bottom));
+  /* Anchor the question independently of the variable-height tools below. */
+  justify-content: flex-start;
+  padding-block: clamp(1rem, 50svh - 18rem, 16rem) max(1.5rem, env(safe-area-inset-bottom));
 }
 .desk-welcome {
   display: flex;
   flex-direction: column;
-  padding-top: clamp(1rem, 4svh, 3rem);
+  padding-top: 0;
 }
 .welcome-intro {
   text-align: center;
@@ -2190,8 +2166,21 @@ html:has([data-lite]) .working-change {
 .welcome-title {
   font: 600 clamp(1.875rem, 8.8vw, 2.625rem)/1.12 var(--font-display);
   letter-spacing: normal;
-  margin: 0;
+  max-width: 20ch;
+  margin-inline: auto;
+  margin-block: 0;
   text-wrap: balance;
+}
+.welcome-examples > summary::-webkit-details-marker {
+  display: none;
+}
+.welcome-examples[open] > summary svg {
+  transform: rotate(180deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-examples[open] [data-new-chat-suggestions] {
+    animation: answer-fade var(--duration-micro) var(--ease-ui);
+  }
 }
 .welcome-composer {
   position: relative;
@@ -2235,8 +2224,7 @@ html:has([data-lite]) .working-change {
   padding: var(--composer-inset);
   column-gap: 0.35rem;
 }
-.desk-stage .entry-field textarea,
-.desk-stage .entry-field .composer-typed-fill {
+.desk-stage .entry-field textarea {
   padding: 0.5rem 0.75rem;
   font-size: 1.125rem;
   letter-spacing: normal;
@@ -2251,18 +2239,6 @@ html:has([data-lite]) .working-change {
 .entry-field .voice-launch + span,
 .conversation-dock .composer-focus-ring .voice-launch + span {
   margin-inline-start: 0;
-}
-.conversation-dock [data-can-send]:has(.voice-launch, .composer-bookmark, .composer-mic) {
-  flex-wrap: wrap;
-  border-radius: 1.6rem;
-  padding: 0.5rem;
-  column-gap: 0.25rem;
-}
-.conversation-dock
-  [data-can-send]:has(.voice-launch, .composer-bookmark, .composer-mic)
-  .intent-content {
-  flex-basis: 100%;
-  order: -1;
 }
 .desk-stage header[data-material="chrome"] > div:first-child {
   min-height: 4rem;
@@ -2400,7 +2376,6 @@ html:has([data-lite]) .working-change {
 }
 @media (min-width: 640px) {
   .desk-welcome {
-    padding-top: 0;
     max-width: 40rem;
   }
   .desk-stage .welcome-body {
@@ -2418,14 +2393,6 @@ html:has([data-lite]) .working-change {
   .starter-list {
     max-width: 32rem;
     margin-inline: auto;
-  }
-  .desk-stage .conversation-dock [data-can-send]:not([data-long-draft]) {
-    flex-wrap: nowrap;
-    border-radius: 2rem;
-  }
-  .desk-stage .conversation-dock [data-can-send]:not([data-long-draft]) .intent-content {
-    order: 0;
-    flex-basis: 10rem;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -2740,5 +2707,20 @@ main p.text-body {
   .result-grid > [data-featured] > [data-deck-card]:has(> [data-card-header]) {
     display: flex;
     flex-direction: column;
+  }
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --text-figure: 2rem;
+  }
+}
+
+@container (max-width: 16rem) {
+  [data-inline-result] .quote-heading > :first-child:has(+ div) {
+    display: none;
+  }
+  [data-inline-result] .quote-heading {
+    display: block;
   }
 }

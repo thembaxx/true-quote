@@ -28,7 +28,7 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
       name: "Where do the prices come from?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Every rand on a card matches a line in the dataset behind it: published scheme rate cards for medical aid and clearly labelled indicative datasets elsewhere. The same match runs on the server before a quote can be shortlisted. A figure the datasets cannot back is refused before it reaches the screen.",
+        text: "Medical aid prices come from published scheme rate cards. Other comparisons use labelled indicative figures. QuoteDesk checks each amount against its source before you can shortlist it.",
       },
     },
     {
@@ -80,7 +80,7 @@ export default function HelpPage() {
       <JsonLd data={breadcrumbSchema([{ name: "Help", path: "/help" }])} />
       <JsonLd data={HELP_FAQ_SCHEMA} />
       <PageHeader title="Help" />
-      <main className="mx-auto w-full max-w-[48rem] px-5 pb-20 pt-6 sm:px-8 sm:pt-10">
+      <main className="mx-auto w-full max-w-[48rem] px-4 pb-20 pt-6 max-[23rem]:px-3 sm:px-6 sm:pt-10">
         <h1 className="text-balance text-title-1 font-semibold text-ink">How QuoteDesk works</h1>
 
         <div className="mt-8">

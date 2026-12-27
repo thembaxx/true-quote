@@ -354,7 +354,7 @@ export default function PartnerPage() {
   return (
     <div className="min-h-dvh bg-page text-ink">
       <PageHeader title="Shared view" maxWidth="max-w-[38rem]" />
-      <main className="mx-auto w-full max-w-[38rem] space-y-6 px-5 pb-20 pt-6 text-ink sm:px-8 sm:pt-8">
+      <main className="mx-auto w-full max-w-[38rem] space-y-6 px-4 pb-20 pt-6 text-ink max-[23rem]:px-3 sm:px-6 sm:pt-8">
         <Suspense fallback={<p className="min-h-12">Opening…</p>}>
           <PartnerContent />
         </Suspense>

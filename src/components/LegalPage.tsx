@@ -43,7 +43,7 @@ export function LegalPage({
       <main
         id="start"
         tabIndex={-1}
-        className="mx-auto w-full max-w-[48rem] scroll-mt-20 px-5 pb-20 pt-6 sm:px-8 sm:pt-10"
+        className="mx-auto w-full max-w-[48rem] scroll-mt-20 px-4 pb-20 pt-6 max-[23rem]:px-3 sm:px-6 sm:pt-10"
       >
         <h1 className="text-balance text-title-1 font-semibold text-ink">{title}</h1>
         <p className="mt-2 text-caption text-ink-subtle">Last updated {updated}</p>

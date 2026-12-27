@@ -23,7 +23,7 @@ export function PageHeader({
       className="desk-header-vt sticky top-0 z-40 bg-page pt-[env(safe-area-inset-top)] text-ink print:hidden"
     >
       <div
-        className={`mx-auto flex min-h-14 w-full ${maxWidth} items-center justify-between gap-3 px-4 sm:px-8`}
+        className={`mx-auto flex min-h-14 w-full ${maxWidth} items-center justify-between gap-3 px-4 max-[23rem]:px-3 sm:px-6`}
       >
         <Link
           href="/app"

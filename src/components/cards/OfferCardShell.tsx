@@ -376,7 +376,11 @@ export function OfferCardShell({
         data-plan-row=""
         className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 py-4"
       >
-        <h3 className="text-provider font-semibold wrap-anywhere">
+        <h3
+          data-offer-heading={productId}
+          tabIndex={-1}
+          className="text-provider font-semibold wrap-anywhere"
+        >
           {provider} {name}
         </h3>
         <div className="col-span-2">
@@ -449,7 +453,11 @@ export function OfferCardShell({
           size="md"
           layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
         />
-        <h3 className="min-w-0 font-sans text-provider font-semibold text-ink">
+        <h3
+          data-offer-heading={productId}
+          tabIndex={-1}
+          className="min-w-0 font-sans text-provider font-semibold text-ink"
+        >
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-body font-normal text-ink-muted">
             {name}

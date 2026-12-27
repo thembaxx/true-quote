@@ -91,7 +91,7 @@ export function InlineResult({
     summary.offers.every((offer) => offer.annualTotalZar !== undefined),
   );
   const [cadence, setCadence] = useCadencePreference();
-  const view: FigureView = cadence === "annual" ? "year" : "month";
+  const view: FigureView = hasAnnual && cadence === "annual" ? "year" : "month";
 
   // Keep the tapped segment under the finger when the annual care line appears.
   const period = useRef<HTMLDivElement>(null);

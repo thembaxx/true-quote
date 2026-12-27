@@ -49,3 +49,16 @@ export function parseImpossible(markdown: string): LimitEntry[] {
     prose: sections.get(entry.id)?.prose ?? [],
   }));
 }
+
+export const limitExplanations: Record<string, string> = {
+  "network-list":
+    "The tables do not include a current hospital network list. Confirm the hospital and procedure with your scheme before admission.",
+  "cross-category-rank":
+    "Medical aid, car cover and loans cover different needs. Compare options within each category, then review how they fit your budget.",
+  "household-year":
+    "Compare the combined cost of medical aid, cover and a loan using your household details.",
+  "plan-year":
+    "Compare premiums and estimated out-of-pocket costs using the care you expect over a year.",
+  "live-rate-card":
+    "Open the source on a medical comparison to see the published rate table and its effective date.",
+};

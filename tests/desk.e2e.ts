@@ -428,7 +428,7 @@ describe("desk", () => {
         return null;
       });
       await screen.getByRole("button", "Open settings and history").click();
-      await expect(screen.getByRole("heading", "Getting started")).toBeVisible();
+      await expect(screen.getByRole("button", "Set comparison defaults")).toBeVisible();
       await screen.getByRole("button", /Set comparison defaults/).click();
 
       // Pre-filled from the saved calibration: car is already chosen.
@@ -486,7 +486,9 @@ describe("desk", () => {
     await app.open("/help");
 
     await expect(screen.getByRole("heading", "Where do the prices come from?")).toBeVisible();
-    await expect(screen.getByText(/Every rand on a card matches a line/)).toBeVisible();
+    await expect(
+      screen.getByText(/Medical aid prices come from published scheme rate cards/),
+    ).toBeVisible();
   });
 
   test(
@@ -820,8 +822,10 @@ describe("desk", () => {
       });
       await screen.getByRole("button", "Open settings and history").click();
       await expect(screen.getByRole("dialog")).toBeVisible();
-      await expect(screen.getByRole("heading", "Your details")).toBeVisible();
+      await expect(screen.getByRole("button", /your details/i)).toBeVisible();
 
+      await screen.getByRole("button", "Settings").click();
+      await screen.getByRole("radio", "Display").click();
       await screen.getByRole("radio", "Dark").click();
       await expect
         .poll(() => browser.evaluate(() => document.documentElement.dataset.theme ?? null))

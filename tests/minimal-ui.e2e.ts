@@ -5,8 +5,15 @@ import { readFileSync } from "node:fs";
 describe("Minimal UI", () => {
   // e2e freezes CSS animation, not JavaScript motion libraries. Exercise the
   // same reduced-motion preference supported by the UI before opening a page.
-  test.beforeEach(async ({ browser }) => {
+  test.beforeEach(async ({ app, browser }) => {
     await browser.emulateMedia({ reducedMotion: "reduce" });
+    await app.open("/help");
+    // font-display: optional keeps the fallback for an entire cold page
+    // when the font arrives late. Capture the warm page consistently.
+    await browser.evaluate(async () => {
+      await document.fonts.load('400 16px "Geist Smart"');
+      return null;
+    });
   });
 
   test(
@@ -50,6 +57,20 @@ describe("Minimal UI", () => {
       await screen.getByRole("radio", "Display").click();
       await expect(browser).toHaveURL(/settingsTab=display/);
       await expect(screen.getByRole("switch", "Larger text")).toBeVisible();
+      await browser.evaluate(async () => {
+        await document.fonts.ready;
+        await Promise.all(
+          document
+            .getAnimations()
+            .filter(
+              (animation) =>
+                animation.playState === "running" &&
+                animation.effect?.getTiming().iterations !== Infinity,
+            )
+            .map((animation) => animation.finished.catch(() => undefined)),
+        );
+        return null;
+      });
       await expect(screen).toHaveScreenshot("settings-desktop.png");
       await screen.getByRole("button", "Close", { exact: true }).click();
       await browser.reload();
@@ -132,10 +153,8 @@ describe("Minimal UI", () => {
       await expect(screen).toHaveScreenshot("comparison-mobile.png");
 
       await app.open("/app");
-      await browser.reload();
       await screen.getByRole("button", "Open settings and history").click();
       await screen.getByRole("button", "Comparison history").click();
-      await screen.getByRole("button", "Saved comparisons").click();
       await screen.getByLabel("Search saved comparisons").fill("medical");
       await expect(browser).toHaveURL(/savedSearch=medical/);
       await screen.getByLabel("Product").click();

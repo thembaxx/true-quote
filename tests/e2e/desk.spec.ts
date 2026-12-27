@@ -24,6 +24,22 @@ async function expectComposerAction(page: Page) {
   ).toBeVisible();
 }
 
+test("typing a question keeps the mobile entry field anchored", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app");
+  await openReady(page);
+  await page.evaluate(() => document.fonts.ready);
+  const field = page.getByLabel("What are you comparing?");
+  const before = await settledBox(field);
+
+  await field.fill("Compare medical aid");
+  await page.getByRole("button", { name: "Profile and context" }).waitFor();
+  const after = await settledBox(field);
+
+  expect(Math.abs(after.y - before.y)).toBeLessThan(2);
+  await expect(field).toBeFocused();
+});
+
 test("the desk renders its empty state", async ({ page }) => {
   await page.goto("/app");
 
@@ -377,7 +393,7 @@ test("settings replays onboarding and an abort keeps the saved calibration", asy
     document.querySelectorAll("nextjs-portal").forEach((el) => el.remove()),
   );
   await page.getByRole("button", { name: "Open settings and history" }).click();
-  await expect(page.getByRole("heading", { name: "Getting started" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Set comparison defaults" })).toBeVisible();
   await page.getByRole("button", { name: /Set comparison defaults/ }).click();
 
   // Pre-filled from the saved calibration: car is already chosen.
@@ -428,7 +444,9 @@ test("help answers are readable in place", async ({ page }) => {
   await page.goto("/help");
 
   await expect(page.getByRole("heading", { name: "Where do the prices come from?" })).toBeVisible();
-  await expect(page.getByText(/Every rand on a card matches a line/)).toBeVisible();
+  await expect(
+    page.getByText(/Medical aid prices come from published scheme rate cards/),
+  ).toBeVisible();
 });
 
 test("privacy contents links jump to their sections", async ({ page }) => {
@@ -737,6 +755,8 @@ test("settings switches appearance and it persists", async ({ page }) => {
   );
   await page.getByRole("button", { name: "Open settings and history" }).click();
   await expect(page.getByRole("dialog", { name: "Desk menu" })).toBeVisible();
+  await page.getByRole("button", { name: "Settings", exact: true }).click();
+  await page.getByRole("radio", { name: "Display" }).click();
   await expect(page.getByRole("heading", { name: "Appearance" })).toBeVisible();
 
   await page.getByRole("radio", { name: "Dark" }).click();
@@ -1212,7 +1232,8 @@ test.describe("Interactive comparisons", () => {
       .first()
       .click();
     await expect(pair.getByRole("checkbox", { name: "Show all" })).not.toBeChecked();
-    await pair.getByRole("button", { name: "Read all conditions" }).click();
+    await expect(pair.getByText(/Chronic medicine from DSP only/)).toBeVisible();
+    await expect(pair.getByText(/Specialised scans share/)).toBeVisible();
     await pair.getByRole("button", { name: "Ask about these two" }).click();
 
     await expect(pair).toContainText("What to watch for");

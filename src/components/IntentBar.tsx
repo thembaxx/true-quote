@@ -208,12 +208,6 @@ export function IntentBar({
   const pickerListId = useId();
   const [pickerActive, setPickerActive] = useState<{ key: string; id: string } | null>(null);
   const reduceMotion = useAppReducedMotion();
-  const fillTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  // Visual-only typewriter prefix while a fill types in. The textarea
-  // itself always holds the full value from the first tick, so a screen
-  // reader focused into the field hears the complete prompt once instead
-  // of every intermediate prefix; only this overlay (aria-hidden) animates.
-  const [typedFill, setTypedFill] = useState<string | null>(null);
   const voiceSession = useVoice();
   const { copy, words, language } = useReading();
   const [voiceOverride, setVoiceLang] = useState("");
@@ -244,21 +238,6 @@ export function IntentBar({
     getVoiceSupported,
     getVoiceUnsupportedOnServer,
   );
-  const stopFill = () => {
-    if (fillTimerRef.current) {
-      clearInterval(fillTimerRef.current);
-      fillTimerRef.current = null;
-    }
-    setTypedFill(null);
-  };
-
-  useEffect(
-    () => () => {
-      if (fillTimerRef.current) clearInterval(fillTimerRef.current);
-    },
-    [],
-  );
-
   function endCapture() {
     const recognition = recognitionRef.current;
     if (!recognition) return;
@@ -286,7 +265,6 @@ export function IntentBar({
   const appendTranscript = (raw: string) => {
     const transcript = raw.trim();
     if (!transcript) return;
-    stopFill();
     setValue((previous) => {
       const base = previous.trimEnd();
       return base ? `${base} ${transcript}` : transcript;
@@ -435,16 +413,8 @@ export function IntentBar({
   }, [value]);
 
   // An example chip fills the composer (for editing) instead of sending.
-  // The fill types itself in (Anything's onboarding composer, translated):
-  // seeing the prompt arrive teaches that the box is editable text, in
-  // context. User-initiated only, never ambient: any keystroke, tap into
-  // the field, or submit cancels it and the full text simply appears, and
-  // reduced-motion fills land instantly (the pre-existing behaviour). The
-  // textarea value is the full text from the first tick; only the overlay
-  // prefix animates, so assistive tech never sees intermediate values.
   useLayoutEffect(() => {
     const onReply = (event: Event) => {
-      stopFill();
       setReply((event as CustomEvent<ReplyTarget>).detail);
       fieldRef.current?.focus();
     };
@@ -453,35 +423,18 @@ export function IntentBar({
       const text = detail?.promptText;
       if (!text) return;
       if (!detail.append) setReply(null);
-      stopFill();
       setValue((previous) =>
         detail.append && previous.trim() ? previous.trimEnd() + "\n" + text : text,
       );
       fieldRef.current?.focus();
-      if (detail.append) return;
-      if (reduceMotion || text.length <= 1) return;
-      const chunk = Math.max(1, Math.ceil(text.length / 16));
-      let index = chunk;
-      setTypedFill(text.slice(0, index));
-      fillTimerRef.current = setInterval(() => {
-        index += chunk;
-        if (index >= text.length) {
-          stopFill();
-          return;
-        }
-        setTypedFill(text.slice(0, index));
-      }, 16);
     };
     window.addEventListener(FILL_INTENT_EVENT, onFill);
     window.addEventListener(REPLY_EVENT, onReply);
     return () => {
       window.removeEventListener(REPLY_EVENT, onReply);
       window.removeEventListener(FILL_INTENT_EVENT, onFill);
-      stopFill();
     };
-    // stopFill only touches a ref and the setter; reduceMotion alone re-registers.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [reduceMotion]);
+  }, []);
 
   useLayoutEffect(() => {
     const field = fieldRef.current;
@@ -498,11 +451,26 @@ export function IntentBar({
       field.style.height = `${Math.min(field.scrollHeight, MAX_FIELD_HEIGHT)}px`;
       field.scrollTop = top;
     }
-    // A filled shortcut may add several lines below the fold on a small phone.
-    if (dock === "inline" && field === document.activeElement) {
-      field.form?.scrollIntoView?.({ block: "nearest" });
-    }
-  }, [dock, value, compact]);
+  }, [value, compact]);
+
+  // Only a change in size can push the active form below the fold. Avoid
+  // forcing a layout and asking the browser to scroll on every character.
+  useEffect(() => {
+    const field = fieldRef.current;
+    const form = field?.form;
+    if (dock !== "inline" || !form || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (
+        field === document.activeElement &&
+        field.value &&
+        form.getBoundingClientRect().bottom > window.innerHeight
+      ) {
+        form.scrollIntoView({ block: "nearest", behavior: "instant" });
+      }
+    });
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, [dock]);
 
   const picker = useMemo(
     () =>
@@ -528,7 +496,6 @@ export function IntentBar({
   const [undo, remember] = useState<{ before: string; after: string } | null>(null);
   const chooseComposerOption = (option: ComposerOption) => {
     if (!picker) return;
-    stopFill();
     setPickerActive(null);
     setValue(option.kind === "command" ? option.label : picker.offerPrefix);
     if (option.kind === "offer") {
@@ -538,7 +505,6 @@ export function IntentBar({
   };
   const dismissComposer = () => {
     if (!picker) return;
-    stopFill();
     setPickerActive(null);
     setValue(picker.dismissText);
     fieldRef.current?.focus();
@@ -546,7 +512,6 @@ export function IntentBar({
   const submit = (text: string) => {
     if (choosing) return;
     remember(null);
-    stopFill();
     const trimmed = text.trim();
     if (!trimmed || busy || !online) return;
     try {
@@ -589,9 +554,7 @@ export function IntentBar({
       optionsRef.current?.focus();
       return;
     }
-    // Any key is the user taking over mid-fill: stop the overlay so caret
-    // navigation is visible again (arrow/Home keys never fire onChange).
-    stopFill();
+
     if (picker) {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -793,6 +756,104 @@ export function IntentBar({
     (BET_VOICE && (voiceSupported || liveAvailable)) ||
     (whatIfAvailable && !!onWhatIf) ||
     !!history;
+
+  // Tools grow away from the typing position in both layouts.
+  const draftTools = (
+    <>
+      {house && !value && !reply && !busy && dock === "inline" && (
+        <button
+          type="button"
+          className="min-h-11 text-left text-body text-ink"
+          onClick={() => {
+            setValue(
+              "Compare medical aid for " +
+                house.adults +
+                (house.adults === 1 ? " adult" : " adults") +
+                " and " +
+                house.children +
+                (house.children === 1 ? " child" : " children"),
+            );
+            focusField();
+          }}
+        >
+          Use saved household for medical aid
+        </button>
+      )}
+      {undo && value && (value === undo.before || value === undo.after) && (
+        <button
+          type="button"
+          className="min-h-11 self-start px-2 text-ink"
+          onClick={() => {
+            setValue(value === undo.before ? undo.after : undo.before);
+            focusField();
+          }}
+        >
+          {value === undo.before ? "Redo edit" : "Undo edit"}
+        </button>
+      )}
+      {picker ? (
+        <ComposerCommands
+          picker={picker}
+          activeIndex={activePickerIndex}
+          listboxId={pickerListId}
+          language={language}
+          onChoose={chooseComposerOption}
+          onDismiss={dismissComposer}
+        />
+      ) : drag ? (
+        <p className="rounded-input bg-inset p-3 text-body text-ink">
+          Drop up to four quotes for local review
+        </p>
+      ) : (
+        !reply &&
+        !busy &&
+        value.trim() && (
+          <DraftControls
+            profile={profile}
+            medicalPlans={medicalPlans}
+            text={value}
+            followUp={dock === "docked"}
+            fill={(v) => {
+              if (value !== v) remember({ before: value, after: v });
+              setValue(v);
+              focusField();
+            }}
+          />
+        )
+      )}
+      {dock === "inline" && !value && !busy && <LanguageStarters />}
+      {profile && !!value.trim() && !busy && !choosing && (
+        <Disclosure
+          label={once ? "This question only" : "Profile and context"}
+          triggerClassName="py-2 text-ink"
+          className="text-body"
+          contentClassName="pb-0"
+        >
+          <div className="max-h-44 overflow-y-auto">
+            <p>
+              Profile values come from saved details and previous answers. Change them in Settings.
+              Existing chat history stays in context.
+            </p>
+            <p>
+              {[
+                profile.location,
+                profile.adults ? profile.adults + " adults" : "",
+                profile.children ? profile.children + " children" : "",
+                profile.dateOfBirth ? "Date of birth on file" : "",
+                profile.monthlyIncomeZar ? "Income on file" : "",
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+            <label className="flex min-h-11 items-center gap-2">
+              <Checkbox checked={once} onCheckedChange={onlyOnce} />
+              Skip the profile for this question and leave it unchanged
+            </label>
+          </div>
+        </Disclosure>
+      )}
+    </>
+  );
 
   return (
     <div
@@ -1079,99 +1140,7 @@ export function IntentBar({
               </motion.div>
             )}
           </AnimatePresence>
-          {house && !value && !reply && !busy && dock === "inline" && (
-            <button
-              type="button"
-              className="min-h-11 text-left text-body text-ink"
-              onClick={() => {
-                setValue(
-                  "Compare medical aid for " +
-                    house.adults +
-                    (house.adults === 1 ? " adult" : " adults") +
-                    " and " +
-                    house.children +
-                    (house.children === 1 ? " child" : " children"),
-                );
-                focusField();
-              }}
-            >
-              Use saved household for medical aid
-            </button>
-          )}
-          {undo && value && (value === undo.before || value === undo.after) && (
-            <button
-              type="button"
-              className="min-h-11 self-start px-2 text-ink"
-              onClick={() => {
-                setValue(value === undo.before ? undo.after : undo.before);
-                focusField();
-              }}
-            >
-              {value === undo.before ? "Redo edit" : "Undo edit"}
-            </button>
-          )}
-          {picker ? (
-            <ComposerCommands
-              picker={picker}
-              activeIndex={activePickerIndex}
-              listboxId={pickerListId}
-              language={language}
-              onChoose={chooseComposerOption}
-              onDismiss={dismissComposer}
-            />
-          ) : drag ? (
-            <p className="rounded-input bg-inset p-3 text-body text-ink">
-              Drop up to four quotes for local review
-            </p>
-          ) : (
-            !reply &&
-            !busy &&
-            value.trim() && (
-              <DraftControls
-                profile={profile}
-                medicalPlans={medicalPlans}
-                text={value}
-                followUp={dock === "docked"}
-                fill={(v) => {
-                  stopFill();
-                  if (value !== v) remember({ before: value, after: v });
-                  setValue(v);
-                  focusField();
-                }}
-              />
-            )
-          )}
-          {dock === "inline" && !value && !busy && <LanguageStarters />}
-          {profile && !!value.trim() && !busy && !choosing && (
-            <Disclosure
-              label={once ? "This question only" : "Profile and context"}
-              triggerClassName="py-2 text-ink"
-              className="text-body"
-              contentClassName="pb-0"
-            >
-              <div className="max-h-44 overflow-y-auto">
-                <p>
-                  Profile values come from saved details and previous answers. Change them in
-                  Settings. Existing chat history stays in context.
-                </p>
-                <p>
-                  {[
-                    profile.location,
-                    profile.adults ? profile.adults + " adults" : "",
-                    profile.children ? profile.children + " children" : "",
-                    profile.dateOfBirth ? "Date of birth on file" : "",
-                    profile.monthlyIncomeZar ? "Income on file" : "",
-                  ]
-                    .filter(Boolean)
-                    .join(", ")}
-                </p>
-                <label className="flex min-h-11 items-center gap-2">
-                  <Checkbox checked={once} onCheckedChange={onlyOnce} />
-                  Skip the profile for this question and leave it unchanged
-                </label>
-              </div>
-            </Disclosure>
-          )}
+          {dock === "docked" && draftTools}
           {restoredDraft && value === restoredDraft && !busy && (
             <motion.div
               key="restored-draft"
@@ -1189,7 +1158,6 @@ export function IntentBar({
                 type="button"
                 className="inline-flex min-h-11 items-center rounded-control px-2.5 text-callout font-medium text-ink transition-colors duration-micro ease-ui motion-safe:active:scale-[0.98] [@media(hover:hover)_and_(pointer:fine)]:hover:bg-shell focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 onClick={() => {
-                  stopFill();
                   setValue("");
                   setRestoredDraft(null);
                   try {
@@ -1279,7 +1247,6 @@ export function IntentBar({
                   value={value}
                   readOnly={listening}
                   onChange={(event) => {
-                    stopFill();
                     setPickerActive(null);
                     setValue(event.target.value);
                   }}
@@ -1373,7 +1340,7 @@ export function IntentBar({
           )}
           <form
             data-listening={listening || undefined}
-            data-long-draft={value.length > 34 || value.includes("\n") || undefined}
+
             data-can-send={canSend || undefined}
             onSubmit={handleForm}
             data-comparing={busy || undefined}
@@ -1432,14 +1399,9 @@ export function IntentBar({
                   rows={1}
                   value={value}
                   onChange={(event) => {
-                    // A call here is the user taking over mid-fill (the
-                    // overlay ticks never touch this field's value), so the
-                    // fill stops and their edit stands.
-                    stopFill();
                     setPickerActive(null);
                     setValue(event.target.value);
                   }}
-                  onPointerDown={() => stopFill()}
                   onKeyDown={handleKeyDown}
                   onFocus={handleFocus}
                   role={choosing ? "combobox" : undefined}
@@ -1459,21 +1421,8 @@ export function IntentBar({
                   }
                   autoComplete="off"
                   enterKeyHint={busy ? "enter" : "send"}
-                  style={
-                    typedFill !== null
-                      ? { color: "transparent", caretColor: "transparent" }
-                      : undefined
-                  }
                   className={`${fieldClassName} w-full`}
                 />
-                {typedFill !== null && (
-                  <div
-                    aria-hidden
-                    className="composer-typed-fill pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap break-words px-2 py-2 text-field text-ink"
-                  >
-                    {typedFill}
-                  </div>
-                )}
               </div>
               {BET_VOICE && voiceSupported && !busy && (
                 <div className="relative shrink-0 self-start">
@@ -1546,7 +1495,6 @@ export function IntentBar({
                           : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                       }`}
                       onClick={() => {
-                        stopFill();
                         setExtrasOpen(false);
                         toggleVoice();
                       }}
@@ -1643,7 +1591,7 @@ export function IntentBar({
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0, scale: 0.9 }}
                   transition={{ duration: duration.micro, ease: ease.out }}
-                  className={`inline-flex shrink-0 ${dock === "inline" ? "ms-auto" : ""}`}
+                  className="ms-auto inline-flex shrink-0"
                 >
                   <Tooltip label="Send and compare">
                     <motion.button
@@ -1669,6 +1617,7 @@ export function IntentBar({
               )}
             </AnimatePresence>
           </form>
+          {dock === "inline" && draftTools}
           <AnimatePresence initial={false}>
             {extrasOpen && !busy && hasExtras && (
               <motion.div
@@ -1691,7 +1640,6 @@ export function IntentBar({
                       aria-haspopup="dialog"
                       onClick={() => {
                         voiceSession?.interrupt();
-                        stopFill();
                         setExtrasOpen(false);
                         setVoiceOpen(false);
                         setVoiceError("");

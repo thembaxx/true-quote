@@ -189,7 +189,11 @@ export function AnnualCostCard({
             }
           />
         )}
-        <h3 className="min-w-0 font-sans text-provider font-semibold text-ink">
+        <h3
+          data-offer-heading={productId}
+          tabIndex={-1}
+          className="min-w-0 font-sans text-provider font-semibold text-ink"
+        >
           <span className="block break-words hyphens-auto">{provider}</span>
           <span className="block break-words hyphens-auto text-body font-normal text-ink-muted">
             {name}

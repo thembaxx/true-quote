@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
 
+import { limitExplanations } from "@/lib/impossible-page";
 import { tools } from "@/lib/tools";
 
 const SAMPLE_HOUSEHOLD = {
@@ -90,6 +91,7 @@ describe("impossible list", () => {
     }
     for (const entry of entries) {
       expect(anchors.has(entry.id), `${entry.id} has no prose heading`).toBe(true);
+      expect(limitExplanations[entry.id], entry.id).toBeTruthy();
       const probe = PROBES[entry.probe];
       expect(probe, `${entry.id} names an unknown probe`).toBeTypeOf("function");
       const present = await probe();

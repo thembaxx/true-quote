@@ -25,6 +25,22 @@ async function openReply(page: Page, messages: unknown = fixture.messages) {
 test.describe("Answer grammar", () => {
   // Keep fixture traffic under Playwright routing, including WebKit POSTs.
   test.use({ reducedMotion: "reduce", serviceWorkers: "block" });
+  test("keeps the catch readable at double text size on narrow screens", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await openReply(page);
+    await page.evaluate(() => (document.documentElement.style.fontSize = "200%"));
+    await expect(page.locator(".conversation-dock")).toHaveCSS("position", "static");
+    const warning = page.locator("[data-catch-block]").first();
+    await expect(warning).toContainText("Network GP visits unlimited");
+    const bounds = await warning.evaluate((el) => ({
+      bottom: el.getBoundingClientRect().bottom,
+      amount: document.querySelector("[data-inline-figure]")!.getBoundingClientRect().top,
+      overflow: document.documentElement.scrollWidth - innerWidth,
+    }));
+    expect(bounds.bottom).toBeLessThanOrEqual(bounds.amount);
+    expect(bounds.overflow).toBeLessThanOrEqual(1);
+  });
+
   test("breaks annual GP costs into premiums and visits in dark mode", async ({ page }, info) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.addInitScript(() => localStorage.setItem("truequote.theme", "dark"));
@@ -80,7 +96,10 @@ test.describe("Answer grammar", () => {
           "Bonitas · BonStart Plus",
           "Medihelp · MedMove",
         ]);
-        await expect(reply.locator("[data-inline-figure] .figure")).toHaveCSS("font-size", "34px");
+        await expect(reply.locator("[data-inline-figure] .figure")).toHaveCSS(
+          "font-size",
+          width >= 768 ? "32px" : "28px",
+        );
         const m = await reply.evaluate((el) => {
           const rect = (s: string) => el.querySelector(s)!.getBoundingClientRect();
           const field = document.querySelector<HTMLTextAreaElement>(
@@ -118,8 +137,15 @@ test.describe("Answer grammar", () => {
         expect(m.primaryHeight).toBeGreaterThanOrEqual(48);
         if (width < 768) expect(m.unused).toBeLessThanOrEqual(1);
         if (width === 390) {
-          expect(m.catchHeight).toBeLessThanOrEqual(132);
-          expect(m.bottom).toBeLessThanOrEqual(m.composerTop - 8);
+          const catchBox = await reply.locator("[data-catch-block]").boundingBox();
+          const priceBox = await reply.locator("[data-inline-figure]").boundingBox();
+          expect(catchBox!.y + catchBox!.height).toBeLessThan(priceBox!.y);
+          await primary.evaluate((node) =>
+            node.scrollIntoView({ block: "center", behavior: "instant" }),
+          );
+          const dock = await page.locator(".conversation-dock").boundingBox();
+          const action = await primary.boundingBox();
+          expect(action!.y + action!.height).toBeLessThanOrEqual(dock!.y);
         }
         if (width === 390) expect(m.height).toBeLessThanOrEqual(1688);
       });
@@ -194,6 +220,31 @@ test.describe("Answer grammar", () => {
       });
     });
   }
+  test("jumps to the requested plan with its conditions in view", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await openReply(page);
+    await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
+    const jump = page.getByRole("button", { name: "Jump to plan" });
+    const plan = "Discovery Health Essential Smart";
+    const heading = page.getByRole("heading", { name: plan });
+
+    await jump.click();
+    await page.getByRole("button", { name: plan, exact: true }).press("Enter");
+
+    await expect(jump).toHaveAttribute("aria-expanded", "false");
+    await expect(heading).toBeFocused();
+    await expect(heading).toBeInViewport({ ratio: 1 });
+    await expect(
+      page
+        .locator("[data-deck-card]")
+        .filter({ has: heading })
+        .getByText("The catch", { exact: true }),
+    ).toBeInViewport({ ratio: 1 });
+    expect(
+      await heading.evaluate((node) => node.getBoundingClientRect().top),
+    ).toBeGreaterThanOrEqual(64);
+  });
+
   test("the selected offer stays readable when its grid changes width", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "dark" });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -266,11 +317,7 @@ test.describe("Answer grammar", () => {
     await page.setViewportSize({ width: 320, height: 720 });
     await openReply(page);
     const catchBlock = page.locator("[data-inline-result] [data-catch-block]");
-    await catchBlock.getByRole("button", { name: "See all conditions" }).click();
-    await expect(catchBlock.getByRole("button", { name: "Show less" })).toHaveAttribute(
-      "aria-expanded",
-      "true",
-    );
+    await expect(catchBlock).toContainText(/non-network adds R13\s230/);
     await expect(catchBlock.getByText(/Chronic medicine from DSP/)).toBeVisible();
   });
   test("stacks compared attributes without losing regulated rows", async ({ page }) => {

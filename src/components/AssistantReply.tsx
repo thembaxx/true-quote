@@ -860,7 +860,7 @@ export function AssistantReply({
                             id={deckId}
                             data-answer-comparison={collapsibleDeck ? "" : undefined}
                             tabIndex={-1}
-                            className="scroll-mt-20 focus-visible:outline-accent"
+                            className="scroll-mt-2 focus-visible:outline-accent"
                           >
                             {compactMedical && sideBySideAction}
                             <IntakeProvider

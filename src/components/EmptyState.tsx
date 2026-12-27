@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
+import { CaretDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { NewChatSuggestions } from "./NewChatSuggestions";
 
@@ -43,8 +44,14 @@ export function EmptyState({
         .
       </p>
       {hasDraft ? (
-        <details>
-          <summary className="min-h-11 cursor-pointer py-3 text-body">Show examples</summary>
+        <details className="welcome-examples mt-3">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-control text-body font-medium">
+            Show examples
+            <CaretDown
+              aria-hidden
+              className="size-4 shrink-0 motion-safe:transition-transform duration-short ease-ui"
+            />
+          </summary>
           <NewChatSuggestions ready={ready} append />
         </details>
       ) : (

@@ -156,7 +156,7 @@ export function FaqPanel({
                   role="region"
                   aria-labelledby={questionId}
                   initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  animate={reduce ? { opacity: 1 } : { height: "auto", opacity: 1 }}
+                  animate={{ height: "auto", opacity: 1 }}
                   exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
                   transition={answerTransition}
                   className="relative z-10 overflow-hidden"

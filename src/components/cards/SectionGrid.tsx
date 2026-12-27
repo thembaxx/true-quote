@@ -8,12 +8,16 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
+  type RefObject,
   useMemo,
   useRef,
   useState,
   type ReactElement,
   type ReactNode,
 } from "react";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { ArrowDown } from "@phosphor-icons/react/dist/csr/ArrowDown";
 import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
 import { Scales } from "@phosphor-icons/react/dist/csr/Scales";
@@ -143,6 +147,74 @@ function isIntakeCard(child: ReactNode): boolean {
   return element?.type === "IntakeCard" || Array.isArray(props.fields);
 }
 
+// Keep disclosure state local. Re-rendering the cards while this list
+// changes height would animate their positions during the jump.
+function OfferIndex({
+  rows,
+  scroller,
+}: {
+  rows: readonly DeckCardRow[];
+  scroller: RefObject<HTMLDivElement | null>;
+}) {
+  const indexId = useId();
+  const [indexOpen, setIndexOpen] = useState(false);
+  const destination = useRef<string | null>(null);
+  // Resolve after collapse, by product within this turn. Sort and filter can
+  // both change positions, and a later turn can quote the same product.
+  useLayoutEffect(() => {
+    if (indexOpen || destination.current === null) return;
+    const target = Array.from(
+      scroller.current?.querySelectorAll<HTMLElement>("[data-offer-heading]") ?? [],
+    ).find((node) => node.dataset.offerHeading === destination.current);
+    destination.current = null;
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start", behavior: "instant" });
+  }, [indexOpen, scroller]);
+  return (
+    <>
+      <button
+        type="button"
+        className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-body font-medium text-link hover:underline"
+        aria-expanded={indexOpen}
+        aria-controls={indexId}
+        onClick={() => setIndexOpen(!indexOpen)}
+      >
+        {rows.every((row) => row.category === "medical") ? "Jump to plan" : "Jump to offer"}
+        <CaretDown
+          aria-hidden
+          className={`size-4 motion-safe:transition-transform duration-short ease-ui ${indexOpen ? "rotate-180" : ""}`}
+        />
+      </button>
+      <ul
+        id={indexId}
+        hidden={!indexOpen}
+        className="basis-full divide-y divide-line border-y border-line"
+      >
+        {indexOpen &&
+          [...rows]
+            .sort((a, b) => a.provider.localeCompare(b.provider) || a.name.localeCompare(b.name))
+            .map((row) => (
+              <li key={row.productId}>
+                <button
+                  type="button"
+                  className="flex min-h-12 w-full items-center justify-between gap-3 rounded-control px-1 py-2 text-left text-body hover:bg-inset active:bg-inset"
+                  onClick={() => {
+                    destination.current = row.productId;
+                    setIndexOpen(false);
+                  }}
+                >
+                  <span className="wrap-anywhere">
+                    <strong className="font-semibold">{row.provider}</strong> {row.name}
+                  </span>
+                  <ArrowDown aria-hidden className="size-4 shrink-0 text-link" />
+                </button>
+              </li>
+            ))}
+      </ul>
+    </>
+  );
+}
+
 /**
  * One section of the answer: a heading over a grid of cards.
  */
@@ -159,26 +231,29 @@ export function SectionGrid({
 }) {
   // The renderer may hand the card list over as one fragment; flatten it so the
   // grid sees all five options.
-  const childList = Children.toArray(children).flatMap((child) =>
-    isValidElement(child) && child.type === Fragment
-      ? Children.toArray((child.props as { children?: ReactNode }).children)
-      : [child],
-  );
-  // A malformed generation can leave spec text (often a JSON fragment) in the
-  // slot. Cards own this section, so never paint that text; if a turn produced
-  // nothing but text, the catch below owns the state instead of the raw JSON.
-  const slotText = childList.filter(
-    (child): child is string => typeof child === "string" && child.trim().length > 0,
-  );
-  // The caveats card does not render in the deck: AssistantReply renders it
-  // below the verification pill, so the fine print reads as the receipt's
-  // footnote rather than a swipe item beside the sections. The element
-  // stays in the spec (the verifier still checks it); only its slot here
-  // is dropped, wrapper included, so no empty gap row remains.
-  const items = childList.filter(
-    (child): child is ReactElement =>
-      isValidElement(child) && elementTypeOf(child) !== "CaveatsCard",
-  );
+  const { items, slotText } = useMemo(() => {
+    const childList = Children.toArray(children).flatMap((child) =>
+      isValidElement(child) && child.type === Fragment
+        ? Children.toArray((child.props as { children?: ReactNode }).children)
+        : [child],
+    );
+    // A malformed generation can leave spec text (often a JSON fragment) in the
+    // slot. Cards own this section, so never paint that text; if a turn produced
+    // nothing but text, the catch below owns the state instead of the raw JSON.
+    const slotText = childList.filter(
+      (child): child is string => typeof child === "string" && child.trim().length > 0,
+    );
+    // The caveats card does not render in the deck: AssistantReply renders it
+    // below the verification pill, so the fine print reads as the receipt's
+    // footnote rather than a swipe item beside the sections. The element
+    // stays in the spec (the verifier still checks it); only its slot here
+    // is dropped, wrapper included, so no empty gap row remains.
+    const items = childList.filter(
+      (child): child is ReactElement =>
+        isValidElement(child) && elementTypeOf(child) !== "CaveatsCard",
+    );
+    return { items, slotText };
+  }, [children]);
   const malformed = slotText.length > 0 && items.length === 0;
   const streaming = useStreaming();
   const heading = title.trim();
@@ -642,6 +717,8 @@ export function SectionGrid({
   }, []);
 
   useEffect(() => {
+    // Stacked comparisons have no horizontal snap points or pager.
+    if (inlineAnswer.stacked) return;
     measureGridShape();
     syncDeckMetrics();
     const el = scroller.current;
@@ -662,6 +739,7 @@ export function SectionGrid({
       cancelGlide();
     };
   }, [
+    inlineAnswer.stacked,
     measureGridShape,
     syncDeckMetrics,
     cancelGlide,
@@ -675,7 +753,7 @@ export function SectionGrid({
     cancelGlide();
     activeRef.current = 0;
     setActive(0);
-    if (scroller.current) {
+    if (!inlineAnswer.stacked && scroller.current) {
       scroller.current.scrollLeft = 0;
     }
   };
@@ -874,9 +952,11 @@ export function SectionGrid({
               // has an accessible name, so give its space to the first offer.
               <header
                 className={
-                  displayHeading === "Comparison"
-                    ? "hidden flex-col gap-1.5 px-1 sm:flex"
-                    : "flex flex-col gap-1.5 px-1"
+                  displayHeading === "Comparison" && !subtitle && inlineAnswer.stacked
+                    ? "sr-only"
+                    : displayHeading === "Comparison"
+                      ? "hidden flex-col gap-1.5 px-1 sm:flex"
+                      : "flex flex-col gap-1.5 px-1"
                 }
               >
                 {heading && (
@@ -892,7 +972,7 @@ export function SectionGrid({
               </header>
             )
           ) : (
-            <header className="flex flex-col gap-1.5 px-1">
+            <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 px-1">
               <div className="min-w-0">
                 {heading && (
                   <h2
@@ -917,6 +997,9 @@ export function SectionGrid({
                   <p className="mt-1.5 max-w-wide text-footnote text-ink-muted">{subtitle}</p>
                 )}
               </div>
+              {inlineAnswer.stacked && registeredRows.length >= 3 && (
+                <OfferIndex rows={registeredRows} scroller={scroller} />
+              )}
             </header>
           )}
           {compareEnabled && selectedComparePlans.length > 0 && (
@@ -1506,7 +1589,7 @@ export function SectionGrid({
                   }
                 }}
                 onScroll={() => {
-                  if (scrollFrame.current !== null) return;
+                  if (inlineAnswer.stacked || scrollFrame.current !== null) return;
                   scrollFrame.current = window.requestAnimationFrame(() => {
                     scrollFrame.current = null;
                     syncDeckMetrics();

@@ -25,7 +25,7 @@ test("explores verified offers and projects switching locally", async ({ page })
   await expect(page.getByText(/1 matching turns?/)).toBeVisible();
   // WebKit can consume Escape inside a search input without closing the dialog.
   const menu = page.getByRole("dialog", { name: "Desk menu" });
-  await menu.getByRole("button", { name: "Done", exact: true }).click();
+  await menu.getByRole("button", { name: "Close", exact: true }).click();
   await menu.waitFor({ state: "hidden" });
   await composer.fill("/decide");
   await page

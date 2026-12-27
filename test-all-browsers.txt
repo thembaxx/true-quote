@@ -1,0 +1,378 @@
+[WebServer] (node:3760) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:16392) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:25684) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 240 tests using 4 workers
+
+(node:22456) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:23104) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:20344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok   2 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ / fits a narrow viewport at double text size (3.1s)
+[WebServer] (node:16392) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+  ok   5 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ / renders under the page security policy (4.1s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x    6 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size (5.9s)
+[WebServer] [browser] Unexpected import of module [project]/src/components/WorkingArea.tsx [app-client] (ecmascript, next/dynamic entry) from module [project]/src/components/IntentBar.tsx [app-client] (ecmascript), which was deleted by an HMR update (file://C:/Users/PC/Documents/true-quote/.next/dev/static/chunks/_1tmbhq82f0ma3._.js:207:16)
+(node:22236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok   1 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ / fits a narrow viewport at double text size (15.4s)
+  ok   3 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:28:3 ΓÇ║ Answer grammar ΓÇ║ breaks annual GP costs into premiums and visits in dark mode (22.9s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok   8 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ / renders under the page security policy (14.6s)
+  ok   7 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /app renders under the page security policy (15.2s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok   4 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:28:3 ΓÇ║ Answer grammar ΓÇ║ breaks annual GP costs into premiums and visits in dark mode (32.0s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  10 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size (9.7s)
+  x    9 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer (15.6s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x   11 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size (8.5s)
+(node:15160) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  13 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /app renders under the page security policy (6.0s)
+(node:12596) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   12 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer (11.8s)
+(node:19988) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  15 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /quote renders under the page security policy (5.6s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  16 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ opens five keyboard-accessible offers (8.8s)
+  ok  17 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /renewal fits a narrow viewport at double text size (4.6s)
+  x   14 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size (11.3s)
+  ok  20 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /renewal renders under the page security policy (4.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+(node:20124) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  21 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /partner fits a narrow viewport at double text size (4.1s)
+  ok  19 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ closes the full comparison (8.8s)
+  ok  23 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /partner renders under the page security policy (3.1s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  24 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ changes the annual view without clipping (8.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  25 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /limits fits a narrow viewport at double text size (6.1s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  27 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /limits renders under the page security policy (6.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  18 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ opens five keyboard-accessible offers (28.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] A tree hydrated but some attributes of the server rendered HTML didn't match the client properties. This won't be patched up. This can happen if a SSR-ed Client Component used:
+[WebServer] 
+[WebServer] - A server/client branch `if (typeof window !== 'undefined')`.
+[WebServer] - Variable input such as `Date.now()` or `Math.random()` which changes each time it's called.
+[WebServer] - Date formatting in a user's locale which doesn't match the server.
+[WebServer] - External changing data without sending a snapshot of it along with the HTML.
+[WebServer] - Invalid HTML tag nesting.
+[WebServer] 
+[WebServer] It can also happen if the client has a browser extension installed which messes with the HTML before React loaded.
+[WebServer] 
+[WebServer] https://react.dev/link/hydration-mismatch
+[WebServer] 
+[WebServer]   ...
+[WebServer]     <figure aria-labelledby={undefined} className="relative w..." data-frame="none">
+[WebServer]       <GraphBody>
+[WebServer]         <div className="min-w-0 p-...">
+[WebServer]           <div>
+[WebServer]           <p>
+[WebServer]           <FaqPanel items={[...]} defaultValue="Where do t...">
+[WebServer]             <div role="list" className="relative" onKeyDown={function t11} onPointerDownCapture={function t15}>
+[WebServer]               <div>
+[WebServer]               <div className="relative" role="listitem">
+[WebServer]                 <motion.span>
+[WebServer]                 <h3>
+[WebServer]                 <AnimatePresence initial={false}>
+[WebServer]                   <PresenceChild isPresent={true} initial={false} custom={undefined} presenceAffectsLayout={true} ...>
+[WebServer]                     <PopChild pop={false} isPresent={true} anchorX="left" anchorY="top" root={undefined} popNode={{...}}>
+[WebServer]                       <PopChildMeasure isPresent={true} getElement={function getElement} sizeRef={{...}} pop={false}>
+[WebServer]                         <motion.div id="_R_sp95esn..." role="region" aria-labelledby="_R_sp95esn..." ...>
+[WebServer]                           <div
+[WebServer]                             id="_R_sp95esnelb_-answer-1"
+[WebServer]                             role="region"
+[WebServer]                             aria-labelledby="_R_sp95esnelb_-question-1"
+[WebServer]                             className="relative z-10 overflow-hidden"
+[WebServer] +                           style={{opacity:1}}
+[WebServer] -                           style={{height:"auto",opacity:"1"}}
+[WebServer]                             ref={function useMotionRef.useCallback}
+[WebServer]                           >
+[WebServer]               ...
+[WebServer]  
+  ok  28 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /help fits a narrow viewport at double text size (7.6s)
+  ok  26 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ copies both offers or exposes the manual summary (16.1s)
+  ok  30 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /help renders under the page security policy (6.0s)
+  ok  22 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /quote renders under the page security policy (26.7s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  32 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /accessibility fits a narrow viewport at double text size (4.2s)
+  ok  34 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /accessibility renders under the page security policy (3.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x   31 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer (10.1s)
+  ok  33 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /renewal fits a narrow viewport at double text size (7.5s)
+  ok  29 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ closes the full comparison (18.1s)
+  ok  35 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /privacy fits a narrow viewport at double text size (2.7s)
+(node:13900) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  38 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /privacy renders under the page security policy (3.3s)
+  ok  36 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /renewal renders under the page security policy (6.7s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  40 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /data-usage fits a narrow viewport at double text size (5.8s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  41 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /partner fits a narrow viewport at double text size (8.9s)
+  ok  42 [chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /data-usage renders under the page security policy (4.6s)
+  ok  39 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ opens five keyboard-accessible offers (11.3s)
+  ok  37 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ changes the annual view without clipping (17.4s)
+(node:17044) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  43 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /partner renders under the page security policy (7.2s)
+  ok  44 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ closes the full comparison (9.1s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  47 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /limits fits a narrow viewport at double text size (7.6s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  48 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ changes the annual view without clipping (8.5s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  49 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /limits renders under the page security policy (5.6s)
+  ok  45 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ copies both offers or exposes the manual summary (19.1s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  50 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ copies both offers or exposes the manual summary (7.2s)
+  ok  51 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /help fits a narrow viewport at double text size (6.9s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  46 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:28:3 ΓÇ║ Answer grammar ΓÇ║ breaks annual GP costs into premiums and visits in dark mode (21.7s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  54 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /help renders under the page security policy (7.2s)
+  x   53 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer (9.2s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x   52 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer (14.5s)
+(node:17344) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:5020) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  56 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /accessibility fits a narrow viewport at double text size (7.6s)
+  x   55 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer (14.6s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+(node:688) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  58 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /accessibility renders under the page security policy (6.0s)
+  ok  57 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ opens five keyboard-accessible offers (7.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  60 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /privacy fits a narrow viewport at double text size (8.4s)
+  ok  62 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ closes the full comparison (10.2s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  63 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /privacy renders under the page security policy (7.9s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  64 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ changes the annual view without clipping (13.6s)
+  ok  61 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ opens five keyboard-accessible offers (24.7s)
+  ok  59 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ opens five keyboard-accessible offers (29.7s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  66 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ copies both offers or exposes the manual summary (8.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x   69 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer (5.1s)
+  ok  68 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ closes the full comparison (11.1s)
+  ok  67 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ closes the full comparison (13.8s)
+(node:23452) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  72 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ opens five keyboard-accessible offers (8.3s)
+  ok  70 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ changes the annual view without clipping (13.6s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  71 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ changes the annual view without clipping (15.1s)
+  ok  73 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ closes the full comparison (5.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  76 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ changes the annual view without clipping (5.8s)
+  ok  74 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ copies both offers or exposes the manual summary (11.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  77 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ copies both offers or exposes the manual summary (5.6s)
+  ok  75 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ copies both offers or exposes the manual summary (14.7s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  65 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /data-usage fits a narrow viewport at double text size (56.0s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  81 [firefox] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /data-usage renders under the page security policy (4.8s)
+  x   79 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ keeps the answer above the composer (6.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x   78 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer (11.3s)
+(node:19312) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:7236) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:12536) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   80 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ keeps the answer above the composer (11.8s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+(node:25844) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  x   83 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ / fits a narrow viewport at double text size (5.8s)
+  ok  82 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ opens five keyboard-accessible offers (7.4s)
+(node:16800) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  86 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ closes the full comparison (7.8s)
+  ok  87 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ / renders under the page security policy (6.1s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  85 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ opens five keyboard-accessible offers (20.2s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x   89 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size (14.2s)
+  ok  84 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ opens five keyboard-accessible offers (26.8s)
+  ok  88 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ changes the annual view without clipping (15.2s)
+(node:18724) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  92 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ copies both offers or exposes the manual summary (7.9s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  93 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /app renders under the page security policy (7.8s)
+  ok  90 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ closes the full comparison (16.0s)
+  ok  91 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ closes the full comparison (15.5s)
+  ok  94 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:197:3 ΓÇ║ Answer grammar ΓÇ║ the selected offer stays readable when its grid changes width (10.7s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x   95 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size (9.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+(node:26216) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok  98 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:218:3 ΓÇ║ Answer grammar ΓÇ║ updates GP costs in dark mode (5.6s)
+  ok  96 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ changes the annual view without clipping (13.2s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok  97 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ changes the annual view without clipping (13.1s)
+  ok 100 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:237:3 ΓÇ║ Answer grammar ΓÇ║ recalculates a verified home loan term (5.9s)
+  ok  99 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /quote renders under the page security policy (7.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 103 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:265:3 ΓÇ║ Answer grammar ΓÇ║ shows all conditions on a narrow phone (7.4s)
+  ok 104 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /renewal fits a narrow viewport at double text size (6.6s)
+  ok 101 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 360px ΓÇ║ copies both offers or exposes the manual summary (15.2s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 106 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /renewal renders under the page security policy (5.9s)
+  ok 102 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ copies both offers or exposes the manual summary (16.3s)
+  ok 105 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:276:3 ΓÇ║ Answer grammar ΓÇ║ stacks compared attributes without losing regulated rows (9.0s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 108 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /partner fits a narrow viewport at double text size (6.9s)
+  x  107 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ keeps the answer above the composer (12.3s)
+  ok 110 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore care costs (7.4s)
+(node:6492) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x  109 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer (10.4s)
+  ok 111 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /partner renders under the page security policy (6.9s)
+  ok 112 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Explore claim costs (5.7s)
+(node:10116) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 114 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /limits fits a narrow viewport at double text size (3.6s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 117 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /limits renders under the page security policy (3.3s)
+  ok 115 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:341:5 ΓÇ║ Answer grammar ΓÇ║ runs an inline scenario at phone width: Compare repayment scenarios (7.1s)
+  ok 113 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ opens five keyboard-accessible offers (12.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 118 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /help fits a narrow viewport at double text size (4.8s)
+  ok 121 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /help renders under the page security policy (4.6s)
+  ok 119 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:398:3 ΓÇ║ Answer grammar ΓÇ║ keeps the selected loan and fee through mobile review and saves without contact (8.1s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 122 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /accessibility fits a narrow viewport at double text size (7.9s)
+  ok 116 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ opens five keyboard-accessible offers (19.6s)
+  ok 123 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:463:3 ΓÇ║ Answer grammar ΓÇ║ a final spoken account fee selects only the open comparison (8.9s)
+  ok 120 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ closes the full comparison (17.2s)
+  ok 124 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /accessibility renders under the page security policy (5.0s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 126 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchInsuranceQuotes (7.2s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 128 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /privacy fits a narrow viewport at double text size (6.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 129 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditOptions (5.7s)
+  ok 125 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ closes the full comparison (13.7s)
+  ok 130 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /privacy renders under the page security policy (4.6s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 131 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for searchCreditCards (5.9s)
+  ok 127 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ changes the annual view without clipping (16.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 133 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /data-usage fits a narrow viewport at double text size (5.8s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 136 [webkit] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /data-usage renders under the page security policy (3.9s)
+  ok 134 [chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:513:5 ΓÇ║ Answer grammar ΓÇ║ offers one live adjustment for calculateCreditCardOptions (5.6s)
+  ok 132 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ changes the annual view without clipping (11.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+(node:8496) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:25548) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 138 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ / fits a narrow viewport at double text size (3.5s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 135 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 390px ΓÇ║ copies both offers or exposes the manual summary (13.8s)
+  ok 140 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ / renders under the page security policy (2.6s)
+  ok 139 [mobile-chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:28:3 ΓÇ║ Answer grammar ΓÇ║ breaks annual GP costs into premiums and visits in dark mode (7.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 137 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ copies both offers or exposes the manual summary (13.1s)
+  x  142 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /app fits a narrow viewport at double text size (3.4s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x  143 [mobile-chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ keeps the answer above the composer (5.1s)
+(node:19180) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+(node:19564) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ok 145 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /app renders under the page security policy (2.9s)
+  x  141 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ keeps the answer above the composer (12.9s)
+(node:2812) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  x  146 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /quote fits a narrow viewport at double text size (4.0s)
+  x  144 [firefox] ΓÇ║ tests\e2e\answer-grammar.spec.ts:65:7 ΓÇ║ Answer grammar ΓÇ║ 1280px ΓÇ║ keeps the answer above the composer (10.9s)
+  ok 147 [mobile-chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ opens five keyboard-accessible offers (5.9s)
+(node:26000) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18484) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 150 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /quote renders under the page security policy (2.7s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 149 [mobile-chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:157:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ closes the full comparison (5.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 152 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /renewal fits a narrow viewport at double text size (2.7s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 154 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /renewal renders under the page security policy (3.8s)
+  ok 153 [mobile-chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:167:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ changes the annual view without clipping (6.4s)
+  ok 148 [webkit] ΓÇ║ tests\e2e\answer-grammar.spec.ts:126:7 ΓÇ║ Answer grammar ΓÇ║ 430px ΓÇ║ opens five keyboard-accessible offers (14.0s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 155 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /partner fits a narrow viewport at double text size (3.0s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 158 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:27:5 ΓÇ║ Public pages ΓÇ║ /partner renders under the page security policy (3.6s)
+  ok 156 [mobile-chromium] ΓÇ║ tests\e2e\answer-grammar.spec.ts:183:7 ΓÇ║ Answer grammar ΓÇ║ 320px ΓÇ║ copies both offers or exposes the manual summary (7.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)
+  ok 159 [mobile-chromium] ΓÇ║ tests\e2e\public-routes.spec.ts:16:5 ΓÇ║ Public pages ΓÇ║ /limits fits a narrow viewport at double text size (6.3s)
+[WebServer] [browser] You have Reduced Motion enabled on your device. Animations may not appear as expected.. For more information and steps for solving, visit https://motion.dev/troubleshooting/reduced-motion-disabled (src/components/motion/primitives.tsx:65:8)

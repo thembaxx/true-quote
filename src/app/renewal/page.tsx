@@ -14,7 +14,7 @@ export default function RenewalPage() {
     <div className="min-h-dvh bg-page text-ink">
       <JsonLd data={breadcrumbSchema([{ name: "Medical aid renewal check", path: "/renewal" }])} />
       <PageHeader title="Renewal check" />
-      <main className="mx-auto w-full max-w-[48rem] px-5 pb-24 pt-6 sm:px-8 sm:pb-20 sm:pt-10 print:max-w-none print:p-0">
+      <main className="mx-auto w-full max-w-[48rem] px-4 pb-24 pt-6 max-[23rem]:px-3 sm:px-6 sm:pb-20 sm:pt-10 print:max-w-none print:p-0">
         <div data-print-hide className="print:hidden">
           <h1 className="text-balance text-title-1 font-semibold text-ink">
             Check your medical aid renewal
