@@ -141,7 +141,7 @@ const CARD_LIMITS: readonly number[] = [5_000, 20_000, 50_000];
 const FOCUS_RING =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 const PRIMARY_BUTTON =
-  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-control bg-accent-fill px-6 text-callout font-medium text-on-accent  transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:opacity-45 [@media(max-height:700px)]:min-h-11";
+  "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-accent-fill px-6 text-callout font-semibold text-on-accent  transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep disabled:cursor-not-allowed disabled:bg-inset disabled:text-ink-subtle [@media(max-height:700px)]:min-h-11";
 const GHOST_BUTTON =
   "inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full px-3 text-callout font-medium text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink";
 
@@ -180,9 +180,9 @@ function ChoiceRow({
       onClick={onClick}
       whileTap={{ scale: TAP_SCALE }}
       transition={SPRING_TACTILE}
-      className={`flex w-full items-center gap-3 rounded-control px-3.5 py-3 text-left transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:py-2 ${FOCUS_RING} ${
+      className={`flex w-full items-center gap-3 rounded-control border px-3 py-3 text-left transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:py-2 ${FOCUS_RING} ${
         selected
-          ? "border-ink bg-inset "
+          ? "border-accent bg-accent-soft"
           : "border-line bg-shell/70 [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/70"
       }`}
     >
@@ -207,7 +207,7 @@ function IconTile({ selected, children }: { selected: boolean; children: ReactNo
     <span
       aria-hidden
       className={`grid choice-symbol size-11 shrink-0 place-items-center rounded-card-sm transition-colors duration-micro ease-strong-out [@media(max-height:700px)]:size-9 ${
-        selected ? "bg-accent-fill text-on-accent" : "bg-inset text-ink-muted"
+        selected ? "bg-accent-fill text-on-accent" : "bg-accent-soft text-accent"
       }`}
     >
       {children}
@@ -910,7 +910,7 @@ export function OnboardingFlow({
             }
             transition={spring.gentle}
             data-material="surface"
-            className="flex h-full w-full max-w-2xl flex-col overflow-hidden border border-line bg-shell shadow-overlay sm:h-auto sm:max-h-[min(52rem,92dvh)] sm:rounded-sheet lg:max-w-4xl"
+            className="flex h-full w-full max-w-2xl flex-col overflow-hidden border border-line bg-page shadow-overlay sm:h-auto sm:max-h-[min(52rem,92dvh)] sm:rounded-sheet lg:max-w-4xl"
           >
             <header className="shrink-0 px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
               <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 lg:max-w-4xl">
@@ -991,7 +991,7 @@ export function OnboardingFlow({
                             headingRefs.current[step] = el;
                           }}
                           tabIndex={-1}
-                          className="text-balance text-title-1 font-semibold text-ink outline-none [@media(max-height:700px)]:text-title-2"
+                          className="text-balance text-title-1 tracking-tight font-semibold text-ink outline-none [@media(max-height:700px)]:text-title-2"
                         >
                           {slideTitle(step)}
                         </h2>

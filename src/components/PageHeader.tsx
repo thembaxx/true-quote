@@ -20,7 +20,7 @@ export function PageHeader({
   return (
     <header
       data-print-hide
-      className="desk-header-vt sticky top-0 z-40 bg-page pt-[env(safe-area-inset-top)] text-ink print:hidden"
+      className="reading-header desk-header-vt sticky top-0 z-40 bg-page pt-[env(safe-area-inset-top)] text-ink print:hidden"
     >
       <div
         className={`mx-auto flex min-h-14 w-full ${maxWidth} items-center justify-between gap-3 px-4 max-[23rem]:px-3 sm:px-6`}
@@ -29,7 +29,7 @@ export function PageHeader({
           href="/app"
           className="inline-flex min-h-11 items-center gap-1.5 rounded-control px-1 text-footnote font-medium text-ink-muted underline-offset-4 transition-colors duration-micro ease-ui active:bg-inset active:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
-          <ArrowLeft aria-hidden className="size-4" weight="bold" />
+          <ArrowLeft aria-hidden className="size-5" weight="bold" />
           Back to QuoteDesk
         </Link>
         {title && (
@@ -37,7 +37,7 @@ export function PageHeader({
             aria-hidden
             className="inline-flex min-w-0 items-center gap-1.5 truncate text-caption font-semibold tracking-normal text-ink-muted"
           >
-            <BrandMark className="size-5" />
+            <BrandMark className="size-8" />
           </span>
         )}
       </div>

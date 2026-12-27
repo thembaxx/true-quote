@@ -29,20 +29,13 @@ export function EmptyState({
 }) {
   const seasonal = renewalSeason ?? isRenewalSeason();
   return (
-    <section className="desk-welcome mx-auto w-full max-w-[34rem]">
+    <section className="desk-welcome mx-auto w-full max-w-[37rem]">
       <div className="welcome-intro">
         <h1 id="start-heading" className="welcome-title text-balance">
-          Compare costs and see the catch
+          Compare costs <em>and see the catch</em>
         </h1>
       </div>
       <div className="welcome-composer">{composer}</div>
-      <p className="mt-5 text-center text-base text-balance text-ink-muted">
-        No sign-up. Your question may be processed by{" "}
-        <Link href="/data-usage" className="text-link underline underline-offset-4">
-          Google Gemini or a fallback provider
-        </Link>
-        .
-      </p>
       {hasDraft ? (
         <details className="welcome-examples mt-3">
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-control text-body font-medium">
@@ -71,6 +64,13 @@ export function EmptyState({
           </Link>
         </div>
       )}
+      <p className="welcome-disclosure">
+        No sign-up. Your question may be processed by{" "}
+        <Link href="/data-usage" className="text-link underline underline-offset-4">
+          Google Gemini or a fallback provider
+        </Link>
+        .
+      </p>
       {recent}
     </section>
   );

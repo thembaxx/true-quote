@@ -342,7 +342,7 @@ export function Sheet({
                               ? "sr-only"
                               : compactHeader
                                 ? "truncate text-center text-callout font-semibold text-ink"
-                                : "text-title-3 font-semibold text-ink"
+                                : "text-title-2 font-semibold tracking-tight text-ink"
                           }
                         >
                           {title}

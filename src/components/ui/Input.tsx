@@ -10,7 +10,7 @@ export function Input({ className, ...props }: ComponentProps<"input">) {
   return (
     <input
       className={cn(
-        "block min-h-field w-full rounded-input border border-edge bg-surface-2 px-3 text-field text-ink placeholder:text-ink-subtle transition-[color,border-color] duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60",
+        "block min-h-field w-full rounded-input border border-edge bg-shell px-4 text-field text-ink placeholder:text-ink-subtle transition-[color,border-color] duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-60",
         className,
       )}
       {...props}

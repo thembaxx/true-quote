@@ -6,6 +6,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { Car } from "@phosphor-icons/react/dist/csr/Car";
 import { FirstAidKit } from "@phosphor-icons/react/dist/csr/FirstAidKit";
 import { Bank } from "@phosphor-icons/react/dist/csr/Bank";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import styles from "./home.module.css";
 
@@ -52,7 +53,7 @@ export function Preview() {
               triggerHaptic();
             }}
           >
-            <example.Icon aria-hidden size={22} />
+            <example.Icon aria-hidden weight="duotone" size={26} />
             {example.label}
           </button>
         ))}
@@ -70,7 +71,10 @@ export function Preview() {
               </strong>
               <h3>{item.title}</h3>
               <p>{item.detail}</p>
-              <p>{item.check}</p>
+              <p className={styles.check}>
+                <CheckCircle weight="duotone" aria-hidden size={22} />
+                {item.check}
+              </p>
             </div>
             <Link
               prefetch={false}

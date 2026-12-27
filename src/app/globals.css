@@ -3,87 +3,89 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Porcelain and ink. Functional text pairs are checked in both themes. */
-  --color-hero: #081c46;
+  /* Cape coast. Warm paper, pine ink and sea glass. Functional text pairs are checked in both themes. */
+  --color-hero: #082e2a;
   --color-on-hero: #ffffff;
   --color-on-hero-soft: #ffffff;
-  --color-announcement: #203dbb;
+  --color-announcement: #005247;
   --color-on-announcement: #ffffff;
-  --color-link-blue: #203dbb;
+  --color-link-blue: #005247;
   --color-trust-green: #0d5834;
   --color-alert-red: #9c0f36;
   --color-brand-mark: #ffffff;
-  --color-mark-bg: #203dbb;
-  --color-mark-ink: #203dbb;
-  --color-canvas: #fafafa;
-  --color-canvas-light: #fafafa;
-  --color-canvas-deep: #f1f1f4;
+  --color-mark-bg: #005247;
+  --color-mark-ink: #005247;
+  --color-sky: #fff5e1;
+  --color-canvas: #fcfaf4;
+  --color-canvas-light: #fcfaf4;
+  --color-canvas-deep: #eff1e9;
   --color-surface: #ffffff;
-  --color-surface-1: #f1f1f4;
-  --color-surface-2: #f6f6f8;
+  --color-surface-1: #eff1e9;
+  --color-surface-2: #f6f6ee;
   --color-surface-raised: #ffffff;
-  --color-page: #fafafa;
+  --color-page: #fcfaf4;
   --color-shell: #ffffff;
-  --color-inset: #f1f1f4;
-  --color-muted: #f1f1f4;
-  --color-line: #e5e5ea;
-  --color-line-strong: #828680;
-  --color-hairline: #e5e5ea;
-  --color-hairline-mute: #99a7bc;
-  --color-divider-soft: #e5e5ea;
-  --color-surface-app: #f1f1f4;
-  --color-link: #183994;
-  --color-edge: #70756e;
-  --color-ink: #171719;
-  --color-ink-muted: #36363c;
-  --color-ink-subtle: #49494f;
-  --color-ink-soft: #303034;
-  --color-ls-gray: #99a7bc;
-  --color-ink-faint: #99a7bc;
-  --color-ink-mute: #56647b;
-  --color-ink-disabled: #99a7bc;
-  --color-accent: #183994;
-  --color-accent-fill: #16335f;
-  --color-accent-deep: #0f2749;
-  --color-accent-soft: #edf0ff;
-  --color-message: #f1f1f4;
-  --color-ground: #f7f8fb;
+  --color-inset: #eff1e9;
+  --color-muted: #eff1e9;
+  --color-line: #d9dfd6;
+  --color-line-strong: #7a847c;
+  --color-hairline: #d9dfd6;
+  --color-hairline-mute: #82938c;
+  --color-divider-soft: #d9dfd6;
+  --color-surface-app: #eff1e9;
+  --color-link: #005449;
+  --color-edge: #697871;
+  --color-ink: #102f2b;
+  --color-ink-muted: #314742;
+  --color-ink-subtle: #3e504b;
+  --color-ink-soft: #263f38;
+  --color-ls-gray: #82938c;
+  --color-ink-faint: #82938c;
+  --color-ink-mute: #4c635d;
+  --color-ink-disabled: #82938c;
+  --color-accent: #005449;
+  --color-accent-fill: #004e44;
+  --color-accent-deep: #00372f;
+  --color-accent-soft: #e1f2e9;
+  --color-message: #e1f2e9;
+  --color-ground: #f6f6ee;
   --color-on-accent: #ffffff;
   --color-warn: #9c0f36;
   --color-warn-soft: #fdecef;
   --color-on-warn: #ffeef2;
-  --color-catch: #77370e;
-  --color-catch-soft: #fff3e2;
+  --color-catch: #75300f;
+  --color-catch-soft: #fff0db;
   --color-verify: #0d5834;
   --color-verify-soft: #e8f5ee;
   --color-on-verify: #e9f9ef;
-  --color-sun: #203dbb;
-  --color-scrim: rgb(0 0 0 / 0.42);
+  --color-sun: #005247;
+  --color-scrim: rgb(7 34 30 / 0.48);
 
-  /* Brand scale derived from the primary: tints of #203dbb toward
+  /* Brand scale derived from the primary: tints of #005247 toward
    * white (25-400), the primary at 500, shades toward black (600-900
    * is the ink). Steps stay constant across themes, like a logo. */
-  --color-brand-25: #f6f6f8;
-  --color-brand-50: #edf0ff;
-  --color-brand-100: #cadcff;
-  --color-brand-200: #a4c5ff;
-  --color-brand-300: #759ff9;
-  --color-brand-400: #396ce4;
-  --color-brand-500: #203dbb;
-  --color-brand-600: #102f8c;
-  --color-brand-700: #102773;
-  --color-brand-800: #0b2059;
-  --color-brand-850: #081c46;
-  --color-brand-900: #061333;
+  --color-brand-25: #f6f6ee;
+  --color-brand-50: #e1f2e9;
+  --color-brand-100: #bde7d5;
+  --color-brand-200: #96d7c3;
+  --color-brand-300: #56b799;
+  --color-brand-400: #16826e;
+  --color-brand-500: #005247;
+  --color-brand-600: #004239;
+  --color-brand-700: #003a33;
+  --color-brand-800: #07342e;
+  --color-brand-850: #082e2a;
+  --color-brand-900: #06231e;
 
   --font-sans:
     "Geist Smart", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+  --font-editorial: Georgia, "Times New Roman", serif;
   --font-display:
     "Geist Smart", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --font-weight-normal: 400;
-  --font-weight-medium: 600;
+  --font-weight-medium: 500;
   --font-weight-semibold: 600;
   --font-weight-bold: 600;
 
@@ -91,7 +93,7 @@
   --text-large-title--line-height: 1.2059;
   --text-large-title--letter-spacing: normal;
   --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.65rem);
-  --text-title-1--line-height: 1.22;
+  --text-title-1--line-height: 1.14;
   --text-title-1--letter-spacing: normal;
   --text-title-2: 1.375rem;
   --text-title-2--line-height: 1.2727;
@@ -143,16 +145,16 @@
   /* Concentric corners for nested sheets, cards, and controls. */
   --radius-pill: 9999px;
   --radius-card-mid: 1.25rem;
-  --radius-control: 12px;
-  --radius-input: 12px;
+  --radius-control: 14px;
+  --radius-input: 14px;
   --radius-sm: 12px;
   --radius-md: 12px;
   --radius-lg: 1.25rem;
   --radius-xl: 12px;
   --radius-2xl: 1.25rem;
   --radius-3xl: 20px;
-  --radius-card: 20px;
-  --radius-sheet: 20px;
+  --radius-card: 22px;
+  --radius-sheet: 26px;
   --radius-card-sm: 12px;
   --radius-row: 12px;
   --radius-tile: 50%;
@@ -174,15 +176,15 @@
   --spacing-turn: 1.75rem; /* conversation turns */
   --spacing-gutter: 1rem; /* mobile page gutter */
 
-  --shadow-rest: 0 1px 2px rgb(17 17 19 / 0.04), 0 10px 24px -16px rgb(17 17 19 / 0.16);
-  --shadow-card: 0 1px 2px rgb(17 17 19 / 0.04), 0 14px 30px -18px rgb(17 17 19 / 0.18);
-  --shadow-lift: 0 2px 8px rgb(17 17 19 / 0.08);
+  --shadow-rest: 0 1px 2px rgb(9 54 42 / 0.04), 0 10px 24px -16px rgb(9 54 42 / 0.16);
+  --shadow-card: 0 1px 2px rgb(9 54 42 / 0.04), 0 14px 30px -18px rgb(9 54 42 / 0.18);
+  --shadow-lift: 0 2px 8px rgb(9 54 42 / 0.08);
   --shadow-overlay:
-    0 1px 2px rgb(17 17 19 / 0.04), 0 14px 26px -14px rgb(17 17 19 / 0.16),
-    0 22px 38px -20px rgb(17 17 19 / 0.12), 0 0 0 1px rgb(17 17 19 / 0.04);
-  --shadow-composer: 0 1px 2px rgb(17 17 19 / 0.04), 0 14px 26px -14px rgb(17 17 19 / 0.16);
+    0 1px 2px rgb(9 54 42 / 0.04), 0 14px 26px -14px rgb(9 54 42 / 0.16),
+    0 22px 38px -20px rgb(9 54 42 / 0.12), 0 0 0 1px rgb(9 54 42 / 0.04);
+  --shadow-composer: 0 1px 2px rgb(9 54 42 / 0.04), 0 14px 26px -14px rgb(9 54 42 / 0.16);
   --shadow-link-card: 0 4px 16px rgb(0 0 0 / 0.12);
-  --shadow-link-widget: 0 1px 2px rgb(17 17 19 / 0.04), 0 14px 26px -14px rgb(17 17 19 / 0.16);
+  --shadow-link-widget: 0 1px 2px rgb(9 54 42 / 0.04), 0 14px 26px -14px rgb(9 54 42 / 0.16);
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -210,15 +212,22 @@
  * features beyond calt. The font ships in public/fonts so the standalone
  * build copies it automatically. font-palette support: ~96 % (caniuse.com).
  * NOTE: calt (and all features) disable whenever letter-spacing becomes non-zero.
- * Every stylesheet that sets negative tracking for optical alignment of large
- * text has been changed to `letter-spacing: normal` to keep the features live.
- * Do not add non-zero letter-spacing on top of this font system. */
+ * Keep tracking normal on body copy. Display headings use the separate variable weight. */
 @font-face {
   font-family: "Geist Smart";
   src: url("/fonts/GeistSmart-2.0.0.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
+}
+
+/* Use the matching variable face for real medium and bold weights. */
+@font-face {
+  font-family: "Geist Smart";
+  src: url("../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+  font-weight: 450 900;
+  font-style: normal;
+  font-display: swap;
 }
 
 /* Six named palettes for the all-eight mix.
@@ -272,41 +281,42 @@
   color-scheme: dark;
   font-palette: --smart-dark;
 
-  --color-canvas: #101012;
-  --color-canvas-deep: #2c2c2e;
-  --color-surface: #1c1c1e;
-  --color-surface-1: #1c1c1e;
-  --color-surface-2: #2c2c2e;
-  --color-surface-raised: #1c1c1e;
-  --color-page: #101012;
-  --color-shell: #1c1c1e;
-  --color-inset: #2c2c2e;
-  --color-muted: #2c2c2e;
+  --color-sky: #0b1d1b;
+  --color-canvas: #0b1d1b;
+  --color-canvas-deep: #203430;
+  --color-surface: #142925;
+  --color-surface-1: #142925;
+  --color-surface-2: #203430;
+  --color-surface-raised: #142925;
+  --color-page: #0b1d1b;
+  --color-shell: #142925;
+  --color-inset: #203430;
+  --color-muted: #203430;
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.2);
   --color-edge: #b0a696;
-  --color-link: #a4c5ff;
-  --color-link-blue: #a4c5ff;
-  --color-ink: #f5f5f7;
-  --color-ink-muted: #dddde4;
-  --color-ink-subtle: #c0c0c8;
-  --color-ink-soft: #edf0ff;
-  --color-ink-mute: #a9bad6;
-  --color-ink-faint: #8295b4;
-  --color-accent: #a4c5ff;
-  --color-accent-fill: #f5f5f7;
-  --color-accent-deep: #dedee5;
-  --color-accent-soft: #222d4c;
-  --color-message: #2c2c31;
-  --color-ground: #101012;
-  --color-mark-bg: #203dbb;
-  --color-mark-ink: #203dbb;
-  --color-on-accent: #141417;
+  --color-link: #96e3ca;
+  --color-link-blue: #96e3ca;
+  --color-ink: #fff9ec;
+  --color-ink-muted: #dae8e1;
+  --color-ink-subtle: #c2d4cb;
+  --color-ink-soft: #e1f2e9;
+  --color-ink-mute: #adc3bc;
+  --color-ink-faint: #8fa69f;
+  --color-accent: #96e3ca;
+  --color-accent-fill: #96e3ca;
+  --color-accent-deep: #b5efda;
+  --color-accent-soft: #183d34;
+  --color-message: #1b3d35;
+  --color-ground: #0b1d1b;
+  --color-mark-bg: #005247;
+  --color-mark-ink: #005247;
+  --color-on-accent: #092821;
   --color-warn: #ff8dab;
   --color-warn-soft: #381422;
   --color-on-warn: #33101f;
-  --color-catch: #fbbf24;
-  --color-catch-soft: #30261c;
+  --color-catch: #ffc181;
+  --color-catch-soft: #392b20;
   --color-verify: #3dd68c;
   --color-verify-soft: #0f2d1e;
   --color-on-verify: #0d2f1c;
@@ -321,19 +331,10 @@
   --shadow-link-widget: none;
 }
 
-/* ---- Display settings -----------------------------------------------------
- * `data-large-text` scales body/callout/footnote up one step so readers who
- * need larger type get it without zooming (which breaks layout on some phones).
- * `data-high-contrast` strengthens muted text and lines so nothing relies on
- * low-contrast greys.
- * -------------------------------------------------------------------- */
-
-[data-large-text="true"] {
-  --text-body: 1.0625rem;
-  --text-callout: 1rem;
-  --text-footnote: 1rem;
-  --text-caption: 1rem;
-  --text-micro: 0.8125rem;
+/* Scale the root once, including secondary routes and portalled sheets. */
+html[data-large-text="true"],
+html:has([data-large]) {
+  font-size: 120%;
 }
 
 [data-high-contrast="true"] {
@@ -1616,9 +1617,6 @@
   scroll-margin-top: 6rem;
 }
 
-html:has([data-large]) {
-  font-size: 120%;
-}
 html:has([data-contrast]) {
   --color-ink-muted: var(--color-ink);
   --color-ink-subtle: var(--color-ink);
@@ -1994,8 +1992,12 @@ html:has([data-lite]) .working-change {
 .desk-stage .conversation-dock {
   background: var(--color-page);
 }
+.desk-stage[data-welcome]:not([data-in-call]) {
+  background: linear-gradient(var(--color-sky) 4rem, var(--color-page) 32rem);
+}
 .desk-stage[data-welcome] header {
-  background-color: transparent;
+  background-color: color-mix(in srgb, var(--color-sky) 88%, transparent);
+  backdrop-filter: blur(16px);
 }
 .desk-stage[data-contrast] .composer-focus-ring,
 .desk-stage[data-lite] .composer-focus-ring {
@@ -2114,7 +2116,7 @@ html:has([data-lite]) .working-change {
 .desk-stage .welcome-body {
   /* Anchor the question independently of the variable-height tools below. */
   justify-content: flex-start;
-  padding-block: clamp(1rem, 50svh - 18rem, 16rem) max(1.5rem, env(safe-area-inset-bottom));
+  padding-block: clamp(1.25rem, 50svh - 23rem, 14rem) max(1.5rem, env(safe-area-inset-bottom));
 }
 .desk-welcome {
   display: flex;
@@ -2123,13 +2125,13 @@ html:has([data-lite]) .working-change {
 }
 .welcome-intro {
   text-align: center;
-  margin-bottom: clamp(1.25rem, 3.5svh, 2rem);
+  margin-bottom: clamp(1.25rem, 3svh, 1.75rem);
 }
 .desk-stage .welcome-composer .entry-field {
-  box-shadow: none;
+  box-shadow: var(--shadow-composer);
 }
 .desk-stage .welcome-composer .entry-field:not(:focus-within) {
-  border-color: color-mix(in srgb, var(--color-accent) 20%, var(--color-line));
+  border-color: color-mix(in srgb, var(--color-accent) 29%, var(--color-line));
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-low-data]) [data-new-chat-suggestions] svg {
@@ -2143,18 +2145,53 @@ html:has([data-lite]) .working-change {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.625rem;
-  margin-top: 1rem;
+  margin-top: 1.25rem;
 }
 [data-new-chat-suggestions] button {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  min-height: 44px;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  min-height: 3.5rem;
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   text-align: start;
-  background: transparent;
-  font-size: 1rem;
+  background: var(--color-shell);
+  font-size: var(--text-callout);
+  line-height: 1.25;
+  font-weight: 500;
+}
+@media (min-width: 35rem) {
+  [data-new-chat-suggestions] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  [data-new-chat-suggestions] button {
+    flex-direction: column;
+    padding: 1rem 0.25rem;
+  }
+}
+.welcome-disclosure {
+  margin: 1rem auto 0;
+  text-align: center;
+  color: var(--color-ink-subtle);
+  font-size: var(--text-caption);
+  text-wrap: balance;
+  max-width: 48ch;
+}
+.welcome-disclosure a {
+  display: inline;
+}
+@media (min-height: 43rem) {
+  html:not([data-low-data]) .desk-stage:not([data-lite]) .welcome-intro::before {
+    content: "";
+    display: block;
+    width: clamp(4.75rem, 12svh, 7rem);
+    aspect-ratio: 1;
+    margin: 0 auto 1.125rem;
+    border-radius: 50%;
+    background: url("/assets/cape-small.webp") 83% 29% / 225% auto;
+    box-shadow: inset 0 0 0 1px rgb(9 54 42 / 0.12);
+  }
 }
 [data-new-chat-suggestions] button:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -2207,12 +2244,15 @@ html:has([data-lite]) .working-change {
   overflow: visible;
 }
 .welcome-title {
-  font: 600 clamp(1.875rem, 8.8vw, 2.625rem)/1.12 var(--font-display);
-  letter-spacing: normal;
-  max-width: 20ch;
-  margin-inline: auto;
-  margin-block: 0;
-  text-wrap: balance;
+  font: 600 clamp(2rem, 9.6vw, 3.25rem)/1.08 var(--font-display);
+  letter-spacing: -0.045em;
+  margin: 0;
+}
+.welcome-title em {
+  display: block;
+  color: var(--color-accent);
+  font: italic 400 1.04em/1.1 var(--font-editorial);
+  letter-spacing: -0.035em;
 }
 .welcome-examples > summary::-webkit-details-marker {
   display: none;
@@ -2259,10 +2299,10 @@ html:has([data-lite]) .working-change {
   border-radius: var(--radius-card);
   background: var(--color-shell);
   border: 1px solid var(--color-line);
-  box-shadow: none;
+  box-shadow: var(--shadow-rest);
 }
 .desk-stage .entry-field {
-  --composer-inset: 0.625rem;
+  --composer-inset: 0.75rem;
   border-radius: var(--radius-card);
   padding: var(--composer-inset);
   column-gap: 0.35rem;
@@ -2315,6 +2355,11 @@ html:has([data-lite]) .working-change {
   row-gap: 0.25rem;
   padding-block: 0.375rem;
 }
+.desk-menu-sections > section:has(ul) {
+  border-top: 1px solid var(--color-line);
+  margin-top: 0.75rem;
+  padding-top: 1.25rem;
+}
 .desk-menu-sections > section > div:first-child > h3 {
   font-size: 1.125rem;
   letter-spacing: normal;
@@ -2323,8 +2368,8 @@ html:has([data-lite]) .working-change {
 .desk-menu-sections > button,
 .desk-menu-sections > section > button {
   min-height: 3.5rem;
-  padding-inline: 0.25rem;
-  border-radius: 0;
+  padding-inline: 0.5rem;
+  border-radius: var(--radius-control);
 }
 .desk-menu-sections :is(a, button):active {
   background-color: var(--color-inset);
@@ -2683,13 +2728,16 @@ main p.text-body {
   outline-offset: 3px;
 }
 @media (max-width: 22rem) {
-  [data-new-chat-suggestions] {
-    grid-template-columns: minmax(0, 1fr);
+  [data-new-chat-suggestions] button {
+    flex-direction: column;
+    padding-block: 0.5rem;
+    text-align: center;
   }
   [data-plan-row] {
     grid-template-columns: minmax(0, 1fr) auto;
   }
   .desk-stage .entry-field {
+    --composer-inset: 0.5rem;
     flex-wrap: wrap;
   }
 }
@@ -2737,6 +2785,36 @@ main p.text-body {
   grid-column: 1 / -1;
 }
 
+/* The reading pages share the desk masthead and a single content measure. */
+.reading-header {
+  background-color: var(--color-sky);
+  border-bottom: 1px solid var(--color-line);
+}
+.reading-header + main h1 {
+  font-size: clamp(2rem, 1.35rem + 3vw, 3.125rem);
+  line-height: 1.08;
+  letter-spacing: -0.045em;
+}
+.reading-header + main h2:not(.sr-only) {
+  letter-spacing: -0.025em;
+}
+.reading-header + main :is(p, li, dd) {
+  line-height: 1.56;
+}
+.reading-header + main nav[aria-label="Contents"] ol {
+  background: var(--color-shell);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  padding: 0.25rem 0.875rem;
+}
+.reading-header + main nav[aria-label="Contents"] li + li {
+  border-top: 1px solid var(--color-line);
+}
+.reading-header + main nav[aria-label="Contents"] a {
+  min-height: 3.25rem;
+  padding-inline: 0.25rem;
+  font-weight: 500;
+}
 .desk-header-vt {
   container-type: inline-size;
 }

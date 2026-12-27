@@ -8,10 +8,12 @@ describe("Minimal UI", () => {
   test.beforeEach(async ({ app, browser }) => {
     await browser.emulateMedia({ reducedMotion: "reduce" });
     await app.open("/help");
-    // font-display: optional keeps the fallback for an entire cold page
-    // when the font arrives late. Capture the warm page consistently.
+    // Warm both the regular and variable faces before measuring text and controls.
     await browser.evaluate(async () => {
-      await document.fonts.load('400 16px "Geist Smart"');
+      await Promise.all([
+        document.fonts.load('400 16px "Geist Smart"'),
+        document.fonts.load('600 16px "Geist Smart"'),
+      ]);
       return null;
     });
   });

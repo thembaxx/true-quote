@@ -227,6 +227,7 @@ export function CatchBlock({
       </p>
       <p data-catch="" className="mt-2 max-w-wide text-body text-ink">
         <CatchText
+          separate
           text={
             text?.trim() ||
             "Conditions are not listed here. Check the full terms with the provider before deciding."

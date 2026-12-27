@@ -9,10 +9,22 @@ const HYPHENATED = /(\S+-\S+)/g;
 /**
  * Catch prose with its rand amounts set heavier (plans/017 item 3). The
  * words are the dataset's own, byte for byte after `keepMoneyTogether`;
- * only the weight of the amount runs changes, so the eye lands on the
+ * breaks between sentences help the eye land on the
  * excess or co-payment before the sentence around it.
  */
-export function CatchText({ text }: { text: string }) {
+export function CatchText({ text, separate = false }: { text: string; separate?: boolean }) {
+  // Only separate complete sentences, preserving spaces, decimals and source text.
+  if (separate) {
+    return text.split(/(?<=\. )(?=[A-Z])/).map((sentence, index) => (
+      <span key={index} className="block mt-2 first:mt-0">
+        <CatchRuns text={sentence} />
+      </span>
+    ));
+  }
+  return <CatchRuns text={text} />;
+}
+
+function CatchRuns({ text }: { text: string }) {
   const joined = keepMoneyTogether(text);
   const parts = joined.split(AMOUNT);
   if (parts.length === 1) return <Hyphenated text={joined} />;

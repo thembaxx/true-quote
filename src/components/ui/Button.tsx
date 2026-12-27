@@ -12,7 +12,7 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
+    "rounded-full bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
   secondary:
     "border border-line bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   ghost:
@@ -23,7 +23,7 @@ const VARIANT: Record<ButtonVariant, string> = {
    * filling the row or competing with the single primary button. */
   outline:
     "border border-line-strong bg-transparent text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
-  /** Navy pill CTA: the decisive exit on every card. */
+  /** Brand pill CTA: the decisive exit on every card. */
   brand:
     "rounded-full bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
 };

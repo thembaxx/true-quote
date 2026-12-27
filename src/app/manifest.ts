@@ -5,7 +5,7 @@ import { SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 /**
  * The logo is one mark at two sizes: the 192 tile for a home-screen icon and
  * the 512 tile for install prompts and splash screens. Colours mirror the
- * root viewport themeColor and porcelain canvas.
+ * root viewport themeColor and warm paper canvas.
  */
 export default function manifest(): MetadataRoute.Manifest {
   return {

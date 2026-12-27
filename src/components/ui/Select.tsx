@@ -478,7 +478,7 @@ export function Select({
         onKeyUp={(event) => {
           if (event.key === " ") event.preventDefault();
         }}
-        className="flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-surface-2 px-3 text-left text-field text-ink transition-[color,border-color,scale] duration-short ease-ui active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn [aria-expanded=true]:focus-visible:outline-none"
+        className="flex min-h-field w-full items-center justify-between gap-3 rounded-input border border-edge bg-shell px-4 text-left text-field text-ink transition-[color,border-color,scale] duration-short ease-ui active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 [@media(hover:hover)_and_(pointer:fine)]:hover:border-ink-subtle/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[invalid=true]:border-warn [aria-expanded=true]:focus-visible:outline-none"
       >
         <span
           className={cn(

@@ -1,5 +1,6 @@
 "use client";
 
+import { MagnifyingGlass } from "@phosphor-icons/react/dist/csr/MagnifyingGlass";
 import { useState, type ReactNode } from "react";
 
 import {
@@ -111,12 +112,16 @@ function Faq({
   return (
     <Graph className={className} corner={corner} frame={frame} title={title}>
       <GraphBody>
-        <div className="mb-6 flex items-center gap-2">
+        <div className="relative mb-6 flex items-center gap-2">
+          <MagnifyingGlass
+            aria-hidden
+            className="pointer-events-none absolute left-4 size-5 text-ink-muted"
+          />
           <Input
             type="search"
             aria-label="Search help"
-            placeholder="Search questions and answers"
-            className="min-h-12 min-w-0 flex-1 bg-shell px-4 text-body placeholder:text-ink-muted"
+            placeholder="Search help"
+            className="min-h-12 min-w-0 flex-1 rounded-full bg-shell pl-11 pr-3 text-body placeholder:text-ink-muted"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />

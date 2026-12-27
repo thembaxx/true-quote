@@ -5,8 +5,8 @@ import localFont from "next/font/local";
 // Geist Smart (the all-eight-features mix of blakecyze/smart-fonts) is the
 // global sans face and is declared in globals.css from public/fonts, so the
 // standalone build copies it with the public directory. It is preloaded in
-// the head below. The old Geist Sans webfont is no longer loaded: keeping it
-// would ship a second ~70KB sans face that nothing uses.
+// the head below. Medium and heavier labels use the variable Geist face
+// declared in the same stylesheet, without an additional preload.
 // Geist Mono is the geist package's own localFont definition with
 // preloading turned off: nothing above the fold on any route renders in
 // mono (it is the receipt reference, code blocks, audit timestamps and
@@ -120,8 +120,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
-    { media: "(prefers-color-scheme: dark)", color: "#101012" },
+    { media: "(prefers-color-scheme: light)", color: "#fcfaf4" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1d1b" },
   ],
   colorScheme: "light dark",
   width: "device-width",

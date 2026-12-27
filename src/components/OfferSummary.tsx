@@ -40,7 +40,7 @@ export function OfferSummary({
           </span>
         )}
       </header>
-      <div className="quote-conditions rounded-card-sm bg-catch-soft/65 px-4 py-4 text-catch dark:bg-catch-soft/75">
+      <div className="quote-conditions rounded-card-sm bg-catch-soft px-4 py-4 text-catch">
         <div className="flex flex-wrap items-center justify-between gap-x-2">
           <h3 className="flex items-center gap-1.5 text-body font-semibold">
             <WarningCircle aria-hidden className="size-4" weight="fill" />
@@ -66,7 +66,7 @@ export function OfferSummary({
         </p>
         {rest && (
           <p className="mt-2 text-pretty text-body text-ink">
-            <CatchText text={rest} />
+            <CatchText separate text={rest} />
           </p>
         )}
         {riskLabel && riskZar !== undefined && riskZar > 0 && (

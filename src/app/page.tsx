@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { ShieldCheck } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
 import { BrandMark } from "@/components/brand";
 import { Preview } from "./Preview";
 import styles from "./home.module.css";
@@ -40,17 +41,20 @@ export default function Home() {
             <br />
             <em>See the catch.</em>
           </h1>
-          <p>
-            Medical aid, insurance and loans in South&nbsp;Africa.
-            <br />
-            No sign-up or phone number needed.
-          </p>
+          <p>Medical aid, insurance and loans in South&nbsp;Africa.</p>
           <Link prefetch={false} className={styles.primary} href="/app">
             Start comparing <ArrowRight aria-hidden weight="bold" />
           </Link>
+          <div className={styles.assurance}>
+            <ShieldCheck aria-hidden size={20} weight="duotone" />
+            No sign-up or phone number needed
+          </div>
         </section>
         <section id="preview" className={styles.demo} aria-labelledby="demo-title">
-          <h2 id="demo-title">What to watch for</h2>
+          <div>
+            <h2 id="demo-title">What to watch for</h2>
+            <p>Choose a category to see what can change the cost.</p>
+          </div>
           <Preview />
         </section>
         <section className={styles.guide} id="how" aria-labelledby="guide-title">

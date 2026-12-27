@@ -163,9 +163,9 @@ export function DeskHeader({
               transition={spring.snappy}
               aria-label="Open settings and history"
               aria-haspopup="dialog"
-              className={control}
+              className={control + " border border-line bg-shell"}
             >
-              <List aria-hidden className="size-5" />
+              <List aria-hidden className="size-6" />
             </motion.button>
           </Tooltip>
         </div>

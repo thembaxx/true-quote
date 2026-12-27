@@ -1,9 +1,7 @@
 .home {
-  --sky: #e7f6fd;
-  --navy: #071c42;
-  --blue: #073da6;
+  --sky: var(--color-sky);
   --gutter: clamp(1.25rem, 5.4vw, 6rem);
-  color: var(--navy);
+  color: var(--color-ink);
   background: var(--sky);
   font-size: 1.0625rem;
   line-height: 1.5;
@@ -47,6 +45,7 @@
   z-index: 1;
 }
 .brand {
+  letter-spacing: -0.04em;
   font-size: 1.375rem;
   font-weight: 600;
   line-height: 1.1;
@@ -54,7 +53,7 @@
 .brand svg {
   width: 1.9rem;
   height: 1.9rem;
-  color: var(--blue);
+  color: var(--color-accent);
 }
 .home nav {
   gap: clamp(1rem, 3vw, 3rem);
@@ -79,56 +78,67 @@
   isolation: isolate;
   background: var(--sky);
   text-align: center;
-  padding: clamp(3rem, 5.5vw, 7.5rem) var(--gutter) clamp(14rem, 21.5vw, 32rem);
+
+  padding: clamp(2.5rem, 4.5vw, 6rem) var(--gutter) 22vw;
 }
 .hero::before {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: min(44vw, 66rem);
-  background: url("/assets/quotedesk-bay-1904.webp") center bottom / 100% 100% no-repeat;
+  aspect-ratio: 3;
+  background: url("/assets/cape-wide.webp") center bottom / cover no-repeat;
+  mask-image: linear-gradient(transparent, black 24%);
   pointer-events: none;
   z-index: -1;
 }
 .home h1,
 .home h2,
 .home h3 {
-  font-weight: 600;
-  line-height: 1.06;
   text-wrap: balance;
 }
 .home h1 {
-  font-family: system-ui, sans-serif;
-  font-feature-settings: normal;
-  font-size: clamp(3rem, 7.15vw, 8.5rem);
-  line-height: 0.99;
-  letter-spacing: -0.058em;
+  font: 600 clamp(4rem, 6.7vw, 8rem)/1 var(--font-display);
+  letter-spacing: -0.047em;
 }
 .home h1 em {
   display: inline-block;
-  font:
-    italic 400 1.13em/0.99 Georgia,
-    "Times New Roman",
-    serif;
-  letter-spacing: -0.06em;
-  color: var(--blue);
+  font: italic 400 1.13em/1 var(--font-editorial);
+  letter-spacing: -0.04em;
+  color: var(--color-accent);
 }
 .hero p {
-  margin: 1.6rem auto 1.85rem;
-  font-size: clamp(1.0625rem, 1.45vw, 1.375rem);
-  line-height: 1.48;
+  margin: 1.25rem auto 1.6rem;
+  max-width: 52ch;
+  font-size: clamp(1.125rem, 1.55vw, 1.45rem);
+  line-height: 1.4;
   text-wrap: balance;
 }
+.assurance {
+  margin: 1rem auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  font-size: 1rem;
+  color: var(--color-ink-muted);
+  text-wrap: balance;
+}
+.assurance svg,
+.check svg {
+  flex: none;
+  color: var(--color-accent);
+}
 .home a.primary {
-  background: var(--blue);
-  color: white;
-  padding: 0.875rem 1.6rem;
+  background: var(--color-accent-fill);
+  color: var(--color-on-accent);
+  padding: 0.875rem 1.75rem;
   min-height: 3.5rem;
   gap: 1rem;
-  font-size: 1.0625rem;
+  font-size: 1.125rem;
 }
-.home .primary:focus-visible {
-  outline-color: var(--navy);
+.home .primary:focus-visible,
+.home .open:focus-visible {
+  outline-color: var(--color-ink);
 }
 .demo,
 .guide,
@@ -141,11 +151,13 @@
   padding: clamp(3.5rem, 7.5vw, 8rem) max(var(--gutter), (100% - 68rem) / 2);
 }
 .home h2 {
-  font:
-    400 clamp(2.6rem, 5vw, 5rem)/1.06 Georgia,
-    "Times New Roman",
-    serif;
-  letter-spacing: -0.055em;
+  font: 550 clamp(2rem, 3.75vw, 4rem)/1.06 var(--font-display);
+  letter-spacing: -0.04em;
+}
+.demo h2 + p {
+  color: var(--color-ink-muted);
+  margin-top: 1rem;
+  max-width: 36ch;
 }
 .demo {
   display: grid;
@@ -187,26 +199,39 @@
   width: fit-content;
   margin: 0 0 1.5rem auto;
   padding: 0.9rem 1.3rem;
-  background: var(--color-inset);
+  background: var(--color-message);
   border-radius: 1.6rem 1.6rem 0.35rem 1.6rem;
 }
 .phone strong {
   color: var(--color-catch);
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-catch-soft);
 }
 .home h3 {
   font-size: clamp(1.375rem, 2vw, 1.625rem);
   line-height: 1.2;
-  margin: 0.5rem 0;
+  margin: 0.75rem 0;
+  letter-spacing: -0.03em;
 }
 .phone article p {
   margin-block: 0.65rem;
   max-width: 45ch;
 }
+.check {
+  display: flex;
+  gap: 0.5rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-line);
+}
+.check svg {
+  margin-top: 0.125rem;
+}
 .phone .primary {
   margin-top: 1rem;
 }
 .guide {
-  background: var(--color-inset);
+  background: var(--color-accent-soft);
 }
 .guide ol {
   margin-block: 2.5rem 1.5rem;
@@ -241,12 +266,12 @@
     text-underline-offset: 0.35rem;
   }
   .home .open:hover {
-    background: var(--navy);
+    background: var(--color-ink);
     color: var(--sky);
-    border-color: var(--navy);
+    border-color: var(--color-ink);
   }
   .home a.primary:hover {
-    background: #062e7d;
+    background: var(--color-accent-deep);
   }
   .options button:hover {
     box-shadow: inset 0 0 0 1px currentColor;
@@ -286,14 +311,10 @@
     width: 100%;
   }
   .hero {
-    padding-block: clamp(3rem, 8vw, 5rem) max(13rem, 25vw);
+    padding-block: clamp(2rem, 6vw, 4rem) 26vw;
   }
   .home h1 {
-    font-size: clamp(2.25rem, 10vw, 5rem);
-  }
-  .hero::before {
-    height: max(17rem, 50vw);
-    background-image: url("/assets/quotedesk-bay-960.webp");
+    font-size: clamp(2rem, 10vw, 4rem);
   }
 }
 @media (max-width: 36rem) {
@@ -302,54 +323,76 @@
     gap: 0.5rem;
   }
   .brand {
-    font-size: 1.125rem;
-    gap: 0.375rem;
+    font-size: 1.25rem;
+    gap: 0.25rem;
   }
   .brand svg {
-    width: 1.55rem;
-    height: 1.55rem;
+    width: 2rem;
+    height: 2rem;
   }
   .open {
     padding: 0.4rem 0.85rem;
   }
   .hero {
-    padding: clamp(2.75rem, 7svh, 5rem) 0.875rem 64vw;
-    overflow: hidden;
+    padding: clamp(2rem, 6svh, 4rem) 0.75rem 68vw;
   }
   .hero::before {
-    height: 100vw;
-    background-image: url("/assets/quotedesk-bay-mobile.webp");
+    aspect-ratio: 1.35;
+    mask-image: linear-gradient(transparent, black 16%);
+    background-image: url("/assets/cape-mobile.webp");
   }
   .home h1 {
-    font-size: clamp(2.15rem, 11vw, 4.15rem);
+    font-size: max(2rem, 11vw);
   }
   .hero p {
+    max-width: 29ch;
     padding-inline: 0.5rem;
-    max-width: 23rem;
-    margin-block: 1.4rem;
   }
-
+  .hero .primary {
+    width: min(90%, 21rem);
+  }
+  .phone .primary {
+    width: 100%;
+  }
+  .options {
+    gap: 0.375rem;
+  }
+  .home .options button {
+    padding: 0.875rem 0.25rem;
+  }
+  .demo {
+    gap: 1.5rem;
+  }
   .home footer {
     flex-direction: column;
     gap: 1.25rem;
   }
 }
-:global([data-theme="dark"]) .home {
-  --sky: #010f16;
-  --navy: #f0f6ff;
-  --blue: #a9cbff;
-}
-:global([data-theme="dark"]) .hero::before {
-  filter: invert(1) hue-rotate(180deg);
-}
-:global([data-theme="dark"]) .home a.primary {
-  background: #b2d4ff;
-  color: #071727;
-}
-:global([data-theme="dark"]) .home footer .brand svg {
-  color: var(--color-accent);
-}
 
+:global([data-theme="dark"]) .hero::before {
+  filter: brightness(0.72) saturate(0.8);
+  mask-image: linear-gradient(transparent 6%, black 55%);
+}
+:global([data-low-data]) .hero {
+  padding-bottom: 4rem;
+}
+:global([data-low-data]) .hero::before {
+  content: none;
+}
+@media (max-width: 23rem) {
+  .mast {
+    padding-inline: 0.75rem;
+  }
+  .brand {
+    font-size: 1.125rem;
+  }
+  .open {
+    padding-inline: 0.65rem;
+  }
+  .assurance {
+    max-width: 24ch;
+  }
+}
 @media (max-width: 20.5rem) {
   .options {
     grid-template-columns: 1fr;

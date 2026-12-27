@@ -53,7 +53,7 @@ export function Brand({
           desk, where screenshots get shared. */}
       <Wordmark
         className={
-          "text-title-3 tracking-normal " +
+          "text-title-3 tracking-tight " +
           (compactTitle ? "hidden sm:inline" : crowded ? "hidden min-[360px]:inline" : "inline")
         }
       />
