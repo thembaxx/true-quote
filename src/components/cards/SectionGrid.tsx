@@ -559,19 +559,7 @@ export function SectionGrid({
         cadence: rowCadence,
       };
     });
-    const summary = summarisePrices(facts);
-    if (!summary) return null;
-    const span = summary.max - summary.min;
-    return {
-      ...summary,
-      ticks: facts.map((fact) => ({
-        id: fact.id,
-        label: fact.label,
-        value: fact.value,
-        fraction: span > 0 ? (fact.value - summary.min) / span : 0.5,
-        cheapest: fact.value === summary.min,
-      })),
-    };
+    return summarisePrices(facts);
   }, [registeredRows, showingAnnual]);
 
   // The card the short answer leads with: the engine's rank 1, or the cheapest
@@ -1083,42 +1071,27 @@ export function SectionGrid({
           )}
 
           {priceSummary && (
-            <>
-              <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-body text-ink-muted">
-                <span className="tabular-nums">{priceSummary.count} priced options from</span>
-                <span className="figure text-ink">
-                  {priceSummary.allEqual
-                    ? formatZar(priceSummary.min)
-                    : `${formatZar(priceSummary.min)} – ${formatZar(priceSummary.max)}`}
-                </span>
-                <span>
-                  {priceSummary.cadence === "month" ? "a month" : "a year"}
-                  {priceSummary.allEqual ? " each" : ""}
-                </span>
-              </p>
-              <div className="flex flex-col gap-2">
-                <div aria-hidden className="relative mx-1.5 my-2 h-1.5 rounded-full bg-accent-soft">
-                  {priceSummary.ticks.map((tick) => (
-                    <span
-                      key={tick.id}
-                      title={`${tick.label}: ${formatZar(tick.value)}`}
-                      className={`absolute top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full ${
-                        tick.cheapest
-                          ? "z-10 size-3.5 bg-accent ring-2 ring-shell"
-                          : "size-2 bg-ink-muted"
-                      }`}
-                      style={{ left: `clamp(4px, ${tick.fraction * 100}%, 100% - 4px)` }}
-                    />
-                  ))}
-                </div>
-                {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
-                  <p className="px-1 text-body text-ink-muted">
-                    <span className="font-medium text-ink">Lowest:</span>{" "}
-                    {priceSummary.cheapest.join(", ")}
-                  </p>
+            <div data-price-summary className="space-y-1 text-body text-ink-muted">
+              <p className="text-pretty">
+                {priceSummary.allEqual ? "All " : ""}
+                {priceSummary.count}
+                {priceSummary.cadence === "month" ? " monthly" : " annual"} prices
+                {priceSummary.allEqual ? " are " : " from "}
+                <span className="figure text-ink">{formatZar(priceSummary.min)}</span>
+                {!priceSummary.allEqual && (
+                  <>
+                    {" "}
+                    to <span className="figure text-ink">{formatZar(priceSummary.max)}</span>
+                  </>
                 )}
-              </div>
-            </>
+              </p>
+              {!priceSummary.allEqual && priceSummary.cheapest.length > 0 && (
+                <p>Lowest price for {priceSummary.cheapest.join(", ")}</p>
+              )}
+              {priceSummary.cadence === "year" && annualIncludesCare && !showCadence && (
+                <p className="text-callout">Includes premiums and estimated out-of-pocket care.</p>
+              )}
+            </div>
           )}
 
           {!wrapsGrid && items.length > 8 && providerOptions.length >= 2 && items.length > 0 && (

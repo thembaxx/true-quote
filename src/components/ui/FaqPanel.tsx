@@ -2,8 +2,6 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { motion } from "motion/react";
-import { useAppReducedMotion } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
 
 export interface FaqPanelItem {
@@ -12,10 +10,8 @@ export interface FaqPanelItem {
   answer: ReactNode;
 }
 
-const SHOW_EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
-
 /**
- * One answer open at a time. Keep focus on the question while the answer fades in.
+ * One answer open at a time. Keep focus on the question and render the answer immediately.
  */
 export function FaqPanel({
   items,
@@ -31,7 +27,6 @@ export function FaqPanel({
   className?: string;
 }) {
   const panelId = useId().replaceAll(":", "-");
-  const reduce = useAppReducedMotion();
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const changeRef = useRef(onValueChange);
   useEffect(() => {
@@ -43,7 +38,6 @@ export function FaqPanel({
   const [open, setOpen] = useState<string | null>(() =>
     initial !== null && items.some((item) => item.value === initial) ? initial : null,
   );
-  const [keyboardModality, setKeyboardModality] = useState(false);
 
   if (items.length === 0) return null;
 
@@ -72,16 +66,6 @@ export function FaqPanel({
       event.preventDefault();
       return;
     }
-    if (
-      event.key === "Enter" ||
-      event.key === " " ||
-      event.key === "ArrowDown" ||
-      event.key === "ArrowUp" ||
-      event.key === "Home" ||
-      event.key === "End"
-    ) {
-      setKeyboardModality(true);
-    }
     let next: number | undefined;
     if (event.key === "ArrowDown") next = (current + 1) % items.length;
     else if (event.key === "ArrowUp") next = (current - 1 + items.length) % items.length;
@@ -92,15 +76,8 @@ export function FaqPanel({
     triggerRefs.current[next]?.focus();
   };
 
-  const answerTransition = { duration: reduce || keyboardModality ? 0 : 0.15, ease: SHOW_EASE };
-
   return (
-    <div
-      role="list"
-      className={cn("relative", className)}
-      onKeyDown={onKeyDown}
-      onPointerDownCapture={() => setKeyboardModality(false)}
-    >
+    <div role="list" className={cn("relative", className)} onKeyDown={onKeyDown}>
       {items.map((item, index) => {
         const active = activeValue === item.value;
         const questionId = `${panelId}-question-${index}`;
@@ -139,19 +116,16 @@ export function FaqPanel({
             </h3>
 
             {active && (
-              <motion.div
+              <div
                 key="answer"
                 id={answerId}
                 role="region"
                 aria-labelledby={questionId}
-                initial={reduce || keyboardModality ? false : { opacity: 0 }}
-                animate={{ opacity: 1 }}
 
-                transition={answerTransition}
-                className="relative z-10 overflow-hidden"
+                className="relative z-10 [&_a]:inline-flex [&_a]:min-h-11 [&_a]:max-w-full [&_a]:items-center"
               >
                 <div className="px-4 pb-5 sm:px-5">{item.answer}</div>
-              </motion.div>
+              </div>
             )}
           </div>
         );

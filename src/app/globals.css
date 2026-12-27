@@ -2319,10 +2319,6 @@ html:has([data-lite]) .working-change {
   font-size: 1.125rem;
   letter-spacing: normal;
 }
-.desk-menu-sections
-  > :is(button, section[aria-labelledby="menu-details"], section:has(> button), div:first-child) {
-  border-bottom: 1px solid var(--color-line);
-}
 .desk-menu-sections :is(.review-disclosure [data-slot="accordion-trigger"], #menu-details),
 .desk-menu-sections > button,
 .desk-menu-sections > section > button {

@@ -153,9 +153,11 @@ function matchesCategory(transcript: string, category: string) {
 export function ComparisonLibrary({
   recentOnly = false,
   onReturn,
+  hasComparison = false,
 }: {
   recentOnly?: boolean;
   onReturn?: () => void;
+  hasComparison?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -226,7 +228,7 @@ export function ComparisonLibrary({
         </p>
         {onReturn && (
           <Button variant="secondary" onClick={onReturn}>
-            Return to comparison
+            {hasComparison ? "Return to comparison" : "Start a comparison"}
           </Button>
         )}
       </div>

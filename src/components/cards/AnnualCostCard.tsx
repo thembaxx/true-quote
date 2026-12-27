@@ -14,7 +14,6 @@ import {
   cardExit,
   press,
   spring,
-  staggerDelay,
 } from "@/lib/motion";
 import { useIntake, type QuoteCategory } from "@/components/quote-context";
 import { useOfferDetail } from "@/components/offer-detail-context";
@@ -123,12 +122,6 @@ export function AnnualCostCard({
     annualTotalZar,
     ...(admissionCopayZar !== undefined ? { admissionCopayZar } : {}),
   });
-  // Phone decks are summary-only (globals.css hides `[data-card-more]`
-  // under 40rem; the detail sheet carries those lines); wider surfaces
-  // always show everything on the card.
-  const total = Math.max(annualPremiumZar + annualShortfallZar, 1);
-  const premiumShare = Math.round((annualPremiumZar / total) * 100);
-
   // The cover shares the phone card hides ride along to the sheet, so the
   // one details surface really does carry everything the card withheld.
   const coverRows: { label: string; value: string }[] = [];
@@ -238,38 +231,16 @@ export function AnnualCostCard({
         {/* The premium/care split and the structured costs lead at every
             width; only cover shares, provenance and the highlight wait for
             the sheet on phones (all three are in it). */}
-        <div className="mt-3">
-          <div aria-hidden className="flex h-1.5 gap-0.5 overflow-hidden rounded-full bg-inset">
-            <motion.span
-              className="h-full rounded-full bg-verify"
-              style={{ width: `${premiumShare}%`, transformOrigin: "left" }}
-              initial={reduce ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ ...spring.gentle, delay: arriveDelay }}
-            />
-            <motion.span
-              className="h-full rounded-full bg-catch"
-              style={{ width: `${100 - premiumShare}%`, transformOrigin: "left" }}
-              initial={reduce ? false : { scaleX: 0 }}
-              animate={{ scaleX: 1 }}
-              transition={{ ...spring.gentle, delay: arriveDelay + staggerDelay(1) }}
-            />
+        <dl className="mt-3 grid gap-1 text-body text-ink-muted">
+          <div className="flex flex-wrap justify-between gap-x-3">
+            <dt>Annual premiums</dt>
+            <dd className="tabular-nums text-ink">{formatZar(annualPremiumZar)}</dd>
           </div>
-          <div className="mt-2 grid grid-cols-2 gap-3 text-body tabular-nums text-ink-muted">
-            <span>
-              Premiums{" "}
-              <span className="block sm:inline">
-                {formatZar(annualPremiumZar)} ({premiumShare}%)
-              </span>
-            </span>
-            <span className="text-right">
-              Expected care{" "}
-              <span className="block sm:inline">
-                {formatZar(annualShortfallZar)} ({100 - premiumShare}%)
-              </span>
-            </span>
+          <div className="flex flex-wrap justify-between gap-x-3">
+            <dt>Estimated out-of-pocket care</dt>
+            <dd className="tabular-nums text-ink">{formatZar(annualShortfallZar)}</dd>
           </div>
-        </div>
+        </dl>
         <AttributeRows
           attributes={{
             tier,

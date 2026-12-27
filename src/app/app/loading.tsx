@@ -5,10 +5,10 @@ export default function Loading() {
   return (
     <div
       role="status"
-      className="mx-auto flex min-h-svh w-full max-w-desk flex-col items-center justify-center gap-10 bg-page px-(--gutter)"
+      className="mx-auto flex min-h-svh w-full max-w-[37rem] flex-col items-center justify-center gap-6 bg-page px-4 max-[23rem]:px-3 sm:px-6"
     >
       <Brand crowded={false} />
-      <div className="w-full max-w-text space-y-5" aria-hidden>
+      <div className="w-full space-y-5" aria-hidden>
         <Skeleton className="mx-auto h-16 w-3/4" />
         <Skeleton className="h-24 w-full" />
         <div className="grid grid-cols-2 gap-2">

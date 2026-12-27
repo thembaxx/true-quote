@@ -337,7 +337,7 @@ function PartnerContent() {
   if (hashKey === "") {
     return (
       <div className="space-y-2">
-        <h1 className="text-title-2 font-semibold">See a shared comparison</h1>
+        <h1 className="text-balance text-title-1 font-semibold">See a shared comparison</h1>
         <p>Open the invite link you were sent to view it here.</p>
         <Link className="inline-flex min-h-11 items-center text-link underline" href="/app">
           Start a comparison

@@ -440,6 +440,16 @@ test("typing an intent enables sending", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Send and compare" })).toBeEnabled();
 });
 
+test("empty history returns to an editable first comparison", async ({ page }) => {
+  await page.goto("/app");
+  await openReady(page);
+  await page.getByRole("button", { name: "Open settings and history" }).click();
+  await page.getByRole("button", { name: "Comparison history" }).click();
+  await page.getByRole("button", { name: "Start a comparison", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Desk menu" })).toBeHidden();
+  await expect(page.getByLabel("What are you comparing?")).toBeEditable();
+});
+
 test("help answers are readable in place", async ({ page }) => {
   await page.goto("/help");
 

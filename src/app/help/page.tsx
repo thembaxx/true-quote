@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { RelatedPages } from "@/components/RelatedPages";
 import type { CSSProperties } from "react";
 import { ContactNote } from "@/components/ContactNote";
 import { CreditLine } from "@/components/CreditLine";
@@ -101,29 +101,9 @@ export default function HelpPage() {
           <p>{datasetFreshnessLine()}</p>
         </section>
 
-        <p className="mt-8 text-body text-ink-muted">
-          Still stuck? The{" "}
-          <Link
-            href="/privacy"
-            className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            Privacy Policy
-          </Link>{" "}
-          and{" "}
-          <Link
-            href="/data-usage"
-            className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            Data Usage
-          </Link>{" "}
-          pages cover what is kept and who sees it. See also{" "}
-          <Link
-            href="/limits"
-            className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            what QuoteDesk cannot answer yet
-          </Link>
-          . For anything else, <ContactNote variant="help" />
+        <RelatedPages pages={["/privacy", "/data-usage", "/limits"]} />
+        <p className="mt-4 text-body text-ink-muted">
+          <ContactNote variant="help" />
         </p>
 
         <CreditLine className="mt-12" />

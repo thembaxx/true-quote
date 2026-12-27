@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { RelatedPages } from "@/components/RelatedPages";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { CreditLine } from "@/components/CreditLine";
@@ -64,22 +64,7 @@ export default function LimitsPage() {
             })}
           </div>
         )}
-        <p className="mt-8 text-callout text-ink-muted">
-          <Link
-            href="/help"
-            className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            Read how the desk works
-          </Link>{" "}
-          or{" "}
-          <Link
-            href="/app"
-            className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          >
-            start a comparison
-          </Link>
-          .
-        </p>
+        <RelatedPages pages={["/app", "/help"]} />
         <CreditLine className="mt-12" />
       </main>
     </div>

@@ -350,7 +350,7 @@ export function DeskMenu({
             className="review-disclosure"
             contentClassName="pb-0"
           >
-            <ComparisonLibrary onReturn={onClose} />
+            <ComparisonLibrary onReturn={onClose} hasComparison={Boolean(conversationTools)} />
           </Disclosure>
         </div>
         <section aria-labelledby="menu-details" className="flex flex-col">
@@ -437,7 +437,7 @@ export function DeskMenu({
               Help
             </h3>
           </div>
-          <ul className="flex flex-col divide-y divide-line/60">
+          <ul className="flex flex-col">
             {HELP_LINKS.map((link) => (
               <li key={link.href}>
                 <Link

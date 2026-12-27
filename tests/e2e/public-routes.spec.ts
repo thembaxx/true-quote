@@ -1,6 +1,34 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("Public pages", () => {
+  test("the initial help answer is readable before hydration", async ({ browser, baseURL }) => {
+    const page = await browser.newPage({
+      baseURL,
+      javaScriptEnabled: false,
+      viewport: { width: 320, height: 640 },
+    });
+    try {
+      await page.goto("/help");
+      const answer = page.getByRole("region", { name: "Where do the prices come from?" });
+      await expect(answer).toHaveCSS("opacity", "1");
+      await expect(answer).toContainText("published scheme rate cards");
+    } finally {
+      await page.close();
+    }
+  });
+
+  for (const path of ["/help", "/limits", "/renewal"]) {
+    test(path + " offers full-size related links", async ({ page }) => {
+      await page.goto(path);
+      const links = page.getByRole("navigation", { name: "Related pages" }).getByRole("link");
+      await expect(links).toHaveCount(path === "/help" ? 3 : 2);
+      for (const link of await links.all()) {
+        const rect = await link.boundingBox();
+        expect(rect?.height).toBeGreaterThanOrEqual(44);
+        expect(rect?.width).toBeGreaterThanOrEqual(44);
+      }
+    });
+  }
   for (const path of [
     "/",
     "/app",

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { RelatedPages } from "@/components/RelatedPages";
 import { CreditLine } from "@/components/CreditLine";
 import { breadcrumbSchema, JsonLd } from "@/components/JsonLd";
 import { PageHeader } from "@/components/PageHeader";
@@ -28,22 +28,7 @@ export default function RenewalPage() {
           <RenewalCheck />
         </div>
         <div data-print-hide className="print:hidden">
-          <p className="mt-10 text-callout text-ink-muted">
-            <Link
-              href="/limits"
-              className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              What these tables cannot answer yet
-            </Link>{" "}
-            or{" "}
-            <Link
-              href="/help"
-              className="rounded-mini text-ink underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            >
-              read how the desk works
-            </Link>
-            .
-          </p>
+          <RelatedPages pages={["/limits", "/help"]} />
           <CreditLine className="mt-12" />
         </div>
       </main>

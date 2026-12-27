@@ -227,6 +227,14 @@ test.describe("Answer grammar", () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openReply(page);
     await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
+    const summary = page.locator("[data-price-summary]");
+    await expect(summary).toContainText("5 annual prices");
+    await expect(summary).toContainText("Includes premiums and estimated out-of-pocket care.");
+    const firstCard = page.locator("[data-deck-card]").first();
+    await expect(firstCard.getByText("Annual premiums", { exact: true })).toBeVisible();
+    await expect(
+      firstCard.getByText("Estimated out-of-pocket care", { exact: true }),
+    ).toBeVisible();
     const jump = page.getByRole("button", { name: "Jump to plan" });
     const plan = "Discovery Health Essential Smart";
     const heading = page.getByRole("heading", { name: plan });
