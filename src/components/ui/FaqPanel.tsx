@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
+import { useAppReducedMotion } from "@/components/motion/primitives";
 import { cn } from "@/lib/utils";
 
 export interface FaqPanelItem {
@@ -11,13 +12,10 @@ export interface FaqPanelItem {
   answer: ReactNode;
 }
 
-const MOVE_EASE = [0.64, 0, 0.2, 1] as [number, number, number, number];
 const SHOW_EASE = [0.23, 1, 0.32, 1] as [number, number, number, number];
 
 /**
- * One answer open at a time. The highlight travels between questions and the
- * open answer expands in place; a second choice mid-move retargets instead of
- * restarting. Up and Down move between questions, Home and End jump.
+ * One answer open at a time. Keep focus on the question while the answer fades in.
  */
 export function FaqPanel({
   items,
@@ -33,7 +31,7 @@ export function FaqPanel({
   className?: string;
 }) {
   const panelId = useId().replaceAll(":", "-");
-  const reduce = useReducedMotion() ?? false;
+  const reduce = useAppReducedMotion();
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const changeRef = useRef(onValueChange);
   useEffect(() => {
@@ -94,12 +92,7 @@ export function FaqPanel({
     triggerRefs.current[next]?.focus();
   };
 
-  const transition = reduce
-    ? { duration: 0.15, ease: SHOW_EASE }
-    : { duration: keyboardModality ? 0 : 0.3, ease: MOVE_EASE };
-  const answerTransition = reduce
-    ? { duration: 0.15, ease: SHOW_EASE }
-    : { duration: keyboardModality ? 0 : 0.3, ease: MOVE_EASE };
+  const answerTransition = { duration: reduce || keyboardModality ? 0 : 0.15, ease: SHOW_EASE };
 
   return (
     <div
@@ -113,15 +106,11 @@ export function FaqPanel({
         const questionId = `${panelId}-question-${index}`;
         const answerId = `${panelId}-answer-${index}`;
         return (
-          <div key={item.value} className="relative" role="listitem">
-            {active && (
-              <motion.span
-                layoutId={`${panelId}-panel`}
-                aria-hidden
-                className="pointer-events-none absolute inset-0 rounded-row bg-inset"
-                transition={transition}
-              />
-            )}
+          <div
+            key={item.value}
+            className={cn("relative rounded-row", active && "bg-inset")}
+            role="listitem"
+          >
             <h3 className="relative z-10">
               <button
                 ref={(element) => {
@@ -142,29 +131,28 @@ export function FaqPanel({
                   aria-hidden
                   weight="bold"
                   className={cn(
-                    "size-4 shrink-0 text-ink-muted transition-[rotate] duration-300 ease-[cubic-bezier(0.64,0,0.2,1)] motion-reduce:transition-none",
+                    "size-4 shrink-0 text-ink-muted transition-transform duration-short ease-ui motion-reduce:transition-none",
                     active && "rotate-180",
                   )}
                 />
               </button>
             </h3>
-            <AnimatePresence initial={false}>
-              {active && (
-                <motion.div
-                  key="answer"
-                  id={answerId}
-                  role="region"
-                  aria-labelledby={questionId}
-                  initial={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  animate={{ height: "auto", opacity: 1 }}
-                  exit={reduce ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  transition={answerTransition}
-                  className="relative z-10 overflow-hidden"
-                >
-                  <div className="px-4 pb-5 sm:px-5">{item.answer}</div>
-                </motion.div>
-              )}
-            </AnimatePresence>
+
+            {active && (
+              <motion.div
+                key="answer"
+                id={answerId}
+                role="region"
+                aria-labelledby={questionId}
+                initial={reduce || keyboardModality ? false : { opacity: 0 }}
+                animate={{ opacity: 1 }}
+
+                transition={answerTransition}
+                className="relative z-10 overflow-hidden"
+              >
+                <div className="px-4 pb-5 sm:px-5">{item.answer}</div>
+              </motion.div>
+            )}
           </div>
         );
       })}

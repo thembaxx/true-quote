@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 /**
  * The desk's checkbox: a Radix checkbox with an animated SVG stroke check draw
  * and snappy press feedback (Animate UI pattern, built natively on Motion).
- * The row it sits in owns the 44px target.
+ * The button stays 44px across around a smaller visible box.
  */
 export function Checkbox({
   checked,
@@ -47,12 +47,17 @@ export function Checkbox({
         whileTap={disabled || reduce ? undefined : { scale: 0.9 }}
         transition={spring.snappy}
         className={cn(
-          "grid size-5 shrink-0 place-items-center rounded-[6px] border border-line-strong bg-shell text-on-accent transition-[background-color,border-color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=checked]:border-ink data-[state=checked]:bg-ink disabled:cursor-not-allowed disabled:opacity-50",
+          "relative grid size-11 shrink-0 place-items-center rounded-control text-on-accent before:absolute before:size-6 before:rounded-[6px] before:border before:border-line-strong before:bg-shell before:transition-colors before:duration-micro before:ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent data-[state=checked]:before:border-accent-fill data-[state=checked]:before:bg-accent-fill disabled:cursor-not-allowed disabled:opacity-50",
           className,
         )}
       >
         <CheckboxPrimitive.Indicator asChild>
-          <svg aria-hidden viewBox="0 0 16 16" fill="none" className="size-3.5 text-canvas">
+          <svg
+            aria-hidden
+            viewBox="0 0 16 16"
+            fill="none"
+            className="relative size-4 text-on-accent"
+          >
             <motion.path
               d="M3.25 8.5L6.5 11.75L12.75 4.75"
               stroke="currentColor"

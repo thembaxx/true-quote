@@ -412,7 +412,7 @@ export function OfferCardShell({
           <span className="text-footnote text-ink-muted">{source}</span>
           <button
             type="button"
-            className="min-h-11 text-link"
+            className="min-h-11 rounded-full border border-line bg-shell px-4 font-medium text-link active:bg-inset"
             aria-label={"View details for " + provider + " " + name + " and shortlist"}
             onClick={open}
             onKeyDownCapture={() => {
@@ -432,7 +432,13 @@ export function OfferCardShell({
 
   return (
     <motion.article
-      layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
+      layoutId={
+        !layoutTransitions
+          ? undefined
+          : messageId
+            ? `offer-card-${messageId}-${productId}`
+            : `offer-card-${productId}`
+      }
       layout={layoutTransitions}
       exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
@@ -451,7 +457,13 @@ export function OfferCardShell({
         <ProviderTile
           name={provider}
           size="md"
-          layoutId={messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`}
+          layoutId={
+            !layoutTransitions
+              ? undefined
+              : messageId
+                ? `offer-tile-${messageId}-${productId}`
+                : `offer-tile-${productId}`
+          }
         />
         <h3
           data-offer-heading={productId}

@@ -40,7 +40,7 @@ export function Preview() {
   const [item, setItem] = useState(examples[0]!);
   return (
     <>
-      <div className={styles.options}>
+      <div className={styles.options} role="group" aria-label="Example categories">
         {examples.map((example) => (
           <button
             key={example.label}
@@ -63,13 +63,15 @@ export function Preview() {
             {item.question}
           </p>
           <article key={item.label}>
-            <strong>
-              <WarningCircle aria-hidden weight="fill" size={20} />
-              The catch
-            </strong>
-            <h3>{item.title}</h3>
-            <p>{item.detail}</p>
-            <p>{item.check}</p>
+            <div>
+              <strong>
+                <WarningCircle aria-hidden weight="fill" size={20} />
+                The catch
+              </strong>
+              <h3>{item.title}</h3>
+              <p>{item.detail}</p>
+              <p>{item.check}</p>
+            </div>
             <Link
               prefetch={false}
               className={styles.primary}

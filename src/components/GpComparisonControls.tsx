@@ -1,5 +1,6 @@
 "use client";
 
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { Stepper } from "@/components/ui/Stepper";
 import { MAX_GP_VISITS } from "@/lib/engine/explore";
 import { medicalYearSearchSchema } from "@/lib/inputs";
@@ -52,7 +53,9 @@ export function GpPairPicker({
         return (
           <div key={index} className="min-w-0">
             <label>
-              Plan {index + 1}
+              <span className="mb-1 block text-callout font-medium text-ink-muted">
+                Plan {index + 1}
+              </span>
               <select
                 aria-label={`GP plan ${index + 1}`}
                 value={selected ? id : ""}
@@ -77,10 +80,13 @@ export function GpPairPicker({
             </label>
             {selected && (
               <details>
-                <summary className="cursor-pointer py-3 text-link">
+                <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 py-2 text-link">
                   Conditions for {selected.name}
+                  <CaretDown aria-hidden className="size-4 shrink-0" />
                 </summary>
-                <p className="text-ink">{selected.finePrintCatch}</p>
+                <p className="rounded-input bg-catch-soft p-3 text-ink">
+                  {selected.finePrintCatch}
+                </p>
               </details>
             )}
           </div>
@@ -114,7 +120,7 @@ export function GpAnnualCounts({
   return (
     <div className="space-y-2" data-gp-counts="" role="group" aria-label="Yearly care counts">
       {!onlyGp ? <p className="text-body-2 text-ink-muted">Events a year, per person:</p> : null}
-      <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+      <div className={onlyGp ? "min-w-0" : "flex flex-wrap items-start gap-x-4 gap-y-2"}>
         {!specialistOnly && (
           <Stepper
             label="GP visits a year"

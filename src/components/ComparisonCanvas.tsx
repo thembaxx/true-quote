@@ -131,22 +131,21 @@ function ComparisonContent({
           }))}
         />
       </div>
-      <div className="overflow-x-auto">
-        <Segmented
-          value={tab}
-          label="Comparison tools"
-          options={[
-            { value: "Explore", label: copy.explore },
-            { value: "Pin offers", label: copy.pin },
-            { value: "Household", label: copy.house },
-            { value: "Budget", label: copy.limit },
-            ...(row.offers[0].category === "medical" && row.offers.length > 1
-              ? [{ value: "GP visits", label: "GP visits" }]
-              : []),
-          ]}
-          onValueChange={change}
-        />
-      </div>
+      <Segmented
+        className="flex w-full flex-wrap rounded-control [&>*]:min-w-0 [&>*]:flex-auto [&>*]:rounded-mini [&>*]:px-2 [&_span]:whitespace-normal [&_span]:wrap-anywhere"
+        value={tab}
+        label="Comparison tools"
+        options={[
+          { value: "Explore", label: copy.explore },
+          { value: "Pin offers", label: copy.pin },
+          { value: "Household", label: copy.house },
+          { value: "Budget", label: copy.limit },
+          ...(row.offers[0].category === "medical" && row.offers.length > 1
+            ? [{ value: "GP visits", label: "GP visits" }]
+            : []),
+        ]}
+        onValueChange={change}
+      />
       <div hidden={tab !== "Household"}>
         <CommitmentPlanner
           items={all.filter((v) => pins.includes(v.id))}
@@ -179,7 +178,10 @@ function ComparisonContent({
             {all
               .filter((item) => item.row === row)
               .map(({ offer: o, id }) => (
-                <label key={id} className="flex min-h-11 items-center gap-3">
+                <label
+                  key={id}
+                  className="flex min-h-11 cursor-pointer items-center gap-1 rounded-control active:bg-inset"
+                >
                   <Checkbox
                     checked={pins.includes(id)}
                     disabled={pins.length >= 6 && !pins.includes(id)}

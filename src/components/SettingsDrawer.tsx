@@ -185,7 +185,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
       <div className="space-y-6">
         <Segmented
           label="Settings sections"
-          className="grid w-full grid-cols-1 min-[480px]:grid-cols-4 [&>*]:min-w-0 [&>*]:px-2"
+          className="grid w-full grid-cols-2 rounded-control [&>*]:min-w-0 [&>*]:px-1 [&>*]:rounded-mini [&_span]:whitespace-normal [&_span]:wrap-anywhere"
           value={tab}
           onValueChange={changeTab}
           options={[
@@ -196,7 +196,10 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
           ]}
         />
 
-        <section className="space-y-4">
+        <section
+          key={tab}
+          className={prefs.reducedMotion ? "space-y-4" : "settings-panel space-y-4"}
+        >
           {tab === "voice" && (
             <div className="space-y-4">
               <Select
@@ -274,7 +277,7 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
                   onValueChange={setMode}
                   label="Appearance"
                   options={THEME_OPTIONS}
-                  className="self-start"
+                  className="grid w-full grid-cols-3 [&>*]:min-w-0 [&>*]:px-1 [&_span]:whitespace-normal [&_span]:wrap-anywhere [&_svg]:max-[380px]:hidden"
                 />
               </section>
               <Toggle

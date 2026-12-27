@@ -25,7 +25,7 @@ import { useQuote } from "@/components/quote-context";
 import { useBlockedLock, useTurnId } from "@/components/verify-context";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import { duration, ease, press, spring } from "@/lib/motion";
+import { press, spring } from "@/lib/motion";
 import { priceScopeNote } from "@/lib/price-scope";
 
 /** Carry the source amount through review without parsing a formatted display row. */
@@ -78,15 +78,8 @@ export function OfferDetailSheet() {
       : undefined;
   const rows = allRows.filter((row) => row !== riskRow);
 
-  // Whole-card shared-element morph, restored from plans/017 item 6: the
-  // content root carries the opening card's turn-scoped layoutId, so the
-  // card's rect is the sheet content's entrance (Motion crossfades the two
-  // surfaces; the Sheet wrapper's own spring and the drag physics are
-  // untouched). Suppressed under reduced motion, on keyboard-activated
-  // opens (instant), and for openers that are not card surfaces
-  // (sharedMorph false) — in those cases the content keeps its plain fade.
-  // The destination's transition drives the open and the card's drives the
-  // reverse on close; both already ride spring.gentle.
+  // On phones the sheet owns the entrance. Moving its contents separately
+  // stretches text as the narrow source card expands into the viewport.
   const morph = Boolean(offer) && !reduce && !offer?.instant && offer?.sharedMorph !== false;
   const cardLayoutId = offer
     ? offer.messageId
@@ -225,8 +218,8 @@ export function OfferDetailSheet() {
         <motion.div
           key={offer.productId}
           layoutId={morph ? cardLayoutId : undefined}
-          initial={morph || instant ? { opacity: 0 } : { opacity: 0, y: 8 }}
-          animate={{ opacity: 1, y: 0 }}
+          initial={morph ? { opacity: 0 } : false}
+          animate={{ opacity: 1 }}
           transition={instant ? { duration: 0 } : spring.gentle}
           className="quote-detail offer-details flex flex-col gap-5"
         >
@@ -237,16 +230,7 @@ export function OfferDetailSheet() {
             tileLayoutId={morph ? tileLayoutId : undefined}
             ask={blocked ? undefined : ask}
           />
-          <motion.div
-            initial={instant ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={
-              instant
-                ? { duration: 0 }
-                : { duration: duration.short, delay: morph ? 0.06 : 0, ease: ease.out }
-            }
-            className="flex flex-col gap-5"
-          >
+          <div className="flex flex-col gap-5">
             {offer.basis && <p className="text-body text-ink-muted">{offer.basis}</p>}
             {rows.length > 0 && (
               <section aria-label="Offer breakdown" className="offer-breakdown">
@@ -342,7 +326,7 @@ export function OfferDetailSheet() {
               <RateCardNote productId={offer.productId} />
               <ReportFigure productId={offer.productId} />
             </div>
-          </motion.div>
+          </div>
         </motion.div>
       )}
     </Sheet>

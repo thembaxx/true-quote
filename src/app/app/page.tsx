@@ -1296,19 +1296,23 @@ function DeskSession({
     dispatchFillIntent(`Compare ${words} with alternatives for my household.`);
   }, [chatId]);
 
+  // A streaming token must never cancel the frame scheduled by a new question.
+  const questionId = messages[lastUserIndex]?.id;
   useEffect(() => {
     if (!shouldScroll.current) return;
-    const frame = requestAnimationFrame(() => {
-      const turns = document.querySelectorAll<HTMLElement>("[data-user-turn]");
-      const latest = turns[turns.length - 1];
-      if (latest) {
-        const reduced = lite || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-        latest.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
-      }
-      shouldScroll.current = false;
+    // Let content-visibility and the dock observer resolve their sizes first.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const latest = document.getElementById("question-" + questionId);
+        if (latest) {
+          const reduced = lite || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          latest.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+        }
+        shouldScroll.current = false;
+      });
     });
     return () => cancelAnimationFrame(frame);
-  }, [messages, lite]);
+  }, [questionId, lite]);
 
   // Re-runs the last turn instead of asking the user to retype their intent.
   const retry = useCallback(async () => {
@@ -1550,10 +1554,10 @@ function DeskSession({
                                   id={"question-" + message.id}
                                   tabIndex={-1}
                                   data-user-turn
-                                  initial={isLatest ? { opacity: 0, y: 14, scale: 0.96 } : false}
-                                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                                  transition={spring.snappy}
-                                  className={`flex w-full origin-bottom-right scroll-mt-20 justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
+                                  initial={isLatest && !lite ? { opacity: 0 } : false}
+                                  animate={{ opacity: 1 }}
+                                  transition={{ duration: 0.14 }}
+                                  className={`flex w-full justify-end ${isLatest ? "" : "[content-visibility:auto] [contain-intrinsic-size:auto_120px]"}`}
                                 >
                                   <p className="max-w-[90%] wrap-anywhere whitespace-pre-line rounded-card rounded-br-xs bg-message px-4 py-3 text-pretty text-body text-ink sm:max-w-[min(78%,40rem)]">
                                     {keepMoneyTogether(userFacingText(text))}

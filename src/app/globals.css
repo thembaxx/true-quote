@@ -1364,10 +1364,16 @@
   }
 }
 
-/* Give a follow-up room to land below the header while the first
-   chunks arrive. Later chunks grow down without chasing the reader. */
-#comparison[data-working] > [data-user-turn]:not(:first-child):nth-last-child(2) + div {
-  min-height: max(0px, calc(100svh - var(--dock-clearance, 8rem) - 12rem));
+/* Keep the latest follow-up at the same reading position when a short
+   stream settles. The next question releases the preceding reserve. */
+#comparison
+  > [data-user-turn]:not(:first-child):nth-last-child(2)
+  + :is([data-answer], [data-reply-active]) {
+  min-height: max(0px, calc(100svh - var(--dock-clearance, 8rem) - 9rem));
+  align-content: start;
+}
+#comparison > [data-user-turn] {
+  scroll-margin-top: env(safe-area-inset-top);
 }
 #comparison:has(.detail-resume) {
   row-gap: 1rem;
@@ -1400,8 +1406,43 @@
     animation: draft-reveal var(--duration-short) var(--ease-strong-out);
   }
 }
-[data-lite] .reply-sweep {
-  display: none;
+@media (max-width: 24rem) {
+  [data-reply-active] .byline-name {
+    display: none;
+  }
+}
+[data-reply-active] .byline-mark::after {
+  content: "";
+  position: absolute;
+  inset: 1px;
+  border-radius: 50%;
+  border: 2px solid var(--color-line);
+  border-top-color: var(--color-accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-reply-active] .byline-mark::after {
+    animation: reply-orbit 1.15s linear infinite;
+  }
+  .reply-preview {
+    animation: reply-breathe 1.6s ease-in-out infinite alternate;
+  }
+}
+@keyframes reply-orbit {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes reply-breathe {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+[data-lite] [data-reply-active] .byline-mark::after,
+[data-lite] .reply-preview {
+  animation: none;
 }
 .conversation-dock .composer-focus-ring {
   border-radius: 1.625rem;
@@ -1424,10 +1465,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .pair-view {
-    transition: opacity var(--duration-micro) var(--ease-ui);
-    @starting-style {
-      opacity: 0;
-    }
+    animation: answer-fade var(--duration-short) var(--ease-ui);
+  }
+  .pair-figures > span,
+  [data-gp-breakdown] .figure {
+    animation: price-update var(--duration-short) var(--ease-ui);
   }
 }
 
@@ -1683,6 +1725,11 @@ html:has([data-lite]) .working-change {
     }
   }
 }
+@media (max-width: 22rem) {
+  [data-inline-adjustment] [data-gp-counts] [data-stepper] {
+    width: 100%;
+  }
+}
 [data-inline-adjustment] [data-stepper] {
   background: var(--color-shell);
   border-radius: var(--radius-pill);
@@ -1879,6 +1926,16 @@ html:has([data-lite]) .working-change {
 .pair-view {
   container-type: inline-size;
 }
+.pair-view .pair-figures > span + span {
+  position: relative;
+}
+.pair-view .pair-figures > span + span::before {
+  content: "";
+  position: absolute;
+  inset-block: 0.15em;
+  inset-inline-start: -0.5rem;
+  border-inline-start: 1px solid var(--color-line);
+}
 .pair-view .pair-figures {
   font-variant-numeric: tabular-nums;
 }
@@ -1910,8 +1967,8 @@ html:has([data-lite]) .working-change {
 /* On short phones the app header already identifies the desk. Keep the
    credit estimate disclosure and reserve space for the comparison actions. */
 @media (max-height: 46.5rem) and (max-width: 30rem) {
-  [data-quote-byline="medical"],
-  [data-quote-byline="insurance"] {
+  [data-quote-byline="medical"]:not([data-reply-active]),
+  [data-quote-byline="insurance"]:not([data-reply-active]) {
     display: none;
   }
 }
@@ -1967,16 +2024,10 @@ html:has([data-lite]) .working-change {
   [data-option-spread] [aria-hidden] span {
     transition: left 220ms var(--ease-editorial);
   }
-  [data-inline-result] details[open] > :not(summary) {
-    animation: comparison-open 180ms var(--ease-ui);
+  [data-gp-breakdown] [data-cost-parts] {
+    animation: answer-fade var(--duration-short) var(--ease-ui);
   }
-  @keyframes comparison-open {
-    from {
-      opacity: 0;
-      transform: translateY(5px);
-    }
-  }
-  [data-phase="ready"] .reply-mark,
+
   [data-save-confirmation] svg:first-child {
     animation: desk-arrive 380ms var(--ease-ui);
   }
@@ -1990,24 +2041,16 @@ html:has([data-lite]) .working-change {
   .desk-stage [data-can-send] button[type="submit"] svg {
     animation: desk-arrive 240ms var(--ease-editorial);
   }
-  [data-inline-result] [data-inline-figure] {
-    animation: answer-fade 180ms var(--ease-ui);
+  [data-inline-result] [data-inline-figure] .figure,
+  [data-inline-result] .annual-care {
+    animation: price-update 160ms var(--ease-ui);
   }
-  [data-inline-result] [data-inline-adjustment] {
-    animation: answer-fade 180ms var(--ease-ui);
-  }
-  @media (max-width: 639px) {
-    .desk-stage:not([data-lite]) main {
-      transition: scale 250ms var(--ease-editorial);
-      transform-origin: top center;
-    }
-    html[style*="--sheet-progress"] .desk-stage:not([data-lite]) main {
-      transition: none;
-    }
-    body:has([role="dialog"][data-snap][data-state="open"]) .desk-stage:not([data-lite]) main {
-      scale: calc(0.975 + var(--sheet-progress, 0) * 0.025);
+  @keyframes price-update {
+    from {
+      opacity: 0.65;
     }
   }
+
   .desk-stage .composer-focus-ring button {
     transition:
       scale 170ms var(--ease-ui),
@@ -2276,16 +2319,41 @@ html:has([data-lite]) .working-change {
   font-size: 1.125rem;
   letter-spacing: normal;
 }
-.desk-menu-sections .review-disclosure {
-  background: var(--color-inset);
-  padding-inline: 1rem;
+.desk-menu-sections
+  > :is(button, section[aria-labelledby="menu-details"], section:has(> button), div:first-child) {
+  border-bottom: 1px solid var(--color-line);
 }
-.desk-menu-sections .review-disclosure:first-child {
-  border-radius: var(--radius-row) var(--radius-row) 0 0;
+.desk-menu-sections :is(.review-disclosure [data-slot="accordion-trigger"], #menu-details),
+.desk-menu-sections > button,
+.desk-menu-sections > section > button {
+  min-height: 3.5rem;
+  padding-inline: 0.25rem;
+  border-radius: 0;
 }
-.desk-menu-sections .review-disclosure:last-child {
-  border-bottom-right-radius: var(--radius-row);
-  border-bottom-left-radius: var(--radius-row);
+.desk-menu-sections :is(a, button):active {
+  background-color: var(--color-inset);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .settings-panel,
+  .renewal-check details[open] > :not(summary) {
+    animation: answer-fade var(--duration-micro) var(--ease-ui);
+  }
+  .renewal-check details > summary svg {
+    transition: transform var(--duration-short) var(--ease-ui);
+  }
+}
+.renewal-check details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  list-style: none;
+}
+.renewal-check summary::-webkit-details-marker {
+  display: none;
+}
+.renewal-check details[open] > summary svg {
+  transform: rotate(180deg);
 }
 .desk-menu-sections [role="radiogroup"] {
   max-width: 100%;

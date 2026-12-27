@@ -126,7 +126,7 @@ export function Select({
     if (option.disabled) return;
     onChange(option.value);
     closeList();
-    triggerRef.current?.focus();
+    if (!mobileSheet) triggerRef.current?.focus({ preventScroll: true });
   };
 
   useEffect(() => {
@@ -451,7 +451,9 @@ export function Select({
       ref={wrapperRef}
       className={cn("relative", showLabel && "flex flex-col gap-1", className)}
       onBlur={(event) => {
-        if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) closeList();
+        // A touch picker moves focus into a portal. The sheet owns its dismissal.
+        if (!mobileSheet && !wrapperRef.current?.contains(event.relatedTarget as Node | null))
+          closeList();
       }}
     >
       {showLabel && (
@@ -498,6 +500,7 @@ export function Select({
       {mobileSheet ? (
         <Sheet open={open} onClose={closeList} title={label} returnFocus={() => triggerRef.current}>
           <ul
+            id={listId}
             role="listbox"
             aria-label={label}
             className="divide-y divide-line overflow-hidden rounded-row bg-inset"

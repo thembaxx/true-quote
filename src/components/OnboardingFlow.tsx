@@ -910,7 +910,7 @@ export function OnboardingFlow({
             }
             transition={spring.gentle}
             data-material="surface"
-            className="flex h-full max-h-[52rem] w-full max-w-2xl flex-col overflow-hidden border border-line bg-shell shadow-overlay sm:h-auto sm:max-h-[min(52rem,92dvh)] sm:rounded-sheet lg:max-w-4xl"
+            className="flex h-full w-full max-w-2xl flex-col overflow-hidden border border-line bg-shell shadow-overlay sm:h-auto sm:max-h-[min(52rem,92dvh)] sm:rounded-sheet lg:max-w-4xl"
           >
             <header className="shrink-0 px-5 pt-[max(1rem,env(safe-area-inset-top))] sm:px-8">
               <div className="mx-auto flex w-full max-w-xl items-center justify-between gap-3 lg:max-w-4xl">
@@ -948,10 +948,7 @@ export function OnboardingFlow({
                       if (event.detail === 0) setKeyboardSteps(true);
                       goTo(segment);
                     }}
-                    // 24px visual bar, 44px hit area: the after pseudo
-                    // extends the touch target 10px top and bottom
-                    // without growing the header (hit-slop, iOS-style).
-                    className={`relative h-6 flex-1 rounded-full bg-transparent outline-none transition-transform duration-micro ease-ui active:scale-[0.98] after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] disabled:cursor-default ${FOCUS_RING}`}
+                    className={`relative h-11 flex-1 rounded-full bg-transparent outline-none transition-transform duration-micro ease-ui active:scale-[0.98] disabled:cursor-default ${FOCUS_RING}`}
                   >
                     <span aria-hidden className="block h-1.5 overflow-hidden rounded-full bg-line">
                       <motion.span
@@ -981,7 +978,7 @@ export function OnboardingFlow({
               >
                 <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                   <div className="px-6 sm:px-8">
-                    <div className="mx-auto grid w-full max-w-xl gap-6 py-3 lg:max-w-4xl lg:grid-cols-[minmax(0,1fr)_16rem] lg:items-start lg:gap-8 [@media(max-height:700px)]:py-2">
+                    <div className="mx-auto grid w-full max-w-xl gap-6 py-3 lg:max-w-4xl lg:items-start lg:gap-8 [@media(max-height:700px)]:py-2">
                       <StepTransition
                         step={step}
                         direction={direction}

@@ -1,10 +1,6 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { motion } from "motion/react";
-import { useAppReducedMotion } from "@/components/motion/primitives";
-import { duration, ease, spring } from "@/lib/motion";
-
 /**
  * The slot the comparison deck lands in. The skeleton placeholder and the
  * real deck stack in one grid cell: the placeholder fades out over the deck
@@ -21,7 +17,6 @@ export function DeckSlot({
   /** The deck itself; null while only the placeholder (or nothing) shows. */
   children: ReactNode;
 }) {
-  const reduce = useAppReducedMotion();
   // `false` is not a deck: the caller passes `showDeck && ...`, so a pending
   // turn hands down boolean false, and `false != null` read as "deck present"
   // kept the skeleton faded out and aria-hidden through the whole wait.
@@ -38,28 +33,13 @@ export function DeckSlot({
             style={{
               opacity: hasDeck ? 0 : 1,
               pointerEvents: hasDeck ? "none" : "auto",
-              filter: hasDeck && !reduce ? "blur(4px)" : "blur(0px)",
-              transform: hasDeck && !reduce ? "scale(0.992)" : "scale(1)",
             }}
-            className="[grid-area:1/1] self-start transition-[opacity,filter,transform] duration-short ease-strong-out"
+            className="[grid-area:1/1] self-start transition-opacity duration-short ease-strong-out"
           >
             {skeleton}
           </div>
         )}
-        {hasDeck && (
-          <motion.div
-            initial={reduce ? false : { opacity: 0, y: 6, scale: 0.995 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={
-              reduce
-                ? { duration: 0 }
-                : { opacity: { duration: duration.short, ease: ease.out }, ...spring.gentle }
-            }
-            className="[grid-area:1/1] self-start"
-          >
-            {children}
-          </motion.div>
-        )}
+        {hasDeck && <div className="[grid-area:1/1] min-w-0 self-start">{children}</div>}
       </div>
     </div>
   );

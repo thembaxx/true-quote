@@ -18,11 +18,7 @@ import {
 /**
  * Modal sheet. Rises from the bottom edge on phones and centres on desktop.
  * Behaviour (focus trap, Escape, outside press, focus restore) comes from the
- * Radix dialog; spring entrance/exit and drag-to-dismiss are ours. The top
- * edge takes the oversized 100px mid-card radius on phones, where the drag
- * handle and header inset already sit clear of the arc; centred on desktop
- * it steps down to the sheet radius so the header stays inside the surface.
- * No shadow: the scrim and hairline carry the separation.
+ * Radix dialog. On phones the sticky header is also a drag target.
  */
 export function Sheet({
   open,
@@ -90,26 +86,6 @@ export function Sheet({
   const lastScroll = useRef(0);
   const openerRef = useRef<HTMLElement | null>(null);
 
-  // Publish drag progress (0 at rest, 1 at dismissal) to the root CSS
-  // variable so the background <main> scales back smoothly with the thumb on
-  // phones instead of snapping between two static CSS scales.
-  useEffect(() => {
-    if (!open || reduced || !isMobile) {
-      document.documentElement.style.removeProperty("--sheet-progress");
-      return;
-    }
-    const update = (latest: number) => {
-      const progress = Math.max(0, Math.min(1, latest / Math.max(280, viewportHeight * 0.6)));
-      document.documentElement.style.setProperty("--sheet-progress", progress.toFixed(3));
-    };
-    update(dragY.get());
-    const unsub = dragY.on("change", update);
-    return () => {
-      unsub();
-      document.documentElement.style.removeProperty("--sheet-progress");
-    };
-  }, [open, reduced, isMobile, dragY, viewportHeight]);
-
   // These sheets are controlled (context state), so no Radix Trigger exists
   // for focus restore to return to: close would drop focus on <body> and a
   // keyboard reader would restart the page. While closed, remember the last
@@ -143,23 +119,36 @@ export function Sheet({
     }
     if (!startedRef.current) {
       startedRef.current = true;
+      dragY.stop();
       dragY.set(0);
     }
   }, [open, dragY]);
 
   // Restore the reader's position after reopening and measure overflow for footer chrome.
+  const hasFooter = Boolean(footer);
   const attachScroller = useCallback(
     (el: HTMLDivElement | null) => {
       if (!el || !open) return;
 
+      const measure = () => {
+        if (hasFooter) setContentOverflows(el.scrollHeight - el.scrollTop - el.clientHeight > 6);
+      };
       const frame = window.requestAnimationFrame(() => {
-        // Each offer must open on its conditions, even after reading a different offer.
         el.scrollTop = compactHeader ? 0 : lastScroll.current;
-        setContentOverflows(el.scrollHeight - el.scrollTop - el.clientHeight > 6);
+        measure();
       });
-      return () => window.cancelAnimationFrame(frame);
+      // Expanding history or changing the keyboard height can reveal the
+      // bottom edge without firing a scroll event.
+      const observer =
+        hasFooter && typeof ResizeObserver !== "undefined" ? new ResizeObserver(measure) : null;
+      observer?.observe(el);
+      if (el.lastElementChild) observer?.observe(el.lastElementChild);
+      return () => {
+        observer?.disconnect();
+        window.cancelAnimationFrame(frame);
+      };
     },
-    [open, compactHeader],
+    [open, compactHeader, hasFooter],
   );
 
   // Pointer capture keeps the sheet attached even when a fast drag outruns
@@ -226,7 +215,7 @@ export function Sheet({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                transition={{ duration: duration.short, ease: ease.out }}
+                transition={{ duration: reduced ? 0 : duration.short, ease: ease.out }}
                 className="fixed inset-0 z-50"
               >
                 <motion.div
@@ -250,7 +239,7 @@ export function Sheet({
                 const opener = returnFocus?.() ?? openerRef.current;
                 if (opener && opener.isConnected) {
                   event.preventDefault();
-                  opener.focus();
+                  opener.focus({ preventScroll: true });
                 }
               }}
               className={`fixed inset-x-0 bottom-0 top-auto z-50 mx-auto my-0 flex w-full ${wide ? "max-w-[1056px]" : "max-w-[600px]"} flex-col border-0 bg-transparent p-0 shadow-none outline-none outline-transparent sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:px-4`}
@@ -278,12 +267,12 @@ export function Sheet({
               >
                 <motion.div
                   role="presentation"
-                  style={{ y: dragY, scale: dragScale }}
+                  style={{ y: dragY, scale: reduced ? 1 : dragScale }}
                   onPointerMove={moveDrag}
                   onPointerUp={endDrag}
                   onPointerCancel={endDrag}
                   onLostPointerCapture={endDrag}
-                  className={`flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-sheet border border-line bg-shell text-ink shadow-overlay ${
+                  className={`relative flex max-h-[92dvh] flex-col overflow-hidden overscroll-contain rounded-t-sheet border border-line bg-shell text-ink shadow-overlay ${
                     snap === "tall" ? "sm:max-h-[min(88dvh,780px)]" : "sm:max-h-[min(88dvh,720px)]"
                   } sm:rounded-sheet`}
                 >
@@ -294,10 +283,10 @@ export function Sheet({
                     className={
                       compactHeader
                         ? "hidden"
-                        : "flex min-h-11 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
+                        : "absolute inset-x-0 top-0 z-20 flex h-5 shrink-0 touch-none cursor-grab items-center justify-center active:cursor-grabbing sm:hidden"
                     }
                   >
-                    <span className="h-1 w-10 rounded-full bg-line-strong" />
+                    <span className="h-1 w-9 rounded-full bg-line-strong/60" />
                   </div>
 
                   <div className="relative flex min-h-0 flex-1 flex-col">
@@ -306,9 +295,10 @@ export function Sheet({
                       onScroll={(event) => {
                         const el = event.currentTarget;
                         lastScroll.current = el.scrollTop;
-                        setContentOverflows(el.scrollHeight - el.scrollTop - el.clientHeight > 6);
+                        if (hasFooter)
+                          setContentOverflows(el.scrollHeight - el.scrollTop - el.clientHeight > 6);
                       }}
-                      className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-8"
+                      className="min-h-0 flex-1 scroll-pt-20 overflow-y-auto overscroll-contain px-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-6 sm:pb-8"
                       data-sheet-scroll=""
                     >
                       <div
@@ -318,7 +308,7 @@ export function Sheet({
                             beginDrag(event);
                           }
                         }}
-                        className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 ${compactHeader ? "pt-4 pb-3 sm:pt-3 sm:pb-3" : "py-3.5"} backdrop-blur-sm sm:-mx-6 sm:px-6 ${
+                        className={`sticky top-0 z-10 max-sm:touch-none -mx-5 flex items-center gap-3 bg-shell/95 px-5 ${compactHeader ? "pt-4 pb-3 sm:pt-3 sm:pb-3" : "pt-5 pb-2 sm:py-3.5"} backdrop-blur-sm sm:-mx-6 sm:px-6 ${
                           hideHeaderTitle
                             ? "justify-end"
                             : compactHeader
@@ -375,9 +365,7 @@ export function Sheet({
                           </Dialog.Close>
                         )}
                       </div>
-                      <div className={hideHeaderTitle ? "pt-2" : compactHeader ? "pt-5" : "pt-5"}>
-                        {children}
-                      </div>
+                      <div className={hideHeaderTitle ? "pt-2" : "pt-4 sm:pt-5"}>{children}</div>
                     </div>
                   </div>
                   {footer && (

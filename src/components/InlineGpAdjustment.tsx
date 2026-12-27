@@ -145,16 +145,15 @@ export function InlineGpAdjustment({
       data-inline-adjustment=""
       className="rounded-input bg-inset/60 px-3 py-3 @min-[48rem]:px-4"
     >
-      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-        <span className="inline-flex flex-wrap items-center gap-1.5 text-caption font-medium text-ink-muted">
-          {caption}
-        </span>
-        {!adaptive && delta !== 0 && (
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2">
+        <span className="text-balance text-caption font-medium text-ink-muted">{caption}</span>
+        {!adaptive && (
           <button
             type="button"
             onClick={reset}
+            disabled={delta === 0}
             aria-label={`Reset GP visits to ${original}`}
-            className="min-h-11 rounded-xs px-1 font-medium text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+            className="min-h-11 disabled:invisible rounded-xs px-1 font-medium text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
           >
             Reset
           </button>
@@ -173,6 +172,23 @@ export function InlineGpAdjustment({
               {care.admissionsPerYear}.
             </p>
           )}
+          {largest > 0 && (
+            <button
+              type="button"
+              className="inline-flex min-h-11 items-center justify-between gap-1 text-left text-callout font-medium text-link"
+              aria-label={
+                split ? "Hide cost breakdown" : "Cost breakdown, Separate premiums and GP costs"
+              }
+              aria-expanded={split}
+              onClick={() => setSplit(!split)}
+            >
+              {split ? "Hide cost breakdown" : "Cost breakdown"}
+              <CaretDown
+                aria-hidden
+                className={`size-4 shrink-0 motion-safe:transition-transform duration-short ${split ? "rotate-180" : ""}`}
+              />
+            </button>
+          )}
           {outcome.first !== null && outcome.second !== null && (
             <dl data-gp-breakdown="" className="mt-1 grid min-w-0 gap-4 border-t border-line pt-3">
               {[
@@ -189,7 +205,10 @@ export function InlineGpAdjustment({
                       {offerSeriesLabel(offer)}
                     </dt>
                     <dd className="contents">
-                      <span className="figure wrap-anywhere text-figure-row font-semibold text-ink">
+                      <span
+                        key={amount}
+                        className="figure wrap-anywhere text-figure-row font-semibold text-ink"
+                      >
                         {formatZar(amount)}
                       </span>
                       {parts && largest > 0 && (
@@ -212,7 +231,10 @@ export function InlineGpAdjustment({
                             />
                           </span>
                           {split && (
-                            <span className="mt-2 grid w-full gap-1 text-callout tabular-nums">
+                            <span
+                              data-cost-parts=""
+                              className="mt-2 grid w-full gap-1 text-callout tabular-nums"
+                            >
                               <span className="flex flex-wrap justify-between gap-x-1 text-ink">
                                 <span>Premiums</span>
                                 <span>{formatZar(parts.premium)}</span>
@@ -231,24 +253,15 @@ export function InlineGpAdjustment({
               })}
             </dl>
           )}
-          <GpChangeSummary
-            change={compareGpScenario(first, second, original, visits)}
-            recorded={recordedValid}
-          />
           {/* Neutral ink: "cheaper" is a fact about these plans, not an endorsement. */}
           <p role="status" className="mt-2 text-body font-medium text-ink">
             {outcome.statusText}
           </p>
-          {largest > 0 && (
-            <button
-              type="button"
-              className="min-h-11 self-start text-callout font-medium text-ink-muted"
-              aria-expanded={split}
-              onClick={() => setSplit(!split)}
-            >
-              {split ? "Hide cost breakdown" : "Separate premiums and GP costs"}
-            </button>
-          )}
+          <GpChangeSummary
+            change={compareGpScenario(first, second, original, visits)}
+            recorded={recordedValid}
+          />
+
           {adaptive && (
             <p className="mt-1 text-pretty text-body text-ink-muted">{outcome.statement}</p>
           )}

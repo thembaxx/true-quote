@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { Segmented } from "@/components/ui/Segmented";
 import { Figure } from "@/components/ui/Figure";
@@ -17,13 +17,7 @@ import { WhyThisPrice } from "@/components/RateCardNote";
 import { productSource } from "@/lib/categories";
 import { formatZar } from "@/lib/engine/money";
 import { keepMoneyTogether } from "@/lib/keep-money";
-import {
-  cardEntranceAnimate,
-  cardEntranceInitial,
-  cardEntranceTransition,
-  duration,
-  ease,
-} from "@/lib/motion";
+import { cardEntranceAnimate, cardEntranceInitial, cardEntranceTransition } from "@/lib/motion";
 import { InlineInsuranceAdjustment } from "./inline/InlineInsuranceAdjustment";
 import { InlineCardAdjustment } from "./inline/InlineCardAdjustment";
 import { InlineLoanAdjustment } from "./inline/InlineLoanAdjustment";
@@ -248,24 +242,27 @@ export function InlineResult({
       </div>
 
       <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1">
-        <div className="relative flex flex-wrap items-baseline gap-2" data-inline-figure>
-          <Figure value={formatZar(price)} size="figure" className="text-ink" />
+        <div
+          className="relative flex flex-wrap items-baseline gap-2"
+          data-inline-figure
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          <Figure
+            key={unit}
+            value={formatZar(price)}
+            size="figure"
+            className="text-ink"
+            announce={false}
+          />
           <span className="text-body text-ink-muted">/ {unit}</span>
         </div>
-        <AnimatePresence mode="popLayout" initial={false}>
-          {hasAnnual && view === "year" && best.annualShortfallZar !== undefined && (
-            <motion.p
-              key="annual-care"
-              initial={{ opacity: 0, y: reduce ? 0 : 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: reduce ? 0 : -2 }}
-              transition={{ duration: duration.short, ease: ease.out }}
-              className="text-callout tabular-nums text-ink-muted"
-            >
-              incl. {formatZar(best.annualShortfallZar)} expected care
-            </motion.p>
-          )}
-        </AnimatePresence>
+
+        {hasAnnual && view === "year" && best.annualShortfallZar !== undefined && (
+          <p className="annual-care text-callout tabular-nums text-ink-muted">
+            incl. {formatZar(best.annualShortfallZar)} expected care
+          </p>
+        )}
 
         {view === "month" && budgetZar !== undefined && (
           <BudgetMarkerBar monthlyZar={best.monthlyZar} budgetZar={budgetZar} />

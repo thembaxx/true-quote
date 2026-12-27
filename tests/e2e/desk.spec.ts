@@ -1161,7 +1161,7 @@ test("nested comparisons use the full desktop width", async ({ page }) => {
   expect(metrics.overflow).toBeLessThanOrEqual(1);
 });
 
-for (const finish of ["complete", "stop"] as const) {
+for (const finish of ["complete", "stop", "follow-up"] as const) {
   test("a draft survives a streaming reply on " + finish, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     // Drive the actual transport parser with a held-open local text stream.
@@ -1202,19 +1202,36 @@ for (const finish of ["complete", "stop"] as const) {
         );
       };
     });
-    await page.goto("/app");
-    await page.getByRole("button", { name: "Medical aid", exact: true }).click();
+    if (finish === "follow-up") {
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await seedTranscript(page);
+      await expect(page.locator("[data-catch-block]").first()).toBeVisible();
+      await page.getByLabel("Ask a follow-up").fill("What if I add one more child?");
+    } else {
+      await page.goto("/app");
+      await page.getByRole("button", { name: "Medical aid", exact: true }).click();
+    }
     await page.getByRole("button", { name: "Send and compare" }).click();
     await expect(page.getByText("Which cover do you need?")).toBeVisible();
     const draft = page.getByLabel("Ask a follow-up");
+    const questions = page.locator("[data-user-turn]");
+    const top = () => questions.last().evaluate((el) => el.getBoundingClientRect().top);
+    if (finish === "follow-up") await expect.poll(top).toBeLessThan(180);
     await draft.fill("Include day-to-day cover");
+    // Focusing the sticky textarea can scroll the visual viewport. Measure
+    // the response handoff separately from that user-initiated focus.
+    const start = await top();
     const send = page.getByRole("button", { name: "Send and compare" });
     await expect(send).toHaveCount(0);
     if (finish === "stop") await page.getByRole("button", { name: "Stop this comparison" }).click();
     else await page.evaluate(() => window.dispatchEvent(new Event("finish-test-stream")));
     await expect(send).toBeEnabled();
     await expect(draft).toHaveValue("Include day-to-day cover");
-    await expect(page.locator("[data-user-turn]")).toHaveCount(1);
+    await expect(questions).toHaveCount(finish === "follow-up" ? 2 : 1);
+    if (finish === "follow-up") {
+      await expect(page.locator("#comparison")).not.toHaveAttribute("data-working");
+      expect(Math.abs((await top()) - start)).toBeLessThan(3);
+    }
   });
 }
 

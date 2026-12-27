@@ -736,6 +736,23 @@ export function IntentBar({
   const shell = dock === "docked" ? "flex flex-col gap-1" : "flex flex-col gap-2";
   const width = dock === "docked" ? "w-full" : "mx-auto w-full max-w-[52rem]";
 
+  const queueAction = queueKey &&
+    (busy || !online) &&
+    value.trim() &&
+    !reply &&
+    queue.length < 4 && (
+      <button
+        type="button"
+        className={busy ? "min-h-11 ml-auto px-2 font-medium text-accent" : "min-h-11 text-ink"}
+        aria-label="Queue draft for review"
+        onClick={() => {
+          enqueue([...queue, value]);
+          setValue("");
+        }}
+      >
+        Queue draft<span className={busy ? "sr-only" : undefined}> for review</span>
+      </button>
+    );
   const canSend = !choosing && !busy && online && !!value.trim();
   const formClassName = `composer-focus-ring relative flex items-center gap-1 rounded-input border border-line bg-shell p-1.5 shadow-composer ${dock === "inline" ? "entry-field" : ""}`;
   const fieldClassName =
@@ -743,7 +760,7 @@ export function IntentBar({
   const placeholder =
     dock === "docked"
       ? busy
-        ? "Drafting…"
+        ? "Draft a follow-up…"
         : savedChecksHint
           ? compact
             ? "Open check…"
@@ -898,6 +915,7 @@ export function IntentBar({
       )}
       <div ref={checksRef} className={`${width} relative`}>
         <motion.div
+          layoutDependency={dock}
           layoutId={reduceMotion ? undefined : "comparison-composer"}
           initial={false}
           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -1034,18 +1052,7 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
-          {queueKey && (busy || !online) && value.trim() && !reply && queue.length < 4 && (
-            <button
-              type="button"
-              className="min-h-11 text-ink"
-              onClick={() => {
-                enqueue([...queue, value]);
-                setValue("");
-              }}
-            >
-              Queue draft for review
-            </button>
-          )}
+          {!busy && queueAction}
           {queueWarning && (
             <p role="alert">Tab storage unavailable. Keep this page open to retain your drafts.</p>
           )}
@@ -1380,16 +1387,18 @@ export function IntentBar({
                     aria-label="Stop this comparison"
                     initial={{ opacity: 0, scale: 0.95 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    whileTap={press}
+                    exit={{ opacity: 0, transition: { duration: 0 } }}
+                    whileTap={reduceMotion ? undefined : press}
                     transition={spring.snappy}
-                    className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-accent-fill text-on-accent transition-opacity duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    className="inline-flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-full bg-accent-fill text-on-accent max-sm:px-4 transition-opacity duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   >
                     <Stop aria-hidden className="size-3.5" weight="fill" />
+                    <span className="font-medium sm:hidden">Stop</span>
                   </motion.button>
                 </Tooltip>
               )}
             </AnimatePresence>
+            {busy && queueAction}
             <div className="intent-content relative flex min-w-0 flex-1 items-center gap-1">
               <div className="relative min-w-0 flex-1">
                 <textarea

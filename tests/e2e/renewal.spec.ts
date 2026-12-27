@@ -33,6 +33,25 @@ async function priceBonitas(page: Page, premium = "4000") {
 }
 
 test.describe("renewal check", () => {
+  test.describe("touch picker", () => {
+    test.use({ hasTouch: true, viewport: { width: 360, height: 780 } });
+
+    test("a tapped plan is applied from the mobile sheet", async ({ page }) => {
+      await openRenewal(page, "desk");
+      const name = "Your current medical plan";
+      const trigger = page.getByRole("button", { name });
+      const dialog = page.getByRole("dialog", { name });
+      const plan = "Medihelp MedMove";
+
+      await trigger.tap();
+      await dialog.getByRole("option", { name: plan }).tap();
+
+      await expect(dialog).toBeHidden();
+      await expect(trigger).toHaveText(plan);
+      await expect(trigger).toBeFocused();
+    });
+  });
+
   test("shows the catch before the 2027 figure and the premium breakdown", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await openRenewal(page, "desk");

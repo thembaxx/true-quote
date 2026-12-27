@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ComparisonLibrary } from "@/components/ComparisonLibrary";
 import { CreditLine } from "@/components/CreditLine";
+import { GearSix } from "@phosphor-icons/react/dist/csr/GearSix";
+import { ClockCounterClockwise } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
@@ -325,7 +327,7 @@ export function DeskMenu({
         </button>
       }
     >
-      <div className="desk-menu-sections flex flex-col gap-4 pb-2">
+      <div className="desk-menu-sections flex flex-col pb-2">
         <div className="divide-y divide-line">
           {conversationTools && (
             <Disclosure
@@ -338,7 +340,12 @@ export function DeskMenu({
             </Disclosure>
           )}
           <Disclosure
-            label="Comparison history"
+            label={
+              <span className="inline-flex items-center gap-3">
+                <ClockCounterClockwise aria-hidden className="size-5 text-ink-muted" />
+                Comparison history
+              </span>
+            }
             triggerClassName="py-3 text-body font-medium text-ink"
             className="review-disclosure"
             contentClassName="pb-0"
@@ -346,7 +353,7 @@ export function DeskMenu({
             <ComparisonLibrary onReturn={onClose} />
           </Disclosure>
         </div>
-        <section aria-labelledby="menu-details" className="flex flex-col gap-3">
+        <section aria-labelledby="menu-details" className="flex flex-col">
           <motion.button
             type="button"
             onClick={() => {
@@ -360,8 +367,8 @@ export function DeskMenu({
             transition={spring.snappy}
             className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-0 text-left text-callout font-medium text-ink transition-colors duration-short ease-ui focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
           >
-            <span className="inline-flex items-center gap-2.5">
-              <UserCircle aria-hidden className="size-4.5 text-ink-muted" />
+            <span className="inline-flex items-center gap-3">
+              <UserCircle aria-hidden className="size-5 text-ink-muted" />
               {hasDetails ? "Edit your details" : "Add your details"}
             </span>
             <CaretDown
@@ -392,12 +399,16 @@ export function DeskMenu({
         {onSettings && (
           <button
             type="button"
-            className="flex min-h-11 items-center justify-between text-body font-semibold"
+            className="flex min-h-14 items-center justify-between text-body font-medium"
             onClick={() => {
               onSettings();
             }}
           >
-            Settings <ArrowRight aria-hidden className="size-4" />
+            <span className="inline-flex items-center gap-3">
+              <GearSix aria-hidden className="size-5 text-ink-muted" />
+              Settings
+            </span>{" "}
+            <ArrowRight aria-hidden className="size-4" />
           </button>
         )}
         {onReplayOnboarding && (
@@ -409,28 +420,29 @@ export function DeskMenu({
               transition={spring.snappy}
               className="group flex min-h-14 w-full items-center justify-between gap-2.5  text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              <span className="inline-flex items-center gap-2.5">
-                <span className="grid size-8 place-items-center rounded-xs text-ink-muted">
+              <span className="inline-flex items-center gap-3">
+                <span className="grid size-5 place-items-center rounded-xs text-ink-muted">
                   <ArrowCounterClockwise aria-hidden weight="bold" className="size-4.5" />
                 </span>
                 Set comparison defaults
               </span>
+              <ArrowRight aria-hidden className="size-4 text-ink-subtle" />
             </motion.button>
           </section>
         )}
 
-        <section aria-labelledby="menu-help" className="flex flex-col gap-3">
+        <section aria-labelledby="menu-help" className="mt-5 mb-4 flex flex-col gap-1">
           <div>
             <h3 id="menu-help" className="font-sans text-title-3 font-semibold text-ink">
               Help
             </h3>
           </div>
-          <ul className="flex flex-col overflow-hidden ">
+          <ul className="flex flex-col divide-y divide-line/60">
             {HELP_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-4 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-1 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <span className="text-callout font-medium text-ink">{link.label}</span>
                   <ArrowRight

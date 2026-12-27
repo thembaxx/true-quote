@@ -164,7 +164,13 @@ export function AnnualCostCard({
 
   return (
     <motion.article
-      layoutId={messageId ? `offer-card-${messageId}-${productId}` : `offer-card-${productId}`}
+      layoutId={
+        !layoutTransitions
+          ? undefined
+          : messageId
+            ? `offer-card-${messageId}-${productId}`
+            : `offer-card-${productId}`
+      }
       layout={layoutTransitions}
       exit={wideGrid ? cardExit(reduce) : undefined}
       initial={cardEntranceInitial(reduce)}
@@ -185,7 +191,11 @@ export function AnnualCostCard({
             name={provider}
             size="md"
             layoutId={
-              messageId ? `offer-tile-${messageId}-${productId}` : `offer-tile-${productId}`
+              !layoutTransitions
+                ? undefined
+                : messageId
+                  ? `offer-tile-${messageId}-${productId}`
+                  : `offer-tile-${productId}`
             }
           />
         )}
@@ -312,7 +322,7 @@ export function AnnualCostCard({
           aria-label={`View details for ${provider} ${name} and shortlist`}
           className={`group inline-flex min-h-12 w-full items-center justify-center gap-1.5 rounded-full border px-4 text-callout font-semibold transition-[background-color,border-color,color] duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
             compact
-              ? "border-transparent text-link"
+              ? "border-line bg-shell text-link active:bg-inset"
               : rank === 1
                 ? "border-transparent bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
                 : "border-line bg-shell text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset"

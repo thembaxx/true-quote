@@ -5,7 +5,7 @@ import * as Switch from "@radix-ui/react-switch";
 import { AnimatePresence, motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
 import { triggerHaptic } from "@/lib/haptics";
-import { duration, ease, press, spring } from "@/lib/motion";
+import { duration, ease, spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 import { FieldHint } from "./FieldHint";
 
@@ -50,8 +50,6 @@ export function Toggle({
           triggerHaptic("tick");
         }
       }}
-      whileTap={!disabled && !reduceMotion ? press : undefined}
-      transition={spring.snappy}
       className={cn(
         "group/toggle flex min-h-11 w-full items-center gap-3 rounded-control text-left focus-within:outline-2 focus-within:outline-offset-4 focus-within:outline-accent",
         disabled ? "cursor-not-allowed opacity-70" : "cursor-pointer",
@@ -96,21 +94,24 @@ export function Toggle({
         }}
         onClick={(event) => event.stopPropagation()}
         aria-labelledby={labelId}
-        className={cn(
-          "relative inline-flex h-[30px] w-[50px] shrink-0 items-center rounded-full p-[3px] transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
-          checked
-            ? "justify-end bg-ink"
-            : "justify-start bg-line-strong/45 [@media(hover:hover)_and_(pointer:fine)]:group-hover/toggle:bg-line-strong/65",
-        )}
+        className="relative inline-flex h-11 w-[50px] shrink-0 items-center rounded-full px-[3px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
+        <span
+          aria-hidden
+          className={cn(
+            "absolute inset-x-0 h-[30px] rounded-full transition-colors duration-micro ease-ui",
+            checked ? "bg-accent-fill" : "bg-line-strong",
+          )}
+        />
         <Switch.Thumb asChild>
           <motion.span
-            layout={!reduceMotion}
+            initial={false}
+            animate={{ transform: checked ? "translateX(20px)" : "translateX(0px)" }}
             transition={reduceMotion || keyboardModality ? { duration: 0 } : spring.snappy}
             className={cn(
-              "block size-6 rounded-full transition-[scale,background-color] duration-micro ease-ui",
+              "relative block size-6 rounded-full transition-[scale,background-color] duration-micro ease-ui",
               !disabled && !reduceMotion && "group-active/toggle:scale-x-[1.16]",
-              checked ? "origin-right bg-canvas" : "origin-left bg-shell",
+              checked ? "origin-right bg-on-accent" : "origin-left bg-shell",
             )}
           />
         </Switch.Thumb>

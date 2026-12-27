@@ -54,8 +54,11 @@ test.describe("Answer grammar", () => {
     await page.getByText("Estimate a year of costs", { exact: true }).click();
     const panel = page.locator("[data-inline-adjustment]");
     const split = panel.getByRole("button", { name: "Separate premiums and GP costs" });
-    await split.scrollIntoViewIfNeeded();
+    await split.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    const top = (await split.boundingBox())!.y;
     await split.click();
+    const collapse = panel.getByRole("button", { name: "Hide cost breakdown" });
+    expect(Math.abs((await collapse.boundingBox())!.y - top)).toBeLessThan(2);
     // The annual visit count is a stepper now; enter 6 directly.
     const visits = panel.getByLabel("GP visits per year");
     await visits.fill("6");
@@ -245,6 +248,28 @@ test.describe("Answer grammar", () => {
     ).toBeGreaterThanOrEqual(64);
   });
 
+  test("keeps the current cost row in place when swapping the pinned plan", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await openReply(page);
+    await page.locator("[data-primary-action]").click();
+    await page.getByRole("button", { name: "Side by side", exact: true }).click();
+    const pair = page.getByRole("region", { name: "Compare two offers" });
+    const cost = pair.getByText("Estimated annual cost", { exact: true });
+    const picker = pair.getByRole("button", { name: /^Second offer/ });
+    await cost.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect(picker).toBeInViewport();
+    const y = () => cost.evaluate((el) => el.getBoundingClientRect().top);
+    const before = await y();
+    await picker.click();
+    await page.getByRole("radio", { name: /Discovery Health/ }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(picker).toContainText("Discovery Health");
+    await expect(picker).toBeFocused();
+    await expect.poll(async () => Math.abs((await y()) - before)).toBeLessThan(2);
+    await expect(pair.getByText("What to watch for")).toBeVisible();
+  });
+
   test("the selected offer stays readable when its grid changes width", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference", colorScheme: "dark" });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -279,10 +304,19 @@ test.describe("Answer grammar", () => {
     const reply = page.locator('[data-surface="reply"]');
     const initial = await costs.allTextContents();
     const shadow = await reply.evaluate((el) => getComputedStyle(el).boxShadow);
-    await gp.getByRole("button", { name: /Increase gp visits/i }).click();
+    const plus = gp.getByRole("button", { name: /Increase gp visits/i });
+    await plus.evaluate((el) => el.scrollIntoView({ behavior: "instant", block: "center" }));
+    const before = (await plus.boundingBox())!.y;
+    await plus.click();
+    expect(Math.abs((await plus.boundingBox())!.y - before)).toBeLessThan(2);
     // Recomputation must not disturb the reply surface itself.
     await expect(reply).toHaveCSS("box-shadow", shadow);
     for (const [i, old] of initial.entries()) await expect(costs.nth(i)).not.toHaveText(old);
+    await page.setViewportSize({ width: 320, height: 720 });
+    await expect
+      .poll(() => gp.evaluate((el) => el.scrollWidth - el.clientWidth))
+      .toBeLessThanOrEqual(1);
+    await expect(plus).toBeInViewport({ ratio: 0.95 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
   });
   test("recalculates a verified home loan term", async ({ page }) => {
@@ -430,6 +464,15 @@ test.describe("Answer grammar", () => {
         await chart.press("End");
         await expect(chart).toHaveAttribute("aria-valuetext", /Month 24, R0/);
         await chart.press("Home");
+        await expect(chart).toHaveAttribute("aria-valuenow", "0");
+        const box = await chart.boundingBox();
+        if (!box) throw new Error("Expected the balance chart");
+        const x = box.x + box.width / 2;
+        const y = box.y + box.height / 2;
+        await page.mouse.move(x, y);
+        await page.mouse.down();
+        await page.mouse.move(x, y + 24, { steps: 4 });
+        await page.mouse.up();
         await expect(chart).toHaveAttribute("aria-valuenow", "0");
         await chart.click();
         await expect(chart).not.toHaveAttribute("aria-valuenow", "0");

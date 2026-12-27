@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { Copy } from "@phosphor-icons/react/dist/csr/Copy";
 import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
@@ -588,6 +589,7 @@ export function RenewalCheck() {
               <details>
                 <summary className="min-h-11 cursor-pointer py-3 text-link">
                   Add late-joiner details
+                  <CaretDown aria-hidden className="size-4 shrink-0" />{" "}
                 </summary>
                 <fieldset className="flex flex-col gap-2">
                   <legend className={fieldLabel}>Late-joiner penalty (optional)</legend>
@@ -696,7 +698,7 @@ export function RenewalCheck() {
               <div
                 className={
                   !shareable
-                    ? "sticky bottom-0 z-20 -mx-5 border-t border-line/50 bg-page/80 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl saturate-150 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none"
+                    ? "sticky bottom-0 z-20 -mx-4 max-[23rem]:-mx-3 border-t border-line/50 bg-page px-4 max-[23rem]:px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0"
                     : ""
                 }
               >
@@ -877,6 +879,7 @@ export function RenewalCheck() {
               <details>
                 <summary className="min-h-11 cursor-pointer py-3 font-semibold">
                   Before you switch
+                  <CaretDown aria-hidden className="size-4 shrink-0" />{" "}
                 </summary>
                 <p className="text-body text-ink-muted">
                   These tables start on 1 January 2027. The desk holds no sourced switch cut-off
@@ -889,6 +892,7 @@ export function RenewalCheck() {
                 <details>
                   <summary className="min-h-11 cursor-pointer py-3 font-semibold">
                     Ask the scheme
+                    <CaretDown aria-hidden className="size-4 shrink-0" />{" "}
                   </summary>
                   <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body text-ink-muted">
                     {priced.questions.map((question) => (
@@ -999,6 +1003,7 @@ export function RenewalCheck() {
               <details>
                 <summary className="min-h-11 cursor-pointer py-3 font-semibold">
                   Ask the scheme
+                  <CaretDown aria-hidden className="size-4 shrink-0" />{" "}
                 </summary>
                 <ul className="flex list-disc flex-col gap-1.5 pl-5 text-body text-ink-muted">
                   {result.questions.map((question) => (
@@ -1098,7 +1103,7 @@ export function RenewalCheck() {
         {shareable && packText && shareResult && (
           <div
             data-print-hide
-            className="sticky bottom-0 z-20 -mx-5 flex items-center gap-2 border-t border-line/50 bg-page/80 px-5 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 backdrop-blur-xl saturate-150 sm:hidden print:hidden"
+            className="sticky bottom-0 z-20 -mx-4 max-[23rem]:-mx-3 flex flex-wrap items-center gap-2 border-t border-line/50 bg-page px-4 max-[23rem]:px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2.5 sm:hidden print:hidden"
           >
             <button
               type="button"

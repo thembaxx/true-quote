@@ -1,12 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { CaretLeft } from "@phosphor-icons/react/dist/csr/CaretLeft";
 import { CaretRight } from "@phosphor-icons/react/dist/csr/CaretRight";
-import { motion } from "motion/react";
 import { formatZar as money, type BalancePoint } from "@/lib/engine/money";
-import { spring } from "@/lib/motion";
-import { useAppReducedMotion } from "./motion/primitives";
 
 export function BalanceChart({
   points,
@@ -18,7 +15,14 @@ export function BalanceChart({
   onMonth?: (value: number) => void;
 }) {
   const [selected, setSelected] = useState(0);
-  const reduceMotion = useAppReducedMotion();
+  const gesture = useRef<{
+    id: number;
+    x: number;
+    y: number;
+    left: number;
+    width: number;
+    horizontal: boolean;
+  } | null>(null);
   const last = points.length - 1;
   if (last < 1 || points[0].balanceZar <= 0) return null;
   const months = points.map((point) => Number(point.label.replace("Month ", "")));
@@ -33,7 +37,8 @@ export function BalanceChart({
         );
 
   function setIndex(i: number) {
-    setSelected(i);
+    if (i === index) return;
+    if (month === undefined) setSelected(i);
     onMonth?.(months[i]);
   }
 
@@ -55,8 +60,7 @@ export function BalanceChart({
   const areaPath = `M6 84 ${positions.map((p) => `L${p.x.toFixed(2)} ${p.y.toFixed(2)}`).join(" ")} L294 84 Z`;
   const current = positions[index];
 
-  function scrub(node: HTMLDivElement, clientX: number) {
-    const rect = node.getBoundingClientRect();
+  function scrub(rect: { left: number; width: number }, clientX: number) {
     const x = ((clientX - rect.left) * 300) / rect.width;
     setIndex(
       positions.reduce(
@@ -65,9 +69,6 @@ export function BalanceChart({
       ),
     );
   }
-
-  const curveTransition = reduceMotion ? { duration: 0 } : spring.gentle;
-  const markerTransition = reduceMotion ? { duration: 0 } : spring.snappy;
 
   return (
     <div className="grid gap-1.5 border-y border-line py-3">
@@ -99,17 +100,10 @@ export function BalanceChart({
       </div>
 
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <motion.strong
-          key={`${index}-${currentBalance}`}
-          role="status"
-          initial={reduceMotion ? false : { opacity: 0.65, y: 2 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={markerTransition}
-          className="figure text-xl font-semibold tabular-nums text-ink"
-        >
+        <strong role="status" className="figure text-xl font-semibold tabular-nums text-ink">
           <span className="sr-only">{points[index].label} </span>
           {money(currentBalance)}
-        </motion.strong>
+        </strong>
         <span className="text-caption tabular-nums text-ink-muted">{paidPct}% paid down</span>
       </div>
 
@@ -123,13 +117,42 @@ export function BalanceChart({
         aria-valuetext={points[index].label + ", " + money(currentBalance)}
         className="touch-pan-y cursor-crosshair rounded-control focus-visible:outline-2 focus-visible:outline-accent"
         onPointerDown={(e) => {
-          if (e.button === 0) {
-            e.currentTarget.setPointerCapture(e.pointerId);
-            scrub(e.currentTarget, e.clientX);
-          }
+          if (e.button !== 0 || !e.isPrimary) return;
+          const { left, width } = e.currentTarget.getBoundingClientRect();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          gesture.current = {
+            id: e.pointerId,
+            x: e.clientX,
+            y: e.clientY,
+            left,
+            width,
+            horizontal: false,
+          };
         }}
         onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e.currentTarget, e.clientX);
+          const drag = gesture.current;
+          if (!drag || drag.id !== e.pointerId) return;
+          // A vertical swipe scrolls the offer without changing the selected month.
+          if (!drag.horizontal) {
+            const dx = Math.abs(e.clientX - drag.x);
+            const dy = Math.abs(e.clientY - drag.y);
+            if (Math.max(dx, dy) < 6) return;
+            if (dy > dx) {
+              gesture.current = null;
+              return;
+            }
+            drag.horizontal = true;
+          }
+          scrub(drag, e.clientX);
+        }}
+        onPointerUp={(e) => {
+          const drag = gesture.current;
+          if (drag?.id !== e.pointerId) return;
+          gesture.current = null;
+          scrub(drag, e.clientX);
+        }}
+        onLostPointerCapture={(e) => {
+          if (gesture.current?.id === e.pointerId) gesture.current = null;
         }}
         onKeyDown={(e) => {
           const moves: Record<string, number> = {
@@ -147,14 +170,7 @@ export function BalanceChart({
         }}
       >
         <svg aria-hidden viewBox="0 0 300 90" className="w-full text-ink">
-          <motion.path
-            d={areaPath}
-            initial={false}
-            animate={{ d: areaPath }}
-            transition={curveTransition}
-            fill="currentColor"
-            opacity=".09"
-          />
+          <path d={areaPath} fill="currentColor" opacity=".09" />
           {[6, 45, 84].map((y) => (
             <path
               key={y}
@@ -164,41 +180,19 @@ export function BalanceChart({
               opacity=".25"
             />
           ))}
-          <motion.path
+          <path
             d={linePath}
-            initial={false}
-            animate={{ d: linePath }}
-            transition={curveTransition}
             fill="none"
             stroke="currentColor"
             strokeWidth="2.5"
             strokeLinejoin="miter"
             strokeLinecap="square"
           />
-          <motion.line
-            x1={current.x}
-            x2={current.x}
-            y1="4"
-            y2="84"
-            initial={false}
-            animate={{ x1: current.x, x2: current.x }}
-            transition={markerTransition}
-            stroke="currentColor"
-            opacity=".35"
-          />
+          <line x1={current.x} x2={current.x} y1="4" y2="84" stroke="currentColor" opacity=".35" />
           {positions.map((p, i) => (
             <rect key={i} x={p.x - 3} y={p.y - 3} width="6" height="6" fill="currentColor" />
           ))}
-          <motion.rect
-            x={current.x - 5}
-            y={current.y - 5}
-            width="10"
-            height="10"
-            initial={false}
-            animate={{ x: current.x - 5, y: current.y - 5 }}
-            transition={markerTransition}
-            fill="currentColor"
-          />
+          <rect x={current.x - 5} y={current.y - 5} width="10" height="10" fill="currentColor" />
         </svg>
       </div>
 

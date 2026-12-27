@@ -28,13 +28,13 @@ export interface OfferDetail {
   /**
    * Keyboard-activated open (plans/028 modality): the sheet still springs in,
    * but the shared-element morph is suppressed so a keyboard open lands
-   * without spatial travel. Pointer and touch opens keep the morph.
+   * without spatial travel. Wide pointer opens keep the morph.
    */
   instant?: boolean;
   /**
    * False when the opener is not a card surface (the inline ActionButton):
    * there is no card rect to morph from, so the sheet must not borrow one
-   * from a same-product card elsewhere in the turn. Cards leave it unset.
+   * from a same-product card elsewhere in the turn. Phone sheets also opt out.
    */
   sharedMorph?: boolean;
 }
@@ -58,7 +58,12 @@ const OfferDetailContext = createContext<OfferDetailContextValue>({
  */
 export function OfferDetailProvider({ children }: { children: ReactNode }) {
   const [offer, setOffer] = useState<OfferDetail | null>(null);
-  const openOffer = useCallback((next: OfferDetail) => setOffer(next), []);
+  const openOffer = useCallback((next: OfferDetail) => {
+    // Small screens use a sliding sheet. A second shared transition scales
+    // the full card and all of its type during the slide.
+    const phone = window.matchMedia?.("(max-width: 639px)").matches;
+    setOffer(phone ? { ...next, sharedMorph: false } : next);
+  }, []);
   const closeOffer = useCallback(() => setOffer(null), []);
   const value = useMemo(() => ({ offer, openOffer, closeOffer }), [offer, openOffer, closeOffer]);
   return <OfferDetailContext value={value}>{children}</OfferDetailContext>;
