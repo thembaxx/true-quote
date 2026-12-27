@@ -1,241 +1,362 @@
 .home {
-  background: var(--color-page);
-  color: var(--color-ink);
+  --sky: #e7f6fd;
+  --navy: #071c42;
+  --blue: #073da6;
+  --gutter: clamp(1.25rem, 5.4vw, 6rem);
+  color: var(--navy);
+  background: var(--sky);
   font-size: 1.0625rem;
-  line-height: 1.47;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
 }
-.home header,
-.home main,
-.demo,
-.home footer {
-  max-width: 52rem;
-  margin-inline: auto;
-  padding-inline: clamp(1rem, 4vw, 2rem);
-}
-.home header {
-  padding-block: max(1rem, env(safe-area-inset-top)) 1rem;
-}
-.brand,
-.actions,
-.options,
-.home a:where(:not(:global(.sr-only))),
+.home a:not(:global(.sr-only)),
 .home button,
-.home strong,
-.home nav {
+.brand,
+.home nav,
+.phone strong {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  justify-content: center;
+  gap: 0.55rem;
+}
+.home a:not(:global(.sr-only)),
+.home button {
+  min-height: 44px;
+  font-size: 1rem;
+  font-weight: 600;
+  border-radius: 1.75rem;
+  text-decoration: none;
+}
+.home a:focus-visible,
+.home button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 5px;
+}
+.mast,
+.home footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.5rem var(--gutter);
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.mast {
+  padding-top: max(1.5rem, env(safe-area-inset-top));
+  position: relative;
+  z-index: 1;
 }
 .brand {
+  font-size: 1.375rem;
   font-weight: 600;
+  line-height: 1.1;
 }
 .brand svg {
-  width: 1.5rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  color: var(--blue);
 }
-.home main {
-  padding-block: clamp(1.5rem, 4svh, 3rem);
+.home nav {
+  gap: clamp(1rem, 3vw, 3rem);
+  flex-wrap: wrap;
+}
+.mast nav {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.open {
+  border: 1px solid currentColor;
+  padding: 0.5rem 1.2rem;
+}
+.home a svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  background: var(--sky);
+  text-align: center;
+  padding: clamp(3rem, 5.5vw, 7.5rem) var(--gutter) clamp(14rem, 21.5vw, 32rem);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(44vw, 66rem);
+  background: url("/assets/quotedesk-bay-1904.webp") center bottom / 100% 100% no-repeat;
+  pointer-events: none;
+  z-index: -1;
 }
 .home h1,
 .home h2,
 .home h3 {
   font-weight: 600;
-  line-height: 1.2;
+  line-height: 1.06;
+  text-wrap: balance;
 }
 .home h1 {
-  font-size: clamp(2rem, 9vw, 3.25rem);
+  font-family: system-ui, sans-serif;
+  font-feature-settings: normal;
+  font-size: clamp(3rem, 7.15vw, 8.5rem);
+  line-height: 0.99;
+  letter-spacing: -0.058em;
+}
+.home h1 em {
+  display: inline-block;
+  font:
+    italic 400 1.13em/0.99 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.06em;
+  color: var(--blue);
+}
+.hero p {
+  margin: 1.6rem auto 1.85rem;
+  font-size: clamp(1.0625rem, 1.45vw, 1.375rem);
+  line-height: 1.48;
+  text-wrap: balance;
+}
+.home a.primary {
+  background: var(--blue);
+  color: white;
+  padding: 0.875rem 1.6rem;
+  min-height: 3.5rem;
+  gap: 1rem;
+  font-size: 1.0625rem;
+}
+.home .primary:focus-visible {
+  outline-color: var(--navy);
+}
+.demo,
+.guide,
+.home footer {
+  background: var(--color-page);
+  color: var(--color-ink);
+}
+.demo,
+.guide {
+  padding: clamp(3.5rem, 7.5vw, 8rem) max(var(--gutter), (100% - 68rem) / 2);
 }
 .home h2 {
-  font-size: var(--text-title-2);
-}
-.home h3 {
-  font-size: var(--text-title-3);
-  margin-top: 0.5rem;
-}
-.home p {
-  max-width: 52ch;
-  margin-block: 0.65rem;
-}
-.actions,
-.options,
-.home nav {
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-}
-.actions,
-.options {
-  margin-top: 1rem;
-}
-.home a:where(:not(:global(.sr-only))),
-.home button {
-  min-height: 44px;
-  font-weight: 600;
-}
-.primary {
-  background: var(--color-accent-fill);
-  color: var(--color-on-accent);
-  padding: 0.625rem 1.25rem;
-  min-height: 48px;
-  border-radius: var(--radius-pill);
-}
-.glass,
-.home nav a {
-  color: var(--color-link);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+  font:
+    400 clamp(2.6rem, 5vw, 5rem)/1.06 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.055em;
 }
 .demo {
-  scroll-margin-top: 1rem;
-}
-.home .options {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 0.25rem;
-  padding: 0.25rem;
-  background: var(--color-inset);
-  border-radius: var(--radius-input);
+  grid-template-columns: 1fr 1.2fr;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  gap: 2rem 7%;
 }
-.options button {
+.options {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+.home .options button {
   flex-direction: column;
   justify-content: flex-start;
-  gap: 0.375rem;
-  padding: 0.75rem 0.25rem;
-  border-radius: var(--radius-control);
-  color: var(--color-ink-muted);
-  font-size: 1rem;
-  line-height: 1.25;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  line-height: 1.25;
+  border-radius: 1.15rem;
+  padding: 1rem 0.25rem;
   min-width: 0;
+  color: var(--color-ink);
+  background: var(--color-inset);
+}
+.options button:focus-visible {
+  outline-color: var(--color-accent);
 }
 .options button[aria-pressed="true"] {
-  color: var(--color-accent);
-  background: var(--color-shell);
-}
-.home :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
+  color: var(--color-on-accent);
+  background: var(--color-accent-fill);
 }
 .phone {
-  margin-block: 1rem 2rem;
+  grid-column: 2;
+  grid-row: 1/3;
+  min-width: 0;
 }
-.phone .bubble {
-  margin-inline-start: auto;
+.bubble {
   width: fit-content;
-  padding: 0.65rem 1rem;
+  margin: 0 0 1.5rem auto;
+  padding: 0.9rem 1.3rem;
   background: var(--color-inset);
-  border-radius: 1.4rem 1.4rem 0.4rem 1.4rem;
-  font-size: 1rem;
-}
-.phone article {
-  margin-top: 1rem;
+  border-radius: 1.6rem 1.6rem 0.35rem 1.6rem;
 }
 .phone strong {
   color: var(--color-catch);
 }
+.home h3 {
+  font-size: clamp(1.375rem, 2vw, 1.625rem);
+  line-height: 1.2;
+  margin: 0.5rem 0;
+}
+.phone article p {
+  margin-block: 0.65rem;
+  max-width: 45ch;
+}
 .phone .primary {
-  margin-top: 0.5rem;
-  justify-content: center;
-  min-height: 48px;
-  width: 100%;
+  margin-top: 1rem;
+}
+.guide {
+  background: var(--color-inset);
+}
+.guide ol {
+  margin-block: 2.5rem 1.5rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1.75rem, 4vw, 4rem);
+  counter-reset: steps;
+}
+.guide li {
+  counter-increment: steps;
+}
+.guide li::before {
+  content: counter(steps, decimal-leading-zero);
+  font:
+    italic 2rem Georgia,
+    serif;
+  color: var(--color-accent);
+}
+.guide p {
+  color: var(--color-ink-muted);
+}
+.guide a {
+  color: var(--color-link);
 }
 .home footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  padding-block: 1rem;
-}
-
-.phone article > div {
-  background: var(--color-catch-soft);
-  padding: 1rem;
-  border-radius: var(--radius-control);
-}
-.phone article p:last-child {
-  margin-bottom: 0;
-}
-.home footer {
-  border-top: 1px solid var(--color-line);
-  padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
-}
-@media (max-width: 25rem) {
-  .home .actions {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-  }
-  .actions a {
-    justify-content: center;
-  }
-  .home .actions {
-    gap: 0;
-  }
-}
-@media (min-width: 64rem) {
-  .home {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    max-width: 74rem;
-    margin: auto;
-    min-height: 100svh;
-    grid-template-rows: auto 1fr auto;
-    column-gap: 2rem;
-  }
-  .hero {
-    display: contents;
-  }
-  .home header,
-  .home footer {
-    grid-column: 1 / -1;
-    width: 100%;
-    max-width: none;
-  }
-  .home main,
-  .demo {
-    width: 100%;
-    align-self: center;
-    padding-block: 3rem;
-  }
-
-  .home .actions .glass {
-    display: none;
-  }
-  .options button {
-    flex-direction: row;
-    justify-content: center;
-    align-items: center;
-  }
+  padding-block: 2.5rem max(2.5rem, env(safe-area-inset-bottom));
 }
 @media (hover: hover) and (pointer: fine) {
-  .options button:hover {
-    color: var(--color-accent);
+  .home nav a:hover,
+  .guide a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.35rem;
   }
-  .home .primary:hover {
-    background: var(--color-accent-deep);
+  .home .open:hover {
+    background: var(--navy);
+    color: var(--sky);
+    border-color: var(--navy);
+  }
+  .home a.primary:hover {
+    background: #062e7d;
+  }
+  .options button:hover {
+    box-shadow: inset 0 0 0 1px currentColor;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .home .primary,
-  .options button {
+  .home a:not(:focus-visible),
+  .home button:not(:focus-visible),
+  .home a:not(:focus-visible) svg {
     transition:
-      transform var(--duration-micro) var(--ease-ui),
-      background-color var(--duration-short) var(--ease-ui),
-      color var(--duration-short) var(--ease-ui);
+      transform 150ms cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 150ms ease,
+      color 150ms ease;
   }
-  .home .primary:active,
-  .options button:active {
-    transform: scale(0.975);
+  .home :is(a, button):active:not(:focus-visible) {
+    transform: scale(0.97);
   }
-  .phone article,
-  .bubble {
-    animation: preview-in var(--duration-short) var(--ease-ui);
-  }
-  @keyframes preview-in {
-    from {
-      opacity: 0.5;
-      transform: translateY(3px);
+  @media (hover: hover) and (pointer: fine) {
+    .home a.primary:hover:not(:focus-visible) svg {
+      transform: translateX(3px);
     }
+    .open:hover:not(:focus-visible) svg {
+      transform: translate(2px, -2px);
+    }
+  }
+}
+@media (max-width: 56rem) {
+  .mast nav {
+    display: none;
+  }
+  .demo,
+  .guide ol {
+    display: flex;
+    flex-direction: column;
+  }
+  .phone {
+    width: 100%;
+  }
+  .hero {
+    padding-block: clamp(3rem, 8vw, 5rem) max(13rem, 25vw);
+  }
+  .home h1 {
+    font-size: clamp(2.25rem, 10vw, 5rem);
+  }
+  .hero::before {
+    height: max(17rem, 50vw);
+    background-image: url("/assets/quotedesk-bay-960.webp");
+  }
+}
+@media (max-width: 36rem) {
+  .mast {
+    padding-block: max(1rem, env(safe-area-inset-top)) 1rem;
+    gap: 0.5rem;
+  }
+  .brand {
+    font-size: 1.125rem;
+    gap: 0.375rem;
+  }
+  .brand svg {
+    width: 1.55rem;
+    height: 1.55rem;
+  }
+  .open {
+    padding: 0.4rem 0.85rem;
+  }
+  .hero {
+    padding: clamp(2.75rem, 7svh, 5rem) 0.875rem 64vw;
+    overflow: hidden;
+  }
+  .hero::before {
+    height: 100vw;
+    background-image: url("/assets/quotedesk-bay-mobile.webp");
+  }
+  .home h1 {
+    font-size: clamp(2.15rem, 11vw, 4.15rem);
+  }
+  .hero p {
+    padding-inline: 0.5rem;
+    max-width: 23rem;
+    margin-block: 1.4rem;
+  }
+
+  .home footer {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+}
+:global([data-theme="dark"]) .home {
+  --sky: #010f16;
+  --navy: #f0f6ff;
+  --blue: #a9cbff;
+}
+:global([data-theme="dark"]) .hero::before {
+  filter: invert(1) hue-rotate(180deg);
+}
+:global([data-theme="dark"]) .home a.primary {
+  background: #b2d4ff;
+  color: #071727;
+}
+:global([data-theme="dark"]) .home footer .brand svg {
+  color: var(--color-accent);
+}
+
+@media (max-width: 20.5rem) {
+  .options {
+    grid-template-columns: 1fr;
+  }
+  .home .options button {
+    flex-direction: row;
+    justify-content: center;
+    padding: 0.7rem 1rem;
   }
 }
