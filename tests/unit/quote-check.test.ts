@@ -161,3 +161,74 @@ it("checks benefits and premium columns even if their order by cost changes", ()
     });
   }
 });
+
+describe("multi-provider schedules", () => {
+  it.each([
+    [18, 76],
+    [30, 76],
+    [31, 123],
+    [44, 123],
+    [45, 129],
+    [54, 129],
+    [55, 170],
+    [64, 170],
+  ])("matches the Tshireletso selector at age %i", (age, premium) => {
+    const result = checkQuote("funeral-cover", { age: String(age), extra: "0", tier: "2" });
+    expect(result.rows.map((r) => r.source?.provider)).toContain("Affinity Funeral");
+    expect(result.rows.find((r) => r.source?.provider === "Ackermans")?.primary.cents).toBe(5500);
+    expect(result.rows.find((r) => r.source?.provider === "Tshireletso")?.primary.cents).toBe(
+      premium * 100,
+    );
+    expect(result.rows.every((r) => r.basis === "10000")).toBe(true);
+  });
+  it("honours family eligibility, absent price cells and extras", () => {
+    const funeral = (age: string, extra: string, tier: string) =>
+      checkQuote("funeral-cover", { age, extra, tier }).rows;
+    expect(funeral("65", "0", "5").map((r) => r.primary.cents)).toEqual([13000, 47900]);
+    expect(funeral("66", "0", "5")).toHaveLength(1);
+    expect(funeral("33", "1", "2").map((r) => r.primary.cents)).toEqual([16600]);
+    expect(() => funeral("70", "0", "6")).toThrow(/All amounts/);
+    expect(funeral("30", "0", "0").every((r) => r.source?.url.startsWith("https://"))).toBe(true);
+  });
+  const gap = (age: string, dependants: string, holder = "30") =>
+    checkQuote("gap-cover", { edition: "1", age, dependants, holder }).rows;
+  it("applies holder and oldest life bands independently", () => {
+    const rows = gap("65", "2");
+    expect(Object.fromEntries(rows.map((r) => [r.name, r.primary.cents / 100]))).toEqual({
+      "Compact 300": 758,
+      "Meridian 400": 841,
+      "Elite 500": 1149,
+      Plus: 720,
+      Ultimate: 844,
+      Dynamic: 1024,
+    });
+    expect(gap("65", "1", "65").find((r) => r.name === "Plus")?.primary.cents).toBe(105000);
+    expect(() => gap("30", "1", "31")).toThrow(/oldest/);
+    expect(gap("40", "5").some((r) => r.name === "Dynamic")).toBe(false);
+    expect(gap("35", "0").map((r) => r.primary.cents / 100)).toEqual([
+      301, 350, 397, 550, 579, 694,
+    ]);
+    expect(gap("65", "0").map((r) => r.primary.cents / 100)).toEqual([
+      660, 758, 841, 860, 940, 1050,
+    ]);
+  });
+  it("checks Turnberry's age and dependant bands", () => {
+    for (const [age, prices] of [
+      ["29", [190, 350, 545, 655, 765]],
+      ["30", [350, 500, 660, 790, 900]],
+      ["50", [420, 540, 675, 830, 985]],
+      ["65", [660, 830, 1024, 1200, 1380]],
+    ] as const) {
+      prices.forEach((price, n) =>
+        expect(gap(age, String(n), "25").find((r) => r.name === "Dynamic")?.primary.cents).toBe(
+          price * 100,
+        ),
+      );
+    }
+  });
+  it("keeps 2026 archived separately", () => {
+    const rows = checkQuote("gap-cover", { edition: "0", age: "42", family: "1" }).rows;
+    expect(rows).toHaveLength(3);
+    expect(rows.every((row) => row.source?.version === "2026")).toBe(true);
+  });
+});

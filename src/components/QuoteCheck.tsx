@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/Button";
 import { useQuote } from "./quote-context";
 import { quoteProducts, type QuoteKind } from "@/lib/quote-products";
 import { checkQuote, quoteFields, amountText, type Entries } from "@/lib/engine/quote-check";
-import { affinity, stratum } from "@/lib/data/published-cover";
+
 import { savedQuoteKey } from "@/lib/saved-quotes";
 import { toZar } from "@/lib/engine/money";
 
@@ -15,9 +15,11 @@ const guidance = {
     "Use current settlement letters and a replacement quote. Include all monthly fees and insurance. Only use debts with level payments and no final lump sum.",
   benefit:
     "Exclude a spouse and up to five children under 18 from the extra count. Enter 0 for none.",
-  plan: "Use ages at policy start. Medical aid is required.",
+  plan: "Use ages at policy start. Count everyone except the policyholder as dependants. Enter 0 for individual cover.",
 };
 function seed(kind: QuoteKind, question: string): Entries {
+  if (kind === "gap-cover") return { edition: "1" };
+  if (kind === "funeral-cover") return { tier: "0" };
   const entries: Entries = {};
   if (kind === "vehicle-finance") {
     const term = question.match(/\b(\d+)[ -]months?\b/i);
@@ -54,17 +56,27 @@ export default function QuoteCheck({
   onConfirm: (inputs: SavedInputs) => void;
 }) {
   const product = quoteProducts[kind];
-  const source =
-    product.engine === "benefit" ? affinity : product.engine === "plan" ? stratum : null;
+  const published = product.source === "published";
   const { saved, saveQuote, unsaveQuote } = useQuote();
   const [initial] = useState(() => restore(kind, metadata));
   const [run, setRun] = useState(initial?.run ?? "");
-  const [values, setValues] = useState(() => initial?.values ?? seed(kind, question));
+  const [values, setValues] = useState<Entries>(() =>
+    initial
+      ? {
+          ...(kind === "gap-cover"
+            ? { edition: "0" }
+            : kind === "funeral-cover"
+              ? { tier: "0" }
+              : {}),
+          ...initial.values,
+        }
+      : seed(kind, question),
+  );
   const [debts, setDebts] = useState(initial?.debts ?? 2);
   const [error, setError] = useState("");
   const [result, setResult] = useState<ReturnType<typeof checkQuote> | undefined>(initial?.result);
   const top = useRef<HTMLElement>(null);
-  const fields = quoteFields(kind, debts);
+  const fields = quoteFields(kind, debts, values);
   const debt = product.engine === "settlements";
   const focus = () =>
     requestAnimationFrame(() => {
@@ -93,35 +105,14 @@ export default function QuoteCheck({
           </Button>
         )}
       </header>
-      {source ? (
-        <div>
-          <p className="text-catch">{source.condition}</p>
-          <div className="flex flex-wrap gap-x-4">
-            <a
-              className="inline-flex min-h-11 items-center underline underline-offset-4"
-              href={source.url}
-              target="_blank"
-              rel="noreferrer"
-            >
-              {source.provider} · {source.version} rates
-            </a>
-            {result && source === stratum && (
-              <a
-                className="inline-flex min-h-11 items-center underline underline-offset-4"
-                href={stratum.benefits}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Benefit limits (PDF)
-              </a>
-            )}
-          </div>
-          {result && (
-            <p className="text-ink-muted">
-              Published snapshot. Confirm current terms before applying.
-            </p>
-          )}
-        </div>
+      {published ? (
+        !result && (
+          <p className="text-catch">
+            {kind === "gap-cover"
+              ? "Medical aid is required. Waiting periods and exclusions vary by plan."
+              : "Natural death has a six-month wait. Child benefits depend on age."}
+          </p>
+        )
       ) : (
         <p className="text-catch">
           Calculated from your figures only. No lender rates or approval assumed.
@@ -149,10 +140,14 @@ export default function QuoteCheck({
             }
           }}
         >
-          <p>{guidance[product.engine]}</p>
+          <p>
+            {values.edition === "0"
+              ? "Use the oldest member’s age at policy start."
+              : guidance[product.engine]}
+          </p>
           <div
             className={
-              source
+              published
                 ? "grid min-w-0 grid-cols-2 gap-3"
                 : "grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2"
             }
@@ -238,13 +233,14 @@ export default function QuoteCheck({
             </p>
           )}
           <Button type="submit" className="self-start">
-            {source ? "Compare premiums" : "Check my figures"}
+            {published ? "Compare premiums" : "Check my figures"}
           </Button>
         </form>
       ) : (
         <div className="flex flex-col gap-4" aria-live="polite">
           <p>{result.note}</p>
           {result.rows.map((row, index) => {
+            const source = row.source;
             const provider = source?.provider ?? "Your figures";
             const name = source
               ? row.name + " · " + source.version
@@ -257,11 +253,14 @@ export default function QuoteCheck({
             const kept = saved.some((q) => savedQuoteKey(q) === key);
             return (
               <article
-                key={row.name}
+                key={provider + row.name}
                 className="flex min-w-0 flex-col gap-3 border-t border-line pt-4"
               >
-                <h3 className="font-semibold">{row.name}</h3>
-                {!source && <p className="text-catch">{row.condition}</p>}
+                <h3 className="font-semibold">
+                  {source && provider + " · "}
+                  {row.name}
+                </h3>
+                <p className="text-catch">{row.condition}</p>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p>
                     <strong className="text-xl tabular-nums">{amountText(row.primary)}</strong> /
@@ -295,6 +294,28 @@ export default function QuoteCheck({
                     </div>
                   ))}
                 </dl>
+                {source && (
+                  <div className="flex flex-wrap gap-x-4">
+                    <a
+                      target="_blank"
+                      rel="noreferrer"
+                      href={source.url}
+                      className="inline-flex min-h-11 items-center underline underline-offset-4"
+                    >
+                      {source.version} rates
+                    </a>
+                    {source.benefits && (
+                      <a
+                        target="_blank"
+                        rel="noreferrer"
+                        href={source.benefits}
+                        className="inline-flex min-h-11 items-center underline underline-offset-4"
+                      >
+                        Policy details
+                      </a>
+                    )}
+                  </div>
+                )}
               </article>
             );
           })}

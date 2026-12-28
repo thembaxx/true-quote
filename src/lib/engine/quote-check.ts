@@ -1,4 +1,12 @@
-import { affinity, stratum } from "../data/published-cover";
+import {
+  affinity,
+  stratum,
+  stratum27,
+  sirago,
+  turnberry,
+  familySchedules,
+  type CoverSource,
+} from "../data/published-cover";
 import { quoteProducts, type QuoteKind } from "../quote-products";
 import { monthlyInterestCents, toCents, toZar, formatZar } from "./money";
 
@@ -31,7 +39,8 @@ const debtFields = (n: number) => [
   cash("payment" + n, "Monthly payment", 0.01),
   count("remaining" + n, "Months left", 1, 600),
 ];
-export function quoteFields(kind: QuoteKind, debts: number): Field[] {
+const benefits = [0, 5000, 10000, 15000, 20000, 30000, 50000];
+export function quoteFields(kind: QuoteKind, debts: number, entries: Entries = {}): Field[] {
   switch (quoteProducts[kind].engine) {
     case "residual":
       return [
@@ -55,11 +64,34 @@ export function quoteFields(kind: QuoteKind, debts: number): Field[] {
       return [
         count("age", "Main member’s age", 18, 74),
         count("extra", "Extra relatives aged " + affinity.extra.minAge + "+", 0, 100),
+        ...(entries.tier === undefined
+          ? []
+          : [
+              {
+                ...count("tier", "Main benefit", 0, benefits.length - 1),
+                options: benefits.map((n) => (n ? formatZar(n) : "All amounts")),
+              },
+            ]),
       ];
     case "plan":
       return [
         count("age", "Oldest member’s age", 0, 125),
-        { ...count("family", "Medical aid members", 0, 1), options: ["Individual", "Family"] },
+        ...(entries.edition === undefined
+          ? []
+          : [{ ...count("edition", "Rate year", 0, 1), options: ["2026", "2027"] }]),
+        ...(entries.edition === "1"
+          ? [
+              count("dependants", "Dependants", 0, 7),
+              ...(Number(entries.dependants) > 0
+                ? [count("holder", "Policyholder’s age", 18, 125)]
+                : []),
+            ]
+          : [
+              {
+                ...count("family", "Medical aid members", 0, 1),
+                options: ["Individual", "Family"],
+              },
+            ]),
       ];
   }
 }
@@ -68,6 +100,7 @@ type Amount = {
   basis: "monthly" | "upfront" | "final" | "annual" | "total" | "benefit";
 };
 export type CheckRow = {
+  source?: CoverSource;
   name: string;
   condition: string;
   primary: Amount & { basis: "monthly" };
@@ -211,35 +244,110 @@ function benefit(v: Record<string, number>): Check {
       name: formatZar(plan.benefit) + " cover",
       basis: String(plan.benefit),
       primary: perMonth(monthly),
+      source: affinity,
       condition: affinity.condition,
       facts,
     });
   }
+  // Extra relatives cannot be silently dropped to get a lower price.
+  if (!v.extra && v.tier !== undefined) {
+    for (const source of familySchedules) {
+      const i = source.through.findIndex((max) => v.age <= max);
+      if (i < 0) continue;
+      source.benefitsZar.forEach((amount, j) => {
+        const monthly = toCents(source.monthlyZar[i][j]);
+        rows.push({
+          source,
+          name: formatZar(amount) + " family cover",
+          basis: String(amount),
+          primary: perMonth(monthly),
+          condition: source.condition,
+          facts: [
+            ["Main and spouse benefit each", money(toCents(amount), "benefit")],
+            ["Twelve premiums", money(monthly * 12, "annual")],
+          ],
+        });
+      });
+    }
+  }
+  const target = benefits[v.tier ?? 0];
+  const selected = rows
+    .filter((row) => !target || Number(row.basis) === target)
+    .sort((a, b) => Number(a.basis) - Number(b.basis) || a.primary.cents - b.primary.cents);
+  if (!selected.length)
+    throw Error(
+      "No published rate matches this age and family for that benefit. Choose All amounts to see available cover.",
+    );
   return {
-    rows,
-    note: "One provider. Confirm family payouts and limits with Affinity.",
+    rows: selected,
+    note: v.extra
+      ? "Only Affinity publishes an extra-relative rate in these tables. Confirm eligibility and family limits."
+      : "Compare the same main benefit. Spouse and child payouts vary. Confirm current terms before applying.",
   };
 }
 function plan(v: Record<string, number>): Check {
+  const current = v.edition === 1;
+  const family = current ? v.dependants > 0 : !!v.family;
   const band = v.age <= 35 ? 0 : v.age < 65 ? 1 : 2;
-  const rows = stratum.plans.map((p): CheckRow => {
-    const monthly = toCents((v.family ? p.family : p.individual)[band]);
+  const schedule = current ? stratum27 : stratum;
+  const rows = schedule.plans.map((p): CheckRow => {
+    const monthly = toCents((family ? p.family : p.individual)[band]);
     return {
+      source: schedule,
       name: p.name,
       basis: "gap",
       primary: perMonth(monthly),
-      condition: stratum.condition,
+      condition: schedule.condition,
       facts: [
         ["Gap benefit", p.gap + "%"],
         ["Admission and procedure co-payments", p.coPay],
-        ["Overall limit per person per year", money(toCents(stratum.limit), "benefit")],
+        ["Overall limit per person per year", money(toCents(schedule.limit), "benefit")],
         ["Twelve premiums", money(monthly * 12, "annual")],
       ],
     };
   });
+  if (current) {
+    const holder = family ? v.holder : v.age;
+    if (holder > v.age) throw Error("The oldest member’s age must include the policyholder.");
+    for (const p of sirago.plans) {
+      const monthly = toCents((family ? p.family : p.individual)[holder < 65 ? 0 : 1]);
+      rows.push({
+        name: p.name,
+        source: sirago,
+        condition: sirago.condition,
+        basis: "gap",
+        primary: perMonth(monthly),
+        facts: [
+          ["In-hospital gap benefit", "Additional 500%"],
+          ["Penalty co-payments per year", p.penalty],
+          ["Annual limit per person from April", money(toCents(232000), "benefit")],
+          ["Twelve premiums", money(monthly * 12, "annual")],
+        ],
+      });
+    }
+    if (v.dependants <= 4) {
+      const ageBand = turnberry.through.findIndex((max) => v.age <= max);
+      const monthly = toCents(turnberry.monthlyZar[ageBand][v.dependants]);
+      rows.push({
+        name: "Dynamic",
+        source: turnberry,
+        condition: turnberry.condition,
+        basis: "gap",
+        primary: perMonth(monthly),
+        facts: [
+          ["In-hospital cover", "Up to 500% of the scheme rate"],
+          ["Outside-network hospital penalty", "One admission up to R11 000 per family per year"],
+          ["Twelve premiums", money(monthly * 12, "annual")],
+        ],
+      });
+    }
+  }
   return {
     rows: rows.sort((a, b) => a.primary.cents - b.primary.cents),
-    note: "Three Stratum options. Check covered procedures before switching.",
+    note: current
+      ? (v.dependants > 4 ? "Turnberry has no published price here above four dependants. " : "") +
+        "2027 premiums, lowest first. Benefit percentages use different bases. Confirm eligibility and limits."
+      : "2026 Stratum schedule only. Choose 2027 to compare other providers.",
   };
 }
 const calculators = { residual: vehicle, settlements, benefit, plan };
@@ -247,11 +355,12 @@ export function checkQuote(kind: QuoteKind, entries: Entries, debts = 2): Check 
   if (!Number.isInteger(debts) || debts < 2 || debts > 12)
     throw Error("Compare two to twelve debts.");
   const values: Record<string, number> = {};
-  for (const field of quoteFields(kind, debts)) {
+  for (const field of quoteFields(kind, debts, entries)) {
     const raw = (entries[field.key] ?? "").trim();
     const n = Number(raw.replaceAll(" ", "").replace(",", "."));
     if (
       !/^(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d{1,2})?$/.test(raw) ||
+      (field.options !== undefined && String(n) !== raw) ||
       n < field.min ||
       n > field.max ||
       (field.integer && !Number.isInteger(n))
