@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { FluidHover } from "@/components/ui/FluidHover";
 import type { ComposerOption, ComposerPicker } from "@/lib/composer-picker";
-const tap =
-  "block w-full min-h-11 rounded-control px-2 text-left text-body hover:bg-inset active:bg-inset";
+const row =
+  "block w-full min-h-11 rounded-control px-2 text-left text-body transition-[background-color,scale] duration-micro ease-ui motion-safe:active:scale-[0.98] active:bg-inset focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent";
 export default function ComposerCommands({
   picker,
   activeIndex,
@@ -32,7 +33,12 @@ export default function ComposerCommands({
           ? "Reference an offer from this branch"
           : "Choose a question to edit before sending"}
       </p>
-      <div id={listboxId} role="listbox" aria-label="Follow-up tools" className="flex flex-col">
+      <FluidHover
+        id={listboxId}
+        role="listbox"
+        aria-label="Follow-up tools"
+        className="flex flex-col"
+      >
         {picker.options.map((option, index) => (
           <button
             key={option.id}
@@ -44,7 +50,8 @@ export default function ComposerCommands({
             role="option"
             aria-selected={index === activeIndex}
             tabIndex={-1}
-            className={`${tap} ${index === activeIndex ? "bg-inset" : ""}`}
+            data-fluid-item=""
+            className={`${row} ${index === activeIndex ? "bg-inset" : ""}`}
             onMouseDown={(event) => event.preventDefault()}
             onClick={() => onChoose(option)}
           >
@@ -57,13 +64,13 @@ export default function ComposerCommands({
             )}
           </button>
         ))}
-      </div>
+      </FluidHover>
       {picker.options.length === 0 && (
         <p role="status" className="p-2">
           No matches. Try a shorter search or type a question.
         </p>
       )}
-      <button type="button" className={tap + " text-ink-muted"} onClick={onDismiss}>
+      <button type="button" className={row + " text-ink-muted"} onClick={onDismiss}>
         Dismiss
       </button>
     </div>

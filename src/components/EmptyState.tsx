@@ -35,7 +35,6 @@ export function EmptyState({
         <span className="welcome-mark" aria-hidden="true">
           <BrandMark tile className="size-10" />
         </span>
-        <p className="welcome-kicker">Your comparison desk</p>
         <h1 id="start-heading" className="welcome-title text-balance">
           Compare costs <em>and see the catch</em>
         </h1>

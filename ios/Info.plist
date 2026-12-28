@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>QuoteDeskServer</key>
+    <string>$(QUOTEDESK_SERVER)</string>
+    <key>NSMicrophoneUsageDescription</key>
+    <string>Dictate a comparison or a follow-up into the editable composer.</string>
+    <key>NSSpeechRecognitionUsageDescription</key>
+    <string>Turn your words into editable text. Apple may process audio when device recognition is unavailable.</string>
+    <key>NSAppTransportSecurity</key>
+    <dict><key>NSAllowsLocalNetworking</key><true/></dict>
+    <key>NSLocalNetworkUsageDescription</key>
+    <string>Connect to your local QuoteDesk development server.</string>
+</dict>
+</plist>

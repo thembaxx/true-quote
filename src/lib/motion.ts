@@ -17,6 +17,17 @@ export const duration = {
   short: 0.15,
   medium: 0.3,
   long: 0.75,
+  /** Exit tier: one step quicker than the entrance, so dismissal reads as final. */
+  exit: 0.1,
+} as const;
+/** Icon swap (Fluid Functionalism): two glyphs share one grid cell and
+ * crossfade with a short blur/scale handoff. The arriving glyph rides the
+ * full 80ms tier; the leaving glyph leaves faster at 60ms. */
+export const iconSwap = {
+  shown: { opacity: 1, scale: 1, filter: "blur(0px)" },
+  hidden: { opacity: 0, scale: 0.6, filter: "blur(4px)" },
+  enter: { type: "tween", duration: 0.08, ease: [0.16, 1, 0.3, 1] },
+  leave: { type: "tween", duration: 0.06, ease: [0.4, 0, 1, 1] },
 } as const;
 /** Mirror of the three canonical curves in globals.css. The old house,
  * strong-out and reveal curves were all strong ease-outs within a few

@@ -45,6 +45,60 @@ through the allowlist in `scripts/agent-text-check.mjs`, which names what is per
 
 End-to-end tests use the `e2e` skill; load it before writing or running one.
 
+## Design and UX rules
+
+### Corner radius and shapes
+
+1. Scale corner radii to the component size.
+2. Match nested curves by subtracting the inset from the outer radius, down to zero.
+3. Reserve pills for controls that benefit from that shape. Use other shapes for ordinary buttons and tags.
+4. Use the same radius for components of the same type and size.
+
+### Spacing and white space
+
+5. Prefer 4, 8, 12, 16, 24, 32 and 48 CSS pixels on the web or points in SwiftUI.
+6. Keep related items closer together than separate groups.
+7. Leave padding between text and every card edge.
+8. Use open space to guide attention. Remove empty stretches that push useful content away.
+
+### Alignment and layout
+
+9. Align headings, body copy, icons and actions to common edges and baselines.
+10. Standardize icon size, stroke weight and distance from labels.
+11. Indent nested menu levels so the hierarchy is visible.
+12. Let the content determine the layout. Mix plain rows, prose and sections instead of repeating equal-sized cards.
+
+### Typography and information hierarchy
+
+13. Give each section one clear focal point.
+14. Use bold type selectively to distinguish priorities.
+15. Keep secondary text quieter while maintaining readable size and contrast.
+16. Emphasize key amounts and align comparable figures with tabular digits and consistent units.
+
+### Color and decoration
+
+17. Avoid default blue-purple gradients and glow effects.
+18. Leave ordinary icons unboxed. Use a colored background only when it adds meaning.
+19. Remove redundant borders and nested card frames.
+20. Keep shadows soft and natural where depth clarifies an interaction.
+21. Pair state colors with words or recognizable symbols.
+
+### Product identity
+
+22. Build the home screen around the comparison task. Avoid generic landing-page templates.
+23. Choose a visual style that helps people assess costs and conditions.
+24. Use real product content, sourced data and available actions. Never invent features.
+25. Keep QuoteDesk branding, type and interaction patterns consistent across screens.
+
+### Visual review before delivery
+
+Open a browser and capture the running interface at desktop, tablet and phone sizes.
+Inspect each capture against all 25 rules, including information density and how
+the layout adapts. Fix issues, recapture the affected states and inspect the new
+images. Report which surfaces and viewport sizes were checked. Distinguish browser
+emulation from physical devices and native simulator captures. Code checks alone
+cannot establish visual quality.
+
 ## Squint taste packs (design reference)
 
 Before UI or design work, read the relevant taste pack via the Squint MCP server

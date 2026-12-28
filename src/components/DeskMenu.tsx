@@ -17,6 +17,7 @@ import { rememberHousehold, forgetHousehold, readHousehold } from "@/lib/househo
 import { tabOnly } from "@/lib/branches";
 import { IntakeField } from "@/components/intake/IntakeField";
 import { FieldHint } from "@/components/ui/FieldHint";
+import { FluidHover } from "@/components/ui/FluidHover";
 import { Disclosure } from "@/components/ui/Accordion";
 import { Sheet } from "@/components/ui/Sheet";
 import {
@@ -318,13 +319,16 @@ export function DeskMenu({
       hideHeaderClose
       onExitComplete={onExitComplete}
       footer={
-        <button
+        <motion.button
           type="button"
           onClick={onClose}
+          data-desk-close=""
+          whileTap={press}
+          transition={spring.snappy}
           className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-accent-fill px-5 text-callout font-medium text-on-accent transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
         >
           Close
-        </button>
+        </motion.button>
       }
     >
       <div className="desk-menu-sections flex flex-col pb-2">
@@ -397,9 +401,11 @@ export function DeskMenu({
         </section>
 
         {onSettings && (
-          <button
+          <motion.button
             type="button"
-            className="flex min-h-14 items-center justify-between text-body font-medium"
+            whileTap={press}
+            transition={spring.snappy}
+            className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-control text-left text-callout font-medium text-ink transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             onClick={() => {
               onSettings();
             }}
@@ -407,9 +413,13 @@ export function DeskMenu({
             <span className="inline-flex items-center gap-3">
               <GearSix aria-hidden className="size-5 text-ink-muted" />
               Settings
-            </span>{" "}
-            <ArrowRight aria-hidden className="size-4" />
-          </button>
+            </span>
+            <ArrowRight
+              aria-hidden
+              weight="bold"
+              className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5"
+            />
+          </motion.button>
         )}
         {onReplayOnboarding && (
           <section>
@@ -418,7 +428,7 @@ export function DeskMenu({
               onClick={onReplayOnboarding}
               whileTap={press}
               transition={spring.snappy}
-              className="group flex min-h-14 w-full items-center justify-between gap-2.5  text-left text-callout font-medium text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-control text-left text-callout font-medium text-ink transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
               <span className="inline-flex items-center gap-3">
                 <span className="grid size-5 place-items-center rounded-xs text-ink-muted">
@@ -437,23 +447,23 @@ export function DeskMenu({
               Help
             </h3>
           </div>
-          <ul className="flex flex-col">
+          <FluidHover className="flex flex-col">
             {HELP_LINKS.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="group flex min-h-14 w-full items-center justify-between gap-2.5 px-1 py-3 text-left transition-colors duration-short ease-ui active:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                >
-                  <span className="text-callout font-medium text-ink">{link.label}</span>
-                  <ArrowRight
-                    aria-hidden
-                    className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
-                    weight="bold"
-                  />
-                </Link>
-              </li>
+              <Link
+                key={link.href}
+                href={link.href}
+                data-fluid-item=""
+                className="group flex min-h-14 w-full items-center justify-between gap-2.5 rounded-control px-1 py-3 text-left transition-[background-color,color,scale] duration-short ease-ui active:bg-muted motion-safe:active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              >
+                <span className="text-callout font-medium text-ink">{link.label}</span>
+                <ArrowRight
+                  aria-hidden
+                  className="size-4 shrink-0 text-ink-subtle transition-transform duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:translate-x-0.5 [@media(hover:hover)_and_(pointer:fine)]:group-hover:text-ink"
+                  weight="bold"
+                />
+              </Link>
             ))}
-          </ul>
+          </FluidHover>
         </section>
 
         <CreditLine />

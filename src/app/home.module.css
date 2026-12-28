@@ -213,10 +213,6 @@
   font-size: 1rem;
   font-weight: 400;
 }
-.home .ghostCta:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.25rem;
-}
 .assurance {
   display: flex;
   align-items: center;
@@ -666,7 +662,6 @@
 .textLink svg {
   width: 1.05em;
   height: 1.05em;
-  transition: transform 150ms var(--ease-ui);
 }
 .steps {
   display: grid;
@@ -686,9 +681,6 @@
   border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-surface);
-  transition:
-    box-shadow 180ms var(--ease-ui),
-    transform 180ms var(--ease-ui);
 }
 .stepNumber {
   color: var(--color-accent);
@@ -733,7 +725,7 @@
   justify-content: space-between;
   gap: 1.25rem 2rem;
   padding: 2.5rem max(var(--gutter), calc((100% - var(--page-width)) / 2))
-    max(2.5rem, env(safe-area-inset-bottom));
+    calc(2.5rem + env(safe-area-inset-bottom));
   border-top: 1px solid var(--color-line);
   background: var(--color-canvas);
   color: var(--color-ink);
@@ -776,9 +768,9 @@
     box-shadow: 0 4px 16px rgb(40 46 62 / 0.1);
     transform: translateY(-2px);
   }
-  .steps li:hover {
-    box-shadow: 0 4px 16px rgb(40 46 62 / 0.1);
-    transform: translateY(-2px);
+  .home .ghostCta:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
   }
   .textLink:hover,
   .footer nav a:hover {
@@ -810,7 +802,9 @@
       transform: translateY(7px);
     }
   }
-  .home a.primary svg {
+  .home a.primary svg,
+  .home .open svg,
+  .textLink svg {
     transition: transform 150ms var(--ease-ui);
   }
   .home a.primary:hover svg {

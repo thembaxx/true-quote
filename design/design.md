@@ -1,5 +1,7 @@
 # QuoteDesk — Next.js & Tailwind CSS Design System
 
+For the native SwiftUI experience, see the [iOS & iPadOS design system](ios/design.md).
+
 Source brief supplied 2026-12-11 (sections 1–5 verbatim in substance). Section 6 records how it reconciles with the shipped system in `src/app/globals.css`, `design/quote-desk-rebuild-plan.md`, and `design/redesign-plan.md` — where they conflict, the shipped decisions stand unless superseded explicitly.
 
 ## 1. Brand Philosophy & Design Principles

@@ -37,7 +37,7 @@ export function NewChatSuggestions({
             }}
           >
             <span className="suggestion-icon" aria-hidden="true">
-              <Symbol weight="duotone" className="size-6 shrink-0" />
+              <Symbol weight="regular" className="size-5 shrink-0" />
             </span>
             {label}
           </button>

@@ -2,9 +2,10 @@
 
 import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
 import * as RadioGroup from "@radix-ui/react-radio-group";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
-import { duration, ease, spring } from "@/lib/motion";
+import { IconSwap } from "@/components/ui/IconSwap";
+import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 export interface SegmentOption<V extends string> {
@@ -90,26 +91,41 @@ export function Segmented<V extends string>({
             )}
             {/* Press feedback lives on the item itself (active:scale above):
                 a second whileTap spring here compounded to ~0.94. */}
-            {/* Selection does not change the label's width or weight. */}
-            <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap font-medium">
-              {(option.icon || option.activeIcon) && (
-                <AnimatePresence initial={false} mode="popLayout">
-                  <motion.span
-                    key={checked && option.activeIcon ? "active" : "regular"}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{
-                      duration: reduce || keyboardModality ? 0 : duration.micro,
-                      ease: ease.out,
-                    }}
-                    className="inline-flex"
-                  >
-                    {checked && option.activeIcon ? option.activeIcon : option.icon}
-                  </motion.span>
-                </AnimatePresence>
-              )}
-              <span>{option.label}</span>
+            {/* Weight without reflow (Fluid Functionalism): an invisible copy
+                at the heaviest weight reserves the width while the visible
+                label interpolates its weight; the icon swaps in one cell. */}
+            <span className="relative inline-flex items-center justify-center gap-1.5 whitespace-nowrap">
+              <span
+                aria-hidden="true"
+                className="invisible inline-flex items-center gap-1.5 font-semibold"
+              >
+                {(option.icon || option.activeIcon) && (
+                  <span className="inline-flex">{option.icon ?? option.activeIcon}</span>
+                )}
+                <span className="segmented-label-ghost" data-label={option.label} />
+              </span>
+              <span className="absolute inset-0 inline-flex items-center justify-center gap-1.5">
+                {(option.icon || option.activeIcon) &&
+                  (option.icon && option.activeIcon ? (
+                    <IconSwap
+                      active={checked}
+                      on={option.activeIcon}
+                      off={option.icon}
+                      instant={reduce || keyboardModality}
+                    />
+                  ) : (
+                    <span className="inline-flex">
+                      {checked && option.activeIcon ? option.activeIcon : option.icon}
+                    </span>
+                  ))}
+                <span
+                  className="segmented-label font-medium"
+                  data-active={checked}
+                  data-instant={reduce || keyboardModality}
+                >
+                  {option.label}
+                </span>
+              </span>
             </span>
           </RadioGroup.Item>
         );

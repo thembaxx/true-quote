@@ -64,6 +64,7 @@ import { buildComposerPicker, type ComposerOption } from "@/lib/composer-picker"
 import { savedCheckAgeLabel, type SavedCheck } from "@/lib/saved-checks";
 import { savedCheckDueNote } from "@/components/RateCardNote";
 import { Tooltip } from "@/components/ui/Tooltip";
+import { IconSwap } from "@/components/ui/IconSwap";
 import { Disclosure } from "@/components/ui/Accordion";
 import { Select } from "@/components/ui/Select";
 import { Checkbox } from "@/components/ui/Checkbox";
@@ -958,11 +959,15 @@ export function IntentBar({
                 role="menu"
                 aria-label="Saved checks"
                 onKeyDown={handleChecksKeyDown}
-                initial={{ opacity: 0, y: 4 }}
+                initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -2 }}
+                exit={{
+                  opacity: 0,
+                  y: reduceMotion ? 0 : -2,
+                  transition: { duration: reduceMotion ? 0 : duration.exit, ease: ease.out },
+                }}
                 transition={spring.gentle}
-                className="squircle absolute inset-x-0 bottom-full z-30 mb-2 max-h-[min(26rem,72vh)] overflow-y-auto overscroll-contain rounded-card border border-line-strong bg-shell p-1.5 shadow-rest"
+                className="squircle absolute inset-x-0 bottom-full z-30 mb-2 max-h-[min(26rem,72vh)] origin-bottom overflow-y-auto overscroll-contain rounded-card border border-line-strong bg-shell p-1.5 shadow-rest"
               >
                 <p className="px-3 pb-1 pt-2 text-caption font-semibold text-ink-subtle">
                   Saved checks
@@ -1155,6 +1160,11 @@ export function IntentBar({
               data-draft-restored=""
               initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4 }}
               animate={{ opacity: 1, y: 0 }}
+              exit={{
+                opacity: 0,
+                y: reduceMotion ? 0 : 4,
+                transition: { duration: reduceMotion ? 0 : duration.exit, ease: ease.out },
+              }}
               transition={{ duration: duration.micro, ease: ease.out }}
               className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-input border border-line bg-inset px-3 py-1.5 text-footnote text-ink"
             >
@@ -1508,16 +1518,13 @@ export function IntentBar({
                         toggleVoice();
                       }}
                     >
-                      <AnimatePresence mode="popLayout" initial={false}>
-                        {listening ? (
-                          <motion.span
-                            key="wave"
-                            aria-hidden
+                      <IconSwap
+                        active={listening}
+                        instant={reduceMotion}
+                        on={
+                          <span
                             data-waveform="active"
-                            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.78 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.78 }}
-                            transition={{ duration: duration.micro, ease: ease.out }}
+                            aria-hidden
                             className="dictate-wave dictate-wave--button"
                             data-phase={capture}
                           >
@@ -1526,21 +1533,10 @@ export function IntentBar({
                             <span />
                             <span />
                             <span />
-                          </motion.span>
-                        ) : (
-                          <motion.span
-                            key="mic"
-                            aria-hidden
-                            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
-                            animate={{ opacity: 1, scale: 1 }}
-                            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.75 }}
-                            transition={{ duration: duration.micro, ease: ease.out }}
-                            className="inline-flex"
-                          >
-                            <Microphone className="size-5" weight="regular" />
-                          </motion.span>
-                        )}
-                      </AnimatePresence>
+                          </span>
+                        }
+                        off={<Microphone aria-hidden className="size-5" weight="regular" />}
+                      />
                     </motion.button>
                   </Tooltip>
                 </div>
@@ -1635,7 +1631,16 @@ export function IntentBar({
                 role="group"
                 initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.99 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 2, scale: 0.99 }}
+                exit={
+                  reduceMotion
+                    ? { opacity: 0, transition: { duration: 0 } }
+                    : {
+                        opacity: 0,
+                        y: 2,
+                        scale: 0.99,
+                        transition: { duration: duration.exit, ease: ease.out },
+                      }
+                }
                 transition={{ duration: duration.micro, ease: ease.out }}
                 className="composer-options flex origin-top-left flex-wrap items-center gap-x-1 rounded-input border border-line bg-shell p-1 shadow-rest"
                 aria-label="Composer options"
