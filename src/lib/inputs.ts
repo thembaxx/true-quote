@@ -175,30 +175,13 @@ export const medicalSearchSchema = z
   })
   .superRefine(childAgesRefinement);
 
-/**
- * Age moves every premium except phone cover's. Requiring it here (instead
- * of defaulting it in the engine) is what stops a 70-year-old being priced
- * as a 30-year-old by omission.
- */
-export const insuranceAgeRefinement = (
-  data: { product: string; ageYears?: number },
-  ctx: z.RefinementCtx,
-): void => {
-  if (data.product !== "phone" && data.ageYears === undefined) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["ageYears"],
-      message: "Age is required for this cover; only phone premiums do not depend on age.",
-    });
-  }
-};
-
+/** Age is accepted for older callers but never sufficient to price a policy. */
 export const insuranceSearchSchema = z
   .object({
     product: z.enum(INSURANCE_PRODUCTS).describe("Insurance product type"),
     sumInsuredZar: z
       .number()
-      .min(1000)
+      .min(1)
       .max(100_000_000)
       .describe("Sum insured (car value, rebuild cost, contents value or life cover) in ZAR"),
     ageYears: z
@@ -228,7 +211,14 @@ export const insuranceSearchSchema = z
       .optional()
       .describe("At most this many options, cheapest first; omit to return every match"),
   })
-  .superRefine(insuranceAgeRefinement);
+  .superRefine((data, ctx) => {
+    if (data.product !== "phone" && data.sumInsuredZar < 1000)
+      ctx.addIssue({
+        code: "custom",
+        path: ["sumInsuredZar"],
+        message: "Check the insured amount.",
+      });
+  });
 
 export const creditSearchSchema = z.object({
   principalZar: z.number().min(1000).max(personalLoanLimitZar).describe("Loan amount in ZAR"),

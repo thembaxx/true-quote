@@ -28,6 +28,7 @@ import { dispatchRefineQuery } from "@/lib/refine-event";
 import { PRODUCTS } from "@/lib/products";
 
 const icons: Record<string, Icon> = {
+  "insurance-quote": Wallet,
   "card-statement": CreditCard,
   "home-agreement": House,
   "loan-agreement": Bank,

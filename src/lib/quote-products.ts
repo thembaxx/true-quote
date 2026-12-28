@@ -1,6 +1,15 @@
 /** Products that can run entirely on this device. Never substitute a model tool
  * or a generic provider rate for a missing agreement or table row. */
 export const quoteProducts = {
+  "insurance-quote": {
+    label: "Check my insurance quotes",
+    terms: "policy premiums excess",
+    category: "insurance",
+    source: "agreement",
+    engine: "policy",
+    match:
+      /\b(?:check|compare) (?:my|our|these) (?:(?:car|vehicle|building|home|contents|life|phone|cellphone) )?insurance quotes?\b/i,
+  },
   "home-agreement": {
     label: "Check my home loan quote",
     terms: "home loan agreement",

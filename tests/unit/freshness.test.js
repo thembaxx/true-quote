@@ -43,17 +43,14 @@ const CASES = [
     },
   ],
   [
-    "every insurance row carries the indicative vintage and no invented source",
-    () => {
-      assert.ok(INSURANCE_PLANS.length > 0);
-      for (const plan of INSURANCE_PLANS) {
-        assertDated(plan, plan.id);
-        assert.equal(plan.effectiveFrom, INDICATIVE_2026_META.effectiveFrom, plan.id);
-        assert.equal(plan.rateCardVersion, INDICATIVE_2026_META.rateCardVersion, plan.id);
-        assert.equal(plan.sourceUrl, null, `${plan.id}: indicative row cites a source`);
-        assert.equal(isPublishedRateCard(plan), false, plan.id);
+    "every insurance tariff is sourced and reviewed",()=>{
+      assert.ok(INSURANCE_PLANS.length);
+      for(const plan of INSURANCE_PLANS){
+        assertDated(plan,plan.id);
+        assert.ok(isPublishedRateCard(plan));
+        assert.match(plan.reviewedOn,DATE);
       }
-    },
+    }
   ],
   [
     "credit rows cite lender schedules and expire on the applicable review date",
@@ -101,8 +98,8 @@ const CASES = [
     "insurance and credit results carry their rows' provenance",
     () => {
       const quotes = searchInsurance({
-        product: "car",
-        sumInsuredZar: 180000,
+        product: "phone",
+        sumInsuredZar: 5000,
         ageYears: 40,
       }).quotes;
       assert.ok(quotes.length > 0);

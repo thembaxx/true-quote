@@ -104,11 +104,11 @@ describe("expanded engine-backed micro-tools", () => {
     expect(shock).not.toBeNull();
     expect(shock!.monthlyDeltaZar).toBeGreaterThan(0);
 
-    const carPlans = INSURANCE_PLANS.filter((p) => p.product === "car");
+    const devicePlans = INSURANCE_PLANS.filter((p) => p.product === "phone");
     const excess = runExcessTradeoff({
-      planA: carPlans[0]!.id,
-      planB: carPlans[1]?.id,
-      sumInsuredZar: 200000,
+      planA: devicePlans[0]!.id,
+      planB: devicePlans[1]?.id,
+      sumInsuredZar: 6000,
       ageYears: 34,
     });
     expect(excess).not.toBeNull();

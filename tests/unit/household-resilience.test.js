@@ -5,15 +5,15 @@ import { householdTotal } from "@/lib/engine/household";
 import { searchCredit } from "@/lib/engine/credit";
 
 describe("incomplete comparisons", () => {
-  it("requires age when it can change a premium", () => {
+  it("does not infer an assessed premium from age", () => {
     const cover = { product: "car", sumInsuredZar: 180000 };
     for (const ageYears of [undefined, NaN, 17, 101]) {
       const result = searchInsurance(Object.freeze({ ...cover, ageYears }));
       expect(result.quotes).toEqual([]);
-      expect(result.caveats.join(" ")).toMatch(/age/);
+      expect(result.caveats.length).toBeGreaterThan(0);
     }
-    expect(searchInsurance({ ...cover, ageYears: 65 }).quotes.length).toBeGreaterThan(0);
-    expect(searchInsurance({ ...cover, product: "phone" }).quotes.length).toBeGreaterThan(0);
+    expect(searchInsurance({ ...cover, ageYears: 65 }).quotes.length).toBe(0);
+    expect(searchInsurance({ product: "phone",sumInsuredZar:5000 }).quotes.length).toBeGreaterThan(0);
   });
 
   it("does not silently change dependants or charge for invalid events", () => {

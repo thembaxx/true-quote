@@ -565,3 +565,17 @@ export function productsForText(text: string): ProductDef[] {
 export function productById(id: string): ProductDef | null {
   return PRODUCTS.find((def) => def.id === id) ?? null;
 }
+
+/** Standalone insurance comparisons stay local. Keep broad household and mixed
+ * requests on the regular tool path, which explicitly lists unpriced items. */
+export function deskChecks(text: string) {
+  const direct = quoteChecks(text);
+  if (
+    direct.length ||
+    /\b(?:household budget|whole household|combined total|planhousehold)\b/i.test(text)
+  )
+    return direct;
+  const products = productsForText(text);
+  if (products.length === 1 && products[0].insuranceProduct) return ["insurance-quote" as const];
+  return direct;
+}

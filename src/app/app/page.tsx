@@ -1,7 +1,7 @@
 "use client";
 import "@/lib/zod-jitless";
 import "../quotes.css";
-import { quoteChecks, productsForText } from "@/lib/products";
+import { deskChecks, productsForText } from "@/lib/products";
 import { localTurn, quoteProducts } from "@/lib/quote-products";
 import { signal } from "@/lib/quality";
 
@@ -1085,7 +1085,7 @@ function DeskSession({
   );
   const submitIntent = useCallback(
     (question: string, reply?: ReplyTarget, once = false) => {
-      const checks = quoteChecks(question);
+      const checks = deskChecks(question);
       if (checks.length && !busy) {
         shouldScroll.current = true;
         clearError();
@@ -1612,7 +1612,7 @@ function DeskSession({
                                   tabIndex={-1}
                                   className="min-w-0 space-y-8"
                                 >
-                                  {quoteChecks(ask).map((kind) => (
+                                  {deskChecks(ask).map((kind) => (
                                     <QuoteCheck
                                       key={kind}
                                       kind={kind}
@@ -1636,7 +1636,14 @@ function DeskSession({
                                     />
                                   ))}
                                   {productsForText(ask)
-                                    .filter((p) => p.id !== "generic-insurance")
+                                    .filter(
+                                      (p) =>
+                                        p.id !== "generic-insurance" &&
+                                        !(
+                                          p.insuranceProduct &&
+                                          deskChecks(ask).includes("insurance-quote")
+                                        ),
+                                    )
                                     .map((p) => (
                                       <button
                                         key={p.id}

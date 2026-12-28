@@ -81,9 +81,9 @@ describe("journal ratchet: phone insurance draft (coverage gap)", () => {
   it("phone insurance builds and verifies with the drafted insurers traced", async () => {
     const { productIds } = await executeAndVerify("searchInsuranceQuotes", {
       product: "phone",
-      sumInsuredZar: 15000,
+      sumInsuredZar: 5000,
     });
-    for (const drafted of ["naked-phone", "santam-phone", "outsurance-phone"]) {
+    for (const drafted of ["ackermans-phone"]) {
       expect(productIds, drafted).toContain(drafted);
     }
   });

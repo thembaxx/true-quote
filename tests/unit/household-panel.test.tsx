@@ -20,7 +20,7 @@ function renderPanel() {
           children: 1,
           adults: 2,
           monthlyBudgetZar: 8000,
-          insurance: { product: "car", sumInsuredZar: 200000, ageYears: 40 },
+          insurance: { product: "phone", sumInsuredZar: 4000, ageYears: 40 },
           loan: { principalZar: 50000, termMonths: 24 },
         }}
         turnId="turn-1"

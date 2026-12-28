@@ -148,7 +148,7 @@ function BudgetHarness() {
   );
 }
 
-const budgetOffers: InlineOffer[] = INSURANCE_PLANS.slice(0, 3).map((plan, index) => ({
+const budgetOffers: InlineOffer[] = [0,1,2].map(i=>({...INSURANCE_PLANS[0],id:"budget-"+i})).map((plan, index) => ({
   productId: plan.id,
   category: "insurance",
   provider: plan.provider,

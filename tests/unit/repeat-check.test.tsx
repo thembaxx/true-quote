@@ -205,7 +205,7 @@ describe("IntentBar saved checks", () => {
       label: "Car cover",
       detail: "R250 000 cover",
       fillText: "Compare car cover for R250 000 of cover.",
-      // Before the indicative dataset's Dec 2026 revalidation took effect.
+      // Before the published insurance review.
       savedAt: Date.UTC(2026, 10, 1),
     };
     render(
@@ -222,7 +222,7 @@ describe("IntentBar saved checks", () => {
     fireEvent.click(screen.getByRole("button", { name: "Saved checks" }));
     expect(screen.getByText(/saved 3 days ago/)).toBeTruthy();
     expect(screen.getByText(/saved 1 Nov 2026/)).toBeTruthy();
-    expect(screen.getByText("Rates were revalidated since you saved this")).toBeTruthy();
+    expect(screen.getByText("New rates are out since you saved this")).toBeTruthy();
   });
 
   it("fills the inline composer from the menu on the entry screen", () => {

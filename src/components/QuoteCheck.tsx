@@ -1,4 +1,5 @@
 "use client";
+import { INSURANCE_PRODUCTS, productsForText } from "@/lib/products";
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/Button";
 import { useQuote } from "./quote-context";
@@ -9,6 +10,8 @@ import { savedQuoteKey } from "@/lib/saved-quotes";
 import { toZar } from "@/lib/engine/money";
 
 const guidance = {
+  policy:
+    "Copy the premium and cover from each insurer quote. For a claim use the total applicable excess in rand, including any additional charges.",
   mortgage:
     "Use the loan after your deposit, before initiation fees. Enter the quoted annual rate and monthly insurance, or zero to exclude cover.",
   agreement:
@@ -27,6 +30,12 @@ function seed(kind: QuoteKind, question: string): Entries {
   if (kind === "gap-cover") return { edition: "1" };
   if (kind === "funeral-cover") return { tier: "0" };
   const entries: Entries = {};
+  if (kind === "insurance-quote") {
+    const product = productsForText(question).find((p) => p.insuranceProduct)?.insuranceProduct;
+    if (product) entries.product = String(INSURANCE_PRODUCTS.indexOf(product));
+    entries.compare = "0";
+    if (product === "phone") entries.schedule = /ackermans/i.test(question) ? "1" : "0";
+  }
   if (kind === "vehicle-finance") {
     const term = question.match(/\b(\d+)[ -]months?\b/i);
     const price = question.match(
@@ -83,6 +92,7 @@ export default function QuoteCheck({
   const [result, setResult] = useState<ReturnType<typeof checkQuote> | undefined>(initial?.result);
   const top = useRef<HTMLElement>(null);
   const fields = quoteFields(kind, debts, values);
+  const policy = product.engine === "policy";
   const debt = product.engine === "settlements";
   const focus = () =>
     requestAnimationFrame(() => {
@@ -111,7 +121,13 @@ export default function QuoteCheck({
           </Button>
         )}
       </header>
-      {published ? (
+      {policy ? (
+        <p className="text-catch">
+          {values.product === "4" && values.schedule === "1"
+            ? "For account holders buying a new phone at Ackermans. A penalty may apply in the first 90 days."
+            : "Insurers set the premium. Use your written quotes, without personal details."}
+        </p>
+      ) : published ? (
         !result && (
           <p className="text-catch">
             {kind === "gap-cover"
@@ -147,9 +163,11 @@ export default function QuoteCheck({
           }}
         >
           <p>
-            {values.edition === "0"
-              ? "Use the oldest member’s age at policy start."
-              : guidance[product.engine]}
+            {policy && values.product === "4" && values.schedule === "1"
+              ? "Enter the original in-store price in whole rand. Cover is limited to the published bands."
+              : values.edition === "0"
+                ? "Use the oldest member’s age at policy start."
+                : guidance[product.engine]}
           </p>
           <div
             className={
@@ -160,18 +178,23 @@ export default function QuoteCheck({
           >
             {fields.map((field, i) => {
               const heading =
-                debt && i % 3 === 0 && i < debts * 3
-                  ? "Debt " + (1 + i / 3)
-                  : debt && i === debts * 3
-                    ? "Replacement quote"
-                    : null;
+                policy && field.key.startsWith("cover")
+                  ? "Quote " + field.key.slice(-1)
+                  : debt && i % 3 === 0 && i < debts * 3
+                    ? "Debt " + (1 + i / 3)
+                    : debt && i === debts * 3
+                      ? "Replacement quote"
+                      : null;
               const props = {
                 name: field.key,
                 required: true,
                 className: control,
                 value: values[field.key] ?? "",
                 onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-                  setValues({ ...values, [field.key]: event.target.value });
+                  const value = event.target.value;
+                  if (policy && field.key === "product")
+                    setValues({ product: value, compare: "0", schedule: "0" });
+                  else setValues({ ...values, [field.key]: value });
                   setError("");
                 },
               };
@@ -215,7 +238,11 @@ export default function QuoteCheck({
                     {field.options ? (
                       <select {...props}>
                         <option value="">
-                          {field.key === "financed" ? "Choose payment method" : "Choose cover"}
+                          {policy
+                            ? "Choose an option"
+                            : field.key === "financed"
+                              ? "Choose payment method"
+                              : "Choose cover"}
                         </option>
                         {field.options.map((option, j) => (
                           <option key={option} value={j}>
@@ -254,9 +281,13 @@ export default function QuoteCheck({
               ? row.name + " · " + source.version
               : row.name + (values.term ? " · " + values.term + " months" : "");
             // The share-safe key identifies this calculation, never the applicant’s inputs.
-            const productId = ["check", kind, run + "-" + row.basis, index, row.primary.cents].join(
-              ".",
-            );
+            const productId = [
+              "check",
+              kind,
+              run + "-" + row.basis.toLowerCase(),
+              index,
+              row.primary.cents,
+            ].join(".");
             const key = savedQuoteKey({ productId, category: product.category });
             const kept = saved.some((q) => savedQuoteKey(q) === key);
             return (

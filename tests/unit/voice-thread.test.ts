@@ -127,7 +127,7 @@ it("computes factual deltas only between consecutive same-kind comparisons", () 
 });
 
 it("shows the cost split for one event and the annual effect of full excesses", () => {
-  const cover = { kind: "insurance", product: "car", ageYears: 34, sumInsuredZar: 200000 };
+  const cover = { kind: "insurance", product: "phone", ageYears: 34, sumInsuredZar: 4000 };
   const first = compareLive({ ...cover, claims: 1 });
   const next = compareLive({ ...cover, claims: 2 });
   const care = compareLive({ kind: "medical", adults: 1, children: 0, care: "hospital_admission" });

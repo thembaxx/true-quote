@@ -15,8 +15,8 @@ import { formatRateDate } from "@/lib/rate-facts";
 export const DATASET_SCOPE: ReadonlyArray<{ label: string; count: number }> = [
   { label: "medical plans", count: MEDICAL_PLANS.length },
   {
-    label: "car policies",
-    count: INSURANCE_PLANS.filter((plan) => plan.product === "car").length,
+    label: "phone tariffs",
+    count: INSURANCE_PLANS.filter((plan) => plan.product === "phone").length,
   },
   { label: "personal loans", count: CREDIT_OFFERS.length },
   { label: "credit cards", count: CREDIT_CARD_OFFERS.length },
@@ -46,7 +46,7 @@ export function datasetFreshnessLine(now: Date = new Date()): string {
   if (medical)
     parts.push(`Medical scheme cards effective ${formatRateDate(medical.effectiveFrom)}`);
   if (insurance && credit) {
-    parts.push(`indicative insurance data reviewed ${formatRateDate(insurance.effectiveFrom)}`);
+    parts.push(`phone insurance schedule checked ${formatRateDate(insurance.effectiveFrom)}`);
   }
   return parts.join(" · ") + ".";
 }

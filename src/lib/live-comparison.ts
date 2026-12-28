@@ -144,13 +144,14 @@ export function compareLive(args: unknown): LiveResult {
     const p = insuranceSearchSchema.safeParse(query);
     if (!p.success) return missing(p.error);
     const result = searchInsurance(p.data);
+    if (!result.quotes.length) return { error: result.caveats.join(" ") };
     const offers: InlineOffer[] = result.quotes.map((o) => ({
       category: "insurance",
       productId: o.planId,
       provider: o.provider,
       name: o.plan,
       monthlyZar: o.monthlyPremiumZar,
-      finePrintCatch: `Excess per claim ${money(o.excessZar)}. ${o.finePrintCatch}`,
+      finePrintCatch: `First damage excess ${money(o.excessZar)}. ${o.finePrintCatch}`,
     }));
     const costs = claims !== undefined && claimScenarios({ kind, ...p.data }, offers, claims);
     return finish(
@@ -158,7 +159,7 @@ export function compareLive(args: unknown): LiveResult {
       "monthly premium",
       claims === undefined
         ? result.caveats
-        : ["Full excess per claim, excluding any payout.", ...result.caveats],
+        : ["Damage excesses after day 90, excluding any payout.", ...result.caveats],
       offers.map((o, i) => {
         const q = result.quotes[i];
         const details: Record<string, string> = {

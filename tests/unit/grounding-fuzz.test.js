@@ -94,7 +94,7 @@ describe("grounding mutation fuzz", () => {
 
   it("insurance spec: every traced mutation is rejected", async () => {
     const output = await tools.searchInsuranceQuotes.execute(
-      { product: "car", sumInsuredZar: 300_000, ageYears: 40 },
+      { product: "phone", sumInsuredZar: 4000, ageYears: 40 },
       {},
     );
     const { total, survivors } = await fuzz("insurance", [

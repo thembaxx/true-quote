@@ -1,7 +1,7 @@
 import { compareGp, MAX_GP_VISITS } from "@/lib/engine/explore";
 import { creditOption, type CreditOptionResult } from "@/lib/engine/credit";
 import { homeLoanOption, type HomeLoanOptionResult } from "@/lib/engine/home-loan";
-import { insuranceAnnual, insuranceMonthly } from "@/lib/engine/insurance";
+import { searchInsurance } from "@/lib/engine/insurance";
 import { medicalYear, type MedicalYearCost } from "@/lib/engine/medical";
 import { toCents, toZar } from "@/lib/engine/money";
 import { CREDIT_OFFERS, supportsLoan } from "@/lib/data/credit-offers";
@@ -212,41 +212,24 @@ export function runBondRateShock(input: BondRateShockInput): BondRateShockResult
   };
 }
 
-/** Compare indicative premium vs fixed per-claim excess on real insurance plans. */
+/** Compare only published premiums and first-claim excesses. */
 export function runExcessTradeoff(input: ExcessTradeoffInput): ExcessTradeoffResult | null {
   const firstPlan = INSURANCE_PLANS.find((p) => p.id === input.planA);
   if (!firstPlan || !Number.isFinite(input.sumInsuredZar) || input.sumInsuredZar <= 0) {
     return null;
   }
-  const secondPlan = input.planB
-    ? INSURANCE_PLANS.find((p) => p.id === input.planB && p.product === firstPlan.product)
-    : undefined;
-  const ageYears =
-    input.ageYears !== undefined && Number.isFinite(input.ageYears)
-      ? Math.max(18, Math.min(90, Math.round(input.ageYears)))
-      : 35;
-  const safeSum = Math.min(20_000_000, Math.max(1_000, Math.round(input.sumInsuredZar)));
-  const buildRow = (plan: typeof firstPlan): ExcessTradeoffRow => {
-    const monthlyPremiumZar = insuranceMonthly(plan, safeSum, ageYears);
-    const annualPremiumZar = insuranceAnnual(plan, safeSum, ageYears);
-    const excessToAnnualPct =
-      annualPremiumZar > 0 ? Math.round((plan.excessZar / annualPremiumZar) * 100) : 0;
-    return {
-      planId: plan.id,
-      provider: plan.provider,
-      plan: plan.plan,
-      product: plan.product,
-      monthlyPremiumZar,
-      annualPremiumZar,
-      excessZar: plan.excessZar,
-      finePrintCatch: plan.finePrintCatch,
-      excessToAnnualPct,
-    };
-  };
-  const rows =
-    secondPlan && secondPlan.id !== firstPlan.id
-      ? [buildRow(firstPlan), buildRow(secondPlan)]
-      : [buildRow(firstPlan)];
+  const quotes = searchInsurance({
+    product: firstPlan.product,
+    sumInsuredZar: input.sumInsuredZar,
+    ageYears: input.ageYears,
+  }).quotes;
+  const rows: ExcessTradeoffRow[] = [];
+  for (const id of new Set([input.planA, input.planB])) {
+    if (!id) continue;
+    const q = quotes.find((row) => row.planId === id);
+    if (!q) return null;
+    rows.push({ ...q, excessToAnnualPct: Math.round((q.excessZar / q.annualPremiumZar) * 100) });
+  }
   return {
     rows,
     monthlyDiffZar:

@@ -39,7 +39,6 @@ import { PROVIDERS } from "@/lib/providers";
 import { DEFAULT_PROFILE } from "@/lib/profile";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
-import { PERSONAL_INSURANCE_PLANS } from "@/lib/data/insurance-plans-personal";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
 import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
@@ -1587,14 +1586,13 @@ const CASES = [
       const expected = new Set([
         ...MEDICAL_PLANS.map((plan) => plan.scheme),
         ...INSURANCE_PLANS.map((plan) => plan.provider),
-        ...PERSONAL_INSURANCE_PLANS.map((plan) => plan.provider),
         ...CREDIT_OFFERS.map((offer) => offer.lender),
         ...HOME_LOAN_OFFERS.map((offer) => offer.lender),
         ...CREDIT_CARD_OFFERS.map((offer) => offer.issuer),
       ]);
       assert.deepEqual(
         PROVIDERS.filter((rule) => !rule.tools.length).map((rule) => rule.name),
-        ["GoTyme", "Absa"],
+        ["OUTsurance", "King Price", "Santam", "Naked", "GoTyme", "Absa"],
       );
       const names = PROVIDERS.filter((rule) => rule.tools.length).map((rule) => rule.name);
       assert.equal(new Set(names).size, names.length, "a provider has two rules");

@@ -980,7 +980,7 @@ describe("grounding", () => {
       ["searchMedicalPlans", { children: 1 }, "MedicalAidCard"],
       [
         "searchInsuranceQuotes",
-        { product: "car", sumInsuredZar: 300000, ageYears: 40 },
+        { product: "phone", sumInsuredZar: 4000, ageYears: 40 },
         "InsuranceCard",
       ],
       ["calculateCreditOptions", { principalZar: 50000, termMonths: 36 }, "PersonalLoanCard"],

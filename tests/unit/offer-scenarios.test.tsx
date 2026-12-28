@@ -46,12 +46,12 @@ it("holds each lender fixed, reconciles cents and refuses stale or unsupported l
   }
 });
 it("adds only applicable stated excesses to annual premiums", () => {
-  const input = { kind: "insurance", product: "car", ageYears: 40, sumInsuredZar: 200000 } as const;
+  const input = { kind: "insurance", product: "phone", ageYears: 40, sumInsuredZar: 4000 } as const;
   const q = searchInsurance(input).quotes[0];
   const options = [offer(q.planId, q.monthlyPremiumZar, "insurance")];
   for (const count of [0, 1, 2, 3]) {
     const [result] = claimScenarios(input, options, count);
-    expect(toCents(result!.year)).toBe(toCents(q.annualPremiumZar) + count * toCents(q.excessZar));
+    expect(toCents(result!.year)).toBe(toCents(q.annualPremiumZar) + (count*(count+1)/2) * toCents(q.excessZar));
   }
   expect(claimScenarios(input, options, 1.5)[0]).toBeNull();
 });

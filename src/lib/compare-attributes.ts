@@ -101,33 +101,12 @@ function insuranceOption(planId: string): CompareOptionView | null {
   if (!plan) return null;
   const attributes: ComparableAttribute[] = [
     {
-      key: "excessZar",
-      label: "Excess per claim",
+      key: "firstClaimPct",
+      label: "First damage excess (%)",
       importance: 10,
       regulated: true,
-      format: "money",
-      value: plan.excessZar,
-    },
-    {
-      key: "ratePerMille",
-      label: "Rate per R1 000 of cover a year",
-      importance: 20,
-      format: "money",
-      value: plan.ratePerMille,
-    },
-    {
-      key: "minMonthlyZar",
-      label: "Minimum monthly premium",
-      importance: 30,
-      format: "money",
-      value: plan.minMonthlyZar,
-    },
-    {
-      key: "over60SurchargePct",
-      label: "Over-60 surcharge",
-      importance: 40,
       format: "count",
-      value: plan.over60SurchargePct,
+      value: plan.claimPercentages[0],
     },
   ];
   return {
@@ -334,13 +313,8 @@ export function buildChargeRows(
   const ids = views.map((view) => view.id);
   const rows: ChargeRow[] = [];
 
-  if (category === "insurance") {
-    rows.push({
-      key: "excessZar",
-      label: "Excess per claim",
-      values: chargeValues(ids, (id) => INSURANCE_PLANS.find((item) => item.id === id)?.excessZar),
-    });
-  } else if (category === "medical") {
+  // Device excess depends on purchase price and claim number, never a plan constant.
+  if (category === "medical") {
     const plan = (id: string) => MEDICAL_PLANS.find((item) => item.id === id);
     rows.push({
       key: "admissionCopayZar",

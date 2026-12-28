@@ -1,3 +1,6 @@
+import { policyCost, searchInsurance, claimExcessCents } from "./insurance";
+import { INSURANCE_PLANS } from "../data/insurance-plans";
+import { INSURANCE_PRODUCTS } from "../products";
 import { loanSchedule } from "./agreement";
 import { cardPayoff } from "./credit-card";
 import {
@@ -44,6 +47,48 @@ const debtFields = (n: number) => [
 const benefits = [0, 5000, 10000, 15000, 20000, 30000, 50000];
 export function quoteFields(kind: QuoteKind, debts: number, entries: Entries = {}): Field[] {
   switch (quoteProducts[kind].engine) {
+    case "policy": {
+      const product = INSURANCE_PRODUCTS[Number(entries.product)];
+      const fields: Field[] = [
+        {
+          ...count("product", "Cover type", 0, INSURANCE_PRODUCTS.length - 1),
+          options: ["Car", "Building", "Contents", "Life", "Phone"],
+        },
+      ];
+      if (!product) return fields;
+      if (product === "phone") {
+        fields.push({
+          ...count("schedule", "Pricing source", 0, 1),
+          options: ["My insurer quotes", "Ackermans in-store tariff"],
+        });
+        if (entries.schedule === "1")
+          return [...fields, count("purchase", "New phone price (R)", 1, 8000)];
+      }
+      fields.push({
+        ...count("compare", "Quotes to check", 0, 1),
+        options: ["One quote", "Compare two quotes"],
+      });
+      for (const suffix of entries.compare === "1" ? ["A", "B"] : ["A"]) {
+        fields.push(
+          cash(
+            "cover" + suffix,
+            product === "building"
+              ? "Rebuild cover"
+              : product === "life"
+                ? "Life benefit"
+                : "Insured value",
+            0.01,
+          ),
+          {
+            ...count("billing" + suffix, "Premium frequency", 0, 1),
+            options: ["Monthly", "Annual"],
+          },
+          cash("premium" + suffix, "Premium including fees", 0.01),
+        );
+        if (product !== "life") fields.push(cash("excess" + suffix, "Full excess for this claim"));
+      }
+      return fields;
+    }
     case "mortgage":
       return [
         cash("principal", "Loan after deposit", 0.01),
@@ -507,7 +552,93 @@ function mortgage(v: Record<string, number>): Check {
     ],
   };
 }
+function policy(v: Record<string, number>): Check {
+  const product = INSURANCE_PRODUCTS[v.product];
+  if (!product) throw Error("Choose a type of insurance.");
+  if (product === "phone" && v.schedule === 1) {
+    const q = searchInsurance({ product, sumInsuredZar: v.purchase, providers: ["Ackermans"] })
+      .quotes[0];
+    const plan = INSURANCE_PLANS.find((row) => row.id === q?.planId);
+    if (!q || !plan) throw Error("This tariff is unavailable. Choose your insurer quotes instead.");
+    const facts: CheckRow["facts"] = [
+      ["Original price", money(toCents(v.purchase))],
+      ["Twelve premiums", money(toCents(q.annualPremiumZar))],
+    ];
+    for (const count of [1, 2, 3]) {
+      const excess = claimExcessCents(plan, v.purchase, count);
+      if (excess === null) throw Error("Confirm the excess on your policy.");
+      facts.push([
+        "Year with " + count + (count === 1 ? " damage claim" : " damage claims"),
+        money(toCents(q.annualPremiumZar) + excess),
+      ]);
+    }
+    return {
+      note: "Applies after the first premium. Scenarios assume unchanged premiums and full damage excesses after day 90. No payout is assumed.",
+      rows: [
+        {
+          name: q.plan,
+          basis: "phone",
+          primary: perMonth(toCents(q.monthlyPremiumZar)),
+          condition: q.finePrintCatch,
+          source: {
+            provider: q.provider,
+            version: "Checked Dec 2026",
+            url: plan.sourceUrl,
+            condition: q.finePrintCatch,
+          },
+          facts,
+        },
+      ],
+    };
+  }
+  const life = product === "life";
+  const label = {
+    car: "Car",
+    building: "Building",
+    contents: "Contents",
+    life: "Life",
+    phone: "Phone",
+  }[product];
+  const rows: CheckRow[] = [];
+  for (const key of v.compare === 1 ? ["A", "B"] : ["A"]) {
+    const cover = v["cover" + key],
+      excess = life ? 0 : v["excess" + key],
+      annual = v["billing" + key] === 1;
+    const cost = policyCost(v["premium" + key], annual, excess);
+    const facts: CheckRow["facts"] = [
+      [life ? "Life benefit" : "Cover amount", money(cover, "benefit")],
+      ["Annual premium", money(cost.annual, "annual")],
+    ];
+    if (!life)
+      facts.push(
+        ["Excess for one claim", money(excess)],
+        ["Year with one full excess", money(cost.withClaim)],
+      );
+    rows.push({
+      name: label + " quote " + key,
+      basis: product + key,
+      primary: perMonth(cost.monthly),
+      condition:
+        (life
+          ? "Check waiting periods, exclusions and premium increases. "
+          : "One full excess of " +
+            formatZar(toZar(excess)) +
+            " assumed. Check additional excesses. ") +
+        (annual
+          ? "Billed annually. Monthly equivalent rounded."
+          : "Assumes twelve unchanged payments."),
+      facts,
+    });
+  }
+  return {
+    rows,
+    note:
+      (v.compare === 1 && v.coverA !== v.coverB ? "Cover amounts differ. " : "") +
+      "Based on your figures only. Compare the same benefits and exclusions. No claim payout is assumed.",
+  };
+}
 const calculators = {
+  policy,
   mortgage,
   agreement,
   statement,

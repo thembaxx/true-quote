@@ -19,8 +19,8 @@ const CASES = [
       assert.deepEqual(cardWidgetKinds(medical), ["cover-bars"]);
 
       const insurance = searchInsurance({
-        product: "car",
-        sumInsuredZar: 300000,
+        product: "phone",
+        sumInsuredZar: 4000,
         ageYears: 40,
       }).quotes[0];
       assert.deepEqual(cardWidgetKinds(insurance), ["excess"]);

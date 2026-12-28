@@ -40,7 +40,7 @@ function change(amount: number) {
 }
 describe("same product estimates", () => {
   it("recomputes premiums and excess for the original plan", () => {
-    const inputs = { product: "car" as const, sumInsuredZar: 100000, ageYears: 40 };
+    const inputs = { product: "phone" as const, sumInsuredZar: 4000, ageYears: 40 };
     const plan = searchInsurance(inputs).quotes[0];
     const text = show(
       "searchInsuranceQuotes",
@@ -49,8 +49,8 @@ describe("same product estimates", () => {
       plan.finePrintCatch,
       plan.monthlyPremiumZar,
     );
-    change(130000);
-    const row = searchInsurance({ ...inputs, sumInsuredZar: 130000 }).quotes.find(
+    change(6500);
+    const row = searchInsurance({ ...inputs, sumInsuredZar: 6500 }).quotes.find(
       (q) => q.planId === plan.planId,
     )!;
     for (const amount of [row.excessZar, row.monthlyPremiumZar, row.annualPremiumZar])

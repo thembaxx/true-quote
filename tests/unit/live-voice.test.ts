@@ -52,7 +52,7 @@ it("uses the loan engine, rejects model prices and honours the category pause", 
 });
 it.each([
   { kind: "medical", adults: 1, children: 0, care: "gp_visit" },
-  { kind: "insurance", product: "car", ageYears: 34, sumInsuredZar: 200000, claims: 2 },
+  { kind: "insurance", product: "phone", ageYears: 34, sumInsuredZar: 4000, claims: 2 },
   { kind: "home-loan", principalZar: 1000000, termMonths: 240 },
   { kind: "credit-card-limit", desiredLimitZar: 10000 },
   { kind: "credit-card-payoff", balanceZar: 10000, monthlyPaymentZar: 2000 },

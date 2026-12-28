@@ -312,44 +312,14 @@ const CASES = [
       ),
   ],
   [
-    "an insurance premium respects its minimum and the over-60 surcharge",
-    () =>
-      fc.assert(
-        fc.property(
-          insurancePlan,
-          fc.integer({ min: 1_000, max: 5_000_000 }),
-          fc.integer({ min: 18, max: 59 }),
-          (chosen, sumInsuredZar, ageYears) => {
-            const premium = insuranceMonthlyCents(chosen, sumInsuredZar, ageYears);
-            const senior = insuranceMonthlyCents(chosen, sumInsuredZar, 61);
-            assert.ok(Number.isInteger(premium), "a premium is whole cents");
-            assert.ok(
-              premium >= centsOf(chosen.minMonthlyZar),
-              `${chosen.id} under the minimum premium`,
-            );
-            assert.ok(senior >= premium, `${chosen.id} drops when the member turns 61`);
-          },
-        ),
-        { numRuns: RUNS },
-      ),
+    "published device premiums respect inclusive band boundaries",()=>fc.assert(fc.property(insurancePlan,fc.integer({min:1,max:8000}),(plan,value)=>{
+      const premium=insuranceMonthlyCents(plan,value);
+      assert.ok(Number.isInteger(premium));
+      assert.equal(premium,plan.bands.find(([min,max])=>value>=min&&value<=max)[2]*100);
+    }),{numRuns:RUNS}),
   ],
   [
-    "the over-60 surcharge starts after the birthday, not on it",
-    () =>
-      fc.assert(
-        fc.property(
-          insurancePlan,
-          fc.integer({ min: 1_000, max: 5_000_000 }),
-          (insurer, sumInsuredZar) => {
-            assert.ok(
-              insuranceMonthlyCents(insurer, sumInsuredZar, 60) <=
-                insuranceMonthlyCents(insurer, sumInsuredZar, 61),
-              `${insurer.id}: age 61 should not cost less than age 60`,
-            );
-          },
-        ),
-        { numRuns: RUNS },
-      ),
+    "device premiums never extrapolate beyond the last published band",()=>fc.assert(fc.property(insurancePlan,fc.integer({min:8001,max:5000000}),(plan,value)=>assert.equal(insuranceMonthlyCents(plan,value),null)),{numRuns:RUNS}),
   ],
 ];
 

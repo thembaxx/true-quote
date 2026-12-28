@@ -1,6 +1,7 @@
 import { searchCredit } from "./credit";
 import { searchHomeLoan } from "./home-loan";
-import { searchInsurance } from "./insurance";
+import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
+import { searchInsurance, claimExcessCents } from "./insurance";
 import { outOfPocket } from "./medical";
 import { toCents, toZar } from "./money";
 import { MEDICAL_PLANS, SCENARIOS, type MedicalScenario } from "@/lib/data/medical-schemes";
@@ -40,7 +41,10 @@ export function claimScenarios(input: Insurance, offers: InlineOffer[], count: n
       count > 3
     )
       return null;
-    const excess = toCents(quote.excessZar) * count;
+    const plan = INSURANCE_PLANS.find((p) => p.id === quote.planId);
+    if (!plan) return null;
+    const excess = claimExcessCents(plan, input.sumInsuredZar, count);
+    if (excess === null) return null;
     return { quote, excess: toZar(excess), year: toZar(toCents(quote.annualPremiumZar) + excess) };
   });
 }

@@ -6,42 +6,41 @@ import {
 } from "@/lib/data/insurance-plans";
 import { matchesProvider, toCents, toZar } from "./money";
 
-const MONTHS_PER_YEAR = 12;
+import { publishedRateCardIsCurrent } from "@/lib/data/rate-card";
 
-/** Indicative monthly premium for one plan, in cents. */
-export function insuranceMonthlyCents(
-  plan: InsurancePlan,
-  sumInsuredZar: number,
-  ageYears: number,
-): number {
-  // The rate card is an annual rate per R1 000 of cover, so it is converted once here and
-  // the minimum premium and age surcharge are applied on the monthly figure. A non-finite
-  // sum insured (direct calls only; schemas bound it) prices at no cover, not NaN.
-  if (!plan) return 0;
-  const coverCents = Number.isFinite(sumInsuredZar) ? toCents(sumInsuredZar) : 0;
-  const annualPremiumCents =
-    (coverCents * (Number.isFinite(plan.ratePerMille) ? plan.ratePerMille : 0)) / 1000;
-  const baseCents = Math.max(toCents(plan.minMonthlyZar), annualPremiumCents / MONTHS_PER_YEAR);
-  const surcharge =
-    Number.isFinite(ageYears) && ageYears > 60 ? 1 + plan.over60SurchargePct / 100 : 1;
-  return Math.round(baseCents * surcharge);
+/** Cash flows for a confirmed policy. Annual billing retains its exact cents. */
+export function policyCost(premiumCents: number, annualBilling: boolean, excessCents: number) {
+  if (
+    !Number.isSafeInteger(premiumCents) ||
+    premiumCents <= 0 ||
+    !Number.isSafeInteger(excessCents) ||
+    excessCents < 0
+  )
+    throw Error("Check the premium and excess.");
+  const annual = annualBilling ? premiumCents : premiumCents * 12;
+  if (!Number.isSafeInteger(annual + excessCents)) throw Error("Check the policy amounts.");
+  return { monthly: Math.round(annual / 12), annual, withClaim: annual + excessCents };
 }
 
-export function insuranceMonthly(
-  plan: InsurancePlan,
-  sumInsuredZar: number,
-  ageYears: number,
-): number {
-  return toZar(insuranceMonthlyCents(plan, sumInsuredZar, ageYears));
+/** No interpolation, age loading or fallback premium outside a published band. */
+export function insuranceMonthlyCents(plan: InsurancePlan, value: number): number | null {
+  if (!plan || !Number.isSafeInteger(value) || value <= 0 || !publishedRateCardIsCurrent(plan))
+    return null;
+  const band = plan.bands.find(([low, high]) => value >= low && value <= high);
+  return band ? toCents(band[2]) : null;
 }
 
-/** Annual premium implied by the monthly figure. */
-export function insuranceAnnual(
-  plan: InsurancePlan,
-  sumInsuredZar: number,
-  ageYears: number,
-): number {
-  return toZar(insuranceMonthlyCents(plan, sumInsuredZar, ageYears) * MONTHS_PER_YEAR);
+export function claimExcessCents(plan: InsurancePlan, value: number, count: number): number | null {
+  if (
+    !Number.isInteger(count) ||
+    count < 0 ||
+    count > plan.claimPercentages.length ||
+    insuranceMonthlyCents(plan, value) === null
+  )
+    return null;
+  return plan.claimPercentages
+    .slice(0, count)
+    .reduce((sum, pct) => sum + Math.round((toCents(value) * pct) / 100), 0);
 }
 
 export interface InsuranceQuote {
@@ -57,7 +56,7 @@ export interface InsuranceQuote {
   withinBudget?: boolean;
   highlight: string;
   finePrintCatch: string;
-  /** Dataset vintage behind the rate; indicative rows cite no publisher document. */
+  /** Published schedule used for the calculation. */
   effectiveFrom: string;
   rateCardVersion: string;
   sourceUrl: string | null;
@@ -66,59 +65,61 @@ export interface InsuranceQuote {
 export function searchInsurance(input: {
   product: InsuranceProduct;
   sumInsuredZar: number;
-  /** Optional only where age cannot move the price (phone rows carry no age surcharge). */
+  /** Accepted for existing callers, never used to invent an age surcharge. */
   ageYears?: number;
   maxMonthlyBudgetZar?: number;
   providers?: string[];
   limit?: number;
 }): { quotes: InsuranceQuote[]; caveats: string[] } {
   const parsed = insuranceSearchSchema.safeParse(input);
+  const unavailable =
+    "Check my " +
+    (input?.product === "building" ? "building" : (input?.product ?? "insurance")) +
+    " insurance quote";
   if (!parsed.success)
     return {
       quotes: [],
-      caveats: [
-        "Check the cover amount and filters, then try again. Include the policyholder's age for all cover except phone insurance.",
-      ],
+      caveats: ["Check the cover amount and filters, or use your policy schedule."],
     };
   input = parsed.data;
-  const ageYears = input.ageYears ?? 0;
-  const quotes = INSURANCE_PLANS.filter((p) => p.product === input.product)
-    .map((p) => {
-      const monthlyPremiumZar = insuranceMonthly(p, input.sumInsuredZar, ageYears);
-      return {
-        planId: p.id,
-        provider: p.provider,
-        plan: p.plan,
-        product: p.product,
-        monthlyPremiumZar,
-        annualPremiumZar: insuranceAnnual(p, input.sumInsuredZar, ageYears),
-        excessZar: p.excessZar,
-        ...(input.maxMonthlyBudgetZar === undefined
-          ? {}
-          : { withinBudget: monthlyPremiumZar <= input.maxMonthlyBudgetZar }),
-        highlight: p.highlight,
-        finePrintCatch: p.finePrintCatch,
-        effectiveFrom: p.effectiveFrom,
-        rateCardVersion: p.rateCardVersion,
-        sourceUrl: p.sourceUrl,
-      };
-    })
-    .sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar)
-    .filter((quote) => matchesProvider(quote.provider, input.providers))
-    .slice(0, input.limit);
-
+  const quotes: InsuranceQuote[] = [];
+  for (const p of INSURANCE_PLANS) {
+    if (p.product !== input.product || !matchesProvider(p.provider, input.providers)) continue;
+    const premium = insuranceMonthlyCents(p, input.sumInsuredZar);
+    const excess = claimExcessCents(p, input.sumInsuredZar, 1);
+    if (premium === null || excess === null) continue;
+    const { monthly, annual } = policyCost(premium, false, excess);
+    quotes.push({
+      planId: p.id,
+      provider: p.provider,
+      plan: p.plan,
+      product: p.product,
+      monthlyPremiumZar: toZar(monthly),
+      annualPremiumZar: toZar(annual),
+      excessZar: toZar(excess),
+      ...(input.maxMonthlyBudgetZar === undefined
+        ? {}
+        : { withinBudget: monthly <= toCents(input.maxMonthlyBudgetZar) }),
+      highlight: p.highlight,
+      finePrintCatch: p.finePrintCatch,
+      effectiveFrom: p.effectiveFrom,
+      rateCardVersion: p.rateCardVersion,
+      sourceUrl: p.sourceUrl,
+    });
+  }
+  quotes.sort((a, b) => a.monthlyPremiumZar - b.monthlyPremiumZar);
   return {
-    quotes,
-    caveats: [
-      "Indicative premiums only. Final quotes require a full risk assessment by the insurer.",
-      "Sum insured should match replacement or rebuild value to avoid underinsurance penalties.",
-      "This price uses the sum insured and age only, so an assessed quote that also weighs the driver, suburb and claims history can differ materially.",
-      ...(input.ageYears === undefined
-        ? [
-            "Age was not collected for this quote, so it is priced in the under-61 band with no over-60 surcharge. Phone premiums in this dataset do not depend on age.",
-          ]
-        : []),
-      `Showing ${quotes.length} of ${INSURANCE_PLANS.filter((p) => p.product === input.product).length} ${input.product} plans in this dataset.`,
-    ],
+    quotes: quotes.slice(0, input.limit),
+    caveats: quotes.length
+      ? [
+          "Use the original purchase price. Cover begins after the first premium. Figures assume twelve unchanged payments and damage claims after day 90.",
+          "The excess shown is for the first damage claim. Confirm eligibility and any early penalty with the insurer.",
+        ]
+      : [
+          input.product === "phone"
+            ? "No matching published phone tariff. Ackermans requires an account and a new in-store purchase up to R8 000 in whole rand."
+            : "A personalised insurer quote is required. Age and the cover amount cannot establish a premium or excess.",
+          "Ask for “" + unavailable + "” to compare actual policy terms on this device.",
+        ],
   };
 }

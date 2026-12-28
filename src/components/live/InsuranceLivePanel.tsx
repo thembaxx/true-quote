@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useMemo, useState } from "react";
-import { insuranceAnnual, searchInsurance } from "@/lib/engine/insurance";
+import { searchInsurance } from "@/lib/engine/insurance";
 import { INSURANCE_PLANS, type InsuranceProduct } from "@/lib/data/insurance-plans";
 import { formatZar } from "@/lib/engine/money";
 import { Slider } from "@/components/ui/Slider";
@@ -41,7 +41,7 @@ const SUM_INSURED_RANGE: Record<InsuranceProduct, { min: number; max: number; st
   building: { min: 100000, max: 5000000, step: 25000 },
   contents: { min: 20000, max: 1000000, step: 5000 },
   life: { min: 50000, max: 2000000, step: 25000 },
-  phone: { min: 1000, max: 60000, step: 500 },
+  phone: { min: 1, max: 60000, step: 1 },
 };
 
 const PRODUCT_LABEL: Record<InsuranceProduct, string> = {
@@ -121,13 +121,11 @@ export function InsuranceLivePanel({
     [initial.product, sumInsured, age, budget, isPhone],
   );
   const { snapshot: deferredInput, pending } = useDeferredSnapshot(searchInput);
-  const { quotes } = useMemo(() => searchInsurance(deferredInput), [deferredInput]);
+  const { quotes, caveats } = useMemo(() => searchInsurance(deferredInput), [deferredInput]);
 
   const selected = quotes.find((quote) => quote.planId === selectedId) ?? quotes[0];
   const plan = INSURANCE_PLANS.find((item) => item.id === selected?.planId);
-  const annualPremiumZar = plan
-    ? insuranceAnnual(plan, deferredInput.sumInsuredZar, deferredInput.ageYears ?? 0)
-    : 0;
+  const annualPremiumZar = selected?.annualPremiumZar ?? 0;
 
   return (
     <div className="flex flex-col gap-4" aria-busy={pending}>
@@ -186,13 +184,14 @@ export function InsuranceLivePanel({
         />
       </WhatIfControls>
 
+      {!selected && <p className="text-body text-ink-muted">{caveats.join(" ")}</p>}
       {plan && selected && (
         <RiskBalance
           title="Premium vs excess"
           mode="compare"
           left={{ label: "Annual premium", amountZar: annualPremiumZar }}
-          right={{ label: "Excess per claim", amountZar: selected.excessZar }}
-          caption="The premium buys the cover. The excess is what you pay on each claim, so it is not part of a yearly total."
+          right={{ label: "First damage excess", amountZar: selected.excessZar }}
+          caption="Assumes no claims in the annual premium. The first damage excess shown is for claims after day 90."
         />
       )}
 
@@ -219,10 +218,10 @@ export function InsuranceLivePanel({
             <DetailCard
               rows={[
                 {
-                  label: "Excess per claim",
+                  label: "First damage excess",
                   value: formatZar(selected.excessZar),
                   warn: true,
-                  hint: "What you pay on each claim, before the insurer pays the rest.",
+                  hint: "Repeat claims and early claims can cost more.",
                 },
                 { label: "Annual premium", value: formatZar(annualPremiumZar) },
                 {
@@ -242,7 +241,7 @@ export function InsuranceLivePanel({
               monthlyZar={selected.monthlyPremiumZar}
               inputs={{ ...deferredInput }}
               finePrintCatch={selected.finePrintCatch}
-              riskLabel="Excess per claim"
+              riskLabel="First damage excess"
               riskZar={selected.excessZar}
               turnId={turnId}
               disabled={!verified || pending}

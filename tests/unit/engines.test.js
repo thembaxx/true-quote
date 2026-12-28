@@ -289,7 +289,7 @@ const CASES = [
         children: 2,
         adults: 3,
         monthlyBudgetZar: 6000,
-        insurance: { product: "car", sumInsuredZar: 180000, ageYears: 40 },
+        insurance: { product: "phone", sumInsuredZar: 4000, ageYears: 40 },
         loan: { principalZar: 50000, termMonths: 24 },
       });
       assert.deepEqual(
@@ -352,7 +352,7 @@ const CASES = [
       assert.equal(lateJoinerPenaltyPct(Number.NaN, 0), 0);
       assert.equal(amortizedPaymentCents(1_000_000, 12, 0), 0);
       assert.ok(Number.isFinite(amortizedPaymentCents(1_000_000, Number.NaN, 12)));
-      assert.ok(Number.isFinite(insuranceMonthlyCents(INSURANCE_PLANS[0], Number.NaN, 40)));
+      assert.equal(insuranceMonthlyCents(INSURANCE_PLANS[0],Number.NaN),null);
       const plan = MEDICAL_PLANS[0];
       assert.equal(
         householdPremiumCents(plan, { children: 1.9, adults: 1.9 }),
@@ -390,14 +390,14 @@ const CASES = [
       assert.equal(two.length, 2);
       assert.ok(two[1].monthlyPremiumZar >= two[0].monthlyPremiumZar);
 
-      const nakedPhone = searchInsurance({
+      const device = searchInsurance({
         product: "phone",
-        sumInsuredZar: 12000,
+        sumInsuredZar: 6000,
         ageYears: 35,
-        providers: ["Naked"],
+        providers: ["Ackermans"],
       }).quotes;
-      assert.equal(nakedPhone.length, 1);
-      assert.equal(nakedPhone[0].provider, "Naked");
+      assert.equal(device.length, 1);
+      assert.equal(device[0].provider, "Ackermans");
 
       const oneLoan = searchCredit({ principalZar: 50000, termMonths: 36, limit: 1 }).options;
       assert.equal(oneLoan.length, 1);
@@ -488,13 +488,13 @@ const CASES = [
         medicalSearchSchema.safeParse({ children: 3, childAges: [8, 9, 10] }).success,
         true,
       );
-      // Age is required for every insurance product except phone.
+      // No automatic price is derived from age.
       assert.equal(
         insuranceSearchSchema.safeParse({ product: "car", sumInsuredZar: 300000 }).success,
-        false,
+        true,
       );
       assert.equal(
-        insuranceSearchSchema.safeParse({ product: "phone", sumInsuredZar: 12000 }).success,
+        insuranceSearchSchema.safeParse({ product: "phone", sumInsuredZar: 6000 }).success,
         true,
       );
       assert.equal(
@@ -655,15 +655,15 @@ const CASES = [
   [
     "phone insurance quotes exist and are sorted cheapest first, with or without age",
     () => {
-      const { quotes } = searchInsurance({ product: "phone", sumInsuredZar: 12000, ageYears: 35 });
-      const ageless = searchInsurance({ product: "phone", sumInsuredZar: 12000 });
+      const { quotes } = searchInsurance({ product: "phone", sumInsuredZar: 6000, ageYears: 35 });
+      const ageless = searchInsurance({ product: "phone", sumInsuredZar: 6000 });
       assert.deepEqual(
         ageless.quotes.map((q) => q.monthlyPremiumZar),
         quotes.map((q) => q.monthlyPremiumZar),
         "phone premiums must not depend on the age default",
       );
-      assert.ok(ageless.caveats.some((line) => /age was not collected/i.test(line)));
-      assert.ok(quotes.length >= 2, "phone quotes missing");
+      assert.equal(quotes.length,1);
+      assert.equal(quotes[0].monthlyPremiumZar,215);
       assert.ok(quotes.every((quote) => quote.product === "phone"));
       for (let i = 1; i < quotes.length; i += 1) {
         assert.ok(quotes[i].monthlyPremiumZar >= quotes[i - 1].monthlyPremiumZar);
@@ -707,12 +707,9 @@ const CASES = [
     },
   ],
   [
-    "insurance quotes are sorted cheapest first",
-    () => {
-      const { quotes } = searchInsurance({ product: "car", sumInsuredZar: 180000, ageYears: 40 });
-      for (let i = 1; i < quotes.length; i += 1) {
-        assert.ok(quotes[i].monthlyPremiumZar >= quotes[i - 1].monthlyPremiumZar);
-      }
+    "risk-based cover requires insurer terms",()=>{
+      for(const product of ["car","building","contents","life"])
+      assert.deepEqual(searchInsurance({product,sumInsuredZar:180000,ageYears:40}).quotes,[]);
     },
   ],
   [

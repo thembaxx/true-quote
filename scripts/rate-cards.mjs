@@ -62,7 +62,7 @@ export function collectRows(now = new Date()) {
   );
   const insurance = collapse(
     INSURANCE_PLANS,
-    "Insurance (indicative dataset)",
+    "Insurance (published schedules)",
     (members) =>
       `${members.length} plans across ${new Set(members.map((m) => m.provider)).size} insurers`,
     now,

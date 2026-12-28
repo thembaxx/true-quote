@@ -20,7 +20,7 @@ it("checks both journal identifiers before returning a lockable native row", asy
   expect((await verify(post({ chatId: "../" }))).status).toBe(400);
   for (const [category, text] of Object.entries({
     medical: "Compare medical aid for 2 adults and 2 children aged 7 and 9",
-    insurance: "Compare car insurance for my car worth R250 000, I am 40",
+    insurance: "Compare phone insurance for my phone worth R5 000",
     credit: "Compare personal loans of R80 000 over 36 months",
   })) {
     const pending: Promise<void>[] = [];

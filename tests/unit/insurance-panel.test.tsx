@@ -16,7 +16,7 @@ function renderPanel() {
   return render(
     <QuoteProvider onOpen={() => {}} saved={[]} onSave={() => {}} onUnsave={() => {}}>
       <InsuranceLivePanel
-        initial={{ product: "car", sumInsuredZar: 200000, ageYears: 40, maxMonthlyBudgetZar: 800 }}
+        initial={{ product: "phone", sumInsuredZar: 4000, ageYears: 40, maxMonthlyBudgetZar: 800 }}
         turnId="turn-1"
       />
     </QuoteProvider>,
@@ -26,16 +26,16 @@ function renderPanel() {
 describe("InsuranceLivePanel", () => {
   it("renders priced options with a shortlist action", () => {
     renderPanel();
-    expect(screen.getByLabelText("Car insurance value amount")).toBeTruthy();
-    expect(screen.getByLabelText("Policyholder age")).toBeTruthy();
+    expect(screen.getByLabelText("Phone cover value amount")).toBeTruthy();
+    expect(screen.queryByLabelText("Policyholder age")).toBeNull();
     expect(screen.getByRole("button", { name: /Shortlist this quote/ })).toBeTruthy();
   });
 
   it("stays settled after a sum-insured move", () => {
     renderPanel();
-    const cover = screen.getByLabelText("Car insurance value amount") as HTMLInputElement;
+    const cover = screen.getByLabelText("Phone cover value amount") as HTMLInputElement;
     fireEvent.focus(cover);
-    fireEvent.change(cover, { target: { value: "300000" } });
+    fireEvent.change(cover, { target: { value: "6000" } });
     const button = screen.getByRole("button", {
       name: /Shortlist this quote/,
     }) as HTMLButtonElement;

@@ -50,7 +50,7 @@ export const searchMedicalPlans = tool({
 
 export const searchInsuranceQuotes = tool({
   description:
-    "Get indicative short-term (car, building, contents) or term life insurance quotes, sorted cheapest first.",
+    "Look up a published phone schedule at the original purchase price. Other products require a policy quote. Never infer a premium or excess from age or cover.",
   inputSchema: insuranceSchema,
   execute: async (input) => ({ inputs: input, ...searchInsurance(input) }),
 });
