@@ -23,9 +23,15 @@ import {
   type IntakeValue,
   type PickerField,
 } from "@/lib/intake";
+import { quoteProducts, quoteKinds } from "@/lib/quote-products";
+import { dispatchRefineQuery } from "@/lib/refine-event";
 import { PRODUCTS } from "@/lib/products";
 
 const icons: Record<string, Icon> = {
+  "vehicle-finance": Car,
+  "debt-consolidation": Wallet,
+  "gap-cover": Hospital,
+  "funeral-cover": Heart,
   personal: Bank,
   home: House,
   limit: CreditCard,
@@ -62,7 +68,17 @@ export function ProductPicker({
   invalid: boolean;
 }) {
   const { label, placeholder } = FIELDS[field];
-  const choices = field === "insuranceProduct" ? insurance : comparisonChoices[field];
+  const category =
+    field === "insuranceProduct" ? "insurance" : field === "medicalPlanType" ? null : "credit";
+  const checks = quoteKinds.filter((kind) => quoteProducts[kind].category === category);
+  const choices = [
+    ...(field === "insuranceProduct" ? insurance : comparisonChoices[field]),
+    ...checks.map((value) => ({
+      value,
+      label: quoteProducts[value].label,
+      terms: quoteProducts[value].terms,
+    })),
+  ];
   const listId = useId();
   const input = useRef<HTMLInputElement>(null);
   const selected = choices.find((item) => item.value === value);
@@ -84,7 +100,9 @@ export function ProductPicker({
     setActive(-1);
   }
   function choose(id: string) {
-    onChange(id);
+    const check = checks.find((kind) => kind === id);
+    if (check) dispatchRefineQuery("Compare " + quoteProducts[check].label);
+    else onChange(id);
     close();
   }
   return (

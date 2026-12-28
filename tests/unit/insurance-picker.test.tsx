@@ -14,7 +14,7 @@ it("shows supported insurance types and filters by everyday names", () => {
     <ProductPicker field="insuranceProduct" value={undefined} onChange={change} invalid={false} />,
   );
   const input = screen.getByRole("combobox");
-  expect(screen.getAllByRole("option")).toHaveLength(INSURANCE_PRODUCTS.length);
+  expect(screen.getAllByRole("option")).toHaveLength(INSURANCE_PRODUCTS.length + 2);
   fireEvent.change(input, { target: { value: "vehicle" } });
   expect(screen.getByRole("option").textContent).toBe("Car");
   fireEvent.change(input, { target: { value: "travel" } });
@@ -54,10 +54,22 @@ it.each([
   expect(change).toHaveBeenCalledWith(choice);
 });
 
-it("offers both loan types when the credit search uses the plural", () => {
+it("offers all loan types when the credit search uses the plural", () => {
   render(
     <ProductPicker field="creditProduct" value={undefined} onChange={vi.fn()} invalid={false} />,
   );
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "loans" } });
-  expect(screen.getAllByRole("option")).toHaveLength(2);
+  expect(screen.getAllByRole("option")).toHaveLength(3);
+});
+
+it("opens a quote check instead of passing its selection to generic insurance", () => {
+  const listener = vi.fn();
+  const change = vi.fn();
+  window.addEventListener("truequote:refine-query", listener, { once: true });
+  render(
+    <ProductPicker field="insuranceProduct" value={undefined} onChange={change} invalid={false} />,
+  );
+  fireEvent.click(screen.getByRole("option", { name: "Funeral cover" }));
+  expect(change).not.toHaveBeenCalled();
+  expect(listener.mock.calls[0][0].detail.promptText).toBe("Compare Funeral cover");
 });

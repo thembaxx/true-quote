@@ -1,6 +1,8 @@
 "use client";
 import "@/lib/zod-jitless";
 import "../quotes.css";
+import { quoteChecks, productsForText } from "@/lib/products";
+import { localTurn, quoteProducts } from "@/lib/quote-products";
 import { signal } from "@/lib/quality";
 
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -16,6 +18,7 @@ import dynamic from "next/dynamic";
 import { specHasIntake } from "@/lib/reply-text";
 import { voiceNote, forTextChat, settledMessages, type Comparison } from "@/lib/voice-thread";
 import type { LiveSnapshot } from "@/components/LiveVoice";
+const QuoteCheck = dynamic(() => import("@/components/QuoteCheck"));
 const VoiceReply = dynamic(() => import("@/components/VoiceReply"), { loading: () => null });
 const LiveInlineTurns = dynamic(
   () => import("@/components/LiveVoice").then((module) => module.LiveInlineTurns),
@@ -311,7 +314,9 @@ const transport = new DeskTransport({
   api: "/api/generate-ui",
   prepareSendMessagesRequest: ({ id, messages }) => {
     if (id === unsubmittedChatId) unsubmittedChatId = null;
-    return { body: { id, messages: messages.filter((m) => !focusOf(m)).map(forTextChat) } };
+    return {
+      body: { id, messages: messages.filter((m) => !focusOf(m) && !localTurn(m)).map(forTextChat) },
+    };
   },
   prepareReconnectToStreamRequest: ({ id }) => ({
     api: `/api/generate-ui/resume?id=${encodeURIComponent(id)}`,
@@ -660,6 +665,7 @@ function DeskSession({
           (m) =>
             m.role === "assistant" &&
             !focusOf(m) &&
+            !localTurn(m) &&
             !haltedIds.has(m.id) &&
             m.id !== latestAssistant?.id &&
             readTurnSummary(m),
@@ -960,7 +966,7 @@ function DeskSession({
     const stated = new Map<string, IntakeAnswers>();
     const userTexts: string[] = [];
     for (const message of messages) {
-      if (focusOf(message)) continue;
+      if (focusOf(message) || localTurn(message)) continue;
       if (message.role === "user") {
         userTexts.push(
           message.parts.map((part) => (part.type === "text" ? part.text : "")).join(""),
@@ -1079,7 +1085,33 @@ function DeskSession({
   );
   const submitIntent = useCallback(
     (question: string, reply?: ReplyTarget, once = false) => {
-      const source = [...messages].reverse().find((m) => m.role === "assistant" && !focusOf(m));
+      const checks = quoteChecks(question);
+      if (checks.length && !busy) {
+        shouldScroll.current = true;
+        clearError();
+        setStoppedTurn(false);
+        setWhatIfOpen(false);
+        const metadata = { quoteCheck: true };
+        setMessages((current) => [
+          ...current,
+          {
+            id: crypto.randomUUID(),
+            role: "user",
+            metadata,
+            parts: [{ type: "text", text: question }],
+          },
+          {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            metadata,
+            parts: [{ type: "text", text: checks.map((k) => quoteProducts[k].label).join(", ") }],
+          },
+        ]);
+        return;
+      }
+      const source = [...messages]
+        .reverse()
+        .find((m) => m.role === "assistant" && !focusOf(m) && !localTurn(m));
       const selected = !reply && source ? selectedOffers.current.get(source.id) : undefined;
       const selectedFocus = selected ? presentation(question, source?.id, selected) : null;
       const focus = selectedFocus ?? presentation(question, source?.id, reply);
@@ -1158,6 +1190,8 @@ function DeskSession({
       void sendMessage({ text: composeIntent(text, context) });
     },
     [
+      busy,
+      clearError,
       absorbStatedProfile,
       profile,
       sendMessage,
@@ -1184,7 +1218,7 @@ function DeskSession({
       void loadBuildSpec();
       if (status === "streaming" || status === "submitted") return false;
       const userTexts = messages
-        .filter((message) => message.role === "user" && !focusOf(message))
+        .filter((message) => message.role === "user" && !focusOf(message) && !localTurn(message))
         .map((message) =>
           message.parts.map((part) => (part.type === "text" ? part.text : "")).join(""),
         );
@@ -1565,13 +1599,67 @@ function DeskSession({
                                 </motion.div>
                               );
                             }
+                            if (localTurn(message)) {
+                              const ask =
+                                messages[index - 1]?.parts
+                                  .map((part) => (part.type === "text" ? part.text : ""))
+                                  .join("") ?? "";
+                              return (
+                                <div
+                                  key={message.id}
+                                  id={"answer-" + message.id}
+                                  data-answer=""
+                                  tabIndex={-1}
+                                  className="min-w-0 space-y-8"
+                                >
+                                  {quoteChecks(ask).map((kind) => (
+                                    <QuoteCheck
+                                      key={kind}
+                                      kind={kind}
+                                      question={ask}
+                                      metadata={message.metadata}
+                                      onConfirm={(inputs) =>
+                                        setMessages((current) =>
+                                          current.map((item) =>
+                                            item.id === message.id
+                                              ? {
+                                                  ...item,
+                                                  metadata: {
+                                                    ...(item.metadata as object),
+                                                    [kind]: inputs,
+                                                  },
+                                                }
+                                              : item,
+                                          ),
+                                        )
+                                      }
+                                    />
+                                  ))}
+                                  {productsForText(ask)
+                                    .filter((p) => p.id !== "generic-insurance")
+                                    .map((p) => (
+                                      <button
+                                        key={p.id}
+                                        type="button"
+                                        className="min-h-11 text-body text-ink underline"
+                                        onClick={() => submitIntent("Compare " + p.label)}
+                                      >
+                                        Compare {p.label.toLowerCase()} separately
+                                      </button>
+                                    ))}
+                                </div>
+                              );
+                            }
                             const focus = focusOf(message);
                             if (focus) {
                               const earlier = messages
                                 .slice(0, index)
                                 .filter(
                                   (m) =>
-                                    m.role === "assistant" && !focusOf(m) && !haltedIds.has(m.id),
+                                    m.role === "assistant" &&
+                                    !focusOf(m) &&
+                                    !localTurn(m) &&
+                                    !haltedIds.has(m.id),
                                 );
                               const at = earlier.findIndex((m) => m.id === focus.turn);
                               return (

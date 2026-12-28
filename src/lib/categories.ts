@@ -1,3 +1,4 @@
+import { quoteProducts, type QuoteKind } from "./quote-products";
 /**
  * One name per comparison category, shared by every surface that labels a
  * quote. Before this, credit was "Personal loan" on some screens and
@@ -24,6 +25,21 @@ export const CATEGORY_SOURCE: Record<DeskCategory, string> = {
 // The engine groups three distinct products under credit. Keep that
 // contract for pricing and give each product its own display copy.
 export function productLabel(category: DeskCategory, productId: string) {
+  if (productId.startsWith("check.")) {
+    const kind = productId.split(".")[1] as QuoteKind;
+    if (Object.hasOwn(quoteProducts, kind)) return quoteProducts[kind].label;
+  }
+  if (category === "insurance") {
+    const labels: Record<string, string> = {
+      car: "Car insurance",
+      home: "Building insurance",
+      contents: "Contents insurance",
+      life: "Life insurance",
+      phone: "Phone insurance",
+    };
+    const suffix = productId.split("-").at(-1) ?? "";
+    if (Object.hasOwn(labels, suffix)) return labels[suffix];
+  }
   if (category === "credit") {
     if (productId.endsWith("-credit-card")) return "Credit card";
     if (productId.endsWith("-home-loan")) return "Home loan";
@@ -32,6 +48,13 @@ export function productLabel(category: DeskCategory, productId: string) {
 }
 
 export function productSource(category: DeskCategory, productId: string) {
+  if (productId.startsWith("check.")) {
+    const kind = productId.split(".")[1] as QuoteKind;
+    if (Object.hasOwn(quoteProducts, kind))
+      return quoteProducts[kind].source === "agreement"
+        ? "User-supplied agreement"
+        : "Published provider schedule";
+  }
   return category === "credit"
     ? "indicative " + productLabel(category, productId).toLowerCase() + " dataset"
     : CATEGORY_SOURCE[category];

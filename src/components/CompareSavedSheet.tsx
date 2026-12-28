@@ -128,7 +128,7 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
                     >
                       {isCheapest && (
                         <motion.span
-                          layoutId={`cheapest-cell-${group.category}`}
+                          layoutId={`cheapest-cell-${group.groupKey}`}
                           aria-hidden
                           className="absolute inset-0 rounded-control border border-verify/25 bg-verify-soft"
                         />
@@ -673,18 +673,18 @@ export function CompareSavedSheet({
         )}
 
         <AnimatePresence mode="popLayout" initial={false}>
-          {groups.map((group) => (
+          {groups.map((group, index) => (
             <motion.section
-              key={group.category}
+              key={group.groupKey}
               layout
               exit={{ opacity: 0, y: -6 }}
               transition={spring.gentle}
-              aria-labelledby={`saved-group-${group.category}`}
+              aria-labelledby={`saved-group-${index}`}
               className="flex flex-col gap-2.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
                 <h3
-                  id={`saved-group-${group.category}`}
+                  id={`saved-group-${index}`}
                   className="text-caption font-semibold text-ink-subtle"
                 >
                   {Array.from(
@@ -748,11 +748,11 @@ export function CompareSavedSheet({
                 quotes={group.quotes}
               />
               <ShortlistDuel
-                key={`duel-${group.category}-${group.quotes.map((quote) => savedQuoteKey(quote)).join("|")}`}
+                key={`duel-${group.groupKey}-${group.quotes.map((quote) => savedQuoteKey(quote)).join("|")}`}
                 group={group}
               />
               <KeepOne
-                key={`keep-one-${group.category}-${group.quotes.map((quote) => savedQuoteKey(quote)).join("|")}`}
+                key={`keep-one-${group.groupKey}-${group.quotes.map((quote) => savedQuoteKey(quote)).join("|")}`}
                 group={group}
                 onKeep={handleKeepOnly}
               />
@@ -966,8 +966,8 @@ export function CompareSavedSheet({
         )}
 
         <p className="border-t border-line pt-3 text-footnote text-ink-subtle">
-          Every row was matched to the dataset that priced it; indicative rows are not live provider
-          quotes. Underwriting and final acceptance still sit with the provider.
+          Saved figures reflect the rates or details used at the time. Confirm current prices,
+          eligibility and final terms with the provider.
         </p>
 
         {/* Share with advisor — Pi Roam inspired snapshot export.

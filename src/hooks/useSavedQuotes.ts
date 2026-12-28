@@ -69,7 +69,7 @@ export function useSavedQuotes({ quoteEvidence }: UseSavedQuotesProps): UseSaved
 
   const saveQuote = useCallback(
     (candidate: LockedQuote): SavedQuote | null => {
-      const evidence = quoteEvidence.current;
+      const evidence = candidate.productId.startsWith("check.") ? null : quoteEvidence.current;
       const snapshot = rateCardFor(candidate.productId)?.meta;
       const entry: SavedQuote = {
         productId: candidate.productId,

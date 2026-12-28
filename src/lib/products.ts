@@ -1,3 +1,4 @@
+import { quoteKinds, quoteProducts } from "./quote-products";
 /**
  * The product registry: every priced thing the desk can quote, by category.
  *
@@ -138,16 +139,7 @@ export const PRODUCTS: readonly ProductDef[] = [
     category: "credit",
     label: "Personal loan",
     tool: "calculateCreditOptions",
-    keywords: [
-      "personal loan",
-      "car loan",
-      "vehicle finance",
-      "loan",
-      "borrow",
-      "credit",
-      "finance",
-      "persoonlike lening",
-    ],
+    keywords: ["personal loan", "loan", "borrow", "credit", "finance", "persoonlike lening"],
   },
   {
     id: "generic-insurance",
@@ -162,8 +154,6 @@ export const PRODUCTS: readonly ProductDef[] = [
 export const UNSUPPORTED_PRODUCT_PATTERNS: readonly RegExp[] = [
   /\bpet insurance\b/i,
   /\btravel insurance\b/i,
-  /\bgap cover\b/i,
-  /\bfuneral cover\b/i,
   /\bincome protection\b/i,
   /\bdisability cover\b/i,
 ];
@@ -299,8 +289,7 @@ const UNREGISTERED_CREDIT_PATTERNS: readonly RegExp[] = [
   /\bleasing\b/i,
 ];
 
-const SPECIFIC_LOAN_PHRASE =
-  /\b(?:personal loans?|car loans?|vehicle finance|persoonlike lening)\b/i;
+const SPECIFIC_LOAN_PHRASE = /\b(?:personal loans?|persoonlike lening)\b/i;
 const REGISTERED_CREDIT_MODIFIERS = new Set([
   "personal",
   "car",
@@ -459,6 +448,19 @@ function isHistoryContext(lower: string, index: number): boolean {
   return historyAt > askAt;
 }
 
+/** A negated charge ("no deposit car loan") still names a wanted product. */
+export function quoteChecks(text: string) {
+  const lower = text
+    .toLowerCase()
+    .split("\n\nprofile: ")[0]
+    .replace(/\b(?:no|without)(?: a)?[ -](?:deposit|balloon|down payment|upfront fees?)\b/g, "");
+  return quoteKinds.filter((kind) => {
+    const pattern = new RegExp(quoteProducts[kind].match.source, "gi");
+    for (const hit of lower.matchAll(pattern)) if (!isNegated(lower, hit.index)) return true;
+    return false;
+  });
+}
+
 /**
  * The products a message points at, most specific first. A generic keyword
  * ("insurance", "loan") only counts when no specific product matched the
@@ -466,6 +468,7 @@ function isHistoryContext(lower: string, index: number): boolean {
  * Negated mentions ("not a bond — a personal loan") do not count.
  */
 export function productsForText(text: string): ProductDef[] {
+  const local = quoteChecks(text);
   const lower = text.toLowerCase();
   const matched: { def: ProductDef; index: number; length: number }[] = [];
   for (const def of PRODUCTS) {
@@ -532,6 +535,14 @@ export function productsForText(text: string): ProductDef[] {
   const specificLoanPresent = SPECIFIC_LOAN_PHRASE.test(text);
   for (let index = matched.length - 1; index >= 0; index -= 1) {
     const hit = matched[index];
+    if (
+      local.length &&
+      (hit.def.id === "generic-insurance" ||
+        (hit.def.id === "personal-loan" && !specificLoanPresent))
+    ) {
+      matched.splice(index, 1);
+      continue;
+    }
     if (hit.def.id === "generic-insurance" && unregisteredInsurance) matched.splice(index, 1);
     if (hit.def.id === "personal-loan" && unregisteredCredit && !specificLoanPresent) {
       matched.splice(index, 1);

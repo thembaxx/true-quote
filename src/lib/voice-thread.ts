@@ -1,3 +1,4 @@
+import { localTurn } from "./quote-products";
 import type { UIMessage } from "ai";
 import type { LiveResult } from "./live-comparison";
 import { liveConfig } from "./realtime";
@@ -155,7 +156,7 @@ export function settledMessages(history: UIMessage[], halted?: ReadonlySet<strin
   );
 }
 export function voiceContext(history: UIMessage[], halted?: ReadonlySet<string>) {
-  const messages = settledMessages(history, halted);
+  const messages = settledMessages(history, halted).filter((message) => !localTurn(message));
   const comparison = latestInputs(messages);
   const recent = messages.slice(-6).flatMap((m) => {
     const text = m.role === "user" ? userFacingText(textOf(m)) : readableText(textOf(m));

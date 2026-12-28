@@ -18,6 +18,7 @@ import {
   broadComparison,
   isUnregisteredKindAsk,
   isUnsupportedProductAsk,
+  quoteChecks,
   productsForText,
 } from "@/lib/products";
 
@@ -491,7 +492,7 @@ export function isConceptualOnly(text: string): boolean {
 export function missingRequiredDetails(text: string, evidenceTexts?: readonly string[]): FieldId[] {
   // An unsupported product is refused by the route, never intake-gated into
   // a neighbouring product's form.
-  if (isUnsupportedProductAsk(text)) return [];
+  if (quoteChecks(text).length || isUnsupportedProductAsk(text)) return [];
   // An unregistered kind with no supported product beside it is refused by
   // the route, never intake-gated into a neighbouring product's form.
   if (isUnregisteredKindAsk(text) && productsForText(text).length === 0) return [];

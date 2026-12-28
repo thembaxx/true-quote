@@ -1344,9 +1344,9 @@ const CASES = [
     },
   ],
   [
-    "a car loan asks for a term, not car insurance",
+    "a car loan uses the dedicated quote check",
     () => {
-      assert.deepEqual(missingRequiredDetails("Car loan for a R300 000 car"), ["loanTerm"]);
+      assert.deepEqual(toolsForText("Car loan for a R300 000 car"), []);
     },
   ],
   [

@@ -21,7 +21,7 @@ export const creditComponents = {
       totalRepayableZar: zarAmount.optional(),
     }),
     description:
-      "One personal or car loan offer from calculateCreditOptions. The monthly total heroes, then a breakdown bar splits it into instalment, service fee and credit life. finePrintCatch is REQUIRED. Shortlist is built in.",
+      "One personal loan offer from calculateCreditOptions. The monthly total heroes, then a breakdown bar splits it into instalment, service fee and credit life. finePrintCatch is REQUIRED. Shortlist is built in.",
   },
   CreditCardLimitCard: {
     props: z.object({

@@ -4,6 +4,7 @@ import { PROVINCES, type Profile } from "@/lib/profile";
 import {
   isUnregisteredKindAsk,
   isUnsupportedProductAsk,
+  quoteChecks,
   productsForText,
   INSURANCE_PRODUCTS,
 } from "@/lib/products";
@@ -2027,7 +2028,8 @@ export function cannotBePricedWithTools(text: string): boolean {
   // registry, so a new unsupported ask is one registry line. A mixed ask
   // that also names a supported product is not refused whole: the model
   // prices the supported part and refuses the other with its own card.
-  const kindRefused = isUnsupportedProductAsk(text) || isUnregisteredKindAsk(text);
+  const kindRefused =
+    quoteChecks(text).length > 0 || isUnsupportedProductAsk(text) || isUnregisteredKindAsk(text);
   if (!kindRefused) return false;
   return productsForText(text).length === 0;
 }

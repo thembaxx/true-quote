@@ -69,6 +69,7 @@ export function removeSavedQuote(list: readonly SavedQuote[], key: string): Save
 }
 
 export interface SavedGroup {
+  groupKey: string;
   category: SavedQuoteCategory;
   /** Cheapest monthly first; equal prices keep the newer save first. */
   quotes: SavedQuote[];
@@ -78,26 +79,50 @@ export interface SavedGroup {
   spreadZar: number;
 }
 
-/**
- * Groups the shelf by category, in the order the desk compares them. Every group
- * is sorted by price, so the first row is the one a reader would lock.
- */
+// Legacy snapshots retain their original storage keys. Recover the family from
+// known rate-row suffixes. Local snapshots encode kind and comparison basis.
+function comparisonBasis(q: SavedQuote) {
+  const [prefix, kind, basis] = q.productId.split(".");
+  if (prefix === "check" && kind && basis) return [kind, basis].join(":");
+  const family =
+    q.category === "insurance"
+      ? q.productId.match(/-(car|home|contents|life|phone)$/)?.[1]
+      : q.category === "credit"
+        ? q.productId.match(/-(credit-card|home-loan|personal-loan)$/)?.[1]
+        : undefined;
+  const live = q.evidence?.kind === "live" ? q.evidence : undefined;
+  const inputs = live?.inputs;
+  const basisKeys = [
+    "principalZar",
+    "termMonths",
+    "sumInsuredZar",
+    "ageYears",
+    "balanceZar",
+    "limitZar",
+    "purchasePriceZar",
+    "depositZar",
+  ];
+  return [family, live?.liveKind, ...basisKeys.map((key) => inputs?.[key])].join(":");
+}
 export function groupSavedQuotes(list: readonly SavedQuote[]): SavedGroup[] {
-  const groups = new Map<SavedQuoteCategory, SavedQuote[]>();
-  for (const quote of list) {
-    const bucket = groups.get(quote.category);
-    if (bucket) bucket.push(quote);
-    else groups.set(quote.category, [quote]);
+  const groups = new Map<string, SavedQuote[]>();
+  for (const category of CATEGORIES) {
+    for (const quote of list) {
+      if (quote.category !== category) continue;
+      const key = category + ":" + comparisonBasis(quote);
+      const bucket = groups.get(key);
+      if (bucket) bucket.push(quote);
+      else groups.set(key, [quote]);
+    }
   }
-
-  return CATEGORIES.filter((category) => groups.has(category)).map((category) => {
-    const quotes = [...(groups.get(category) ?? [])].sort(
-      (a, b) => a.monthlyZar - b.monthlyZar || b.savedAt - a.savedAt,
-    );
+  return [...groups].map(([groupKey, items]) => {
+    const category = items[0].category;
+    const quotes = [...items].sort((a, b) => a.monthlyZar - b.monthlyZar || b.savedAt - a.savedAt);
     const cheapest = quotes[0];
     const dearest = quotes[quotes.length - 1];
     return {
       category,
+      groupKey,
       quotes,
       cheapest,
       dearest,
@@ -167,6 +192,11 @@ function quoteOf(value: unknown): SavedQuote | null {
   if (typeof name !== "string" || !name) return null;
   if (typeof monthlyZar !== "number" || !Number.isFinite(monthlyZar) || monthlyZar < 0) return null;
 
+  if (
+    productId.startsWith("check.") &&
+    String(Math.round(monthlyZar * 100)) !== productId.split(".").at(-1)
+  )
+    return null;
   const quote: SavedQuote = {
     productId,
     category,
