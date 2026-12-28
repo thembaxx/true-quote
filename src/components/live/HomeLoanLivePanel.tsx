@@ -169,24 +169,23 @@ export function HomeLoanLivePanel({
           title="Loan vs cost of credit"
           left={{ label: "Loan amount", amountZar: deferredInput.principalZar }}
           right={{ label: "Cost of credit, over the term", amountZar: selected.totalCostZar }}
-          caption={`${formatZar(selected.totalRepayableZar)} repayable over ${formatTerm(deferredInput.termMonths)}. Registration and transfer costs are extra.`}
+          caption={`${formatZar(selected.totalRepayableZar)} repayable over ${formatTerm(deferredInput.termMonths)}. Includes upfront initiation. Registration, transfer and insurance are extra.`}
         />
       )}
 
       {options.length === 0 ? (
         <p className="text-body text-ink-muted">
-          No lender in this dataset prices that amount over that term. Try a smaller loan or a
-          longer term.
+          No matching fee schedule. Ask to check my home loan quote using your own terms.
         </p>
       ) : (
         <div className="flex flex-col gap-2">
           {options.map((option) => (
             <LiveOptionRow
               key={option.offerId}
-              title={`${option.lender} ${option.product}`}
+              title={option.lender}
               subtitle={budgetSubtitle(option.withinBudget)}
               amount={formatZar(option.monthlyTotalZar)}
-              amountNote={`${option.annualRatePct}% a year`}
+              amountNote={`${option.annualRatePct}% prime`}
               selected={option.offerId === selected?.offerId}
               selectionId={selectionId}
               onSelect={() => setSelectedId(option.offerId)}
@@ -206,9 +205,10 @@ export function HomeLoanLivePanel({
                   label: "Cost of credit",
                   value: formatZar(selected.totalCostZar),
                   warn: true,
-                  hint: "Interest over the full term. Registration costs are extra.",
+                  hint: "Interest and fees over the term. Registration costs are extra.",
                 },
-                { label: "Interest rate", value: `${selected.annualRatePct}% a year` },
+                { label: "Upfront initiation fee", value: formatZar(selected.initiationFeeZar) },
+                { label: "Prime scenario", value: `${selected.annualRatePct}% a year` },
                 { label: "Total repayable", value: formatZar(selected.totalRepayableZar) },
                 ...(selected.monthlyFeeZar > 0
                   ? [{ label: "Account fee", value: `${formatZar(selected.monthlyFeeZar)}/mo` }]

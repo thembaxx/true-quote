@@ -51,6 +51,7 @@ export const creditComponents = {
   },
   HomeLoanCard: {
     props: z.object({
+      initiationFeeZar: zarAmount.optional(),
       ...offerCardBase,
       finePrintCatch: z.string().max(300),
       annualRatePct: pctAmount.optional(),

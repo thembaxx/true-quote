@@ -96,6 +96,7 @@ export function WhyThisPrice({
 }) {
   const source = rateCardFor(productId);
   const facts = rateRowFacts(productId);
+  const benchmark = HOME_LOAN_OFFERS.find((row) => row.id === productId);
   if (!source || facts.length === 0) return null;
   return (
     <details data-why-price="" className={className}>
@@ -153,6 +154,17 @@ export function WhyThisPrice({
           </a>
         )}
         <p className="mt-1 text-callout text-ink-muted">
+          {benchmark && (
+            <a
+              className="flex min-h-11 items-center gap-1 font-medium text-ink underline"
+              href={benchmark.benchmarkUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              SARB prime on {formatEffectiveDate(benchmark.benchmarkDate)}
+              <ArrowSquareOut aria-hidden className="size-3.5" />
+            </a>
+          )}
           Estimates use the rates in this row. The provider confirms final terms.
         </p>
       </div>

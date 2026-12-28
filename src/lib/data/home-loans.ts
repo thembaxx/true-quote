@@ -1,87 +1,114 @@
-import type { RateCardMeta } from "./rate-card";
-import { INDICATIVE_2026_META } from "./rate-card";
+import { publishedRateCardIsCurrent, type RateCardMeta } from "./rate-card";
+import { formatZar } from "../engine/money";
 
-/**
- * Indicative South African home loan (bond) dataset. Rates are illustrative
- * prime-linked midpoints revalidated with the Dec 2026 indicative review;
- * there is no published rate card behind them, so `sourceUrl` stays null.
- * Bond registration, transfer duty and attorney costs are not in these
- * figures and are stated as such wherever a home loan is priced.
- */
-export interface HomeLoanOffer extends RateCardMeta {
+// A dated comparison assumption, never the borrower's rate or a live feed.
+const prime = {
+  annualRatePct: 10.75,
+  benchmarkDate: "2026-12-28",
+  benchmarkUrl:
+    "https://www.resbank.co.za/en/home/what-we-do/statistics/key-statistics/selected-historical-rates.pdf",
+};
+
+// Calculator bounds only. No lender eligibility or approval is implied.
+const scope = {
+  minPrincipalZar: 100000,
+  maxPrincipalZar: 12000000,
+  minTermMonths: 60,
+  maxTermMonths: 360,
+};
+
+type Schedule = RateCardMeta & {
   id: string;
   lender: string;
-  product: string;
-  /** Nominal annual interest rate, % a year. */
-  annualRatePct: number;
-  /** Monthly account/service fee in ZAR. */
+  initiationFeeZar: number;
   monthlyFeeZar: number;
-  minPrincipalZar: number;
-  maxPrincipalZar: number;
-  minTermMonths: number;
-  maxTermMonths: number;
-  highlight: string;
-  finePrintCatch: string;
-}
+};
 
-export const HOME_LOAN_OFFERS: HomeLoanOffer[] = [
+export type HomeLoanOffer = Schedule &
+  typeof prime &
+  typeof scope & {
+    product: string;
+    finePrintCatch: string;
+    highlight: string;
+  };
+
+// New standard residential accounts for individuals. Exclude business tariffs.
+const schedules: Schedule[] = [
   {
     id: "fnb-home-loan",
-    ...INDICATIVE_2026_META,
     lender: "FNB",
-    product: "Home Loan",
-    annualRatePct: 11.5,
-    monthlyFeeZar: 0,
-    minPrincipalZar: 100000,
-    maxPrincipalZar: 10000000,
-    minTermMonths: 60,
-    maxTermMonths: 360,
-    highlight: "Terms up to 30 years on loans from R100 000.",
-    finePrintCatch:
-      "Rate is prime-linked and moves when prime moves. Bond registration and transfer costs are extra and not in this figure.",
+    effectiveFrom: "2026-07-01",
+    reviewedOn: prime.benchmarkDate,
+    rateCardVersion: "FNB Home Loans 2026/27, NCA fees, page 4",
+    sourceUrl: "https://www.fnb.co.za/downloads/pricing-guides/FNB-Homeloans.pdf#page=4",
+    monthlyFeeZar: 69,
+    initiationFeeZar: 6037.5,
   },
   {
     id: "nedbank-home-loan",
-    ...INDICATIVE_2026_META,
     lender: "Nedbank",
-    product: "Home Loan",
-    annualRatePct: 11.25,
-    monthlyFeeZar: 0,
-    minPrincipalZar: 150000,
-    maxPrincipalZar: 8000000,
-    minTermMonths: 60,
-    maxTermMonths: 360,
-    highlight: "Annual rate of 11.25%.",
-    finePrintCatch:
-      "A deposit may be required. Bond registration and transfer costs are extra and not in this figure.",
-  },
-  {
-    id: "absa-home-loan",
-    ...INDICATIVE_2026_META,
-    lender: "Absa",
-    product: "Home Loan",
-    annualRatePct: 11.75,
-    monthlyFeeZar: 0,
-    minPrincipalZar: 100000,
-    maxPrincipalZar: 10000000,
-    minTermMonths: 120,
-    maxTermMonths: 300,
-    highlight: "Long terms on larger bonds.",
-    finePrintCatch:
-      "Rate is prime-linked and the loan is secured over the property. Registration costs are extra.",
+    effectiveFrom: "2026-01-01",
+    rateCardVersion: "Nedbank Home Loan Pricing Guide 2026, page 2",
+    sourceUrl:
+      "https://personal.nedbank.co.za/content/dam/nedbank/pdfs/home-loans-pricing-guide.pdf#page=2",
+    monthlyFeeZar: 69,
+    initiationFeeZar: 6037,
   },
   {
     id: "standard-bank-home-loan",
-    ...INDICATIVE_2026_META,
     lender: "Standard Bank",
-    product: "Home Loan",
-    annualRatePct: 12,
-    monthlyFeeZar: 0,
-    minPrincipalZar: 200000,
-    maxPrincipalZar: 12000000,
-    minTermMonths: 60,
-    maxTermMonths: 360,
-    highlight: "Loans up to R12 000 000.",
-    finePrintCatch: "A credit assessment and a valuation of the property are required first.",
+    effectiveFrom: "2026-01-01",
+    rateCardVersion: "Standard Bank Home Loans 2026, natural persons, page 5",
+    sourceUrl:
+      "https://www.standardbank.co.za/static_file/South%20Africa/PDF/Personal%20Pricing/2026/Home_Loans_Pricing_Guide_2026.pdf#page=5",
+    monthlyFeeZar: 69,
+    initiationFeeZar: 6037.5,
   },
 ];
+
+// Both Standard Bank editions publish identical charges. Keep the cited
+// edition aligned with the pricing date even across a long-running deployment.
+function edition(row: Schedule, now: Date): Schedule {
+  if (row.id !== "standard-bank-home-loan" || now.getUTCFullYear() < 2027) return row;
+  return {
+    ...row,
+    effectiveFrom: "2027-01-01",
+    rateCardVersion: "Standard Bank Home Loans 2027, natural persons, page 3",
+    sourceUrl:
+      "https://www.standardbank.co.za/static_file/South%20Africa/PDF/Personal%20Pricing/2027/Home_Loans_Pricing_Guide_2027.pdf#page=3",
+  };
+}
+
+const primeDate = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+}).format(new Date(prime.benchmarkDate));
+function rowsFor(now: Date): HomeLoanOffer[] {
+  return schedules
+    .map((row) => edition(row, now))
+    .map((row) => ({
+      ...row,
+      ...prime,
+      ...scope,
+      rateCardVersion: row.rateCardVersion + " | SARB prime " + prime.benchmarkDate,
+      product: "Home loan scenario",
+      highlight: "Published account charges at a shared benchmark rate.",
+      finePrintCatch:
+        formatZar(row.initiationFeeZar) +
+        " upfront and " +
+        formatZar(row.monthlyFeeZar) +
+        " monthly. Excludes registration, transfer and insurance. Uses SARB prime of " +
+        prime.annualRatePct +
+        "% as at " +
+        primeDate +
+        ". Your rate may differ.",
+    }));
+}
+
+// Retain every schedule for audit. Only unexpired rows may enter calculations.
+export const HOME_LOAN_OFFERS = rowsFor(new Date());
+export function currentHomeLoans(now = new Date()) {
+  return rowsFor(now).filter((row) => publishedRateCardIsCurrent(row, now));
+}

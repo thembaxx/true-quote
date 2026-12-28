@@ -59,7 +59,7 @@ it("offers all loan types when the credit search uses the plural", () => {
     <ProductPicker field="creditProduct" value={undefined} onChange={vi.fn()} invalid={false} />,
   );
   fireEvent.change(screen.getByRole("combobox"), { target: { value: "loans" } });
-  expect(screen.getAllByRole("option")).toHaveLength(4);
+  expect(screen.getAllByRole("option")).toHaveLength(5);
 });
 
 it("opens a quote check instead of passing its selection to generic insurance", () => {

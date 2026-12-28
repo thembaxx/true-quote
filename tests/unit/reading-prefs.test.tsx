@@ -58,7 +58,7 @@ describe("datasetFreshnessLine", () => {
   it("names the dated medical cards and indicative review month", () => {
     const line = datasetFreshnessLine(new Date("2026-12-17T00:00:00Z"));
     expect(line).toContain("Medical scheme cards effective 1 Jan 2027");
-    expect(line).toContain("indicative insurance and mortgage data reviewed 1 Dec 2026");
+    expect(line).toContain("indicative insurance data reviewed 1 Dec 2026");
   });
 
   it("says a stale table is paused rather than quoting its date", () => {

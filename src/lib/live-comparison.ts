@@ -248,9 +248,9 @@ export function compareLive(args: unknown): LiveResult {
       balanceTrend: o.balanceTrend,
       repayableZar: o.totalRepayableZar,
       finePrintCatch:
-        ("initiationFeeZar" in o
+        ("monthlyServiceFeeZar" in o
           ? `Initiation fee ${money(o.initiationFeeZar)}. Monthly service fee ${money(o.monthlyServiceFeeZar)}. `
-          : `Monthly fee ${money(o.monthlyFeeZar)}. `) + o.finePrintCatch,
+          : "") + o.finePrintCatch,
       details: {
         "Total repayable": money(o.totalRepayableZar),
         "Cost of credit": money(o.totalCostZar),

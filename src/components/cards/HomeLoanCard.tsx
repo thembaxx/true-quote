@@ -11,7 +11,7 @@ export function HomeLoanCard(props: OfferCardProps) {
     <OfferCardShell
       card={props}
       heroCaption="Instalment plus account fee"
-      basis="Instalment plus account fee, before an affordability assessment. Registration and transfer costs are not included."
+      basis="Prime scenario with monthly fees. Total repayment includes upfront initiation. Registration, transfer and insurance are extra."
     />
   );
 }

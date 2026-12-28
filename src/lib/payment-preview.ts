@@ -25,7 +25,7 @@ export function paymentPreview(o: InlineOffer, months: number, extra: number, ra
   const service = metricValue(o, home ? "monthlyFeeZar" : "monthlyServiceFeeZar");
   // The baseline total must reconcile below before an excluded premium can be treated as zero.
   const cover = home ? 0 : (metricValue(o, "monthlyCreditLifeZar") ?? 0);
-  const upfront = home ? 0 : metricValue(o, "initiationFeeZar");
+  const upfront = metricValue(o, "initiationFeeZar");
   const repay = metricValue(o, "totalRepayableZar"),
     cost = metricValue(o, "totalCostZar"),
     rate = metricValue(o, "annualRatePct");

@@ -55,8 +55,7 @@ export function productSource(category: DeskCategory, productId: string) {
         ? "User-supplied agreement"
         : "Published provider schedule";
   }
-  if (category === "credit" && !productId.endsWith("-home-loan")) return CATEGORY_SOURCE.credit;
-  return category === "credit"
-    ? "indicative " + productLabel(category, productId).toLowerCase() + " dataset"
-    : CATEGORY_SOURCE[category];
+  if (category === "credit" && productId.endsWith("-home-loan"))
+    return "published lender fees and SARB prime scenario";
+  return CATEGORY_SOURCE[category];
 }

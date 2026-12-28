@@ -3,7 +3,7 @@ import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
-import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
+import { currentHomeLoans } from "@/lib/data/home-loans";
 import { isPublishedRateCard, type RateCardMeta } from "./data/rate-card";
 import { isToolUIPart, type UIMessage } from "ai";
 /** The provenance behind one product, whichever table priced it. */
@@ -34,7 +34,7 @@ export function rateCardFor(productId: string): RateCardSource | null {
   if (card) {
     return { publisher: card.issuer, meta: card, published: isPublishedRateCard(card) };
   }
-  const homeLoan = HOME_LOAN_OFFERS.find((offer) => offer.id === productId);
+  const homeLoan = currentHomeLoans().find((offer) => offer.id === productId);
   if (homeLoan) {
     return { publisher: homeLoan.lender, meta: homeLoan, published: isPublishedRateCard(homeLoan) };
   }

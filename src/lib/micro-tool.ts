@@ -3,15 +3,9 @@ import { creditOption, type CreditOptionResult } from "@/lib/engine/credit";
 import { homeLoanOption, type HomeLoanOptionResult } from "@/lib/engine/home-loan";
 import { insuranceAnnual, insuranceMonthly } from "@/lib/engine/insurance";
 import { medicalYear, type MedicalYearCost } from "@/lib/engine/medical";
-import {
-  MAX_SCHEDULE_MONTHS,
-  amortizedPaymentCents,
-  scheduleTotalCents,
-  toCents,
-  toZar,
-} from "@/lib/engine/money";
+import { toCents, toZar } from "@/lib/engine/money";
 import { CREDIT_OFFERS, supportsLoan } from "@/lib/data/credit-offers";
-import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
+import { currentHomeLoans } from "@/lib/data/home-loans";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 
@@ -183,7 +177,7 @@ export function runLoanExplorer(input: LoanExplorerInput): LoanExplorerResult | 
 
 /** Price a real home loan offer plus an adjusted prime/rate shock (0 to +5 percentage points). */
 export function runBondRateShock(input: BondRateShockInput): BondRateShockResult | null {
-  const offer = HOME_LOAN_OFFERS.find((o) => o.id === input.offerId);
+  const offer = currentHomeLoans().find((o) => o.id === input.offerId);
   if (!offer) return null;
   if (
     !Number.isFinite(input.principalZar) ||
@@ -192,33 +186,21 @@ export function runBondRateShock(input: BondRateShockInput): BondRateShockResult
   ) {
     return null;
   }
-  const principal = Math.min(
-    offer.maxPrincipalZar,
-    Math.max(offer.minPrincipalZar, Math.round(input.principalZar)),
-  );
-  const term = Math.min(
-    Math.min(offer.maxTermMonths, MAX_SCHEDULE_MONTHS),
-    Math.max(offer.minTermMonths, Math.round(input.termMonths)),
-  );
-  const delta = Math.min(5, Math.max(-2, Math.round(input.rateDeltaPct * 4) / 4));
+  const { principalZar: principal, termMonths: term, rateDeltaPct: delta } = input;
+  if (
+    !Number.isInteger(term) ||
+    term < offer.minTermMonths ||
+    term > offer.maxTermMonths ||
+    principal < offer.minPrincipalZar ||
+    principal > offer.maxPrincipalZar ||
+    delta < -2 ||
+    delta > 5
+  )
+    return null;
   const base = homeLoanOption(offer, principal, term);
-  if (!base || base.monthlyTotalZar <= 0) return null;
-
-  const shockedRatePct = Math.max(0.25, Math.round((offer.annualRatePct + delta) * 100) / 100);
-  const principalCents = toCents(principal);
-  const feeCents = toCents(offer.monthlyFeeZar);
-  const shockedInstalmentCents = amortizedPaymentCents(principalCents, shockedRatePct, term);
-  const shockedMonthlyTotalCents = shockedInstalmentCents + feeCents;
-  const shockedTotalRepayableCents = scheduleTotalCents(
-    principalCents,
-    shockedRatePct,
-    shockedMonthlyTotalCents,
-    term,
-    feeCents,
-  );
-  const shockedMonthlyTotalZar = toZar(shockedMonthlyTotalCents);
-  const shockedTotalCostZar = toZar(shockedTotalRepayableCents - principalCents);
-
+  const shockedRatePct = Math.round((offer.annualRatePct + delta) * 100) / 100;
+  const shocked = homeLoanOption({ ...offer, annualRatePct: shockedRatePct }, principal, term);
+  const { monthlyTotalZar: shockedMonthlyTotalZar, totalCostZar: shockedTotalCostZar } = shocked;
   return {
     ...base,
     rateDeltaPct: delta,

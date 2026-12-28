@@ -1,5 +1,5 @@
 import { homeLoanSearchSchema } from "@/lib/inputs";
-import { HOME_LOAN_OFFERS, type HomeLoanOffer } from "@/lib/data/home-loans";
+import { HOME_LOAN_OFFERS, currentHomeLoans, type HomeLoanOffer } from "@/lib/data/home-loans";
 import {
   MAX_SCHEDULE_MONTHS,
   amortizedPaymentCents,
@@ -18,6 +18,7 @@ export interface HomeLoanOptionResult {
   annualRatePct: number;
   monthlyInstalmentZar: number;
   monthlyFeeZar: number;
+  initiationFeeZar: number;
   monthlyTotalZar: number;
   totalCostZar: number;
   totalRepayableZar: number;
@@ -49,13 +50,10 @@ export function homeLoanOption(
   const feeCents = principalCents > 0 ? toCents(offer.monthlyFeeZar) : 0;
   const monthlyTotalCents = instalmentCents + feeCents;
   // Exact schedule total (final month settles the rounding residue), not instalment × term.
-  const totalRepayableCents = scheduleTotalCents(
-    principalCents,
-    offer.annualRatePct,
-    monthlyTotalCents,
-    safeTerm,
-    feeCents,
-  );
+  const upfront = principalCents > 0 ? toCents(offer.initiationFeeZar) : 0;
+  const totalRepayableCents =
+    upfront +
+    scheduleTotalCents(principalCents, offer.annualRatePct, monthlyTotalCents, safeTerm, feeCents);
   return {
     offerId: offer.id,
     lender: offer.lender,
@@ -63,6 +61,7 @@ export function homeLoanOption(
     annualRatePct: offer.annualRatePct,
     monthlyInstalmentZar: toZar(instalmentCents),
     monthlyFeeZar: toZar(feeCents),
+    initiationFeeZar: toZar(upfront),
     monthlyTotalZar: toZar(monthlyTotalCents),
     totalCostZar: toZar(totalRepayableCents - principalCents),
     totalRepayableZar: toZar(totalRepayableCents),
@@ -115,7 +114,7 @@ export function searchHomeLoan(input: {
     };
   }
   input = parsed.data;
-  const eligible = HOME_LOAN_OFFERS.filter(
+  const eligible = currentHomeLoans().filter(
     (o) =>
       input.principalZar >= o.minPrincipalZar &&
       input.principalZar <= o.maxPrincipalZar &&
@@ -142,10 +141,10 @@ export function searchHomeLoan(input: {
     maxPrincipalZar: Math.max(...HOME_LOAN_OFFERS.map((o) => o.maxPrincipalZar)),
     maxTermMonths: Math.max(...HOME_LOAN_OFFERS.map((o) => o.maxTermMonths)),
     caveats: [
-      "Indicative offers only. Final rates depend on a credit assessment and a valuation of the property.",
+      "Published fees for new individual loans. The same dated prime rate is held constant, with monthly interest. These scenarios cannot identify your cheapest lender.",
       "Bond registration, transfer duty and attorney costs are not in these figures.",
-      "Rates are prime-linked in this dataset: when prime moves, the instalment moves with it.",
-      `Showing ${options.length} of ${HOME_LOAN_OFFERS.length} home loan offers in this dataset.`,
+      "The initiation fee is paid upfront. Daily accrual, insurance and rate changes can alter payments. For Absa or your own terms, ask to check my home loan quote.",
+      `Showing ${options.length} of ${HOME_LOAN_OFFERS.length} fee schedules. Amount and term limits describe the calculator only.`,
     ],
   };
 }

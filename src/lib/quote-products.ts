@@ -1,6 +1,15 @@
 /** Products that can run entirely on this device. Never substitute a model tool
  * or a generic provider rate for a missing agreement or table row. */
 export const quoteProducts = {
+  "home-agreement": {
+    label: "Check my home loan quote",
+    terms: "home loan agreement",
+    category: "credit",
+    engine: "mortgage",
+    source: "agreement",
+    match:
+      /\b(?:(?:home loan|bond|mortgage) (?:agreement|statement)|(?:my |check (?:a |my )?)(?:home loan|bond|mortgage) quote|absa (?:home loans?|bonds?|mortgages?)|(?:home loan|bond|mortgage) (?:at|with) (?:an? )?\d+(?:[.,]\d+)?%)/i,
+  },
   "loan-agreement": {
     label: "Check my personal loan quote",
     terms: "agreement fees credit life",

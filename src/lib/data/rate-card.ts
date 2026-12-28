@@ -13,6 +13,8 @@ export interface RateCardMeta {
   effectiveFrom: string;
   /** Rolling lender pages are rechecked separately from annual scheme cards. */
   reviewedOn?: string;
+  /** Dated shared market assumption, reviewed independently of the lender fee. */
+  benchmarkDate?: string;
   /** The document or dataset version the row was read from. */
   rateCardVersion: string;
   /** The publisher's own document, or null for an indicative dataset row. */
@@ -20,7 +22,7 @@ export interface RateCardMeta {
 }
 
 /**
- * The insurance and credit datasets are indicative rates with no published
+ * The insurance datasets are indicative rates with no published
  * rate card behind them (see the Honesty rules in README.md): no provider
  * publishes the per-mille / flat-rate tables this dataset models, so there
  * is no publisher document to cite and `sourceUrl` stays null.
@@ -70,7 +72,8 @@ export function isPublishedRateCard(meta: RateCardMeta): boolean {
 export function publishedRateCardIsCurrent(meta: RateCardMeta, now: Date = new Date()): boolean {
   const effective = parseEffectiveFrom(meta);
   if (!effective) return false;
-  if (meta.reviewedOn) return now.getTime() < (rateCardStaleFrom(meta)?.getTime() ?? 0);
+  if (meta.reviewedOn || meta.benchmarkDate)
+    return now.getTime() < (rateCardStaleFrom(meta)?.getTime() ?? 0);
   return effective.getUTCFullYear() >= now.getUTCFullYear();
 }
 
@@ -110,12 +113,15 @@ export type RateCardFreshnessStatus = "current" | "due-soon" | "stale";
 export function rateCardStaleFrom(meta: RateCardMeta): Date | null {
   const effective = parseEffectiveFrom(meta);
   if (!effective) return null;
-  if (isPublishedRateCard(meta) && meta.reviewedOn) {
-    const reviewed = Date.parse(meta.reviewedOn + "T00:00:00Z");
-    return Number.isFinite(reviewed) ? new Date(reviewed + 90 * 86400000) : null;
-  }
   if (isPublishedRateCard(meta)) {
-    return new Date(Date.UTC(effective.getUTCFullYear() + 1, 0, 1));
+    const reviewDeadline = (date: string) => Date.parse(date + "T00:00:00Z") + 90 * 86400000;
+    const feeExpiry = meta.reviewedOn
+      ? reviewDeadline(meta.reviewedOn)
+      : Date.UTC(effective.getUTCFullYear() + 1, 0, 1);
+    const expiry = meta.benchmarkDate
+      ? Math.min(feeExpiry, reviewDeadline(meta.benchmarkDate))
+      : feeExpiry;
+    return Number.isFinite(expiry) ? new Date(expiry) : null;
   }
   return new Date(
     Date.UTC(

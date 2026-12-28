@@ -39,6 +39,7 @@ export function loanSchedule(a: Agreement) {
     total = upfront,
     firstYear = upfront,
     interest = 0,
+    serviceTotal = 0,
     cover = 0,
     first = 0,
     last = 0,
@@ -59,6 +60,7 @@ export function loanSchedule(a: Agreement) {
       firstCover = premium;
     }
     interest += charge;
+    serviceTotal += a.service;
     cover += premium;
     total += last;
     if (month <= 12) firstYear += last;
@@ -74,6 +76,7 @@ export function loanSchedule(a: Agreement) {
     total,
     interest,
     cover,
+    serviceTotal,
     firstYear,
     trend,
     financed,

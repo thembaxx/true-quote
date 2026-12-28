@@ -64,7 +64,18 @@ export function rateRowFacts(productId: string): RateFact[] {
   for (const [key, label, kind] of ROW_FACTS) {
     const value = row[key];
     if (typeof value === "number" && Number.isFinite(value)) {
-      facts.push({ label, value: formatFact(value, kind) });
+      if (
+        productId.endsWith("-home-loan") &&
+        ["minPrincipalZar", "maxPrincipalZar", "maxTermMonths"].includes(key)
+      )
+        continue;
+      const field =
+        productId.endsWith("-home-loan") && key === "annualRatePct"
+          ? "SARB prime scenario"
+          : key === "initiationFeeZar" && productId.endsWith("-home-loan")
+            ? "Upfront initiation fee"
+            : label;
+      facts.push({ label: field, value: formatFact(value, kind) });
     }
   }
   for (const [key, label] of [

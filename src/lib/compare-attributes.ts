@@ -4,7 +4,7 @@ import {
   NCA_SERVICE_FEE_CAP_ZAR,
 } from "@/lib/data/credit-offers";
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
-import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
+import { currentHomeLoans } from "@/lib/data/home-loans";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { diffOptions, type ComparableAttribute, type ComparableOption } from "@/lib/compare";
@@ -139,12 +139,19 @@ function insuranceOption(planId: string): CompareOptionView | null {
 }
 
 function homeLoanOption(offerId: string): CompareOptionView | null {
-  const offer = HOME_LOAN_OFFERS.find((item) => item.id === offerId);
+  const offer = currentHomeLoans().find((item) => item.id === offerId);
   if (!offer) return null;
   const attributes: ComparableAttribute[] = [
     {
+      key: "initiationFeeZar",
+      label: "Upfront initiation fee",
+      importance: 15,
+      format: "money",
+      value: offer.initiationFeeZar,
+    },
+    {
       key: "annualRatePct",
-      label: "Interest rate a year",
+      label: "SARB prime scenario",
       importance: 10,
       regulated: true,
       format: "count",
@@ -152,14 +159,14 @@ function homeLoanOption(offerId: string): CompareOptionView | null {
     },
     {
       key: "maxPrincipalZar",
-      label: "Most you can borrow",
+      label: "Calculator maximum",
       importance: 20,
       format: "money",
       value: offer.maxPrincipalZar,
     },
     {
       key: "maxTermMonths",
-      label: "Longest term (months)",
+      label: "Calculator term limit (months)",
       importance: 30,
       format: "count",
       value: offer.maxTermMonths,

@@ -56,7 +56,7 @@ const CASES = [
     },
   ],
   [
-    "credit rows cite lender schedules while home loans retain their indicative vintage",
+    "credit rows cite lender schedules and expire on the applicable review date",
     () => {
       const offers = liveDatasets().credit;
       assert.ok(offers.length > 0);
@@ -67,16 +67,9 @@ const CASES = [
         assert.equal(matches.length, 1, `${offer.id} should appear once in the refresh report`);
         assert.equal(matches[0].status, rateCardFreshness(offer, now).status);
         assertDated(offer, offer.id);
-        if (!offer.id.endsWith("-home-loan")) {
-          assert.equal(isPublishedRateCard(offer), true);
-          assert.match(offer.reviewedOn, DATE);
-          assert.equal(matches[0].status, "stale");
-          continue;
-        }
-        assert.equal(offer.effectiveFrom, INDICATIVE_2026_META.effectiveFrom, offer.id);
-        assert.equal(offer.rateCardVersion, INDICATIVE_2026_META.rateCardVersion, offer.id);
-        assert.equal(offer.sourceUrl, null, `${offer.id}: indicative row cites a source`);
-        assert.equal(isPublishedRateCard(offer), false, offer.id);
+        assert.equal(isPublishedRateCard(offer), true);
+        if (offer.reviewedOn) assert.match(offer.reviewedOn, DATE);
+        assert.equal(matches[0].status, "stale");
       }
     },
   ],

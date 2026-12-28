@@ -107,7 +107,13 @@ export const BUILDER_ATTRIBUTE_KEYS = {
     "totalRepayableZar",
   ],
   creditCardLimit: ["annualRatePct", "monthlyFeeZar", "minLimitZar", "maxLimitZar"],
-  homeLoan: ["annualRatePct", "monthlyFeeZar", "totalCostZar", "totalRepayableZar"],
+  homeLoan: [
+    "annualRatePct",
+    "initiationFeeZar",
+    "monthlyFeeZar",
+    "totalCostZar",
+    "totalRepayableZar",
+  ],
   medical: [
     "gpCoverPct",
     "specialistCoverPct",

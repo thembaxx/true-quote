@@ -9,6 +9,8 @@ import { savedQuoteKey } from "@/lib/saved-quotes";
 import { toZar } from "@/lib/engine/money";
 
 const guidance = {
+  mortgage:
+    "Use the loan after your deposit, before initiation fees. Enter the quoted annual rate and monthly insurance, or zero to exclude cover.",
   agreement:
     "Use the net amount received and your quoted annual rate. Enter zero only for charges you know do not apply.",
   statement:

@@ -100,7 +100,7 @@ it("uses statement terms without an opening charge and caps the last payment", (
   expect(checkQuote("card-statement", { ...input, payment: "2000" }).rows[0].primary.cents).toBe(
     102000,
   );
-  expect(quoteChecks("home loan agreement")).toEqual([]);
+  expect(quoteChecks("home loan agreement")).toEqual(["home-agreement"]);
   expect(quoteChecks("car loan agreement")).not.toContain("loan-agreement");
   expect(searchCredit({ principalZar: 2000, termMonths: 12 }).options).toEqual([]);
   expect(quoteChecks("Check my card statement")).toEqual(["card-statement"]);

@@ -1594,7 +1594,7 @@ const CASES = [
       ]);
       assert.deepEqual(
         PROVIDERS.filter((rule) => !rule.tools.length).map((rule) => rule.name),
-        ["GoTyme"],
+        ["GoTyme", "Absa"],
       );
       const names = PROVIDERS.filter((rule) => rule.tools.length).map((rule) => rule.name);
       assert.equal(new Set(names).size, names.length, "a provider has two rules");

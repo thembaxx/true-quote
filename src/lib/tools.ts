@@ -78,7 +78,7 @@ export const calculateCreditCardOptions = tool({
 
 export const calculateHomeLoanOptions = tool({
   description:
-    "Calculate home loan (bond) options for a property loan amount and long term, including total cost and the balance over time. Registration and transfer costs are not in these figures.",
+    "Compare published home loan fees using the same dated SARB prime scenario. Use the principal after deposit. Includes upfront initiation and monthly fees. Excludes registration, transfer and insurance. No personalised rates or lender ranking.",
   inputSchema: homeLoanSearchSchema,
   execute: async (input) => ({ inputs: input, ...searchHomeLoan(input) }),
 });

@@ -510,20 +510,25 @@ const CASES = [
       const { options } = searchHomeLoan({ principalZar: 2_000_000, termMonths: 240 });
       assert.ok(options.length > 0);
       for (const option of options) {
-        near(option.monthlyTotalZar, option.monthlyInstalmentZar, "home loan monthly total");
+        near(
+          option.monthlyTotalZar,
+          option.monthlyInstalmentZar + option.monthlyFeeZar,
+          "home loan monthly total",
+        );
         // The total is the exact schedule sum (final month settles the rounding residue),
         // which sits within a few rand of instalment × term — not an approximation of it.
         near(
           option.totalRepayableZar,
-          toZar(
-            scheduleTotalCents(
-              toCents(2_000_000),
-              option.annualRatePct,
-              toCents(option.monthlyTotalZar),
-              240,
-              toCents(option.monthlyFeeZar),
+          option.initiationFeeZar +
+            toZar(
+              scheduleTotalCents(
+                toCents(2_000_000),
+                option.annualRatePct,
+                toCents(option.monthlyTotalZar),
+                240,
+                toCents(option.monthlyFeeZar),
+              ),
             ),
-          ),
           "home loan total repayable is the exact schedule sum",
         );
         near(option.totalCostZar, option.totalRepayableZar - 2_000_000, "home loan cost identity");

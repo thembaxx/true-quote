@@ -1,6 +1,6 @@
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
 import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
-import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
+import { currentHomeLoans } from "@/lib/data/home-loans";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
 import { rateCardFreshness } from "@/lib/data/rate-card";
@@ -20,7 +20,7 @@ export const DATASET_SCOPE: ReadonlyArray<{ label: string; count: number }> = [
   },
   { label: "personal loans", count: CREDIT_OFFERS.length },
   { label: "credit cards", count: CREDIT_CARD_OFFERS.length },
-  { label: "home loans", count: HOME_LOAN_OFFERS.length },
+  { label: "home loans", count: currentHomeLoans().length },
 ];
 
 /** "5 medical plans · 4 car policies · …" for the entry screen. */
@@ -36,7 +36,7 @@ export function datasetFreshnessLine(now: Date = new Date()): string {
   const medical = MEDICAL_PLANS[0];
   const insurance = INSURANCE_PLANS[0];
   const credit = CREDIT_OFFERS[0];
-  const first = [medical, insurance, credit].find(
+  const first = [medical, insurance, credit, ...currentHomeLoans(now)].find(
     (meta) => meta && rateCardFreshness(meta, now).status === "stale",
   );
   if (first) {
@@ -46,9 +46,7 @@ export function datasetFreshnessLine(now: Date = new Date()): string {
   if (medical)
     parts.push(`Medical scheme cards effective ${formatRateDate(medical.effectiveFrom)}`);
   if (insurance && credit) {
-    parts.push(
-      `indicative insurance and mortgage data reviewed ${formatRateDate(insurance.effectiveFrom)}`,
-    );
+    parts.push(`indicative insurance data reviewed ${formatRateDate(insurance.effectiveFrom)}`);
   }
   return parts.join(" · ") + ".";
 }

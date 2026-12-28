@@ -44,6 +44,19 @@ const debtFields = (n: number) => [
 const benefits = [0, 5000, 10000, 15000, 20000, 30000, 50000];
 export function quoteFields(kind: QuoteKind, debts: number, entries: Entries = {}): Field[] {
   switch (quoteProducts[kind].engine) {
+    case "mortgage":
+      return [
+        cash("principal", "Loan after deposit", 0.01),
+        term,
+        { key: "rate", label: "Annual interest (%)", min: 0, max: 100 },
+        cash("service", "Monthly service fee"),
+        cash("initiation", "Initiation fee"),
+        {
+          ...count("financed", "Initiation fee payment", 0, 1),
+          options: ["Upfront", "Added to the loan"],
+        },
+        cash("insurance", "Monthly insurance"),
+      ];
     case "agreement":
       return [
         cash("principal", "Cash received", 0.01),
@@ -409,7 +422,7 @@ function agreement(v: Record<string, number>): Check {
           ["Last instalment", money(schedule.last, "final")],
           ["Total interest", money(schedule.interest)],
           ["Total credit life", money(schedule.cover)],
-          ["Total service fees", money(v.service * v.term)],
+          ["Total service fees", money(schedule.serviceTotal)],
           ["Cost above cash received", money(schedule.total - v.principal)],
           ["Total repayable", money(schedule.total)],
         ],
@@ -452,7 +465,57 @@ function statement(v: Record<string, number>): Check {
     ],
   };
 }
-const calculators = { agreement, statement, residual: vehicle, settlements, benefit, plan };
+function mortgage(v: Record<string, number>): Check {
+  const terms = {
+    principal: v.principal,
+    months: v.term,
+    rate: v.rate,
+    service: v.service,
+    initiation: v.initiation,
+    financeFee: !!v.financed,
+    life: { kind: "fixed" as const, cents: v.insurance },
+  };
+  const schedule = loanSchedule(terms);
+  const higher = v.rate <= 98 ? loanSchedule({ ...terms, rate: v.rate + 2 }) : null;
+  const facts: CheckRow["facts"] = [
+    ["Amount financed", money(schedule.financed)],
+    ["Upfront initiation fee", money(schedule.upfront, "upfront")],
+    ["Last instalment", money(schedule.last, "final")],
+    ["Total interest", money(schedule.interest)],
+    ["Total service fees", money(schedule.serviceTotal)],
+    ["Total insurance", money(schedule.cover)],
+    ["Total repayable", money(schedule.total)],
+  ];
+  if (higher) facts.push(["Monthly at " + (v.rate + 2).toFixed(2) + "%", perMonth(higher.first)]);
+  return {
+    note:
+      "Assumes " +
+      v.rate +
+      "% a year with monthly interest and unchanged fees and insurance. Daily interest and future rate changes can alter payments.",
+    rows: [
+      {
+        name: "Home loan quote",
+        basis: "bond",
+        primary: perMonth(schedule.first),
+        condition:
+          (v.financed
+            ? "Initiation earns interest on the loan. "
+            : "Initiation is paid upfront. ") +
+          "Excludes deposit, registration, legal and transfer costs.",
+        facts,
+      },
+    ],
+  };
+}
+const calculators = {
+  mortgage,
+  agreement,
+  statement,
+  residual: vehicle,
+  settlements,
+  benefit,
+  plan,
+};
 export function checkQuote(kind: QuoteKind, entries: Entries, debts = 2): Check {
   if (!Number.isInteger(debts) || debts < 2 || debts > 12)
     throw Error("Compare two to twelve debts.");

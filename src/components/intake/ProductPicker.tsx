@@ -29,6 +29,7 @@ import { PRODUCTS } from "@/lib/products";
 
 const icons: Record<string, Icon> = {
   "card-statement": CreditCard,
+  "home-agreement": House,
   "loan-agreement": Bank,
   "vehicle-finance": Car,
   "debt-consolidation": Wallet,

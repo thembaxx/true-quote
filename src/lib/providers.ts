@@ -117,7 +117,8 @@ export const PROVIDERS: readonly ProviderRule[] = [
   {
     name: "Absa",
     category: "credit",
-    tools: ["calculateHomeLoanOptions"],
+    // Quote checks only until a monthly service fee is sourced.
+    tools: [],
     beforeQuote: [],
     beforeLock: ["selfEmployed"],
   },

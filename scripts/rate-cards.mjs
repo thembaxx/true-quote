@@ -83,7 +83,7 @@ export function collectRows(now = new Date()) {
   );
   const homeLoans = collapse(
     HOME_LOAN_OFFERS,
-    "Home loans (indicative dataset)",
+    "Home loans (published fees and SARB prime)",
     (members) =>
       `${members.length} offers across ${new Set(members.map((m) => m.lender)).size} lenders`,
     now,

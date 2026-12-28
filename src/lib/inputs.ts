@@ -254,7 +254,11 @@ export const creditSearchSchema = z.object({
 });
 
 export const homeLoanSearchSchema = z.object({
-  principalZar: z.number().min(1000).max(12000000).describe("Home loan amount in ZAR"),
+  principalZar: z
+    .number()
+    .min(1000)
+    .max(12000000)
+    .describe("Amount borrowed after deposit in ZAR, excluding upfront initiation"),
   termMonths: z
     .number()
     .int()
