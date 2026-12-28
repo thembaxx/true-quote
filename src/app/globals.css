@@ -2319,6 +2319,9 @@ html:has([data-lite]) .working-change {
   line-height: var(--text-body--line-height);
   font-weight: 500;
 }
+[data-theme="dark"] [data-new-chat-suggestions] button {
+  background: transparent;
+}
 [data-new-chat-suggestions] .suggestion-icon {
   display: grid;
   flex: none;
