@@ -294,7 +294,7 @@
   border-radius: 4px;
   background: var(--color-inset);
   color: var(--pastel-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.33;
 }
@@ -333,7 +333,7 @@
   border-radius: 4px;
   background: var(--color-inset);
   color: var(--pastel-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
 }
 .featureMockRow svg {
@@ -436,7 +436,7 @@
 }
 .optionIndex {
   color: var(--pastel-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.33;
 }
@@ -486,7 +486,7 @@
 .phoneBar small {
   margin-left: auto;
   color: var(--color-ink-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.33;
 }
@@ -575,7 +575,7 @@
 .metricCopy small {
   display: block;
   color: var(--color-ink-muted);
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1.33;
 }

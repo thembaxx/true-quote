@@ -180,10 +180,6 @@ const summary = { base: BASE, checks: [], failures: [] };
     );
   }
 
-  const trustLine = card.locator("[data-intake-trust]").first();
-  const trustText = (await trustLine.count()) > 0 ? await trustLine.innerText() : "";
-  check(/No account or phone number needed/.test(trustText), "intake: trust line present");
-
   const controlCount = await card
     .locator('button, input, select, textarea, [role="combobox"], [role="spinbutton"]')
     .count();
@@ -195,6 +191,12 @@ const summary = { base: BASE, checks: [], failures: [] };
   check(focusableHeading, "intake: step heading takes focus on step change");
 
   await page.screenshot({ path: join(OUT, "intake-390.png"), fullPage: false });
+  await page.getByLabel("Child 1 age", { exact: true }).fill("8");
+  await page.getByLabel("Child 2 age", { exact: true }).fill("9");
+  await page.getByRole("button", { name: "Review", exact: true }).click();
+  const trustLine = page.getByText("No account or phone number needed.", { exact: true });
+  await trustLine.waitFor();
+  check(await trustLine.isVisible(), "intake: trust line present at review");
   summary.checks.push("intake");
   await context.close();
 }
@@ -262,7 +264,7 @@ const summary = { base: BASE, checks: [], failures: [] };
   await pick("Your current medical plan", 0, "Bonitas BonStart Plus");
   await pick("Adults on the policy", 1, "2 adults");
   await pick("Child dependants", 1, "1 child");
-  await page.getByLabel("What you pay now a month (R)").fill("4000");
+  await page.getByLabel("Current monthly payment (R)").fill("4000");
   await page.getByRole("button", { name: "Check my renewal" }).click();
   await page.getByRole("heading", { name: "Bonitas BonStart Plus in 2027" }).waitFor();
 

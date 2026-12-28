@@ -1443,104 +1443,6 @@ export function IntentBar({
                   className={`${fieldClassName} w-full`}
                 />
               </div>
-              {BET_VOICE && voiceSupported && !busy && (
-                <div className="relative shrink-0 self-start">
-                  {listening && !studio && (
-                    <motion.div
-                      key="dictate-transcript-popover"
-                      data-transcript-popover=""
-                      initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={spring.snappy}
-                      className="pointer-events-none absolute right-0 bottom-full z-40 mb-3 w-[min(19.5rem,calc(100vw-2.5rem))] origin-bottom-right rounded-2xl border border-line/70 bg-shell/95 px-4 py-3 text-left shadow-overlay backdrop-blur-md"
-                    >
-                      <div className="flex items-center gap-2 text-caption font-medium text-ink-muted">
-                        <span
-                          aria-hidden
-                          className="dictate-wave dictate-wave--mini"
-                          data-phase={capture}
-                        >
-                          <span />
-                          <span />
-                          <span />
-                        </span>
-                        <DictationVisualizer
-                          active={listening && !studio}
-                          phase={
-                            capture === "listening"
-                              ? "listening"
-                              : capture === "finishing"
-                                ? "finishing"
-                                : "opening"
-                          }
-                        />
-                        <span className="ms-auto">
-                          {capture === "opening"
-                            ? "Starting…"
-                            : capture === "finishing"
-                              ? "Finishing…"
-                              : "Listening"}
-                        </span>
-                      </div>
-                      <p className="mt-1.5 text-body text-ink wrap-anywhere" dir="auto">
-                        {preview && capture !== "finishing" ? (
-                          <>
-                            <span className="sr-only">Hearing… </span>
-                            {preview.length > 150 ? "…" + preview.slice(-150) : preview}
-                          </>
-                        ) : (
-                          <span className="text-ink-subtle">Speak your question…</span>
-                        )}
-                      </p>
-                      <span
-                        aria-hidden
-                        className="absolute right-[17px] -bottom-[5px] size-2.5 rotate-45 border-r border-b border-line/70 bg-shell/95"
-                      />
-                    </motion.div>
-                  )}
-                  <Tooltip label={listening ? "Stop voice dictation" : "Dictate with voice"}>
-                    <motion.button
-                      type="button"
-                      data-dictate-btn=""
-                      disabled={capture === "finishing"}
-                      aria-label={listening ? "Stop voice dictation" : "Dictate with voice"}
-                      title={listening ? "Stop voice dictation" : "Dictate with voice"}
-                      aria-pressed={listening}
-                      whileTap={reduceMotion ? undefined : press}
-                      transition={spring.snappy}
-                      className={`composer-mic relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 ${
-                        listening
-                          ? "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep"
-                          : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
-                      }`}
-                      onClick={() => {
-                        setExtrasOpen(false);
-                        toggleVoice();
-                      }}
-                    >
-                      <IconSwap
-                        active={listening}
-                        instant={reduceMotion}
-                        on={
-                          <span
-                            data-waveform="active"
-                            aria-hidden
-                            className="dictate-wave dictate-wave--button"
-                            data-phase={capture}
-                          >
-                            <span />
-                            <span />
-                            <span />
-                            <span />
-                            <span />
-                          </span>
-                        }
-                        off={<Microphone aria-hidden className="size-5" weight="regular" />}
-                      />
-                    </motion.button>
-                  </Tooltip>
-                </div>
-              )}
             </div>
 
             {!busy && hasExtras && (
@@ -1585,6 +1487,91 @@ export function IntentBar({
                   />
                 </motion.button>
               </Tooltip>
+            )}
+            {BET_VOICE && voiceSupported && !busy && (
+              <div className="composer-dictation relative ms-auto shrink-0">
+                {listening && !studio && (
+                  <motion.div
+                    key="dictate-transcript-popover"
+                    data-transcript-popover=""
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={spring.snappy}
+                    className="pointer-events-none absolute right-0 bottom-full z-40 mb-3 w-[min(19.5rem,calc(100vw-6.5rem))] origin-bottom-right rounded-2xl border border-line/70 bg-shell/95 px-4 py-3 text-left shadow-overlay backdrop-blur-md"
+                  >
+                    <div className="flex items-center gap-2 text-caption font-medium text-ink-muted">
+                      <span
+                        aria-hidden
+                        className="dictate-wave dictate-wave--mini"
+                        data-phase={capture}
+                      >
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                      <DictationVisualizer
+                        active={listening && !studio}
+                        phase={
+                          capture === "listening"
+                            ? "listening"
+                            : capture === "finishing"
+                              ? "finishing"
+                              : "opening"
+                        }
+                      />
+                      <span className="ms-auto">
+                        {capture === "opening"
+                          ? "Starting…"
+                          : capture === "finishing"
+                            ? "Finishing…"
+                            : "Listening"}
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-body text-ink wrap-anywhere" dir="auto">
+                      {preview && capture !== "finishing" ? (
+                        <>
+                          <span className="sr-only">Hearing… </span>
+                          {preview.length > 150 ? "…" + preview.slice(-150) : preview}
+                        </>
+                      ) : (
+                        <span className="text-ink-subtle">Speak your question…</span>
+                      )}
+                    </p>
+                    <span
+                      aria-hidden
+                      className="absolute right-[17px] -bottom-[5px] size-2.5 rotate-45 border-r border-b border-line/70 bg-shell/95"
+                    />
+                  </motion.div>
+                )}
+                <Tooltip label={listening ? "Stop voice dictation" : "Dictate with voice"}>
+                  <motion.button
+                    type="button"
+                    data-dictate-btn=""
+                    disabled={capture === "finishing"}
+                    aria-label={listening ? "Stop voice dictation" : "Dictate with voice"}
+                    title={listening ? "Stop voice dictation" : "Dictate with voice"}
+                    aria-pressed={listening}
+                    whileTap={reduceMotion ? undefined : press}
+                    transition={spring.snappy}
+                    className={`composer-mic relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 ${
+                      listening
+                        ? "bg-warn text-on-accent"
+                        : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
+                    }`}
+                    onClick={() => {
+                      setExtrasOpen(false);
+                      toggleVoice();
+                    }}
+                  >
+                    <IconSwap
+                      active={listening}
+                      instant={reduceMotion}
+                      on={<Stop aria-hidden weight="fill" className="size-5" />}
+                      off={<Microphone aria-hidden className="size-5" weight="regular" />}
+                    />
+                  </motion.button>
+                </Tooltip>
+              </div>
             )}
             <AnimatePresence initial={false}>
               {busy && onStop ? null : (

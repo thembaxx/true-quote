@@ -162,6 +162,7 @@ async function launchPage(browser, options = {}) {
 /** Seed a transcript through sessionStorage once, then reload like a return visit. */
 async function openSeeded(page, transcript) {
   await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await deskReady(page);
   await page.evaluate((seed) => {
     sessionStorage.setItem("truequote.chat", seed.chatId);
     sessionStorage.setItem(`truequote.messages.${seed.chatId}`, JSON.stringify(seed.messages));
@@ -464,7 +465,7 @@ try {
       check((await home.count()) > 0, "not-found: link back to desk");
       await home.click();
       await page
-        .getByRole("heading", { name: /What do you want to compare/i })
+        .getByRole("heading", { name: /Compare costs and see the catch/i })
         .waitFor({ timeout: 20000 });
       check(true, "not-found: link returns to entry");
       check(errors.length === 0, "not-found: no page errors", errors.join("; "));
@@ -483,7 +484,7 @@ try {
         height: 900,
       });
       await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
-      const heading = page.getByRole("heading", { name: /What do you want to compare/i });
+      const heading = page.getByRole("heading", { name: /Compare costs and see the catch/i });
       await heading.waitFor({ timeout: 12000 });
       check(await heading.isVisible(), "entry: headline visible");
       const box = page.getByLabel("What are you comparing?");
@@ -633,7 +634,7 @@ try {
       });
       await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /What do you want to compare/i })
+        .getByRole("heading", { name: /Compare costs and see the catch/i })
         .waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle").catch(() => {});
       // The heading can stream before the desk's click handlers hydrate.
@@ -646,6 +647,8 @@ try {
       await dialog.waitFor({ timeout: 25000 });
       check(await dialog.isVisible(), "settings: dialog opens");
       await page.screenshot({ path: join(OUT, "settings-390.png") });
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("radio", { name: "Display" }).click();
       await dialog.getByRole("radio", { name: "Dark" }).click();
       check(
         (await page.evaluate(() => document.documentElement.dataset.theme)) === "dark",
@@ -673,7 +676,7 @@ try {
 
       await page.reload({ waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /What do you want to compare/i })
+        .getByRole("heading", { name: /Compare costs and see the catch/i })
         .waitFor({ timeout: 20000 });
       await page.waitForLoadState("networkidle").catch(() => {});
       check(
@@ -683,7 +686,10 @@ try {
       await page.screenshot({ path: join(OUT, "entry-dark-390.png") });
 
       // Back to light for the rest of this context.
+      await deskReady(page);
       await page.getByRole("button", { name: "Open settings and history" }).click();
+      await page.getByRole("button", { name: "Settings", exact: true }).click();
+      await page.getByRole("radio", { name: "Display" }).click();
       await page.getByRole("dialog").getByRole("radio", { name: "Light" }).click();
       await page.keyboard.press("Escape");
       await poll(
@@ -745,7 +751,7 @@ try {
         height: 900,
       });
       await openSeeded(page, freshTranscript(MEDICAL));
-      await page.getByRole("button", { name: "Compare 5 plans" }).click();
+      await page.getByRole("button", { name: "Compare annual costs for 5 plans" }).click();
       const deck = page.locator("[data-answer-comparison]");
       const firstCard = deck.locator("[data-deck-card]").first();
       await firstCard.waitFor({ timeout: 25000 });
@@ -1425,8 +1431,7 @@ try {
         height: 800,
       });
       await openSeeded(page, freshTranscript(INTAKE));
-      await page.getByText(/No account or phone number needed\./).waitFor({ timeout: 25000 });
-      check(true, "intake: trust line present");
+      await page.getByLabel("Child 1 age", { exact: true }).waitFor({ timeout: 25000 });
       const body = await bodyText(page);
       check(/Step \d of|Optional/.test(body), "intake: progress is stated");
       const firstAge = page.getByLabel("Child 1 age", { exact: true });
@@ -1440,6 +1445,8 @@ try {
       const next = page.getByRole("button", { name: "Review", exact: true });
       check(await next.isEnabled(), "intake: valid ages enable review");
       await next.click();
+      await page.getByText(/No account or phone number needed\./).waitFor({ timeout: 25000 });
+      check(true, "intake: trust line present");
       const reviewVisible = await poll(
         () =>
           page
@@ -1526,7 +1533,7 @@ try {
       const { context, page } = await launchPage(browser, { width: 390, height: 844, theme });
       await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
       await page
-        .getByRole("heading", { name: /What do you want to compare/i })
+        .getByRole("heading", { name: /Compare costs and see the catch/i })
         .waitFor({ timeout: 20000 });
       await settle(page, 600);
       const where = `entry-${theme} @ 390`;
@@ -1616,7 +1623,7 @@ try {
       });
       await page.goto(`${BASE}/app`, { waitUntil: "load" });
       await page
-        .getByRole("heading", { name: /What do you want to compare/i })
+        .getByRole("heading", { name: /Compare costs and see the catch/i })
         .waitFor({ timeout: 20000 });
       await settle(page, 500);
       const resources = await page.evaluate(() =>

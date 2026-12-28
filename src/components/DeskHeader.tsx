@@ -41,6 +41,7 @@ export function DeskHeader({
   onReplayOnboarding?: () => void;
   conversationTools?: Omit<ComponentProps<typeof ConversationTools>, "afterClose">;
 }) {
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
@@ -158,6 +159,7 @@ export function DeskHeader({
           <Tooltip label="History, settings and help">
             <motion.button
               type="button"
+              ref={menuTrigger}
               onClick={() => setMenuOpen(true)}
               whileTap={reduce ? undefined : press}
               transition={spring.snappy}
@@ -203,7 +205,11 @@ export function DeskHeader({
           ) : undefined
         }
       />
-      <SettingsDrawer open={settingsOpen} onClose={() => setSettingsOpen(false)} />
+      <SettingsDrawer
+        returnFocus={() => menuTrigger.current}
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+      />
     </header>
   );
 }

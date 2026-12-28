@@ -2281,7 +2281,7 @@ html:has([data-lite]) .working-change {
   height: 2rem;
 }
 .desk-stage .welcome-composer .composer-focus-ring {
-  border-radius: 26px;
+  border-radius: 24px;
   border-color: var(--color-line);
   box-shadow: var(--shadow-composer);
 }
@@ -2560,6 +2560,23 @@ html:has([data-lite]) .working-change {
 .renewal-check details[open] > summary svg {
   transform: rotate(180deg);
 }
+.desk-settings [role="radiogroup"] {
+  border-radius: 16px;
+  gap: 4px;
+}
+.desk-settings [role="radio"],
+.desk-settings [role="radio"] > .absolute,
+.desk-settings [aria-haspopup="listbox"] {
+  border-radius: 12px;
+}
+.desk-settings [role="radio"][aria-checked="true"] > .absolute {
+  border-color: transparent;
+}
+.desk-settings > section > div {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--color-shell);
+}
 .desk-menu-sections [role="radiogroup"] {
   max-width: 100%;
   flex-wrap: wrap;
@@ -2658,7 +2675,7 @@ html:has([data-lite]) .working-change {
     --composer-inset: 0.75rem;
   }
   .desk-stage .entry-field .intent-content {
-    min-height: 4rem;
+    min-height: 3rem;
   }
   .desk-stage .entry-categories {
     max-width: 25rem;
@@ -2699,14 +2716,9 @@ html:has([data-lite]) .working-change {
   }
 }
 
-/* Active dictation waveform bars (compositor-only scaleY). */
-.composer-focus-ring .composer-mic[aria-pressed="true"] {
-  color: var(--color-accent);
-}
-.composer-mic-halo {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 26%, transparent);
-  opacity: 0.55;
-  transform: scale(1);
+/* Keep dictation and send together, including in the wrapped phone dock. */
+.composer-focus-ring .composer-dictation + .ms-auto {
+  margin-inline-start: 0;
 }
 .dictate-wave {
   display: inline-flex;
@@ -2723,18 +2735,6 @@ html:has([data-lite]) .working-change {
   background: currentColor;
   transform-origin: center;
   transform: scaleY(0.42);
-}
-/* Symmetrical 5-bar silhouette inside the active dictation button. */
-.dictate-wave--button > :nth-child(1),
-.dictate-wave--button > :nth-child(5) {
-  transform: scaleY(0.38);
-}
-.dictate-wave--button > :nth-child(2),
-.dictate-wave--button > :nth-child(4) {
-  transform: scaleY(0.72);
-}
-.dictate-wave--button > :nth-child(3) {
-  transform: scaleY(0.96);
 }
 .dictate-wave--mini {
   gap: 2px;

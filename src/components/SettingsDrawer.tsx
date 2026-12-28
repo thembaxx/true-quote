@@ -62,9 +62,10 @@ export function readSettingsTab(search: string): Tab {
 export interface SettingsDrawerProps {
   open: boolean;
   onClose: () => void;
+  returnFocus?: () => HTMLElement | null;
 }
 
-export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
+export function SettingsDrawer({ open, onClose, returnFocus }: SettingsDrawerProps) {
   const session = useVoice();
   const { prefs, setPref } = useSettings();
   const { mode, setMode } = useTheme();
@@ -181,8 +182,15 @@ export function SettingsDrawer({ open, onClose }: SettingsDrawerProps) {
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Settings" sidebar>
-      <div className="space-y-6">
+    <Sheet
+      returnFocus={returnFocus}
+      open={open}
+      onClose={onClose}
+      title="Settings"
+      sidebar
+      compactHeader
+    >
+      <div className="desk-settings space-y-6">
         <Segmented
           label="Settings sections"
           className="grid w-full grid-cols-2 rounded-control [&>*]:min-w-0 [&>*]:px-1 [&>*]:rounded-mini [&_span]:whitespace-normal [&_span]:wrap-anywhere"
