@@ -36,7 +36,9 @@ export function NewChatSuggestions({
               triggerHaptic();
             }}
           >
-            <Symbol aria-hidden weight="duotone" className="size-6 shrink-0 text-accent" />
+            <span className="suggestion-icon" aria-hidden="true">
+              <Symbol weight="duotone" className="size-6 shrink-0" />
+            </span>
             {label}
           </button>
         );

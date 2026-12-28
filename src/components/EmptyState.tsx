@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { CaretDown } from "@phosphor-icons/react/dist/ssr/CaretDown";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
+import { BrandMark } from "@/components/brand";
 import { NewChatSuggestions } from "./NewChatSuggestions";
 
 /**
@@ -31,6 +32,10 @@ export function EmptyState({
   return (
     <section className="desk-welcome mx-auto w-full max-w-[37rem]">
       <div className="welcome-intro">
+        <span className="welcome-mark" aria-hidden="true">
+          <BrandMark tile className="size-10" />
+        </span>
+        <p className="welcome-kicker">Your comparison desk</p>
         <h1 id="start-heading" className="welcome-title text-balance">
           Compare costs <em>and see the catch</em>
         </h1>

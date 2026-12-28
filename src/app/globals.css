@@ -3,85 +3,95 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Cape coast. Warm paper, pine ink and sea glass. Functional text pairs are checked in both themes. */
-  --color-hero: #082e2a;
+  /* 2027 clarity system. Cool fog surfaces, cobalt ink, electric blue and a honey CTA. */
+  --color-hero: #0a3575;
   --color-on-hero: #ffffff;
-  --color-on-hero-soft: #ffffff;
-  --color-announcement: #005247;
+  --color-on-hero-soft: #e6f0ff;
+  --color-announcement: #0b49a5;
   --color-on-announcement: #ffffff;
-  --color-link-blue: #005247;
-  --color-trust-green: #0d5834;
-  --color-alert-red: #9c0f36;
+  --color-link-blue: #0b4cb0;
+  --color-trust-green: #06573d;
+  --color-alert-red: #9b1432;
   --color-brand-mark: #ffffff;
-  --color-mark-bg: #005247;
-  --color-mark-ink: #005247;
-  --color-sky: #fff5e1;
-  --color-canvas: #fcfaf4;
-  --color-canvas-light: #fcfaf4;
-  --color-canvas-deep: #eff1e9;
+  --color-mark-bg: #f5a623;
+  --color-mark-ink: #1b1404;
+  --color-sky: #eaf3ff;
+  --color-canvas: #f4f5f7;
+  --color-canvas-light: #f4f5f7;
+  --color-canvas-deep: #e9ecf1;
   --color-surface: #ffffff;
-  --color-surface-1: #eff1e9;
-  --color-surface-2: #f6f6ee;
+  --color-surface-1: #eef0f4;
+  --color-surface-2: #f0f2f5;
   --color-surface-raised: #ffffff;
-  --color-page: #fcfaf4;
+  --color-page: #f3f4f7;
   --color-shell: #ffffff;
-  --color-inset: #eff1e9;
-  --color-muted: #eff1e9;
-  --color-line: #d9dfd6;
-  --color-line-strong: #7a847c;
-  --color-hairline: #d9dfd6;
-  --color-hairline-mute: #82938c;
-  --color-divider-soft: #d9dfd6;
-  --color-surface-app: #eff1e9;
-  --color-link: #005449;
-  --color-edge: #697871;
-  --color-ink: #102f2b;
-  --color-ink-muted: #314742;
-  --color-ink-subtle: #3e504b;
-  --color-ink-soft: #263f38;
-  --color-ls-gray: #82938c;
-  --color-ink-faint: #82938c;
-  --color-ink-mute: #4c635d;
-  --color-ink-disabled: #82938c;
-  --color-accent: #005449;
-  --color-accent-fill: #004e44;
-  --color-accent-deep: #00372f;
-  --color-accent-soft: #e1f2e9;
-  --color-message: #e1f2e9;
-  --color-ground: #f6f6ee;
+  --color-inset: #eceef2;
+  --color-muted: #e7eaef;
+  --color-line: #d9dde5;
+  --color-line-strong: #7d899a;
+  --color-hairline: #d9dde5;
+  --color-hairline-mute: #7d899a;
+  --color-divider-soft: #d9dde5;
+  --color-surface-app: #eceef2;
+  --color-link: #0b4cb0;
+  --color-edge: #697586;
+  --color-ink: #10151d;
+  --color-ink-muted: #424c5a;
+  --color-ink-subtle: #404a57;
+  --color-ink-soft: #27303b;
+  --color-ls-gray: #6b7686;
+  --color-ink-faint: #6b7686;
+  --color-ink-mute: #414c5b;
+  --color-ink-disabled: #8a94a3;
+  --color-accent: #0a4aa6;
+  --color-accent-fill: #1467e8;
+  --color-accent-deep: #0b4fbd;
+  --color-accent-soft: #e4f0ff;
+  --color-message: #dcebff;
+  --color-ground: #eef0f4;
   --color-on-accent: #ffffff;
-  --color-warn: #9c0f36;
-  --color-warn-soft: #fdecef;
-  --color-on-warn: #ffeef2;
-  --color-catch: #75300f;
-  --color-catch-soft: #fff0db;
-  --color-verify: #0d5834;
-  --color-verify-soft: #e8f5ee;
-  --color-on-verify: #e9f9ef;
-  --color-sun: #005247;
-  --color-scrim: rgb(7 34 30 / 0.48);
+  --color-warn: #9b1432;
+  --color-warn-soft: #fcebef;
+  --color-on-warn: #ffeff2;
+  --color-catch: #7c3e06;
+  --color-catch-soft: #fff1d6;
+  --color-verify: #06573d;
+  --color-verify-soft: #e3f5ed;
+  --color-on-verify: #ecfff7;
+  --color-sun: #1467e8;
+  --color-scrim: rgb(8 18 36 / 0.48);
 
-  /* Brand scale derived from the primary: tints of #005247 toward
-   * white (25-400), the primary at 500, shades toward black (600-900
-   * is the ink). Steps stay constant across themes, like a logo. */
-  --color-brand-25: #f6f6ee;
-  --color-brand-50: #e1f2e9;
-  --color-brand-100: #bde7d5;
-  --color-brand-200: #96d7c3;
-  --color-brand-300: #56b799;
-  --color-brand-400: #16826e;
-  --color-brand-500: #005247;
-  --color-brand-600: #004239;
-  --color-brand-700: #003a33;
-  --color-brand-800: #07342e;
-  --color-brand-850: #082e2a;
-  --color-brand-900: #06231e;
+  /* Signal colours for the dashboard language: honey actions, electric arcs. */
+  --color-honey: #f5a623;
+  --color-honey-deep: #e08e0d;
+  --color-on-honey: #1b1404;
+  --color-honey-soft: #fff2d8;
+  --color-arc: #2f8bff;
+  --color-arc-track: #e4e7ec;
+  --color-hero-from: #57a5fa;
+  --color-hero-to: #2c7bea;
+  --color-hero-deep: #0c3e86;
+
+  /* Brand scale derived from cobalt, from mist to midnight. */
+  --color-brand-25: #eef5ff;
+  --color-brand-50: #dceaff;
+  --color-brand-100: #bcd7ff;
+  --color-brand-200: #8dbbff;
+  --color-brand-300: #5c9df8;
+  --color-brand-400: #3483f0;
+  --color-brand-500: #1467e8;
+  --color-brand-600: #0d55c4;
+  --color-brand-700: #0b49a5;
+  --color-brand-800: #0d3c7e;
+  --color-brand-850: #0a3166;
+  --color-brand-900: #071f42;
 
   --font-sans:
     "Geist Smart", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-editorial: Georgia, "Times New Roman", serif;
   --font-display:
-    "Geist Smart", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
+    "Geist Display", "Geist Smart", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui,
+    sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
   --font-weight-normal: 400;
@@ -144,19 +154,19 @@
 
   /* Concentric corners for nested sheets, cards, and controls. */
   --radius-pill: 9999px;
-  --radius-card-mid: 1.25rem;
+  --radius-card-mid: 1.125rem;
   --radius-control: 14px;
-  --radius-input: 14px;
+  --radius-input: 20px;
   --radius-sm: 12px;
-  --radius-md: 12px;
-  --radius-lg: 1.25rem;
-  --radius-xl: 12px;
-  --radius-2xl: 1.25rem;
-  --radius-3xl: 20px;
-  --radius-card: 22px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
+  --radius-xl: 18px;
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-card: 20px;
   --radius-sheet: 26px;
-  --radius-card-sm: 12px;
-  --radius-row: 12px;
+  --radius-card-sm: 14px;
+  --radius-row: 14px;
   --radius-tile: 50%;
   --radius-xs: 12px;
   --radius-mini: 9999px;
@@ -176,15 +186,19 @@
   --spacing-turn: 1.75rem; /* conversation turns */
   --spacing-gutter: 1rem; /* mobile page gutter */
 
-  --shadow-rest: 0 1px 2px rgb(9 54 42 / 0.04), 0 10px 24px -16px rgb(9 54 42 / 0.16);
-  --shadow-card: 0 1px 2px rgb(9 54 42 / 0.04), 0 14px 30px -18px rgb(9 54 42 / 0.18);
-  --shadow-lift: 0 2px 8px rgb(9 54 42 / 0.08);
+  --shadow-rest: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 24px -18px rgb(15 23 42 / 0.18);
+  --shadow-card:
+    0 1px 0 rgb(255 255 255 / 0.8) inset, 0 1px 2px rgb(15 23 42 / 0.04),
+    0 18px 40px -28px rgb(15 23 42 / 0.3);
+  --shadow-lift: 0 2px 6px rgb(15 23 42 / 0.06), 0 18px 34px -18px rgb(15 23 42 / 0.28);
   --shadow-overlay:
-    0 1px 2px rgb(9 54 42 / 0.04), 0 14px 26px -14px rgb(9 54 42 / 0.16),
-    0 22px 38px -20px rgb(9 54 42 / 0.12), 0 0 0 1px rgb(9 54 42 / 0.04);
-  --shadow-composer: 0 1px 2px rgb(9 54 42 / 0.04), 0 14px 26px -14px rgb(9 54 42 / 0.16);
-  --shadow-link-card: 0 4px 16px rgb(0 0 0 / 0.12);
-  --shadow-link-widget: 0 1px 2px rgb(9 54 42 / 0.04), 0 14px 26px -14px rgb(9 54 42 / 0.16);
+    0 1px 2px rgb(15 23 42 / 0.05), 0 16px 30px -14px rgb(15 23 42 / 0.2),
+    0 28px 52px -24px rgb(15 23 42 / 0.24), 0 0 0 1px rgb(15 23 42 / 0.05);
+  --shadow-composer:
+    0 1px 2px rgb(15 23 42 / 0.04), 0 22px 48px -22px rgb(15 23 42 / 0.3),
+    0 8px 18px -12px rgb(15 23 42 / 0.12);
+  --shadow-link-card: 0 12px 32px rgb(15 23 42 / 0.18);
+  --shadow-link-widget: 0 1px 2px rgb(15 23 42 / 0.04), 0 18px 36px -18px rgb(15 23 42 / 0.26);
 
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
@@ -226,6 +240,16 @@
   font-family: "Geist Smart";
   src: url("../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
   font-weight: 450 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Display face: the full variable range of Geist for the light, precise headings
+ * the dashboard language leans on. Shares the cached file with Geist Smart. */
+@font-face {
+  font-family: "Geist Display";
+  src: url("../../node_modules/geist/dist/fonts/geist-sans/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
 }
@@ -281,52 +305,79 @@
   color-scheme: dark;
   font-palette: --smart-dark;
 
-  --color-sky: #0b1d1b;
-  --color-canvas: #0b1d1b;
-  --color-canvas-deep: #203430;
-  --color-surface: #142925;
-  --color-surface-1: #142925;
-  --color-surface-2: #203430;
-  --color-surface-raised: #142925;
-  --color-page: #0b1d1b;
-  --color-shell: #142925;
-  --color-inset: #203430;
-  --color-muted: #203430;
+  --color-hero: #071e42;
+  --color-on-hero: #ffffff;
+  --color-on-hero-soft: #dbe9ff;
+  --color-announcement: #0b49a5;
+  --color-on-announcement: #ffffff;
+  --color-link-blue: #9bc9ff;
+  --color-trust-green: #6ee7b7;
+  --color-alert-red: #ff9fb2;
+  --color-brand-mark: #ffffff;
+  --color-mark-bg: #f7b340;
+  --color-mark-ink: #1a1200;
+  --color-sky: #0b1729;
+  --color-canvas: #0a1018;
+  --color-canvas-deep: #0c141f;
+  --color-surface: #121b28;
+  --color-surface-1: #131d2b;
+  --color-surface-2: #182332;
+  --color-surface-raised: #172232;
+  --color-page: #0a111a;
+  --color-shell: #121b28;
+  --color-inset: #1b2738;
+  --color-muted: #1f2c3e;
   --color-line: rgb(255 255 255 / 0.1);
-  --color-line-strong: rgb(255 255 255 / 0.2);
-  --color-edge: #b0a696;
-  --color-link: #96e3ca;
-  --color-link-blue: #96e3ca;
-  --color-ink: #fff9ec;
-  --color-ink-muted: #dae8e1;
-  --color-ink-subtle: #c2d4cb;
-  --color-ink-soft: #e1f2e9;
-  --color-ink-mute: #adc3bc;
-  --color-ink-faint: #8fa69f;
-  --color-accent: #96e3ca;
-  --color-accent-fill: #96e3ca;
-  --color-accent-deep: #b5efda;
-  --color-accent-soft: #183d34;
-  --color-message: #1b3d35;
-  --color-ground: #0b1d1b;
-  --color-mark-bg: #005247;
-  --color-mark-ink: #005247;
-  --color-on-accent: #092821;
-  --color-warn: #ff8dab;
-  --color-warn-soft: #381422;
-  --color-on-warn: #33101f;
-  --color-catch: #ffc181;
-  --color-catch-soft: #392b20;
-  --color-verify: #3dd68c;
-  --color-verify-soft: #0f2d1e;
-  --color-on-verify: #0d2f1c;
-  --color-sun: #ffffff;
+  --color-line-strong: rgb(255 255 255 / 0.22);
+  --color-hairline: rgb(255 255 255 / 0.1);
+  --color-hairline-mute: rgb(255 255 255 / 0.22);
+  --color-divider-soft: rgb(255 255 255 / 0.1);
+  --color-surface-app: #101a28;
+  --color-edge: #9aa9bc;
+  --color-link: #9bc9ff;
+  --color-ink: #f1f5fa;
+  --color-ink-muted: #c4d0df;
+  --color-ink-subtle: #b2c1d2;
+  --color-ink-soft: #dce6f2;
+  --color-ls-gray: #9aa9bc;
+  --color-ink-faint: #93a2b5;
+  --color-ink-mute: #b9c7d8;
+  --color-ink-disabled: #8493a7;
+  --color-accent: #9bc9ff;
+  --color-accent-fill: #3d8ff5;
+  --color-accent-deep: #75b1ff;
+  --color-accent-soft: #102a4d;
+  --color-message: #14365f;
+  --color-ground: #0c141f;
+  --color-on-accent: #061425;
+  --color-warn: #ff9fb2;
+  --color-warn-soft: #3a1522;
+  --color-on-warn: #2b0913;
+  --color-catch: #ffc46b;
+  --color-catch-soft: #3b2a12;
+  --color-verify: #6ee7b7;
+  --color-verify-soft: #0d2e23;
+  --color-on-verify: #032016;
+  --color-sun: #9bc9ff;
   --color-scrim: rgb(0 0 0 / 0.68);
-  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.18), 0 10px 18px -14px rgb(0 0 0 / 0.42);
-  --shadow-rest: none;
-  --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.35);
+
+  --color-honey: #f7b340;
+  --color-honey-deep: #ffc35c;
+  --color-on-honey: #1a1200;
+  --color-honey-soft: #3a2a11;
+  --color-arc: #6aaeff;
+  --color-arc-track: #2a3545;
+  --color-hero-from: #10346d;
+  --color-hero-to: #071a3a;
+  --color-hero-deep: #05132b;
+
+  --shadow-card:
+    0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.25),
+    0 18px 40px -28px rgb(0 0 0 / 0.6);
+  --shadow-rest: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 24px -18px rgb(0 0 0 / 0.5);
+  --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.4);
   --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
-  --shadow-composer: none;
+  --shadow-composer: 0 1px 2px rgb(0 0 0 / 0.24), 0 22px 46px -22px rgb(0 0 0 / 0.7);
   --shadow-link-card: none;
   --shadow-link-widget: none;
 }
@@ -1412,13 +1463,23 @@ html:has([data-large]) {
     display: none;
   }
 }
+.byline-mark {
+  border-radius: 0.65rem;
+  background: var(--color-honey);
+  color: var(--color-on-honey);
+  box-shadow: 0 4px 10px -5px rgb(15 23 42 / 0.4);
+}
+.byline-mark svg {
+  color: var(--color-on-honey);
+}
 [data-reply-active] .byline-mark::after {
   content: "";
   position: absolute;
-  inset: 1px;
-  border-radius: 50%;
-  border: 2px solid var(--color-line);
+  inset: -3px;
+  border-radius: 0.85rem;
+  border: 2px solid transparent;
   border-top-color: var(--color-accent);
+  border-right-color: var(--color-accent);
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-reply-active] .byline-mark::after {
@@ -1993,7 +2054,51 @@ html:has([data-lite]) .working-change {
   background: var(--color-page);
 }
 .desk-stage[data-welcome]:not([data-in-call]) {
-  background: linear-gradient(var(--color-sky) 4rem, var(--color-page) 32rem);
+  background:
+    radial-gradient(
+      circle at 88% 12%,
+      transparent 0 122px,
+      color-mix(in srgb, var(--color-arc) 16%, transparent) 122px 125px,
+      transparent 126px 194px,
+      color-mix(in srgb, var(--color-honey) 24%, transparent) 194px 198px,
+      transparent 199px
+    ),
+    radial-gradient(
+      circle at 6% 90%,
+      transparent 0 150px,
+      color-mix(in srgb, var(--color-arc) 13%, transparent) 150px 153px,
+      transparent 154px 248px,
+      color-mix(in srgb, var(--color-arc) 9%, transparent) 248px 250px,
+      transparent 251px
+    ),
+    radial-gradient(
+      38% 46% at 82% 14%,
+      color-mix(in srgb, var(--color-arc) 9%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(var(--color-sky) 4rem, var(--color-page) 32rem);
+}
+@media (max-width: 40rem) {
+  .desk-stage[data-welcome]:not([data-in-call]) {
+    background:
+      radial-gradient(
+        circle at 118% -6%,
+        transparent 0 150px,
+        color-mix(in srgb, var(--color-arc) 15%, transparent) 150px 153px,
+        transparent 154px 220px,
+        color-mix(in srgb, var(--color-honey) 22%, transparent) 220px 224px,
+        transparent 225px
+      ),
+      radial-gradient(
+        circle at -16% 112%,
+        transparent 0 130px,
+        color-mix(in srgb, var(--color-arc) 13%, transparent) 130px 133px,
+        transparent 134px 210px,
+        color-mix(in srgb, var(--color-honey) 16%, transparent) 210px 213px,
+        transparent 214px
+      ),
+      linear-gradient(var(--color-sky) 4rem, var(--color-page) 32rem);
+  }
 }
 .desk-stage[data-welcome] header {
   background-color: color-mix(in srgb, var(--color-sky) 88%, transparent);
@@ -2124,14 +2229,58 @@ html:has([data-lite]) .working-change {
   padding-top: 0;
 }
 .welcome-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  margin-bottom: clamp(1.25rem, 3svh, 1.75rem);
+  margin-bottom: clamp(1.35rem, 3svh, 2rem);
+}
+.welcome-mark {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  margin-bottom: 1rem;
+  border-radius: 1.45rem;
+  background: conic-gradient(
+    from 210deg,
+    var(--color-arc) 0deg,
+    var(--color-arc) 112deg,
+    var(--color-honey) 112deg,
+    var(--color-honey) 196deg,
+    var(--color-arc-track) 196deg,
+    var(--color-arc-track) 360deg
+  );
+  box-shadow:
+    0 16px 30px -18px rgb(15 23 42 / 0.45),
+    0 2px 6px rgb(15 23 42 / 0.06);
+  rotate: -3deg;
+}
+.welcome-mark > span {
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 1.2rem;
+}
+.welcome-mark svg {
+  width: 2rem;
+  height: 2rem;
+}
+.welcome-kicker {
+  margin: 0 0 0.55rem;
+  color: var(--color-ink-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.desk-stage .welcome-composer .composer-focus-ring {
+  border-radius: 26px;
+  border-color: var(--color-line);
+  box-shadow: var(--shadow-composer);
 }
 .desk-stage .welcome-composer .entry-field {
   box-shadow: var(--shadow-composer);
 }
 .desk-stage .welcome-composer .entry-field:not(:focus-within) {
-  border-color: color-mix(in srgb, var(--color-accent) 29%, var(--color-line));
+  border-color: color-mix(in srgb, var(--color-accent) 14%, var(--color-line));
 }
 @media (prefers-reduced-motion: no-preference) {
   :root:not([data-low-data]) [data-new-chat-suggestions] svg {
@@ -2145,7 +2294,7 @@ html:has([data-lite]) .working-change {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.625rem;
-  margin-top: 1.25rem;
+  margin-top: 1.1rem;
 }
 [data-new-chat-suggestions] button {
   display: flex;
@@ -2153,13 +2302,28 @@ html:has([data-lite]) .working-change {
   gap: 0.625rem;
   padding: 0.75rem;
   min-height: 3.5rem;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-control);
+  border: 1px solid color-mix(in srgb, var(--color-line) 70%, transparent);
+  border-radius: 18px;
   text-align: start;
-  background: var(--color-shell);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-rest);
   font-size: var(--text-callout);
   line-height: 1.25;
-  font-weight: 500;
+  font-weight: 550;
+  transition:
+    box-shadow var(--duration-micro) var(--ease-ui),
+    border-color var(--duration-micro) var(--ease-ui),
+    translate var(--duration-short) var(--ease-strong-out);
+}
+[data-new-chat-suggestions] .suggestion-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 0.95rem;
+  background: var(--color-accent-soft);
+  color: var(--color-accent-fill);
 }
 @media (min-width: 35rem) {
   [data-new-chat-suggestions] {
@@ -2167,11 +2331,14 @@ html:has([data-lite]) .working-change {
   }
   [data-new-chat-suggestions] button {
     flex-direction: column;
-    padding: 1rem 0.25rem;
+    align-items: flex-start;
+    padding: 0.9rem 0.95rem 1rem;
+    gap: 0.85rem;
+    text-align: start;
   }
 }
 .welcome-disclosure {
-  margin: 1rem auto 0;
+  margin: 1.15rem auto 0;
   text-align: center;
   color: var(--color-ink-subtle);
   font-size: var(--text-caption);
@@ -2180,18 +2347,6 @@ html:has([data-lite]) .working-change {
 }
 .welcome-disclosure a {
   display: inline;
-}
-@media (min-height: 43rem) {
-  html:not([data-low-data]) .desk-stage:not([data-lite]) .welcome-intro::before {
-    content: "";
-    display: block;
-    width: clamp(4.75rem, 12svh, 7rem);
-    aspect-ratio: 1;
-    margin: 0 auto 1.125rem;
-    border-radius: 50%;
-    background: url("/assets/cape-small.webp") 83% 29% / 225% auto;
-    box-shadow: inset 0 0 0 1px rgb(9 54 42 / 0.12);
-  }
 }
 [data-new-chat-suggestions] button:focus-visible {
   outline: 2px solid var(--color-accent);
@@ -2205,8 +2360,10 @@ html:has([data-lite]) .working-change {
 }
 @media (hover: hover) and (pointer: fine) {
   [data-new-chat-suggestions] button:enabled:hover {
-    background: var(--color-accent-soft);
-    border-color: color-mix(in srgb, var(--color-accent) 32%, transparent);
+    background: var(--color-surface);
+    border-color: color-mix(in srgb, var(--color-accent) 28%, var(--color-line));
+    box-shadow: var(--shadow-lift);
+    translate: 0 -2px;
   }
 }
 [data-new-chat-suggestions] button:enabled:active {
@@ -2223,6 +2380,11 @@ html:has([data-lite]) .working-change {
     scale: 0.98;
     transition-duration: 90ms;
   }
+}
+[data-theme="dark"] [data-new-chat-suggestions] button:not(:hover) {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
 }
 .welcome-renewal {
   display: flex;
@@ -2244,15 +2406,21 @@ html:has([data-lite]) .working-change {
   overflow: visible;
 }
 .welcome-title {
-  font: 600 clamp(2rem, 9.6vw, 3.25rem)/1.08 var(--font-display);
-  letter-spacing: -0.045em;
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 8.4vw, 3.45rem);
+  font-weight: 320;
+  line-height: 1.04;
+  letter-spacing: -0.05em;
   margin: 0;
+  color: var(--color-ink);
 }
 .welcome-title em {
   display: block;
   color: var(--color-accent);
-  font: italic 400 1.04em/1.1 var(--font-editorial);
-  letter-spacing: -0.035em;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 320;
+  letter-spacing: -0.05em;
 }
 .welcome-examples > summary::-webkit-details-marker {
   display: none;
@@ -2791,12 +2959,18 @@ main p.text-body {
   border-bottom: 1px solid var(--color-line);
 }
 .reading-header + main h1 {
-  font-size: clamp(2rem, 1.35rem + 3vw, 3.125rem);
-  line-height: 1.08;
-  letter-spacing: -0.045em;
+  font-size: clamp(2.35rem, 1.45rem + 3.3vw, 3.6rem);
+  font-weight: 320;
+  line-height: 1.03;
+  letter-spacing: -0.05em;
 }
 .reading-header + main h2:not(.sr-only) {
-  letter-spacing: -0.025em;
+  font-weight: 450;
+  letter-spacing: -0.035em;
+}
+.reading-header + main h3 {
+  font-weight: 520;
+  letter-spacing: -0.02em;
 }
 .reading-header + main :is(p, li, dd) {
   line-height: 1.56;
