@@ -2353,9 +2353,13 @@ html:has([data-lite]) .working-change {
 @media (max-width: 23rem) {
   [data-new-chat-suggestions] button {
     padding-inline: 0.5rem;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 0.25rem;
   }
 }
-@media (max-width: 21rem) {
+@media (max-width: 19rem) {
   [data-new-chat-suggestions] {
     grid-template-columns: 1fr;
   }

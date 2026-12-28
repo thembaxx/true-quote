@@ -64,8 +64,7 @@ struct Workspace: View {
   @Environment(\.scenePhase) var phase
   @Environment(\.accessibilityReduceMotion) var reduce
   @State private var columns = NavigationSplitViewVisibility.all
-  var body: some View {
-    @Bindable var store = desk
+  private var navigation: some View {
     Group {
       if size == .regular {
         NavigationSplitView(columnVisibility: $columns) {
@@ -89,34 +88,48 @@ struct Workspace: View {
         Color.canvas.ignoresSafeArea().overlay { Mark() }
       }
     }
-    .fullScreenCover(item: $store.full) { item in
-      NavigationStack { Inspector(item: item) }
-        .sheet(item: $store.panel) { panel in panelView(panel) }
-        .overlay { if phase != .active { Color.canvas.ignoresSafeArea() } }
-    }
-    .fullScreenCover(
-      isPresented: Binding(
-        get: { desk.panel == .voice && !desk.regular },
-        set: { if !$0 && desk.panel == .voice { desk.panel = nil } }
-      )
-    ) { panelView(.voice) }
-    .sheet(
-      item: Binding(
-        get: { desk.full == nil && (desk.regular || desk.panel != .voice) ? desk.panel : nil },
-        set: { if desk.full == nil && (desk.regular || desk.panel != .voice) { desk.panel = $0 } })
-    ) { panel in
-      panelView(panel)
-    }
-    .alert(
+  }
+
+  private var presentations: some View {
+    @Bindable var store = desk
+    return
+      navigation
+      .fullScreenCover(item: $store.full) { item in
+        NavigationStack { Inspector(item: item) }
+          .sheet(item: $store.panel) { panel in panelView(panel) }
+          .overlay { if phase != .active { Color.canvas.ignoresSafeArea() } }
+      }
+      .fullScreenCover(
+        isPresented: Binding(
+          get: { desk.panel == .voice && !desk.regular },
+          set: { if !$0 && desk.panel == .voice { desk.panel = nil } }
+        )
+      ) { panelView(.voice) }
+      .sheet(
+        item: Binding<Panel?>(
+          get: { desk.full == nil && (desk.regular || desk.panel != .voice) ? desk.panel : nil },
+          set: { if desk.full == nil && (desk.regular || desk.panel != .voice) { desk.panel = $0 } }
+        )
+      ) { panel in
+        panelView(panel)
+      }
+  }
+
+  private var warningPresented: Binding<Bool> {
+    Binding(get: { desk.warning != nil }, set: { if !$0 { desk.warning = nil } })
+  }
+
+  var body: some View {
+    presentations.alert(
       "QuoteDesk",
-      isPresented: Binding(get: { desk.warning != nil }, set: { if !$0 { desk.warning = nil } })
+      isPresented: warningPresented
     ) {
       Button("OK") { desk.warning = nil }
     } message: {
       Text(desk.warning ?? "")
     }
     .preferredColorScheme(appearance == "System" ? nil : appearance == "Dark" ? .dark : .light)
-    .environment(desk).tint(.action).foregroundStyle(Color.ink)
+    .environment(desk).tint(Color.action).foregroundStyle(Color.ink)
     .onChange(of: size, initial: true) { _, value in desk.resize(value == .regular) }
     .onChange(of: desk.current) { _, _ in desk.voice.stop() }
     .onChange(of: phase, initial: true) { _, value in

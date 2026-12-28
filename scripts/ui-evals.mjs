@@ -484,6 +484,7 @@ try {
         height: 900,
       });
       await page.goto(`${BASE}/app`, { waitUntil: "domcontentloaded" });
+      await deskReady(page);
       const heading = page.getByRole("heading", { name: /Compare costs and see the catch/i });
       await heading.waitFor({ timeout: 12000 });
       check(await heading.isVisible(), "entry: headline visible");
@@ -530,6 +531,7 @@ try {
       );
       await page.reload({ waitUntil: "domcontentloaded" });
       await page.getByLabel("What are you comparing?").waitFor({ timeout: 12000 });
+      await deskReady(page);
       const draftBack = await poll(
         async () =>
           (await page.getByLabel("What are you comparing?").inputValue()) ===
