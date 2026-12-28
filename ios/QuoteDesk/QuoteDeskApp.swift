@@ -257,27 +257,6 @@ struct Home: View {
                   .isHeader)
                 Text("and see the catch").font(.title3).foregroundStyle(Color.muted)
               }.multilineTextAlignment(.center)
-              VStack(spacing: 0) {
-                ForEach(
-                  Category.allCases.filter { desk.category == nil || $0 == desk.category },
-                  id: \.self
-                ) { category in
-                  Button {
-                    desk.draft = "Compare " + category.title.lowercased() + " for "
-                  } label: {
-                    HStack(spacing: 12) {
-                      Image(systemName: category.icon).frame(width: 24)
-                      Text(category.title)
-                      Spacer()
-                      Image(systemName: "arrow.up.right").foregroundStyle(Color.muted)
-                    }.padding(.horizontal, 16).frame(minHeight: 48).contentShape(Rectangle())
-                  }.buttonStyle(.plain)
-                  if desk.category == nil && category != Category.allCases.last {
-                    Divider().padding(.leading, 52)
-                  }
-                }
-              }.background(Color.paper, in: RoundedRectangle(cornerRadius: 16))
-                .frame(maxWidth: 360).padding(.top, 8)
             }.padding(16).frame(maxWidth: .infinity, minHeight: bounds.size.height)
           }
         }
@@ -341,7 +320,11 @@ struct Home: View {
           }.padding(16)
         }
       }
-    }.background(Color.canvas).safeAreaInset(edge: .bottom, spacing: 0) { Composer() }
+    }.background(
+      LinearGradient(
+        colors: [Color.paper, Color.canvas, Color.mist], startPoint: .top, endPoint: .bottom
+      ).ignoresSafeArea()
+    ).safeAreaInset(edge: .bottom, spacing: 0) { Composer() }
   }
   var groupNames: [String] {
     desk.grouped

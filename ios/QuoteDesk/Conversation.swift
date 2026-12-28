@@ -6,6 +6,39 @@ struct Composer: View {
   var body: some View {
     @Bindable var store = desk
     VStack(alignment: .leading, spacing: 4) {
+      if desk.current == nil {
+        ScrollView(.horizontal) {
+          HStack(spacing: 8) {
+            Menu {
+              ForEach(Category.allCases, id: \.self) { category in
+                Button {
+                  let prefix = "Compare " + category.title.lowercased() + " for "
+                  if desk.draft.isEmpty {
+                    desk.draft = prefix
+                  } else {
+                    desk.draft += " " + category.title.lowercased()
+                  }
+                  focus = true
+                } label: {
+                  Label(category.title, systemImage: category.icon)
+                }
+              }
+            } label: {
+              HStack(spacing: 8) {
+                Label("Compare", systemImage: "plus.square")
+                Image(systemName: "chevron.down").font(.caption)
+              }.padding(.horizontal, 12).frame(minHeight: 44).background(Color.paper, in: Capsule())
+            }
+            Button {
+              desk.panel = .bookmarks
+            } label: {
+              Label("Saved checks", systemImage: "bookmark")
+                .padding(.horizontal, 12).frame(minHeight: 44).background(
+                  Color.paper, in: Capsule())
+            }
+          }.font(.subheadline.weight(.medium)).foregroundStyle(Color.ink)
+        }.scrollIndicators(.hidden).padding(.bottom, 8)
+      }
       if let message = desk.voice.message {
         Text(message).foregroundStyle(Color.muted).padding(.horizontal, 12)
       }
@@ -17,11 +50,13 @@ struct Composer: View {
         .lineLimit(1...5).focused($focus).padding(.horizontal, 16).padding(.top, 12)
         .accessibilityLabel("Comparison details")
         HStack(spacing: 4) {
-          Button {
-            desk.panel = .bookmarks
-          } label: {
-            Image(systemName: "bookmark").frame(width: 44, height: 44)
-          }.accessibilityLabel("Saved checks")
+          if desk.current != nil {
+            Button {
+              desk.panel = .bookmarks
+            } label: {
+              Image(systemName: "bookmark").frame(width: 44, height: 44)
+            }.accessibilityLabel("Saved checks")
+          }
           Button {
             desk.panel = .voice
           } label: {
@@ -54,7 +89,8 @@ struct Composer: View {
             .allowsHitTesting(false)
         }
         .shadow(color: .black.opacity(0.06), radius: 8, y: 4)
-    }.padding(.horizontal, 12).padding(.vertical, 8).background(Color.canvas)
+    }.padding(.horizontal, 16).padding(.vertical, 8).background(
+      desk.current == nil ? Color.mist : Color.canvas)
   }
 }
 

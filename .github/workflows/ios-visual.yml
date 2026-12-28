@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   simulator:
-    runs-on: macos-26
+    runs-on: macos-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -29,7 +29,7 @@ jobs:
           mkdir -p captures
           xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
           for family in iPhone iPad; do
-            udid=$(jq -er --arg family "$family" '[.devices | to_entries[] | select(.key | contains("iOS-")) | .value[] | select(.name | startswith($family))][0].udid' "$RUNNER_TEMP/devices.json")
+            udid=$(jq -er --arg family "$family" '[.devices | to_entries[] | select(.key | contains("iOS-26-")) | .value[] | select(.name | startswith($family))][0].udid' "$RUNNER_TEMP/devices.json")
             xcrun simctl bootstatus "$udid" -b
             xcrun simctl install "$udid" "$RUNNER_TEMP/qd/Build/Products/Debug-iphonesimulator/QuoteDesk.app"
             xcrun simctl launch "$udid" app.quotedesk.ios
