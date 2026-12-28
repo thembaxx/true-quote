@@ -16,14 +16,14 @@ export function BrandMark({
   tile = false,
 }: {
   className?: string;
-  /** Amber squircle tile behind the mark, the dashboard app-icon treatment. */
+  /** Indigo 8px tile behind the mark, the Quizlet flashcard app-icon treatment. */
   tile?: boolean;
 }) {
   if (tile) {
     return (
       <span
         className={cn(
-          "grid size-10 shrink-0 place-items-center rounded-[0.85rem] bg-honey text-on-honey shadow-[0_8px_18px_-10px_rgb(15_23_42/0.55),inset_0_1px_0_rgb(255_255_255/0.35)] motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.04]",
+          "grid size-10 shrink-0 place-items-center rounded-lg bg-accent-fill text-on-accent motion-safe:transition-transform motion-safe:duration-micro motion-safe:ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.04]",
           className,
         )}
       >

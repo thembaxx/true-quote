@@ -3,52 +3,63 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* 2027 clarity system. Cool fog surfaces, cobalt ink, electric blue and a honey CTA. */
-  --color-hero: #0a3575;
+  /* ---- Colour: Quizlet classroom paper and indigo (design/quizlet.design.md)
+   * The spec's primitives land on this file's semantic tokens: Ink Charcoal
+   * #282e3e carries text, Chalk Canvas #f6f7fb grounds the page, Paper
+   * White #ffffff is every card and bar, Lilac Wash #edefff is the tinted
+   * section and wash, Mist Border #d9dde8 is the hairline. Iris Bolt
+   * #4255ff is kept as the decorative highlight; the primary fill and
+   * link accent step down to the AAA-safe indigo #2f3fd6 / #2d3cc9 so
+   * button labels and sentence links clear 7:1 with white or on canvas.
+   * Functional states (warn crimson, catch amber, verify green) stay
+   * load-bearing and keep their verified values, because the Quizlet
+   * spec captures no error, warning or success states.
+   * -------------------------------------------------------------------- */
+  --color-hero: #282e3e;
   --color-on-hero: #ffffff;
-  --color-on-hero-soft: #e6f0ff;
-  --color-announcement: #0b49a5;
+  --color-on-hero-soft: #d5dbe9;
+  --color-announcement: #2d3cc9;
   --color-on-announcement: #ffffff;
-  --color-link-blue: #0b4cb0;
+  --color-link-blue: #2d3cc9;
   --color-trust-green: #06573d;
   --color-alert-red: #9b1432;
   --color-brand-mark: #ffffff;
-  --color-mark-bg: #f5a623;
-  --color-mark-ink: #1b1404;
-  --color-sky: #eaf3ff;
-  --color-canvas: #f4f5f7;
-  --color-canvas-light: #f4f5f7;
-  --color-canvas-deep: #e9ecf1;
+  --color-mark-bg: #2f3fd6;
+  --color-mark-ink: #2f3fd6;
+  --color-sky: #edefff;
+  --color-canvas: #f6f7fb;
+  --color-canvas-light: #f6f7fb;
+  --color-canvas-deep: #edefff;
   --color-surface: #ffffff;
-  --color-surface-1: #eef0f4;
-  --color-surface-2: #f0f2f5;
+  --color-surface-1: #f6f7fb;
+  --color-surface-2: #edefff;
   --color-surface-raised: #ffffff;
-  --color-page: #f3f4f7;
+  --color-page: #f6f7fb;
   --color-shell: #ffffff;
-  --color-inset: #eceef2;
-  --color-muted: #e7eaef;
-  --color-line: #d9dde5;
-  --color-line-strong: #7d899a;
-  --color-hairline: #d9dde5;
-  --color-hairline-mute: #7d899a;
-  --color-divider-soft: #d9dde5;
-  --color-surface-app: #eceef2;
-  --color-link: #0b4cb0;
-  --color-edge: #697586;
-  --color-ink: #10151d;
-  --color-ink-muted: #424c5a;
-  --color-ink-subtle: #404a57;
-  --color-ink-soft: #27303b;
-  --color-ls-gray: #6b7686;
-  --color-ink-faint: #6b7686;
-  --color-ink-mute: #414c5b;
-  --color-ink-disabled: #8a94a3;
-  --color-accent: #0a4aa6;
-  --color-accent-fill: #1467e8;
-  --color-accent-deep: #0b4fbd;
-  --color-accent-soft: #e4f0ff;
-  --color-message: #dcebff;
-  --color-ground: #eef0f4;
+  --color-inset: #f6f7fb;
+  --color-muted: #edefff;
+  --color-line: #d9dde8;
+  --color-line-strong: #939bb4;
+  --color-hairline: #d9dde8;
+  --color-hairline-mute: #939bb4;
+  --color-divider-soft: #d9dde8;
+  --color-surface-app: #f6f7fb;
+  --color-link: #2d3cc9;
+  --color-edge: #586380;
+  --color-ink: #282e3e;
+  --color-ink-muted: #2e3856;
+  --color-ink-subtle: #424d68;
+  --color-ink-soft: #202632;
+  --color-ls-gray: #586380;
+  --color-ink-faint: #586380;
+  --color-ink-mute: #586380;
+  --color-ink-disabled: #939bb4;
+  --color-accent: #2d3cc9;
+  --color-accent-fill: #2f3fd6;
+  --color-accent-deep: #2634b3;
+  --color-accent-soft: #edefff;
+  --color-message: #edefff;
+  --color-ground: #f6f7fb;
   --color-on-accent: #ffffff;
   --color-warn: #9b1432;
   --color-warn-soft: #fcebef;
@@ -58,34 +69,46 @@
   --color-verify: #06573d;
   --color-verify-soft: #e3f5ed;
   --color-on-verify: #ecfff7;
-  --color-sun: #1467e8;
-  --color-scrim: rgb(8 18 36 / 0.48);
+  --color-sun: #2f3fd6;
+  --color-scrim: rgb(40 46 62 / 0.48);
 
-  /* Signal colours for the dashboard language: honey actions, electric arcs. */
-  --color-honey: #f5a623;
-  --color-honey-deep: #e08e0d;
-  --color-on-honey: #1b1404;
-  --color-honey-soft: #fff2d8;
-  --color-arc: #2f8bff;
-  --color-arc-track: #e4e7ec;
-  --color-hero-from: #57a5fa;
-  --color-hero-to: #2c7bea;
-  --color-hero-deep: #0c3e86;
+  /* Spec-named Quizlet roles. Iris Bolt is the decorative highlight only
+   * (large display text, markers, pastel trim); it is not the primary CTA
+   * colour because white on it is 5.28:1. */
+  --color-iris-bolt: #4255ff;
+  --color-lilac-wash: #edefff;
+  --color-fog-mist: #939bb4;
+  --color-mist-border: #d9dde8;
+  --color-slate-veil: #586380;
 
-  /* Brand scale derived from cobalt, from mist to midnight. */
-  --color-brand-25: #eef5ff;
-  --color-brand-50: #dceaff;
-  --color-brand-100: #bcd7ff;
-  --color-brand-200: #8dbbff;
-  --color-brand-300: #5c9df8;
-  --color-brand-400: #3483f0;
-  --color-brand-500: #1467e8;
-  --color-brand-600: #0d55c4;
-  --color-brand-700: #0b49a5;
-  --color-brand-800: #0d3c7e;
-  --color-brand-850: #0a3166;
-  --color-brand-900: #071f42;
+  /* Legacy dashboard signal names, re-pointed at the single indigo family. */
+  --color-honey: #4255ff;
+  --color-honey-deep: #2f3fd6;
+  --color-on-honey: #ffffff;
+  --color-honey-soft: #edefff;
+  --color-arc: #4255ff;
+  --color-arc-track: #d9dde8;
+  --color-hero-from: #f6f7fb;
+  --color-hero-to: #edefff;
+  --color-hero-deep: #dbdfff;
 
+  /* Brand scale derived from Iris Bolt, from lilac to midnight indigo. */
+  --color-brand-25: #f2f3ff;
+  --color-brand-50: #e6e8ff;
+  --color-brand-100: #dbdfff;
+  --color-brand-200: #b9c1ff;
+  --color-brand-300: #8f9bff;
+  --color-brand-400: #6c7bff;
+  --color-brand-500: #4255ff;
+  --color-brand-600: #2f3fd6;
+  --color-brand-700: #2d3cc9;
+  --color-brand-800: #2430a0;
+  --color-brand-850: #1d2780;
+  --color-brand-900: #161e5a;
+
+  /* Hurme Geometric Sans is proprietary, so the single self-hosted Geist
+   * family stands in for its geometric, open-aperture feel rather than
+   * spending the bandwidth budget on a second display face. */
   --font-sans:
     "Geist Smart", -apple-system, BlinkMacSystemFont, ui-sans-serif, system-ui, sans-serif;
   --font-editorial: Georgia, "Times New Roman", serif;
@@ -99,35 +122,40 @@
   --font-weight-semibold: 600;
   --font-weight-bold: 600;
 
-  --text-large-title: 2.125rem;
-  --text-large-title--line-height: 1.2059;
+  /* ---- Type ramp: the Quizlet sizes, held on the desk's 16px floor ------
+   * Display 44/55, heading 32/41, subheading 24/32, title 20/28, body 16/24.
+   * Caption and micro hold at 16/14 for fine-print legibility rather than
+   * dropping to the spec's 12px caption. Letter-spacing is normal as in the
+   * geometric Hurme specimen. */
+  --text-large-title: clamp(2.375rem, 1.9rem + 2.8vw, 2.75rem);
+  --text-large-title--line-height: 1.25;
   --text-large-title--letter-spacing: normal;
-  --text-title-1: clamp(1.875rem, 1.45rem + 1.6vw, 2.65rem);
-  --text-title-1--line-height: 1.14;
+  --text-title-1: clamp(1.875rem, 1.55rem + 1.2vw, 2rem);
+  --text-title-1--line-height: 1.28;
   --text-title-1--letter-spacing: normal;
-  --text-title-2: 1.375rem;
-  --text-title-2--line-height: 1.2727;
+  --text-title-2: 1.5rem;
+  --text-title-2--line-height: 1.3333;
   --text-title-2--letter-spacing: normal;
-  --text-title-3: 1.0625rem;
-  --text-title-3--line-height: 1.2941;
+  --text-title-3: 1.25rem;
+  --text-title-3--line-height: 1.4;
   --text-title-3--letter-spacing: normal;
   --text-provider: 1.0625rem;
   --text-provider--line-height: 1.2941;
   --text-provider--letter-spacing: normal;
-  --text-body: 1.0625rem;
-  --text-body--line-height: 1.47;
+  --text-body: 1rem;
+  --text-body--line-height: 1.5;
   --text-body--letter-spacing: normal;
   --text-callout: 1rem;
-  --text-callout--line-height: 1.3333;
+  --text-callout--line-height: 1.5;
   --text-callout--letter-spacing: 0;
   --text-footnote: 1rem;
-  --text-footnote--line-height: 1.3846;
+  --text-footnote--line-height: 1.5;
   --text-footnote--letter-spacing: 0;
   --text-caption: 1rem;
-  --text-caption--line-height: 1.3333;
+  --text-caption--line-height: 1.5;
   --text-caption--letter-spacing: 0;
-  --text-micro: 0.8125rem;
-  --text-micro--line-height: 1.3846;
+  --text-micro: 0.875rem;
+  --text-micro--line-height: 1.4286;
   --text-micro--letter-spacing: 0;
   --text-figure-hero: 2rem;
   --text-figure-hero--line-height: 1.2059;
@@ -148,36 +176,38 @@
   --container-wide: 62ch;
 
   /* 16px floor prevents iOS Safari auto-zoom on focus. */
-  --text-field: 1.0625rem;
-  --text-field--line-height: 1.2941;
+  --text-field: 1rem;
+  --text-field--line-height: 1.5;
   --text-field--letter-spacing: 0;
 
-  /* Concentric corners for nested sheets, cards, and controls. */
-  --radius-pill: 9999px;
-  --radius-card-mid: 1.125rem;
-  --radius-control: 14px;
-  --radius-input: 20px;
-  --radius-sm: 12px;
-  --radius-md: 14px;
-  --radius-lg: 18px;
-  --radius-xl: 18px;
-  --radius-2xl: 20px;
+  /* ---- Quizlet radii -----------------------------------------------------
+   * Cards 8px, inputs 4px, feature cards 24px, and the signature 200px
+   * pill on every button, pill control and tab toggle. Rows and compact
+   * wells take the 4px control step; sheets keep the 24px feature radius. */
+  --radius-pill: 200px;
+  --radius-card-mid: 8px;
+  --radius-control: 200px;
+  --radius-input: 4px;
+  --radius-sm: 4px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
   --radius-3xl: 24px;
-  --radius-card: 20px;
-  --radius-sheet: 26px;
-  --radius-card-sm: 14px;
-  --radius-row: 14px;
+  --radius-card: 8px;
+  --radius-sheet: 24px;
+  --radius-card-sm: 8px;
+  --radius-row: 8px;
   --radius-tile: 50%;
-  --radius-xs: 12px;
-  --radius-mini: 9999px;
-  --radius-pill-tab: 36px; /* spec tab-toggle pill */
-
+  --radius-xs: 4px;
+  --radius-mini: 200px;
+  --radius-pill-tab: 200px;
   /* ---- Space ------------------------------------------------------------ */
-  --spacing-card: 1.25rem;
+  --spacing-card: 1.5rem;
   --spacing-card-md: 1.5rem;
-  --spacing-band-y: 3rem; /* spec scale macro step: 48px section bands */
-  --spacing-band-x: 3rem; /* spec scale macro step: 48px container gutter */
-  --spacing-cta-x: 1rem; /* spec button horizontal padding step: 16px */
+  --spacing-band-y: 5rem; /* spec section gap: 80px between major sections */
+  --spacing-band-x: 3rem; /* spec container gutter */
+  --spacing-cta-x: 1.25rem; /* spec pill padding: 20px horizontal */
   --spacing-label: 0.25rem; /* label and value */
   --spacing-tight: 0.5rem; /* closely related elements */
   --spacing-controls: 0.75rem; /* related controls */
@@ -186,20 +216,14 @@
   --spacing-turn: 1.75rem; /* conversation turns */
   --spacing-gutter: 1rem; /* mobile page gutter */
 
-  --shadow-rest: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 24px -18px rgb(15 23 42 / 0.18);
-  --shadow-card:
-    0 1px 0 rgb(255 255 255 / 0.8) inset, 0 1px 2px rgb(15 23 42 / 0.04),
-    0 18px 40px -28px rgb(15 23 42 / 0.3);
-  --shadow-lift: 0 2px 6px rgb(15 23 42 / 0.06), 0 18px 34px -18px rgb(15 23 42 / 0.28);
-  --shadow-overlay:
-    0 1px 2px rgb(15 23 42 / 0.05), 0 16px 30px -14px rgb(15 23 42 / 0.2),
-    0 28px 52px -24px rgb(15 23 42 / 0.24), 0 0 0 1px rgb(15 23 42 / 0.05);
-  --shadow-composer:
-    0 1px 2px rgb(15 23 42 / 0.04), 0 22px 48px -22px rgb(15 23 42 / 0.3),
-    0 8px 18px -12px rgb(15 23 42 / 0.12);
-  --shadow-link-card: 0 12px 32px rgb(15 23 42 / 0.18);
-  --shadow-link-widget: 0 1px 2px rgb(15 23 42 / 0.04), 0 18px 36px -18px rgb(15 23 42 / 0.26);
-
+  /* Quizlet elevation: one soft blue-grey shadow at 10% alpha, never stacked. */
+  --shadow-rest: 0 2px 4px rgb(40 46 62 / 0.1);
+  --shadow-card: 0 4px 16px rgb(40 46 62 / 0.1);
+  --shadow-lift: 0 4px 16px rgb(40 46 62 / 0.1);
+  --shadow-overlay: 0 4px 16px rgb(40 46 62 / 0.1);
+  --shadow-composer: 0 4px 16px rgb(40 46 62 / 0.1);
+  --shadow-link-card: 0 4px 16px rgb(40 46 62 / 0.1);
+  --shadow-link-widget: 0 2px 4px rgb(40 46 62 / 0.1);
   /* ---- Motion (CSS side; source of truth is src/lib/motion.ts) ---------- */
   --ease-ui: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
@@ -305,51 +329,51 @@
   color-scheme: dark;
   font-palette: --smart-dark;
 
-  --color-hero: #071e42;
+  --color-hero: #151a26;
   --color-on-hero: #ffffff;
-  --color-on-hero-soft: #dbe9ff;
-  --color-announcement: #0b49a5;
+  --color-on-hero-soft: #c6cde0;
+  --color-announcement: #2d3cc9;
   --color-on-announcement: #ffffff;
-  --color-link-blue: #9bc9ff;
+  --color-link-blue: #b5beff;
   --color-trust-green: #6ee7b7;
   --color-alert-red: #ff9fb2;
   --color-brand-mark: #ffffff;
-  --color-mark-bg: #f7b340;
-  --color-mark-ink: #1a1200;
-  --color-sky: #0b1729;
-  --color-canvas: #0a1018;
-  --color-canvas-deep: #0c141f;
-  --color-surface: #121b28;
-  --color-surface-1: #131d2b;
-  --color-surface-2: #182332;
-  --color-surface-raised: #172232;
-  --color-page: #0a111a;
-  --color-shell: #121b28;
-  --color-inset: #1b2738;
-  --color-muted: #1f2c3e;
+  --color-mark-bg: #2f3fd6;
+  --color-mark-ink: #b5beff;
+  --color-sky: #1c2440;
+  --color-canvas: #0d1018;
+  --color-canvas-deep: #10141f;
+  --color-surface: #151a26;
+  --color-surface-1: #1a2030;
+  --color-surface-2: #1c2440;
+  --color-surface-raised: #191f2e;
+  --color-page: #0d1018;
+  --color-shell: #151a26;
+  --color-inset: #1b2232;
+  --color-muted: #1e2638;
   --color-line: rgb(255 255 255 / 0.1);
   --color-line-strong: rgb(255 255 255 / 0.22);
   --color-hairline: rgb(255 255 255 / 0.1);
   --color-hairline-mute: rgb(255 255 255 / 0.22);
   --color-divider-soft: rgb(255 255 255 / 0.1);
-  --color-surface-app: #101a28;
-  --color-edge: #9aa9bc;
-  --color-link: #9bc9ff;
-  --color-ink: #f1f5fa;
-  --color-ink-muted: #c4d0df;
-  --color-ink-subtle: #b2c1d2;
-  --color-ink-soft: #dce6f2;
-  --color-ls-gray: #9aa9bc;
-  --color-ink-faint: #93a2b5;
-  --color-ink-mute: #b9c7d8;
-  --color-ink-disabled: #8493a7;
-  --color-accent: #9bc9ff;
-  --color-accent-fill: #3d8ff5;
-  --color-accent-deep: #75b1ff;
-  --color-accent-soft: #102a4d;
-  --color-message: #14365f;
-  --color-ground: #0c141f;
-  --color-on-accent: #061425;
+  --color-surface-app: #10141f;
+  --color-edge: #9aa4bd;
+  --color-link: #b5beff;
+  --color-ink: #eef1f8;
+  --color-ink-muted: #c6cde0;
+  --color-ink-subtle: #b2bbd2;
+  --color-ink-soft: #d9dfec;
+  --color-ls-gray: #9aa4bd;
+  --color-ink-faint: #9aa4bd;
+  --color-ink-mute: #9aa4bd;
+  --color-ink-disabled: #7f899f;
+  --color-accent: #b5beff;
+  --color-accent-fill: #2f3fd6;
+  --color-accent-deep: #3e4ee0;
+  --color-accent-soft: #1e2547;
+  --color-message: #1e2547;
+  --color-ground: #10141f;
+  --color-on-accent: #ffffff;
   --color-warn: #ff9fb2;
   --color-warn-soft: #3a1522;
   --color-on-warn: #2b0913;
@@ -358,28 +382,26 @@
   --color-verify: #6ee7b7;
   --color-verify-soft: #0d2e23;
   --color-on-verify: #032016;
-  --color-sun: #9bc9ff;
+  --color-sun: #b5beff;
   --color-scrim: rgb(0 0 0 / 0.68);
 
-  --color-honey: #f7b340;
-  --color-honey-deep: #ffc35c;
-  --color-on-honey: #1a1200;
-  --color-honey-soft: #3a2a11;
-  --color-arc: #6aaeff;
-  --color-arc-track: #2a3545;
-  --color-hero-from: #10346d;
-  --color-hero-to: #071a3a;
-  --color-hero-deep: #05132b;
+  --color-honey: #b5beff;
+  --color-honey-deep: #9aa6ff;
+  --color-on-honey: #131a37;
+  --color-honey-soft: #1e2547;
+  --color-arc: #b5beff;
+  --color-arc-track: #2a3145;
+  --color-hero-from: #10141f;
+  --color-hero-to: #151a26;
+  --color-hero-deep: #0d1018;
 
-  --shadow-card:
-    0 1px 0 rgb(255 255 255 / 0.04) inset, 0 1px 2px rgb(0 0 0 / 0.25),
-    0 18px 40px -28px rgb(0 0 0 / 0.6);
-  --shadow-rest: 0 1px 2px rgb(0 0 0 / 0.2), 0 10px 24px -18px rgb(0 0 0 / 0.5);
-  --shadow-lift: 0 2px 8px rgb(0 0 0 / 0.4);
-  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.06);
-  --shadow-composer: 0 1px 2px rgb(0 0 0 / 0.24), 0 22px 46px -22px rgb(0 0 0 / 0.7);
-  --shadow-link-card: none;
-  --shadow-link-widget: none;
+  --shadow-rest: 0 2px 4px rgb(0 0 0 / 0.4);
+  --shadow-card: 0 4px 16px rgb(0 0 0 / 0.4);
+  --shadow-lift: 0 4px 16px rgb(0 0 0 / 0.4);
+  --shadow-overlay: 0 4px 16px rgb(0 0 0 / 0.5);
+  --shadow-composer: 0 4px 16px rgb(0 0 0 / 0.4);
+  --shadow-link-card: 0 4px 16px rgb(0 0 0 / 0.5);
+  --shadow-link-widget: 0 2px 4px rgb(0 0 0 / 0.4);
 }
 
 /* Scale the root once, including secondary routes and portalled sheets. */

@@ -1,15 +1,20 @@
 import Link from "next/link";
 import { ArrowRight } from "@phosphor-icons/react/dist/ssr/ArrowRight";
 import { ArrowUpRight } from "@phosphor-icons/react/dist/ssr/ArrowUpRight";
+import { Bank } from "@phosphor-icons/react/dist/ssr/Bank";
+import { BookmarkSimple } from "@phosphor-icons/react/dist/ssr/BookmarkSimple";
+import { ChatCircleText } from "@phosphor-icons/react/dist/ssr/ChatCircleText";
+import { FirstAidKit } from "@phosphor-icons/react/dist/ssr/FirstAidKit";
+import { Scales } from "@phosphor-icons/react/dist/ssr/Scales";
 import { ShieldCheck } from "@phosphor-icons/react/dist/ssr/ShieldCheck";
+import { WarningCircle } from "@phosphor-icons/react/dist/ssr/WarningCircle";
 import { BrandMark } from "@/components/brand";
-import { BlueprintArt } from "@/components/marketing/BlueprintArt";
 import { Preview } from "./Preview";
 import styles from "./home.module.css";
 
-function Logo({ light = false }: { light?: boolean }) {
+function Logo() {
   return (
-    <span className={`${styles.brand} ${light ? styles.brandLight : ""}`}>
+    <span className={styles.brand}>
       <span className={styles.brandTile}>
         <BrandMark className="size-5" />
       </span>
@@ -25,7 +30,7 @@ export default function Home() {
         Skip to content
       </a>
       <header className={styles.mast}>
-        <Logo light />
+        <Logo />
         <nav className={styles.mainNav} aria-label="Main">
           <a href="#preview">Examples</a>
           <a href="#how">How it works</a>
@@ -42,9 +47,6 @@ export default function Home() {
 
       <main id="main">
         <section className={styles.hero} aria-labelledby="headline">
-          <div className={styles.heroArt} aria-hidden="true">
-            <BlueprintArt />
-          </div>
           <div className={styles.heroCopy}>
             <p className={styles.eyebrow}>
               <span aria-hidden="true" /> South Africa · Medical aid · Cover · Loans
@@ -72,52 +74,52 @@ export default function Home() {
           </div>
 
           <div className={styles.heroVisual} aria-hidden="true">
-            <div className={styles.heroCard}>
-              <div className={styles.heroCardTop}>
-                <span>
-                  <small>Illustrative check</small>
-                  <strong>Hospital plan</strong>
+            <div className={`${styles.featureCard} ${styles.featureCyan}`}>
+              <div className={styles.featurePanel}>
+                <span className={styles.featureIcon}>
+                  <ChatCircleText weight="regular" />
                 </span>
-                <span className={styles.heroArrow}>
-                  <ArrowUpRight weight="bold" />
-                </span>
+                <strong className={styles.featureTitle}>Ask</strong>
+                <p>Tell QuoteDesk what you need in your own words.</p>
+                <span className={styles.featureMockLine}>Hospital plan for two adults</span>
               </div>
-              <p className={styles.heroCardMeta}>Medical aid · Hospital cover · Example</p>
-              <div className={styles.heroCardFigure}>
-                <strong>32%</strong>
-                <span className={styles.heroDot} />
-              </div>
-              <svg className={styles.heroArc} viewBox="0 0 140 84" fill="none">
-                <path
-                  d="M12 82 C18 38 54 10 94 14"
-                  stroke="currentColor"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                  opacity="0.22"
-                />
-                <path
-                  d="M12 82 C16 52 34 30 58 22"
-                  stroke="var(--color-honey)"
-                  strokeWidth="7"
-                  strokeLinecap="round"
-                />
-                <circle cx="58" cy="22" r="5" fill="var(--color-honey)" />
-              </svg>
             </div>
-            <div className={styles.heroStats}>
-              <div className={styles.heroStatsRow}>
-                <span>3 categories</span>
-                <strong>One clear view</strong>
+            <div className={`${styles.featureCard} ${styles.featureMagenta}`}>
+              <div className={styles.featurePanel}>
+                <span className={styles.featureIcon}>
+                  <WarningCircle weight="regular" />
+                </span>
+                <strong className={styles.featureTitle}>The catch</strong>
+                <p>Co-payments and excesses show up before the price.</p>
+                <span className={styles.featureMockLine}>Excess R3,500 – R12,000</span>
               </div>
-              <div className={styles.heroBars}>
-                {[34, 52, 41, 66, 58, 78, 48, 30].map((height, index) => (
-                  <span key={index} style={{ height: `${height}%` }} />
-                ))}
+            </div>
+            <div className={`${styles.featureCard} ${styles.featureViolet}`}>
+              <div className={styles.featurePanel}>
+                <span className={styles.featureIcon}>
+                  <Scales weight="regular" />
+                </span>
+                <strong className={styles.featureTitle}>Compare</strong>
+                <p>Premiums and conditions laid out side by side.</p>
+                <span className={styles.featureMockBar}>
+                  <i />
+                  <i />
+                  <i />
+                </span>
               </div>
-              <div className={styles.heroStatsFoot}>
-                <span>Monthly cost</span>
-                <span>Once-off fees</span>
-                <span>Excess</span>
+            </div>
+            <div className={`${styles.featureCard} ${styles.featurePeach}`}>
+              <div className={styles.featurePanel}>
+                <span className={styles.featureIcon}>
+                  <BookmarkSimple weight="regular" />
+                </span>
+                <strong className={styles.featureTitle}>Shortlist</strong>
+                <p>Keep the quotes you want. A callback stays optional.</p>
+                <span className={styles.featureMockRow}>
+                  <FirstAidKit weight="regular" />
+                  <Bank weight="regular" />
+                  <span>Saved</span>
+                </span>
               </div>
             </div>
           </div>

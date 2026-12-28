@@ -1,10 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
   <style>
-    .bg { fill: #fcfaf4; }
-    .fg { fill: #005247; }
+    .bg { fill: #f6f7fb; }
+    .fg { fill: #4255ff; }
     @media (prefers-color-scheme: dark) {
-      .bg { fill: #0b1d1b; }
-      .fg { fill: #96e3ca; }
+      .bg { fill: #0d1018; }
+      .fg { fill: #b5beff; }
     }
   </style>
   <rect class="bg" width="100" height="100" rx="24" />
