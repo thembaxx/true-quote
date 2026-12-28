@@ -90,10 +90,9 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
     const rect = trigger.getBoundingClientRect();
     const viewportWidth = window.innerWidth || rect.left * 2 + rect.width;
     const centre = rect.left + rect.width / 2;
-    const left =
-      viewportWidth > 288
-        ? Math.min(Math.max(centre, 140), viewportWidth - 140)
-        : viewportWidth / 2;
+    // Half the maximum tooltip width plus a 12px viewport gutter.
+    const inset = Math.min(viewportWidth / 2, 256 / 2 + 12);
+    const left = Math.min(Math.max(centre, inset), viewportWidth - inset);
     const below = rect.top < 72;
     setAnchor({ left, top: below ? rect.bottom + 8 : rect.top - 8, below });
     tooltipOpen = true;
@@ -201,7 +200,7 @@ export function Tooltip({ label, children }: { label: string; children: ReactEle
                   }
             }
             transition={{ duration: instant ? 0 : duration.micro, ease: ease.out }}
-            className="pointer-events-none fixed z-[70] max-w-[16rem] rounded-control bg-ink px-2.5 py-1.5 text-caption font-medium text-canvas shadow-link-widget"
+            className="pointer-events-none fixed z-[70] w-max max-w-[min(256px,calc(100vw-24px))] rounded-lg bg-ink px-3 py-2 wrap-anywhere text-caption font-medium text-canvas shadow-link-widget"
             style={{
               left: anchor.left,
               top: anchor.top,

@@ -184,10 +184,49 @@ struct Workspace: View {
 }
 
 struct Mark: View {
+  var size: CGFloat = 36
+
   var body: some View {
-    Image("QuoteDeskMark").resizable().scaledToFit().frame(width: 36, height: 36)
-      .clipShape(RoundedRectangle(cornerRadius: 9))
-      .accessibilityHidden(true)
+    // Same even-odd paths and 100-unit view box as src/lib/brand-mark.ts.
+    Path { path in
+      path.move(to: CGPoint(x: 78.7, y: 45.7))
+      path.addCurve(
+        to: CGPoint(x: 45.7, y: 78.7), control1: CGPoint(x: 78.7, y: 65),
+        control2: CGPoint(x: 65, y: 78.7))
+      path.addCurve(
+        to: CGPoint(x: 12.7, y: 45.7), control1: CGPoint(x: 26.4, y: 78.7),
+        control2: CGPoint(x: 12.7, y: 65))
+      path.addCurve(
+        to: CGPoint(x: 45.7, y: 12.7), control1: CGPoint(x: 12.7, y: 26.4),
+        control2: CGPoint(x: 26.4, y: 12.7))
+      path.addCurve(
+        to: CGPoint(x: 78.7, y: 45.7), control1: CGPoint(x: 65, y: 12.7),
+        control2: CGPoint(x: 78.7, y: 26.4))
+      path.closeSubpath()
+      path.move(to: CGPoint(x: 83.1, y: 62.59))
+      path.addCurve(
+        to: CGPoint(x: 83.1, y: 83.1), control1: CGPoint(x: 88.76, y: 68.25),
+        control2: CGPoint(x: 88.76, y: 77.43))
+      path.addCurve(
+        to: CGPoint(x: 62.59, y: 83.1), control1: CGPoint(x: 77.43, y: 88.76),
+        control2: CGPoint(x: 68.25, y: 88.76))
+      path.addLine(to: CGPoint(x: 34.3, y: 54.81))
+      path.addCurve(
+        to: CGPoint(x: 34.3, y: 34.3), control1: CGPoint(x: 28.64, y: 49.15),
+        control2: CGPoint(x: 28.64, y: 39.97))
+      path.addCurve(
+        to: CGPoint(x: 54.81, y: 34.3), control1: CGPoint(x: 39.97, y: 28.64),
+        control2: CGPoint(x: 49.15, y: 28.64))
+      path.closeSubpath()
+    }
+    .applying(CGAffineTransform(scaleX: size / 150, y: size / 150))
+    .fill(Color.white, style: FillStyle(eoFill: true))
+    .frame(width: size * 2 / 3, height: size * 2 / 3)
+    .frame(width: size, height: size)
+    .background(
+      Color(red: 0.176, green: 0.235, blue: 0.788), in: RoundedRectangle(cornerRadius: size / 4)
+    )
+    .accessibilityHidden(true)
   }
 }
 struct Status: View {
@@ -263,8 +302,7 @@ struct Home: View {
         GeometryReader { bounds in
           ScrollView {
             VStack(spacing: 16) {
-              Image("QuoteDeskMark").resizable().scaledToFit().frame(width: 56, height: 56)
-                .clipShape(RoundedRectangle(cornerRadius: 16)).accessibilityHidden(true)
+              Mark(size: 56)
               VStack(spacing: 8) {
                 Text("Compare costs").font(.largeTitle.weight(.semibold)).accessibilityAddTraits(
                   .isHeader)

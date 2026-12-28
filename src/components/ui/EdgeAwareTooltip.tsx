@@ -50,7 +50,7 @@ export function EdgeAwareTooltip({
         style={{
           left: "clamp(0px, calc(12px + (100% - 24px) * var(--x) - var(--tip-w) / 2), calc(100% - var(--tip-w)))",
         }}
-        className="absolute bottom-0 flex h-7 w-max max-w-full items-center justify-center rounded-control bg-ink px-2.5 text-caption font-semibold tabular-nums whitespace-nowrap text-canvas shadow-rest"
+        className="absolute bottom-0 flex h-7 w-max max-w-full items-center justify-center rounded-lg bg-ink px-3 text-caption font-semibold tabular-nums whitespace-nowrap text-canvas shadow-rest"
       >
         <span
           data-text={widestText}

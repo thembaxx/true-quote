@@ -20,3 +20,9 @@ Chromium loaded the local web desk at `/app`. Phone and tablet sizes use touch e
 | 320 × 700 | [Light](small-final.png) · [Dark](small-final-dark.png) · [Typing](small-final-draft.png) | [After](small-final-settings.png) | [Display](small-final-display.png) |
 
 Also checked [360 × 760](narrow-final.png). The browser checks cover the web client. Simulator captures cover native layout separately.
+
+## Tooltip follow-up
+
+The menu tooltip used a 200px button radius and wrapped into three lines near the right edge. The shared tooltip and slider value bubble now use 8px corners. The menu text fits on one line with 12px horizontal and 8px vertical padding. Checked hover and Escape at 390, 834 and 1440px in light and dark themes.
+
+[Before](tooltip-before-390-light.png) · [Light](tooltip-after-390-light.png) · [Dark](tooltip-after-390-dark.png)
