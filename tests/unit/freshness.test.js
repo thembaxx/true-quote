@@ -56,7 +56,7 @@ const CASES = [
     },
   ],
   [
-    "every credit row carries the indicative vintage and no invented source",
+    "credit rows cite lender schedules while home loans retain their indicative vintage",
     () => {
       const offers = liveDatasets().credit;
       assert.ok(offers.length > 0);
@@ -67,6 +67,12 @@ const CASES = [
         assert.equal(matches.length, 1, `${offer.id} should appear once in the refresh report`);
         assert.equal(matches[0].status, rateCardFreshness(offer, now).status);
         assertDated(offer, offer.id);
+        if (!offer.id.endsWith("-home-loan")) {
+          assert.equal(isPublishedRateCard(offer), true);
+          assert.match(offer.reviewedOn, DATE);
+          assert.equal(matches[0].status, "stale");
+          continue;
+        }
         assert.equal(offer.effectiveFrom, INDICATIVE_2026_META.effectiveFrom, offer.id);
         assert.equal(offer.rateCardVersion, INDICATIVE_2026_META.rateCardVersion, offer.id);
         assert.equal(offer.sourceUrl, null, `${offer.id}: indicative row cites a source`);
@@ -124,7 +130,7 @@ const CASES = [
       // A capped-fee re-derivation keeps the provenance of the row it priced.
       const repriced = creditOption({ ...CREDIT_OFFERS[0], initiationFeeZar: 5000 }, 50000, 24);
       assert.equal(repriced.effectiveFrom, CREDIT_OFFERS[0].effectiveFrom);
-      assert.equal(repriced.sourceUrl, null);
+      assert.equal(repriced.sourceUrl, CREDIT_OFFERS[0].sourceUrl);
     },
   ],
   [

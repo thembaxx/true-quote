@@ -1,3 +1,5 @@
+import { loanSchedule } from "./agreement";
+import { cardPayoff } from "./credit-card";
 import {
   affinity,
   stratum,
@@ -42,6 +44,30 @@ const debtFields = (n: number) => [
 const benefits = [0, 5000, 10000, 15000, 20000, 30000, 50000];
 export function quoteFields(kind: QuoteKind, debts: number, entries: Entries = {}): Field[] {
   switch (quoteProducts[kind].engine) {
+    case "agreement":
+      return [
+        cash("principal", "Cash received", 0.01),
+        term,
+        { key: "rate", label: "Annual interest (%)", min: 0, max: 100 },
+        cash("service", "Monthly service fee"),
+        cash("initiation", "Initiation fee"),
+        {
+          ...count("financed", "Initiation fee payment", 0, 1),
+          options: ["Upfront", "Added to the loan"],
+        },
+        {
+          ...count("lifeBasis", "Credit life basis", 0, 1),
+          options: ["Fixed monthly or none", "Per R1 000 outstanding"],
+        },
+        cash("life", entries.lifeBasis === "1" ? "Premium per R1 000" : "Monthly premium"),
+      ];
+    case "statement":
+      return [
+        cash("balance", "Balance owed", 0.01),
+        cash("payment", "Monthly payment", 0.01),
+        { key: "rate", label: "Annual interest (%)", min: 0, max: 100 },
+        cash("service", "Monthly fees and cover"),
+      ];
     case "residual":
       return [
         cash("price", "Car price", 0.01),
@@ -350,7 +376,83 @@ function plan(v: Record<string, number>): Check {
       : "2026 Stratum schedule only. Choose 2027 to compare other providers.",
   };
 }
-const calculators = { residual: vehicle, settlements, benefit, plan };
+function agreement(v: Record<string, number>): Check {
+  const schedule = loanSchedule({
+    principal: v.principal,
+    months: v.term,
+    rate: v.rate,
+    service: v.service,
+    initiation: v.initiation,
+    financeFee: !!v.financed,
+    life: { kind: v.lifeBasis ? "balance" : "fixed", cents: v.life },
+  });
+  return {
+    note:
+      "First payment at " +
+      v.rate +
+      "% a year. Monthly interest on opening balances. Check payment dates and rounding against the agreement.",
+    rows: [
+      {
+        name: "Personal loan quote",
+        basis: "loan",
+        primary: perMonth(schedule.first),
+        condition:
+          (v.financed
+            ? "The financed fee also earns interest. "
+            : "The initiation fee is paid upfront. ") +
+          (v.lifeBasis
+            ? "Credit life falls with the opening balance."
+            : "Monthly cover stays fixed."),
+        facts: [
+          ["Amount financed", money(schedule.financed)],
+          ["Upfront cost", money(schedule.upfront, "upfront")],
+          ["Last instalment", money(schedule.last, "final")],
+          ["Total interest", money(schedule.interest)],
+          ["Total credit life", money(schedule.cover)],
+          ["Total service fees", money(v.service * v.term)],
+          ["Cost above cash received", money(schedule.total - v.principal)],
+          ["Total repayable", money(schedule.total)],
+        ],
+      },
+    ],
+  };
+}
+function statement(v: Record<string, number>): Check {
+  const payoff = cardPayoff(
+    { annualRatePct: v.rate, monthlyFeeZar: toZar(v.service) },
+    toZar(v.balance),
+    toZar(v.payment),
+  );
+  if (!payoff.settleable)
+    throw Error(
+      "This payment does not clear the balance within the modelled period. Try increasing it.",
+    );
+  const last = payoff.totalPaidCents - v.payment * (payoff.months - 1);
+  return {
+    note:
+      "Assumes monthly interest at " +
+      v.rate +
+      "% a year and no further spending. Actual daily interest and billing dates may change the result.",
+    rows: [
+      {
+        name: "Credit card payoff",
+        basis: "statement",
+        primary: perMonth(Math.min(v.payment, payoff.totalPaidCents)),
+        condition:
+          "Fees and interest come out of each payment. Confirm the minimum due on your statement.",
+        facts: [
+          ["Time to settle", payoff.months + (payoff.months === 1 ? " month" : " months")],
+          ["Final payment", money(last, "final")],
+          ["Total fees", money(v.service * payoff.months)],
+          ["Total interest", money(payoff.totalPaidCents - v.balance - v.service * payoff.months)],
+          ["Cost above balance", money(payoff.totalPaidCents - v.balance)],
+          ["Total repayable", money(payoff.totalPaidCents)],
+        ],
+      },
+    ],
+  };
+}
+const calculators = { agreement, statement, residual: vehicle, settlements, benefit, plan };
 export function checkQuote(kind: QuoteKind, entries: Entries, debts = 2): Check {
   if (!Number.isInteger(debts) || debts < 2 || debts > 12)
     throw Error("Compare two to twelve debts.");

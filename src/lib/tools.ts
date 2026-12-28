@@ -57,21 +57,21 @@ export const searchInsuranceQuotes = tool({
 
 export const calculateCreditOptions = tool({
   description:
-    "Calculate personal loan options for an amount and term, including NCA-capped fees, credit life and total cost.",
+    "Calculate personal loan options for an amount and term, using the upper rate in published ranges with example fees before credit life. These are scenarios, not lender quotations.",
   inputSchema: creditSchema,
   execute: async (input) => ({ inputs: input, ...searchCredit(input) }),
 });
 
 export const searchCreditCards = tool({
   description:
-    "Find credit cards that can offer a wanted credit limit, from the banks in this dataset: account fee a month, interest rate a year and the limit range, cheapest account fee first. This is opening a card at that limit, never settling a balance.",
+    "Compare published card account fees for a requested limit. Never promise the requested limit or assume an interest rate. This is opening a card at that limit, never settling a balance.",
   inputSchema: creditCardLimitSearchSchema,
   execute: async (input) => ({ inputs: input, ...searchCardsByLimit(input) }),
 });
 
 export const calculateCreditCardOptions = tool({
   description:
-    "Price settling an outstanding credit card balance at a fixed monthly payment: months to settle, total cost and the balance over time. This is revolving card credit, never a personal loan.",
+    "Model the upper published rate for an outstanding credit card balance at a fixed monthly payment: months to settle, total cost and the balance over time. This is revolving card credit, never a personal loan.",
   inputSchema: creditCardSearchSchema,
   execute: async (input) => ({ inputs: input, ...searchCreditCard(input) }),
 });

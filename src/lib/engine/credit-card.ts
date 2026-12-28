@@ -1,5 +1,5 @@
 import { creditCardLimitSearchSchema, creditCardSearchSchema } from "@/lib/inputs";
-import { CREDIT_CARD_OFFERS, type CreditCardOffer } from "@/lib/data/credit-cards";
+import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
 import {
   MAX_SCHEDULE_MONTHS,
   balanceTrend,
@@ -33,7 +33,7 @@ export interface CreditCardOptionResult {
 
 /** Months and total cost of settling `balanceZar` paying `monthlyPaymentZar` a month. */
 export function cardPayoff(
-  offer: CreditCardOffer,
+  offer: { annualRatePct: number; monthlyFeeZar: number },
   balanceZar: number,
   monthlyPaymentZar: number,
 ): { months: number; totalPaidCents: number; settleable: boolean } {
@@ -76,10 +76,10 @@ export interface CreditCardLimitResult {
   offerId: string;
   lender: string;
   product: string;
-  annualRatePct: number;
   monthlyFeeZar: number;
-  minLimitZar: number;
-  maxLimitZar: number;
+  initiationFeeZar?: number;
+  firstYearZar?: number;
+  maxLimitZar?: number;
   highlight: string;
   finePrintCatch: string;
   effectiveFrom: string;
@@ -88,9 +88,8 @@ export interface CreditCardLimitResult {
 }
 
 /**
- * Cards that can offer a wanted limit, cheapest account fee first. No
- * payoff is modelled: what the holder spends is unknown, so interest is
- * reported as the rate a year and never turned into a total cost.
+ * Compare fees for a requested limit. Missing ceilings do not imply eligibility. No
+ * spending, APR or settlement assumptions enter this comparison.
  */
 export function searchCreditCards(input: {
   desiredLimitZar: number;
@@ -111,32 +110,41 @@ export function searchCreditCards(input: {
       options: [],
       excludedCount: CREDIT_CARD_OFFERS.length,
       desiredLimitZar: 0,
-      maxLimitZar: Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar)),
+      maxLimitZar: Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar ?? 0)),
       caveats: ["Check the card limit and filters, then try again."],
     };
   input = parsed.data;
   const eligible = CREDIT_CARD_OFFERS.filter(
-    (o) => input.desiredLimitZar >= o.minLimitZar && input.desiredLimitZar <= o.maxLimitZar,
+    (o) => o.maxLimitZar === undefined || input.desiredLimitZar <= o.maxLimitZar,
   );
   const options = eligible
     .map((offer) => ({
       offerId: offer.id,
       lender: offer.issuer,
       product: offer.product,
-      annualRatePct: offer.annualRatePct,
       monthlyFeeZar: offer.monthlyFeeZar,
-      minLimitZar: offer.minLimitZar,
+      ...(offer.initiationFeeZar === undefined
+        ? {}
+        : {
+            initiationFeeZar: offer.initiationFeeZar,
+            firstYearZar: toZar(
+              toCents(offer.monthlyFeeZar) * 12 + toCents(offer.initiationFeeZar),
+            ),
+          }),
       maxLimitZar: offer.maxLimitZar,
       highlight: offer.highlight,
-      finePrintCatch: offer.finePrintCatch,
+      finePrintCatch:
+        offer.finePrintCatch +
+        (offer.initiationFeeZar === undefined
+          ? ""
+          : " First-year fees before interest " +
+            formatZar(toZar(toCents(offer.monthlyFeeZar) * 12 + toCents(offer.initiationFeeZar))) +
+            "."),
       effectiveFrom: offer.effectiveFrom,
       rateCardVersion: offer.rateCardVersion,
       sourceUrl: offer.sourceUrl,
     }))
-    .sort(
-      (a, b) =>
-        toCents(a.monthlyFeeZar) - toCents(b.monthlyFeeZar) || a.annualRatePct - b.annualRatePct,
-    )
+    .sort((a, b) => toCents(a.monthlyFeeZar) - toCents(b.monthlyFeeZar))
     .filter((option) => matchesProvider(option.lender, input.providers))
     .slice(0, input.limit);
 
@@ -144,11 +152,11 @@ export function searchCreditCards(input: {
     options,
     excludedCount: CREDIT_CARD_OFFERS.length - eligible.length,
     desiredLimitZar: input.desiredLimitZar,
-    maxLimitZar: Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar)),
+    maxLimitZar: Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar ?? 0)),
     caveats: [
-      "Indicative cards only. The limit you are offered depends on an affordability and credit assessment.",
-      "Account fees are shown a month. Interest applies to amounts you spend or withdraw, at the rate a year shown.",
-      `Showing ${options.length} of ${CREDIT_CARD_OFFERS.length} credit cards in this dataset that can offer a ${formatZar(input.desiredLimitZar)} limit.`,
+      "Published monthly fees only. Limits and interest require assessment. Nedbank shows a starting fee.",
+      "Opening charges are separate. Confirm your limit and rate with the bank.",
+      `Showing ${options.length} of ${CREDIT_CARD_OFFERS.length} credit card fee schedules for a requested ${formatZar(input.desiredLimitZar)} limit.`,
     ],
   };
 }
@@ -179,11 +187,23 @@ export function searchCreditCard(input: {
   // A balance being paid down can sit below a card's minimum opening limit — the minimum
   // governs opening a new card at that limit, not settling what is already owed. Only a
   // balance above the card's maximum limit cannot be settled on it.
-  const inRange = CREDIT_CARD_OFFERS.filter((o) => input.balanceZar <= o.maxLimitZar);
+  const inRange = CREDIT_CARD_OFFERS.filter(
+    (o) =>
+      matchesProvider(o.issuer, input.providers) &&
+      o.maxAnnualRatePct !== undefined &&
+      !o.feeFrom &&
+      (o.maxLimitZar === undefined || input.balanceZar <= o.maxLimitZar),
+  );
   const options: CreditCardOptionResult[] = [];
   let neverSettlesCount = 0;
   for (const offer of inRange) {
-    const payoff = cardPayoff(offer, input.balanceZar, input.monthlyPaymentZar);
+    const annualRatePct = offer.maxAnnualRatePct;
+    if (annualRatePct === undefined) continue;
+    const payoff = cardPayoff(
+      { annualRatePct, monthlyFeeZar: offer.monthlyFeeZar },
+      input.balanceZar,
+      input.monthlyPaymentZar,
+    );
     if (!payoff.settleable) {
       neverSettlesCount += 1;
       continue;
@@ -193,22 +213,29 @@ export function searchCreditCard(input: {
       offerId: offer.id,
       lender: offer.issuer,
       product: offer.product,
-      annualRatePct: offer.annualRatePct,
+      annualRatePct: annualRatePct,
       monthlyFeeZar: offer.monthlyFeeZar,
-      monthlyPaymentZar: input.monthlyPaymentZar,
+      monthlyPaymentZar: Math.min(input.monthlyPaymentZar, toZar(payoff.totalPaidCents)),
       monthsToSettle: payoff.months,
       totalCostZar: toZar(payoff.totalPaidCents - toCents(input.balanceZar)),
       totalRepayableZar: toZar(payoff.totalPaidCents),
       ...(input.monthlyBudgetZar === undefined
         ? {}
-        : { withinBudget: input.monthlyPaymentZar <= input.monthlyBudgetZar }),
-      finePrintCatch: offer.finePrintCatch,
+        : {
+            withinBudget:
+              Math.min(input.monthlyPaymentZar, toZar(payoff.totalPaidCents)) <=
+              input.monthlyBudgetZar,
+          }),
+      finePrintCatch:
+        "Upper-rate scenario at " +
+        annualRatePct +
+        "% a year. Monthly interest, no new purchases or opening charge. Check my card statement uses your own terms.",
       effectiveFrom: offer.effectiveFrom,
       rateCardVersion: offer.rateCardVersion,
       sourceUrl: offer.sourceUrl,
       balanceTrend: balanceTrend(
         toCents(input.balanceZar),
-        offer.annualRatePct,
+        annualRatePct,
         toCents(input.monthlyPaymentZar),
         payoff.months,
         step,
@@ -217,16 +244,14 @@ export function searchCreditCard(input: {
     });
   }
   options.sort((a, b) => toCents(a.totalCostZar) - toCents(b.totalCostZar));
-  const filtered = options
-    .filter((option) => matchesProvider(option.lender, input.providers))
-    .slice(0, input.limit);
+  const filtered = options.slice(0, input.limit);
 
   return {
     options: filtered,
     excludedCount: CREDIT_CARD_OFFERS.length - inRange.length,
     neverSettlesCount,
     caveats: [
-      "Indicative cards only. The limit and rate depend on an affordability and credit assessment.",
+      "Only published rate ceilings with a fixed monthly fee can be modelled. Ask to check my card statement for your actual rate.",
       "Figures assume you pay the same amount every month and spend nothing more on the card.",
       "Paying only the minimum usually costs far more than paying a fixed amount: interest compounds on the outstanding balance.",
       `Showing ${filtered.length} of ${CREDIT_CARD_OFFERS.length} credit cards in this dataset.`,

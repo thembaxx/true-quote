@@ -78,7 +78,7 @@ function insurancePart(quote: InsuranceQuote): HouseholdPart {
   };
 }
 
-function creditPart(option: CreditOptionResult, termMonths: number): HouseholdPart {
+function creditPart(option: CreditOptionResult): HouseholdPart {
   // What the loan actually costs over the next twelve months: a loan that ends inside the
   // year counts only the instalments paid in it, not twelve instalments it never charges.
 
@@ -88,12 +88,7 @@ function creditPart(option: CreditOptionResult, termMonths: number): HouseholdPa
     provider: option.lender,
     name: option.product,
     monthlyZar: option.monthlyTotalZar,
-    annualZar:
-      termMonths <= MONTHS_PER_YEAR
-        ? option.totalRepayableZar
-        : toZar(
-            toCents(option.monthlyTotalZar) * MONTHS_PER_YEAR + toCents(option.initiationFeeZar),
-          ),
+    annualZar: option.firstYearZar,
     finePrintCatch: option.finePrintCatch,
   };
 }
@@ -137,9 +132,7 @@ export function householdOptions(input: HouseholdInput) {
 
   const loan = input.loan;
   if (loan) {
-    options.credit = searchCredit(loan).options.map((option) =>
-      creditPart(option, loan.termMonths),
-    );
+    options.credit = searchCredit(loan).options.map((option) => creditPart(option));
     if (!options.credit.length) {
       unpriced.push({ category: "credit", reason: "No loan offer matched this amount and term." });
       caveats.push("No loan offer matched, so the total omits credit.");
@@ -178,7 +171,7 @@ export function householdTotal(input: HouseholdInput): HouseholdResult {
     caveats: [
       "Each line is the cheapest option the matching search tool returned, so the total moves when any one category changes.",
       "The annual total adds what each line costs over the next twelve months: medical aid includes the expected care gap, a loan ending inside the year counts only the instalments paid in it plus its initiation fee, and insurance assumes no claims.",
-      "Three indicative figures added together are still indicative. Final premiums require underwriting and an affordability check.",
+      "Household totals are scenarios. Personal loans exclude credit life and use the upper rate. Confirm premiums and loan terms separately.",
       ...caveats,
     ],
   };

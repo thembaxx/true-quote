@@ -47,7 +47,7 @@ export function datasetFreshnessLine(now: Date = new Date()): string {
     parts.push(`Medical scheme cards effective ${formatRateDate(medical.effectiveFrom)}`);
   if (insurance && credit) {
     parts.push(
-      `insurance and credit indicative datasets reviewed ${formatRateDate(insurance.effectiveFrom)}`,
+      `indicative insurance and mortgage data reviewed ${formatRateDate(insurance.effectiveFrom)}`,
     );
   }
   return parts.join(" · ") + ".";

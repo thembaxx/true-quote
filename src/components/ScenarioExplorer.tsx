@@ -270,10 +270,7 @@ function Results({
                           label="Service fee per month"
                           value={money(loan.next.monthlyServiceFeeZar)}
                         />
-                        <Amount
-                          label="Credit life per month"
-                          value={money(loan.next.monthlyCreditLifeZar)}
-                        />
+                        <Amount label="Credit life per month" value="Excluded until quoted" />
                         <Amount
                           label="Initiation fee once"
                           value={money(loan.next.initiationFeeZar)}

@@ -1,6 +1,7 @@
+import { loanSchedule } from "./agreement";
 import { creditSearchSchema } from "@/lib/inputs";
 import {
-  CREDIT_LIFE_MONTHLY_PCT,
+  supportsLoan,
   CREDIT_OFFERS,
   NCA_INITIATION_CAP_ZAR,
   NCA_SERVICE_FEE_CAP_ZAR,
@@ -8,11 +9,8 @@ import {
 } from "@/lib/data/credit-offers";
 import {
   MAX_SCHEDULE_MONTHS,
-  amortizedPaymentCents,
-  balanceTrend,
+  formatZar,
   matchesProvider,
-  pctOfCents,
-  scheduleTotalCents,
   toCents,
   toZar,
   type BalancePoint,
@@ -25,7 +23,9 @@ export interface CreditOptionResult {
   annualRatePct: number;
   monthlyInstalmentZar: number;
   monthlyServiceFeeZar: number;
-  monthlyCreditLifeZar: number;
+  monthlyCreditLifeZar?: number;
+  firstYearZar: number;
+  lowerMonthlyZar: number;
   monthlyTotalZar: number;
   initiationFeeZar: number;
   /** The once-off initiation fee, sized as the card's quantified impact when owed. */
@@ -59,7 +59,8 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
       annualRatePct: offer.annualRatePct,
       monthlyInstalmentZar: 0,
       monthlyServiceFeeZar: 0,
-      monthlyCreditLifeZar: 0,
+      firstYearZar: 0,
+      lowerMonthlyZar: 0,
       monthlyTotalZar: 0,
       initiationFeeZar: 0,
       totalCostZar: 0,
@@ -72,52 +73,51 @@ export function creditOption(offer: CreditOffer, principal: number, termMonths: 
     };
   }
   const principalCents = toCents(safePrincipal);
-  const termMonths2 = safeTerm;
-  const instalmentCents = amortizedPaymentCents(principalCents, offer.annualRatePct, termMonths2);
-  // The NCA caps are a ceiling on the quoted fee, applied before anything is summed.
   const initiationCents = Math.min(
     toCents(offer.initiationFeeZar),
     toCents(NCA_INITIATION_CAP_ZAR),
   );
   const serviceCents = Math.min(toCents(offer.serviceFeeZar), toCents(NCA_SERVICE_FEE_CAP_ZAR));
-  const creditLifeCents = pctOfCents(principalCents, CREDIT_LIFE_MONTHLY_PCT);
-  const monthlyTotalCents = instalmentCents + serviceCents + creditLifeCents;
-  // Exact schedule total (final month settles the rounding residue), not instalment × term.
-  const totalRepayableCents =
-    scheduleTotalCents(
-      principalCents,
-      offer.annualRatePct,
-      monthlyTotalCents,
-      termMonths2,
-      serviceCents + creditLifeCents,
-    ) + initiationCents;
+  const scenario = (rate: number) =>
+    loanSchedule({
+      principal: principalCents,
+      rate,
+      months: safeTerm,
+      initiation: initiationCents,
+      service: serviceCents,
+      financeFee: false,
+      life: { kind: "fixed", cents: 0 },
+    });
+  const high = scenario(offer.annualRatePct);
+  const low = scenario(offer.minAnnualRatePct);
+  const totalRepayableCents = high.total;
   return {
     offerId: offer.id,
     lender: offer.lender,
     product: offer.product,
     annualRatePct: offer.annualRatePct,
-    monthlyInstalmentZar: toZar(instalmentCents),
+    monthlyInstalmentZar: toZar(high.payment),
     monthlyServiceFeeZar: toZar(serviceCents),
-    monthlyCreditLifeZar: toZar(creditLifeCents),
-    monthlyTotalZar: toZar(monthlyTotalCents),
+    firstYearZar: toZar(high.firstYear),
+    lowerMonthlyZar: toZar(low.first),
+    monthlyTotalZar: toZar(high.first),
     initiationFeeZar: toZar(initiationCents),
     ...(initiationCents > 0
       ? { impactZar: toZar(initiationCents), impactLabel: "Initiation fee once-off" }
       : {}),
     totalCostZar: toZar(totalRepayableCents - principalCents),
     totalRepayableZar: toZar(totalRepayableCents),
-    finePrintCatch: offer.finePrintCatch,
     effectiveFrom: offer.effectiveFrom,
     rateCardVersion: offer.rateCardVersion,
     sourceUrl: offer.sourceUrl,
-    balanceTrend: balanceTrend(
-      principalCents,
-      offer.annualRatePct,
-      monthlyTotalCents,
-      termMonths2,
-      Math.max(1, Math.ceil(termMonths2 / 8)),
-      serviceCents + creditLifeCents,
-    ),
+    balanceTrend: high.trend,
+    finePrintCatch:
+      offer.finePrintCatch +
+      " Monthly range " +
+      formatZar(toZar(low.first)) +
+      " to " +
+      formatZar(toZar(high.first)) +
+      ".",
   };
 }
 
@@ -148,11 +148,8 @@ export function searchCredit(input: {
     };
   }
   input = parsed.data;
-  const eligible = CREDIT_OFFERS.filter(
-    (o) =>
-      input.principalZar >= o.minPrincipalZar &&
-      input.principalZar <= o.maxPrincipalZar &&
-      input.termMonths <= o.maxTermMonths,
+  const eligible = CREDIT_OFFERS.filter((o) =>
+    supportsLoan(o, input.principalZar, input.termMonths),
   );
   const options = eligible
     .map((o) => {
@@ -174,10 +171,10 @@ export function searchCredit(input: {
     maxPrincipalZar: Math.max(...CREDIT_OFFERS.map((o) => o.maxPrincipalZar)),
     maxTermMonths: Math.max(...CREDIT_OFFERS.map((o) => o.maxTermMonths)),
     caveats: [
-      "Indicative offers only. Final rates depend on an NCA affordability assessment and credit score.",
-      `Initiation fee capped at R${NCA_INITIATION_CAP_ZAR} and service fee at R${NCA_SERVICE_FEE_CAP_ZAR} per month (NCA caps).`,
-      "Credit life is a flat estimate of 0.06% of principal per month and is optional.",
-      `Showing ${options.length} of ${CREDIT_OFFERS.length} personal loan offers in this dataset.`,
+      "Comparison scenarios before insurance. Monthly figures use the upper rate and published example fees, with initiation paid upfront. Confirm all terms with your lender.",
+      "The example fees are modelled only from R10 000. Matching upper estimates do not identify a cheapest lender.",
+      "For a personalised calculation including credit life, ask to check my personal loan quote. GoTyme requires a quote.",
+      `Showing ${options.length} of ${CREDIT_OFFERS.length} loan scenarios in this dataset.`,
     ],
   };
 }

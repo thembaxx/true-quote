@@ -1,33 +1,24 @@
 import type { RateCardMeta } from "./rate-card";
-import { INDICATIVE_2026_META } from "./rate-card";
 
-/**
- * Indicative South African personal loan dataset.
- * Rates are illustrative. Real offers depend on an NCA affordability assessment.
- * Every row carries the indicative dataset vintage from `./rate-card`; there is
- * no published rate card behind these figures, so `sourceUrl` stays null.
- */
-
-/** NCA maximum initiation fee (incl. VAT); cap confirmed current at the Dec 2026 revalidation. */
+// Guardrails on the modelled charges. Never infer a customer fee from a ceiling.
 export const NCA_INITIATION_CAP_ZAR = 1207.5;
-/** NCA maximum monthly service fee (incl. VAT); cap confirmed current at the Dec 2026 revalidation. */
 export const NCA_SERVICE_FEE_CAP_ZAR = 69;
-/** Flat approximation of credit life premium, as a % of principal per month. */
-export const CREDIT_LIFE_MONTHLY_PCT = 0.06;
 
 export interface CreditOffer extends RateCardMeta {
   id: string;
   lender: string;
   product: string;
-  /** Nominal annual interest rate, % p.a. */
+  /** Published upper endpoint used for a fixed-rate, pre-insurance comparison. */
   annualRatePct: number;
-  /** Lender-quoted initiation fee before the NCA cap is applied. */
+  minAnnualRatePct: number;
   initiationFeeZar: number;
-  /** Lender-quoted monthly service fee before the NCA cap is applied. */
   serviceFeeZar: number;
   minPrincipalZar: number;
   maxPrincipalZar: number;
+  minTermMonths: number;
   maxTermMonths: number;
+  /** Where ranges are published only for paired example amounts and terms. */
+  examples?: readonly (readonly [number, number])[];
   highlight: string;
   finePrintCatch: string;
 }
@@ -35,59 +26,79 @@ export interface CreditOffer extends RateCardMeta {
 export const CREDIT_OFFERS: CreditOffer[] = [
   {
     id: "capitec-personal-loan",
-    ...INDICATIVE_2026_META,
     lender: "Capitec",
-    product: "Personal Loan",
-    annualRatePct: 21.5,
+    product: "Personal loan scenario",
+    effectiveFrom: "2026-09-24",
+    reviewedOn: "2026-12-28",
+    rateCardVersion: "Capitec term loan examples, September 2026",
+    sourceUrl: "https://www.capitecbank.co.za/personal/credit/rates-and-fees/",
+    minAnnualRatePct: 12.75,
+    annualRatePct: 28.25,
     initiationFeeZar: 1207.5,
     serviceFeeZar: 69,
-    minPrincipalZar: 1000,
-    maxPrincipalZar: 50000,
-    maxTermMonths: 60,
-    highlight: "Loans from R1 000 to R50 000 over up to 60 months.",
-    finePrintCatch:
-      "Rate depends on your credit profile. Smaller loans carry the full initiation fee.",
-  },
-  {
-    id: "tyme-personal-loan",
-    ...INDICATIVE_2026_META,
-    lender: "GoTyme",
-    product: "Personal Loan",
-    annualRatePct: 22,
-    initiationFeeZar: 1207.5,
-    serviceFeeZar: 69,
-    minPrincipalZar: 2000,
+    minPrincipalZar: 25000,
     maxPrincipalZar: 100000,
-    maxTermMonths: 72,
-    highlight: "Loans from R2 000 to R100 000 over up to 72 months.",
-    finePrintCatch: "A longer term lowers the instalment but increases total interest paid.",
+    minTermMonths: 12,
+    maxTermMonths: 48,
+    examples: [
+      [25000, 12],
+      [50000, 24],
+      [100000, 48],
+    ],
+    highlight: "Published examples with the same rate band only.",
+    finePrintCatch:
+      "Before credit life. Uses the upper end of the 12.75% to 28.25% example range and an upfront fee. Your assessed terms will differ.",
   },
   {
     id: "nedbank-personal-loan",
-    ...INDICATIVE_2026_META,
     lender: "Nedbank",
-    product: "Personal Loan",
-    annualRatePct: 18.75,
+    product: "Personal loan scenario",
+    effectiveFrom: "2026-12-28",
+    reviewedOn: "2026-12-28",
+    rateCardVersion: "Nedbank loan calculator range and example fees, checked December 2026",
+    sourceUrl: "https://personal.nedbank.co.za/borrow/personal-loans.html",
+    minAnnualRatePct: 10.75,
+    annualRatePct: 28.25,
     initiationFeeZar: 1207.5,
     serviceFeeZar: 69,
-    minPrincipalZar: 5000,
-    maxPrincipalZar: 300000,
-    maxTermMonths: 72,
-    highlight: "Annual rate of 18.75%.",
-    finePrintCatch: "Credit life insurance is added to the monthly repayment and is optional.",
+    // Model floor for the published example fee, not the lender minimum.
+    minPrincipalZar: 10000,
+    maxPrincipalZar: 400000,
+    minTermMonths: 6,
+    maxTermMonths: 84,
+    highlight: "Fixed-rate calculation using the upper calculator setting.",
+    finePrintCatch:
+      "Before credit life. Uses the upper end of Nedbank’s 10.75% to 28.25% calculator range and example fees paid upfront and monthly. Confirm your quote.",
   },
   {
     id: "fnb-personal-loan",
-    ...INDICATIVE_2026_META,
     lender: "FNB",
-    product: "Personal Loan",
-    annualRatePct: 19.25,
-    initiationFeeZar: 1150,
+    product: "Personal loan scenario",
+    effectiveFrom: "2026-12-28",
+    reviewedOn: "2026-12-28",
+    rateCardVersion: "FNB long-term loan rate band and example fees, checked December 2026",
+    sourceUrl: "https://www.fnb.co.za/loans/personal-loan.html",
+    minAnnualRatePct: 15.15,
+    annualRatePct: 28.25,
+    initiationFeeZar: 1207.5,
     serviceFeeZar: 69,
-    minPrincipalZar: 5000,
-    maxPrincipalZar: 250000,
-    maxTermMonths: 72,
-    highlight: "Initiation fee of R1 150.",
-    finePrintCatch: "Rate is subject to affordability. Loans under R5 000 are not offered.",
+    minPrincipalZar: 10000,
+    maxPrincipalZar: 450000,
+    minTermMonths: 7,
+    maxTermMonths: 66,
+    highlight: "Long-term comparison with no January payment break.",
+    finePrintCatch:
+      "Before credit life. Uses the upper end of FNB’s 15.15% to 28.25% range and example fees. No payment breaks or top-up discounts.",
   },
 ];
+
+export function supportsLoan(offer: CreditOffer, principal: number, months: number) {
+  return (
+    principal >= offer.minPrincipalZar &&
+    principal <= offer.maxPrincipalZar &&
+    months >= offer.minTermMonths &&
+    months <= offer.maxTermMonths &&
+    (!offer.examples ||
+      offer.examples.some(([amount, term]) => principal === amount && term === months))
+  );
+}

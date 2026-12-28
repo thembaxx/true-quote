@@ -83,7 +83,7 @@ describe("reply-block prompt & security guards", () => {
 
 describe("expanded engine-backed micro-tools", () => {
   it("computes real figures and finePrintCatch for loan, bond shock, excess, and medical breakeven", () => {
-    const credit = CREDIT_OFFERS[0]!;
+    const credit = CREDIT_OFFERS.find((offer) => offer.lender === "Nedbank")!;
     const loan = runLoanExplorer({
       offerId: credit.id,
       principalZar: credit.minPrincipalZar,
@@ -91,7 +91,7 @@ describe("expanded engine-backed micro-tools", () => {
       monthlyBudgetZar: 10000,
     });
     expect(loan).not.toBeNull();
-    expect(loan!.finePrintCatch).toBe(credit.finePrintCatch);
+    expect(loan!.finePrintCatch).toContain(credit.finePrintCatch);
     expect(loan!.monthlyTotalZar).toBeGreaterThan(0);
 
     const bond = HOME_LOAN_OFFERS[0]!;
@@ -154,7 +154,7 @@ describe("Units, Ring, ChartCard scrubber, and grouped InlineReplyBlock", () => 
 
   it("shares reactive switch/tabs/stepper state across a group and resets with one tap", () => {
     const onState = vi.fn();
-    const credit = CREDIT_OFFERS[0]!;
+    const credit = CREDIT_OFFERS.find((offer) => offer.lender === "Nedbank")!;
     const spec = {
       kind: "group",
       layout: "grid",
@@ -203,7 +203,7 @@ describe("Units, Ring, ChartCard scrubber, and grouped InlineReplyBlock", () => 
     );
 
     expect(screen.getByRole("group", { name: "Loan controls" })).toBeTruthy();
-    expect(screen.getByText(credit.finePrintCatch)).toBeTruthy();
+    expect(screen.getByText(credit.finePrintCatch, { exact: false })).toBeTruthy();
 
     fireEvent.click(screen.getByRole("radio", { name: "12 months" }));
     fireEvent.click(screen.getByRole("switch", { name: "Highlight fees" }));

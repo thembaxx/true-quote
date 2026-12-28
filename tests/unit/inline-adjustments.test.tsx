@@ -108,9 +108,10 @@ describe("same product estimates", () => {
       card.finePrintCatch,
       card.monthlyFeeZar,
     );
-    expect(text()).toContain("Within");
+    expect(text()).toContain("Approval depends");
+    if (!card.maxLimitZar) throw Error("Missing Capitec ceiling");
     change(card.maxLimitZar + 1);
-    expect(text()).toContain("Outside");
+    expect(text()).toContain("Above");
     expect(text()).toContain(formatZar(card.maxLimitZar));
   });
   it.each([

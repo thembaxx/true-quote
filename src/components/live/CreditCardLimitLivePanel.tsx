@@ -24,7 +24,7 @@ export interface CreditCardLimitLiveInput {
 }
 
 const LIMIT_MIN = 500;
-const LIMIT_MAX = Math.max(...CREDIT_CARD_OFFERS.map((offer) => offer.maxLimitZar));
+const LIMIT_MAX = Math.max(...CREDIT_CARD_OFFERS.map((offer) => offer.maxLimitZar ?? 0));
 
 /** Recomputes which banks can offer a wanted limit as the limit changes. */
 export function CreditCardLimitLivePanel({
@@ -85,7 +85,7 @@ export function CreditCardLimitLivePanel({
               <span className="text-ink-subtle">, </span>
               <span className="figure text-ink">{formatZar(selected.monthlyFeeZar)}/mo</span>
               <span className="text-ink-subtle"> account fee, </span>
-              <span className="figure text-ink">{selected.annualRatePct}% a year</span>
+              <span className="figure text-ink">personalised</span>
               <span className="text-ink-subtle"> interest</span>
             </>
           ) : null
@@ -114,7 +114,7 @@ export function CreditCardLimitLivePanel({
             <LiveOptionRow
               key={option.offerId}
               title={`${option.lender} ${option.product}`}
-              subtitle={`${option.annualRatePct}% a year`}
+              subtitle={option.highlight}
               amount={formatZar(option.monthlyFeeZar)}
               amountNote="account fee a month"
               selected={option.offerId === selected?.offerId}
@@ -138,9 +138,21 @@ export function CreditCardLimitLivePanel({
                   warn: true,
                   hint: "Before interest on amounts you spend.",
                 },
-                { label: "Interest rate", value: `${selected.annualRatePct}% a year` },
-                { label: "Lowest limit", value: formatZar(selected.minLimitZar) },
-                { label: "Highest limit", value: formatZar(selected.maxLimitZar) },
+                { label: "Interest rate", value: "Personalised" },
+                {
+                  label: "Credit limit",
+                  value: selected.maxLimitZar
+                    ? "Up to " + formatZar(selected.maxLimitZar)
+                    : "On assessment",
+                },
+                ...(selected.firstYearZar !== undefined
+                  ? [
+                      {
+                        label: "First year including opening",
+                        value: formatZar(selected.firstYearZar),
+                      },
+                    ]
+                  : []),
               ]}
             />
           </SelectedDetailShell>

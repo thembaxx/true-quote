@@ -23,14 +23,14 @@ export function paymentPreview(o: InlineOffer, months: number, extra: number, ra
     return null;
   const home = o.productId.endsWith("-home-loan");
   const service = metricValue(o, home ? "monthlyFeeZar" : "monthlyServiceFeeZar");
-  const cover = home ? 0 : metricValue(o, "monthlyCreditLifeZar");
+  // The baseline total must reconcile below before an excluded premium can be treated as zero.
+  const cover = home ? 0 : (metricValue(o, "monthlyCreditLifeZar") ?? 0);
   const upfront = home ? 0 : metricValue(o, "initiationFeeZar");
   const repay = metricValue(o, "totalRepayableZar"),
     cost = metricValue(o, "totalCostZar"),
     rate = metricValue(o, "annualRatePct");
   if (
     service === null ||
-    cover === null ||
     upfront === null ||
     repay === null ||
     cost === null ||

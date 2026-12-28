@@ -28,6 +28,8 @@ import { dispatchRefineQuery } from "@/lib/refine-event";
 import { PRODUCTS } from "@/lib/products";
 
 const icons: Record<string, Icon> = {
+  "card-statement": CreditCard,
+  "loan-agreement": Bank,
   "vehicle-finance": Car,
   "debt-consolidation": Wallet,
   "gap-cover": Hospital,
@@ -101,7 +103,12 @@ export function ProductPicker({
   }
   function choose(id: string) {
     const check = checks.find((kind) => kind === id);
-    if (check) dispatchRefineQuery("Compare " + quoteProducts[check].label);
+    if (check)
+      dispatchRefineQuery(
+        quoteProducts[check].label.startsWith("Check")
+          ? quoteProducts[check].label
+          : "Compare " + quoteProducts[check].label,
+      );
     else onChange(id);
     close();
   }

@@ -221,7 +221,7 @@ export function CreditLivePanel({
                 },
                 {
                   label: "Credit life",
-                  value: `${formatZar(selected.monthlyCreditLifeZar)}/mo`,
+                  value: "Excluded until quoted",
                 },
                 { label: "Initiation fee", value: formatZar(selected.initiationFeeZar) },
               ]}

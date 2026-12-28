@@ -332,7 +332,9 @@ const CASES = [
         assert.ok(option.monthlyServiceFeeZar <= NCA_SERVICE_FEE_CAP_ZAR);
         near(
           option.monthlyTotalZar,
-          option.monthlyInstalmentZar + option.monthlyServiceFeeZar + option.monthlyCreditLifeZar,
+          option.monthlyInstalmentZar +
+            option.monthlyServiceFeeZar +
+            (option.monthlyCreditLifeZar ?? 0),
           "credit monthly total",
         );
       }
@@ -564,7 +566,14 @@ const CASES = [
       const tiny = searchCreditCard({ balanceZar: 100000, monthlyPaymentZar: 500 });
       assert.equal(tiny.options.length, 0);
       assert.ok(tiny.neverSettlesCount > 0 || tiny.excludedCount > 0);
-      const payoff = cardPayoff(CREDIT_CARD_OFFERS[0], 10000, 100);
+      const payoff = cardPayoff(
+        {
+          annualRatePct: CREDIT_CARD_OFFERS[0].maxAnnualRatePct,
+          monthlyFeeZar: CREDIT_CARD_OFFERS[0].monthlyFeeZar,
+        },
+        10000,
+        100,
+      );
       assert.equal(payoff.settleable, false);
     },
   ],
@@ -575,7 +584,10 @@ const CASES = [
       // already owed: R500 settles on the dataset's cards rather than excluding all three.
       const small = searchCreditCard({ balanceZar: 500, monthlyPaymentZar: 100 });
       assert.ok(small.options.length > 0);
-      assert.equal(small.excludedCount, 0);
+      assert.equal(
+        small.excludedCount,
+        CREDIT_CARD_OFFERS.filter((o) => o.maxAnnualRatePct === undefined).length,
+      );
       // The caveat counts what is actually shown after provider/limit filtering.
       const limited = searchCreditCard({ balanceZar: 10000, monthlyPaymentZar: 1000, limit: 1 });
       assert.equal(limited.options.length, 1);
@@ -598,21 +610,22 @@ const CASES = [
     },
   ],
   [
-    "a wanted card limit returns every bank that can offer it, cheapest fee first",
+    "a wanted card limit compares fees without promising approval",
     () => {
       const { options, desiredLimitZar, maxLimitZar } = searchCreditCards({
         desiredLimitZar: 5000,
       });
       assert.equal(desiredLimitZar, 5000);
-      assert.equal(maxLimitZar, Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar)));
+      assert.equal(maxLimitZar, Math.max(...CREDIT_CARD_OFFERS.map((o) => o.maxLimitZar ?? 0)));
       assert.equal(options.length, CREDIT_CARD_OFFERS.length);
       assert.deepEqual(
         new Set(options.map((o) => o.lender)),
         new Set(CREDIT_CARD_OFFERS.map((o) => o.issuer)),
       );
       for (const option of options) {
-        assert.ok(option.minLimitZar <= 5000 && option.maxLimitZar >= 5000);
-        assert.ok(option.monthlyFeeZar > 0 && option.annualRatePct > 0);
+        assert.ok(option.maxLimitZar === undefined || option.maxLimitZar >= 5000);
+        assert.ok(option.monthlyFeeZar > 0);
+        assert.equal(option.annualRatePct, undefined);
         // No payoff is modelled for a wanted limit: nothing spent is known.
         assert.equal(option.monthsToSettle, undefined);
         assert.equal(option.totalCostZar, undefined);
@@ -620,8 +633,12 @@ const CASES = [
       for (let i = 1; i < options.length; i += 1) {
         assert.ok(options[i].monthlyFeeZar >= options[i - 1].monthlyFeeZar);
       }
-      // A limit above every card's range prices nothing, never a neighbour.
-      assert.equal(searchCreditCards({ desiredLimitZar: maxLimitZar + 50000 }).options.length, 0);
+      // A known ceiling excludes the issuer. Unknown limits carry no approval promise.
+      assert.ok(
+        searchCreditCards({ desiredLimitZar: maxLimitZar + 50000 }).options.every(
+          (o) => o.maxLimitZar === undefined,
+        ),
+      );
       // A named bank narrows the search to that bank alone.
       const only = searchCreditCards({ desiredLimitZar: 5000, providers: ["Capitec"] });
       assert.deepEqual(

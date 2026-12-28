@@ -9,6 +9,10 @@ import { savedQuoteKey } from "@/lib/saved-quotes";
 import { toZar } from "@/lib/engine/money";
 
 const guidance = {
+  agreement:
+    "Use the net amount received and your quoted annual rate. Enter zero only for charges you know do not apply.",
+  statement:
+    "Use your current statement rate and recurring fees. Assume no new spending and the same payment each month.",
   residual:
     "Use the fixed rate on your dealer quote. Include financed extras in the price. Enter zero where a charge, deposit or balloon does not apply.",
   settlements:
@@ -208,7 +212,9 @@ export default function QuoteCheck({
                     {field.label}
                     {field.options ? (
                       <select {...props}>
-                        <option value="">Choose cover</option>
+                        <option value="">
+                          {field.key === "financed" ? "Choose payment method" : "Choose cover"}
+                        </option>
                         {field.options.map((option, j) => (
                           <option key={option} value={j}>
                             {option}
@@ -244,7 +250,7 @@ export default function QuoteCheck({
             const provider = source?.provider ?? "Your figures";
             const name = source
               ? row.name + " · " + source.version
-              : product.label + " · " + row.name + " · " + values.term + " months";
+              : row.name + (values.term ? " · " + values.term + " months" : "");
             // The share-safe key identifies this calculation, never the applicant’s inputs.
             const productId = ["check", kind, run + "-" + row.basis, index, row.primary.cents].join(
               ".",

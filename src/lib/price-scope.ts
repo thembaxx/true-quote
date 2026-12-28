@@ -27,7 +27,7 @@ const SCOPE: Record<PriceScopeCategory, PriceScope> = {
   },
   credit: {
     // One sentence for every credit kind, true for each: personal-loan instalments carry
-    // the service fee and credit life, home-loan instalments carry the monthly fee, and a
+    // the service fee before insurance, home-loan instalments carry the monthly fee, and a
     // card's monthly figure is its account fee. Once-off charges differ by kind, so the
     // sentence names them generically rather than claiming fees a kind does not charge.
     short: "Once-off fees separate",

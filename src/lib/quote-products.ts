@@ -1,6 +1,24 @@
 /** Products that can run entirely on this device. Never substitute a model tool
  * or a generic provider rate for a missing agreement or table row. */
 export const quoteProducts = {
+  "loan-agreement": {
+    label: "Check my personal loan quote",
+    terms: "agreement fees credit life",
+    category: "credit",
+    engine: "agreement",
+    source: "agreement",
+    match:
+      /\b(?<!home |vehicle |car |auto |motor |student |business |consolidation )(?:(?:my |check (?:a |my )?)?(?:personal )?loan (?:agreement|statement)|(?:my |check (?:a |my )?)(?:personal )?loan quote|gotyme (?:personal )?loans?|(?:personal )?loan (?:at|with) (?:an? )?\d+(?:[.,]\d+)?%)/i,
+  },
+  "card-statement": {
+    label: "Check my card statement",
+    terms: "credit balance interest",
+    category: "credit",
+    engine: "statement",
+    source: "agreement",
+    match:
+      /\b(?:(?:credit )?card statement|(?:my |check my )?credit card (?:agreement|at \d+(?:[.,]\d+)?%)|(?:pay off|settle) my (?:\w+ )?credit card\b)/i,
+  },
   "vehicle-finance": {
     label: "Vehicle finance",
     terms: "car loan motor balloon",

@@ -95,9 +95,10 @@ export const PROVIDERS: readonly ProviderRule[] = [
   {
     name: "GoTyme",
     category: "credit",
-    tools: ["calculateCreditOptions"],
+    // Recognise the name for on-device loan checks only.
+    tools: [],
     beforeQuote: [],
-    beforeLock: ["selfEmployed"],
+    beforeLock: [],
   },
   {
     name: "Nedbank",

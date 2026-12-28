@@ -199,7 +199,7 @@ export function compareLive(args: unknown): LiveResult {
         name: o.product,
         monthlyZar: o.monthlyFeeZar,
         finePrintCatch: o.finePrintCatch,
-        details: { "Annual rate": o.annualRatePct + "%" },
+        details: { "Interest and limit": "On assessment" },
       })),
     );
   }

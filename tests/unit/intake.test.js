@@ -1592,7 +1592,11 @@ const CASES = [
         ...HOME_LOAN_OFFERS.map((offer) => offer.lender),
         ...CREDIT_CARD_OFFERS.map((offer) => offer.issuer),
       ]);
-      const names = PROVIDERS.map((rule) => rule.name);
+      assert.deepEqual(
+        PROVIDERS.filter((rule) => !rule.tools.length).map((rule) => rule.name),
+        ["GoTyme"],
+      );
+      const names = PROVIDERS.filter((rule) => rule.tools.length).map((rule) => rule.name);
       assert.equal(new Set(names).size, names.length, "a provider has two rules");
       assert.deepEqual(new Set(names), expected);
     },

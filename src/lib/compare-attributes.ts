@@ -187,11 +187,11 @@ function creditCardOption(offerId: string): CompareOptionView | null {
   const attributes: ComparableAttribute[] = [
     {
       key: "annualRatePct",
-      label: "Interest rate a year",
+      label: "Upper annual rate",
       importance: 10,
       regulated: true,
       format: "count",
-      value: offer.annualRatePct,
+      value: offer.maxAnnualRatePct ?? null,
     },
     {
       key: "monthlyFeeZar",
@@ -206,14 +206,14 @@ function creditCardOption(offerId: string): CompareOptionView | null {
       label: "Highest limit",
       importance: 30,
       format: "money",
-      value: offer.maxLimitZar,
+      value: offer.maxLimitZar ?? null,
     },
     {
-      key: "minLimitZar",
-      label: "Lowest limit",
+      key: "initiationFeeZar",
+      label: "Opening fee (exact)",
       importance: 40,
       format: "money",
-      value: offer.minLimitZar,
+      value: offer.initiationFeeZar ?? null,
     },
   ];
   return {
@@ -234,7 +234,7 @@ function creditOption(offerId: string): CompareOptionView | null {
   const attributes: ComparableAttribute[] = [
     {
       key: "annualRatePct",
-      label: "Interest rate a year",
+      label: "Upper scenario rate",
       importance: 10,
       regulated: true,
       format: "count",

@@ -4,7 +4,7 @@ import type { InlineAdjustmentContext, InlineOffer } from "@/lib/inline-result";
 import { formatZar } from "@/lib/engine/money";
 import { Stepper } from "@/components/ui/Stepper";
 import { BalanceChart } from "../BalanceChart";
-import { LimitRangeBar } from "../cards/CardWidgets";
+
 import { CREDIT_CARD_OFFERS } from "@/lib/data/credit-cards";
 import { cardPayoff, searchCreditCard, searchCreditCards } from "@/lib/engine/credit-card";
 
@@ -26,28 +26,31 @@ export function InlineCardAdjustment({
         desiredLimitZar: amount,
         limit: undefined,
       }).options.find((o) => o.offerId === offer.productId);
-      return (
+      return row ? (
         <>
-          {row ? "Within" : "Outside"} this table’s range of {formatZar(card.minLimitZar)} to{" "}
-          {formatZar(card.maxLimitZar)}.{" "}
-          {row ? "Approval depends on the issuer." : "Try another limit."}
-          {row && (
-            <LimitRangeBar
-              desiredLimitZar={amount}
-              minLimitZar={card.minLimitZar}
-              maxLimitZar={card.maxLimitZar}
-            />
-          )}
+          Requested {formatZar(amount)}.{" "}
+          {card.maxLimitZar !== undefined && <>Published maximum {formatZar(card.maxLimitZar)}. </>}
+          Approval depends on the issuer.
         </>
+      ) : (
+        "Above the published maximum of " +
+          formatZar(card.maxLimitZar ?? 0) +
+          ". Try another limit."
       );
     }
+    if (card.maxAnnualRatePct === undefined)
+      return "Check your card statement for the rate and monthly fee.";
     const row = searchCreditCard({
       ...inputs,
       monthlyPaymentZar: amount,
       limit: undefined,
     }).options.find((o) => o.offerId === offer.productId);
     if (!row) {
-      const payoff = cardPayoff(card, inputs.balanceZar, amount);
+      const payoff = cardPayoff(
+        { annualRatePct: card.maxAnnualRatePct, monthlyFeeZar: card.monthlyFeeZar },
+        inputs.balanceZar,
+        amount,
+      );
       if (!payoff.settleable)
         return payoff.months === 0
           ? "This payment won’t reduce the balance after interest and fees. Increase the payment."

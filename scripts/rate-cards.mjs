@@ -69,14 +69,14 @@ export function collectRows(now = new Date()) {
   );
   const credit = collapse(
     CREDIT_OFFERS,
-    "Personal credit (indicative dataset)",
+    "Personal credit (published scenarios)",
     (members) =>
       `${members.length} offers across ${new Set(members.map((m) => m.lender)).size} lenders`,
     now,
   );
   const cards = collapse(
     CREDIT_CARD_OFFERS,
-    "Credit cards (indicative dataset)",
+    "Credit cards (published fees)",
     (members) =>
       `${members.length} offers across ${new Set(members.map((m) => m.issuer)).size} issuers`,
     now,

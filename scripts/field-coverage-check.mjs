@@ -19,6 +19,8 @@ const { MEDICAL_PLANS } = await import("../src/lib/data/medical-schemes.ts");
  * is a coverage failure.
  */
 const HANDLED_ELSEWHERE = {
+  firstYearZar: "loan cash flows in household annualZar or card fees in finePrintCatch",
+  lowerMonthlyZar: "lower endpoint of monthly range in loan finePrintCatch",
   // Echoed tool arguments: read as assumption chips and What-if inputs,
   // and excluded from grounding evidence by design.
   inputs: "echoed arguments, shown as assumption chips and live-panel inputs",

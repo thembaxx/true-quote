@@ -232,7 +232,7 @@ const CASES = [
               centsOf(loan.monthlyTotalZar),
               centsOf(loan.monthlyInstalmentZar) +
                 centsOf(loan.monthlyServiceFeeZar) +
-                centsOf(loan.monthlyCreditLifeZar),
+                centsOf(loan.monthlyCreditLifeZar ?? 0),
             );
             // Cost of credit reconciles with the exact schedule (final month settles the
             // residue), which may differ from instalment × term by a few cents.
@@ -243,7 +243,7 @@ const CASES = [
                 offer.annualRatePct,
                 centsOf(loan.monthlyTotalZar),
                 term,
-                centsOf(loan.monthlyServiceFeeZar) + centsOf(loan.monthlyCreditLifeZar),
+                centsOf(loan.monthlyServiceFeeZar) + centsOf(loan.monthlyCreditLifeZar ?? 0),
               ) +
                 centsOf(loan.initiationFeeZar) -
                 centsOf(principal),

@@ -19,7 +19,7 @@ export const CATEGORY_LABEL: Record<DeskCategory, string> = {
 export const CATEGORY_SOURCE: Record<DeskCategory, string> = {
   medical: "medical scheme rate table",
   insurance: "indicative insurance dataset",
-  credit: "indicative personal loan dataset",
+  credit: "published lender terms and modelled repayments",
 };
 
 // The engine groups three distinct products under credit. Keep that
@@ -55,6 +55,7 @@ export function productSource(category: DeskCategory, productId: string) {
         ? "User-supplied agreement"
         : "Published provider schedule";
   }
+  if (category === "credit" && !productId.endsWith("-home-loan")) return CATEGORY_SOURCE.credit;
   return category === "credit"
     ? "indicative " + productLabel(category, productId).toLowerCase() + " dataset"
     : CATEGORY_SOURCE[category];

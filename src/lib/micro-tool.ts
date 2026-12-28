@@ -10,7 +10,7 @@ import {
   toCents,
   toZar,
 } from "@/lib/engine/money";
-import { CREDIT_OFFERS } from "@/lib/data/credit-offers";
+import { CREDIT_OFFERS, supportsLoan } from "@/lib/data/credit-offers";
 import { HOME_LOAN_OFFERS } from "@/lib/data/home-loans";
 import { INSURANCE_PLANS } from "@/lib/data/insurance-plans";
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
@@ -159,14 +159,9 @@ export function runLoanExplorer(input: LoanExplorerInput): LoanExplorerResult | 
   const offer = CREDIT_OFFERS.find((o) => o.id === input.offerId);
   if (!offer) return null;
   if (!Number.isFinite(input.principalZar) || !Number.isFinite(input.termMonths)) return null;
-  const principal = Math.min(
-    offer.maxPrincipalZar,
-    Math.max(offer.minPrincipalZar, Math.round(input.principalZar)),
-  );
-  const term = Math.min(
-    Math.min(offer.maxTermMonths, MAX_SCHEDULE_MONTHS),
-    Math.max(1, Math.round(input.termMonths)),
-  );
+  const principal = input.principalZar;
+  const term = input.termMonths;
+  if (!Number.isInteger(term) || !supportsLoan(offer, principal, term)) return null;
   const priced = creditOption(offer, principal, term);
   if (!priced || priced.monthlyTotalZar <= 0) return null;
   const hasBudget =

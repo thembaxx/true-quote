@@ -11,6 +11,8 @@
 export interface RateCardMeta {
   /** First day these figures apply, ISO 8601 date (`yyyy-mm-dd`). */
   effectiveFrom: string;
+  /** Rolling lender pages are rechecked separately from annual scheme cards. */
+  reviewedOn?: string;
   /** The document or dataset version the row was read from. */
   rateCardVersion: string;
   /** The publisher's own document, or null for an indicative dataset row. */
@@ -68,6 +70,7 @@ export function isPublishedRateCard(meta: RateCardMeta): boolean {
 export function publishedRateCardIsCurrent(meta: RateCardMeta, now: Date = new Date()): boolean {
   const effective = parseEffectiveFrom(meta);
   if (!effective) return false;
+  if (meta.reviewedOn) return now.getTime() < (rateCardStaleFrom(meta)?.getTime() ?? 0);
   return effective.getUTCFullYear() >= now.getUTCFullYear();
 }
 
@@ -107,6 +110,10 @@ export type RateCardFreshnessStatus = "current" | "due-soon" | "stale";
 export function rateCardStaleFrom(meta: RateCardMeta): Date | null {
   const effective = parseEffectiveFrom(meta);
   if (!effective) return null;
+  if (isPublishedRateCard(meta) && meta.reviewedOn) {
+    const reviewed = Date.parse(meta.reviewedOn + "T00:00:00Z");
+    return Number.isFinite(reviewed) ? new Date(reviewed + 90 * 86400000) : null;
+  }
   if (isPublishedRateCard(meta)) {
     return new Date(Date.UTC(effective.getUTCFullYear() + 1, 0, 1));
   }

@@ -107,8 +107,10 @@ it("highlights spoken ZAR figures, percentages and terms in live captions", () =
 });
 
 it("computes factual deltas only between consecutive same-kind comparisons", () => {
-  const short = compareLive({ ...scenario, termMonths: 24 });
-  const longer = compareLive({ ...scenario, termMonths: 48 });
+  // Keep the lead lender constant. R50 000 at 24 months also matches a Capitec example.
+  const sameLenders = { ...scenario, principalZar: 60000 };
+  const short = compareLive({ ...sameLenders, termMonths: 24 });
+  const longer = compareLive({ ...sameLenders, termMonths: 48 });
   if ("error" in short || "error" in longer) throw Error("Expected comparisons");
   const delta = comparisonDelta(longer, short);
   expect(delta).not.toBeNull();

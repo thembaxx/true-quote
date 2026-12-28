@@ -32,7 +32,8 @@ const CASES = [
       assert.equal(loan.impactLabel, "Initiation fee once-off");
 
       const limit = searchCreditCards({ desiredLimitZar: 5000 }).options[0];
-      assert.deepEqual(cardWidgetKinds(limit), ["limit-range"]);
+      assert.equal(limit.minLimitZar, undefined);
+      assert.deepEqual(cardWidgetKinds(limit), []);
 
       const payoff = searchCreditCard({
         balanceZar: 40000,
