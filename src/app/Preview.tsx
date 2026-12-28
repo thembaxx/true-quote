@@ -1,150 +1,368 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
-import { triggerHaptic } from "@/lib/haptics";
+import { Tooltip } from "@/components/ui/Tooltip";
+import { useEffect, useRef, useState } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
-import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
+import { ArrowUp } from "@phosphor-icons/react/dist/csr/ArrowUp";
 import { Car } from "@phosphor-icons/react/dist/csr/Car";
 import { FirstAidKit } from "@phosphor-icons/react/dist/csr/FirstAidKit";
 import { Bank } from "@phosphor-icons/react/dist/csr/Bank";
-import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
+import { CreditCard } from "@phosphor-icons/react/dist/csr/CreditCard";
+import { ShieldCheck } from "@phosphor-icons/react/dist/csr/ShieldCheck";
+import { Microphone } from "@phosphor-icons/react/dist/csr/Microphone";
+import { Stop } from "@phosphor-icons/react/dist/csr/Stop";
+import { BookmarkSimple } from "@phosphor-icons/react/dist/csr/BookmarkSimple";
+import { GlobeHemisphereEast } from "@phosphor-icons/react/dist/csr/GlobeHemisphereEast";
 import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
-import styles from "./home.module.css";
+import { readSavedChecksState, type SavedCheck } from "@/lib/saved-checks";
+import { speechRecognitionCtor, type SpeechRecognitionLike } from "@/lib/recognition";
+import type { Examples } from "./home-examples";
+import s from "./home.module.css";
 
-const examples = [
-  {
-    label: "Medical aid",
-    index: "01",
-    Icon: FirstAidKit,
-    question: "Compare hospital plans for me",
-    title: "Hospital co-payments",
-    detail: "Some plans charge extra if you use a hospital outside their network.",
-    check: "Check whether your nearest hospital is in the network.",
-    metric: "Co-payment",
-    metricValue: "R0 – R4,200",
-    arc: "blue",
-  },
-  {
-    label: "Car cover",
-    index: "02",
-    Icon: Car,
-    question: "Compare car insurance for me",
-    title: "Excess on a claim",
-    detail: "A lower monthly premium can mean you pay more when you claim.",
-    check: "Compare the excess with what you could pay after an accident.",
-    metric: "Excess",
-    metricValue: "R3,500 – R12,000",
-    arc: "amber",
-  },
-  {
-    label: "Personal loans",
-    index: "03",
-    Icon: Bank,
-    question: "Compare personal loans for me",
-    title: "Total repayment",
-    detail: "A longer term can lower your monthly payment while increasing the total you repay.",
-    check: "Check the total including interest, fees and credit life cover.",
-    metric: "Total cost",
-    metricValue: "Term + rate",
-    arc: "blue",
-  },
+const icons = [FirstAidKit, Car, Bank, CreditCard];
+const prompts = [
+  ["English", "en-ZA", "Compare medical aid for two adults"],
+  ["Afrikaans", "af-ZA", "Vergelyk mediese fondse vir twee volwassenes"],
+  ["isiZulu", "zu-ZA", "Qhathanisa izinhlelo zosizo lwezempilo zabantu abadala ababili"],
 ];
-
-export function Preview() {
-  const [item, setItem] = useState(examples[0]!);
+function Composer() {
+  const input = useRef<HTMLTextAreaElement>(null);
+  const [question, setQuestion] = useState("");
+  const [language, setLanguage] = useState(0);
+  const [saved, setSaved] = useState<SavedCheck[]>([]);
+  const [notice, setNotice] = useState("");
+  const [mic, setMic] = useState(false);
+  const [listening, setListening] = useState(false);
+  const session = useRef<SpeechRecognitionLike | null>(null);
+  useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- detect dictation after hydration
+    setMic(!!speechRecognitionCtor());
+    try {
+      // oxlint-disable-next-line react/set-state-in-effect -- restore device-only checks after hydration
+      setSaved(readSavedChecksState(window.localStorage).checks);
+    } catch {
+      /* Storage may be disabled. */
+    }
+    const stop = () => {
+      if (document.hidden) session.current?.abort?.();
+    };
+    document.addEventListener("visibilitychange", stop);
+    return () => {
+      document.removeEventListener("visibilitychange", stop);
+      session.current?.abort?.();
+    };
+  }, []);
+  function speak() {
+    if (session.current) {
+      session.current.stop();
+      return;
+    }
+    const Speech = speechRecognitionCtor();
+    if (!Speech) return;
+    const recognition = new Speech();
+    recognition.lang = prompts[language][1];
+    recognition.interimResults = false;
+    recognition.continuous = false;
+    recognition.onresult = (e) => {
+      const words = e.results[0]?.[0]?.transcript;
+      if (words) setQuestion((old) => (old + " " + words).trim());
+    };
+    recognition.onerror = () =>
+      setNotice("Dictation stopped. Check microphone access or type your question.");
+    const done = () => {
+      setListening(false);
+      session.current = null;
+    };
+    recognition.onend = done;
+    try {
+      session.current = recognition;
+      recognition.start();
+      setListening(true);
+      setNotice("");
+    } catch {
+      done();
+      setNotice("Dictation unavailable. Type your question instead.");
+    }
+  }
+  function openDesk() {
+    if (listening) return;
+    if (question.trim()) {
+      try {
+        sessionStorage.setItem("truequote.pending", question.trim());
+      } catch {
+        setNotice(
+          "Tab storage is unavailable. Copy your question, then use Open desk to paste it.",
+        );
+        return;
+      }
+    }
+    window.location.assign("/app");
+  }
   return (
-    <div className={styles.preview}>
-      <div className={styles.options} role="group" aria-label="Example categories">
-        {examples.map((example) => (
+    <div className={s.composer}>
+      <textarea
+        ref={input}
+        id="landing-question"
+        rows={2}
+        aria-label="What are you comparing?"
+        placeholder={listening ? "Listening…" : "Try “" + prompts[language][2] + "”"}
+        value={question}
+        onChange={(e) => setQuestion(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            openDesk();
+          }
+        }}
+      />
+      <div className={s.tools}>
+        <label>
+          <GlobeHemisphereEast />
+          <select
+            disabled={listening}
+            aria-label="Example and dictation language"
+            value={language}
+            onChange={(e) => setLanguage(Number(e.target.value))}
+          >
+            {prompts.map(([name], i) => (
+              <option value={i} key={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        </label>
+        {saved.length > 0 && (
+          <label>
+            <BookmarkSimple />
+            <select
+              aria-label="Saved checks"
+              value=""
+              onChange={(e) => {
+                const item = saved.find((x) => x.key === e.target.value);
+                if (item) {
+                  setQuestion(item.fillText);
+                  input.current?.focus();
+                }
+              }}
+            >
+              <option disabled value="">
+                Saved
+              </option>
+              {saved.map((x) => (
+                <option key={x.key} value={x.key}>
+                  {x.label} · {x.detail}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
+        <span />
+        {mic && (
+          <Tooltip label={listening ? "Stop dictation" : "Dictate your question"}>
+            <button
+              type="button"
+              aria-label={listening ? "Stop dictation" : "Dictate question"}
+              aria-pressed={listening}
+              onClick={speak}
+            >
+              {listening ? <Stop weight="fill" /> : <Microphone />}
+            </button>
+          </Tooltip>
+        )}
+        <Tooltip label={question.trim() ? "Review in QuoteDesk" : "Open the comparison desk"}>
           <button
-            key={example.label}
+            className={s.send}
             type="button"
-            aria-pressed={item === example}
-            onClick={() => {
-              if (item === example) return;
-              setItem(example);
-              triggerHaptic();
+            disabled={listening}
+            onClick={openDesk}
+            aria-label={
+              question.trim() ? "Review question in QuoteDesk" : "Open the comparison desk"
+            }
+          >
+            <ArrowUp weight="bold" />
+          </button>
+        </Tooltip>
+      </div>
+      {notice && <p role="status">{notice}</p>}
+    </div>
+  );
+}
+
+export function Preview({ examples }: { examples: Examples }) {
+  const [index, setIndex] = useState(0);
+  const [mode, setMode] = useState(0);
+  const [sticky, setSticky] = useState(false);
+  const demo = useRef<HTMLElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const item = examples[index];
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) =>
+      setSticky(entry.boundingClientRect.bottom < 0 && !entry.isIntersecting),
+    );
+    if (demo.current) observer.observe(demo.current);
+    return () => observer.disconnect();
+  }, []);
+  function choose(i: number) {
+    setIndex(i);
+    setMode(0);
+  }
+  function choices(jump: boolean) {
+    return (
+      <div
+        className={s.choices}
+        role="group"
+        aria-label={jump ? "Explore a category" : "Select example"}
+      >
+        {examples.map(({ label }, i) => {
+          const Icon = icons[i];
+          if (jump)
+            return (
+              <a key={label} href="#preview" onClick={() => choose(i)}>
+                <Icon />
+                {label}
+              </a>
+            );
+          return (
+            <button key={label} type="button" aria-pressed={index === i} onClick={() => choose(i)}>
+              <Icon />
+              {label}
+            </button>
+          );
+        })}
+      </div>
+    );
+  }
+  return (
+    <>
+      <section className={s.hero}>
+        <h1>
+          Compare quotes.
+          <br />
+          <span>See the catch.</span>
+        </h1>
+        <p>
+          Compare South African cover and credit with the fees, excesses and exclusions up front.
+        </p>
+        <Composer />
+        {choices(true)}
+        <div className={s.assurance}>
+          <ShieldCheck />
+          No sign-up or phone number needed
+        </div>
+      </section>
+      <section ref={demo} id="preview" className={s.demo}>
+        <div className={s.intro}>
+          <p className={s.kicker}>Example comparison</p>
+          <h2>
+            The fine print,
+            <br />
+            brought forward.
+          </h2>
+          <h3>{item.title}</h3>
+          <p>{item.note}</p>
+          {index === 0 ? (
+            <Link href="/renewal">
+              Check my medical aid renewal <ArrowRight />
+            </Link>
+          ) : (
+            <Link href="/limits">
+              What these rates cover <ArrowRight />
+            </Link>
+          )}
+        </div>
+        <div className={s.panel}>
+          {choices(false)}
+          <div
+            key={item.label}
+            className={s.results}
+            aria-live="polite"
+            onTouchStart={(e) => {
+              const t = e.touches[0];
+              start.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchEnd={(e) => {
+              const t = e.changedTouches[0];
+              if (!start.current) return;
+              const delta = start.current.x - t.clientX;
+              if (
+                Math.abs(delta) > 60 &&
+                Math.abs(delta) > 2 * Math.abs(start.current.y - t.clientY)
+              )
+                choose((index + (delta > 0 ? 1 : -1) + examples.length) % examples.length);
+              start.current = null;
             }}
           >
-            <span className={styles.optionTop}>
-              <span className={styles.optionIndex}>{example.index}</span>
-              <example.Icon aria-hidden weight="duotone" size={26} />
-            </span>
-            <span className={styles.optionLabel}>{example.label}</span>
-            <span className={styles.optionArrow} aria-hidden="true">
-              <ArrowUpRight weight="bold" />
-            </span>
-          </button>
-        ))}
-      </div>
-
-      <div className={styles.phone}>
-        <div className={styles.phoneBar} aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <small>Live preview</small>
-        </div>
-        <div aria-live="polite" className={styles.phoneBody}>
-          <p key={item.question} className={styles.bubble}>
-            {item.question}
-          </p>
-          <article key={item.label} className={styles.insight}>
-            <div className={styles.insightHead}>
-              <strong>
-                <WarningCircle aria-hidden weight="fill" size={18} />
-                The catch
-              </strong>
-              <span className={styles.insightArrow} aria-hidden="true">
-                <ArrowUpRight weight="bold" />
-              </span>
+            <p>{item.inputs}</p>
+            <div className={s.modes}>
+              {["Monthly", item.period, "The catch"].map((label, i) => (
+                <button key={label} aria-pressed={mode === i} onClick={() => setMode(i)}>
+                  {label}
+                </button>
+              ))}
             </div>
-            <h3>{item.title}</h3>
-            <p>{item.detail}</p>
-
-            <div className={styles.metricPanel}>
-              <div className={styles.metricCopy}>
-                <small>{item.metric}</small>
-                <strong>{item.metricValue}</strong>
-                <span>What could change</span>
-              </div>
-              <svg
-                className={`${styles.metricArc} ${item.arc === "amber" ? styles.metricArcAmber : ""}`}
-                viewBox="0 0 180 100"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  className={styles.metricTrack}
-                  d="M16 92 C24 42 68 10 112 22 C138 29 156 48 164 72"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                />
-                <path
-                  className={styles.metricLine}
-                  d="M16 92 C20 62 36 40 60 28"
-                  strokeWidth="8"
-                  strokeLinecap="round"
-                />
-                <circle className={styles.metricDot} cx="60" cy="28" r="5.5" />
-              </svg>
+            <div className={s.risk}>
+              <WarningCircle weight="bold" />
+              The catch · {item.risk}
             </div>
-
-            <p className={styles.check}>
-              <CheckCircle weight="duotone" aria-hidden size={22} />
-              {item.check}
-            </p>
-
+            <div className={s.pair} data-terms={mode === 2 || undefined}>
+              {item.rows.map((r) => (
+                <article key={r.name + r.product}>
+                  <h3>{r.name}</h3>
+                  <p>{r.product}</p>
+                  <strong>{r.risk}</strong>
+                  {mode === 2 ? (
+                    <p>{r.catchText}</p>
+                  ) : (
+                    <div className={s.figure}>
+                      {mode === 0 ? r.monthly : r.total}
+                      <small>{mode === 0 ? "per month" : item.period}</small>
+                    </div>
+                  )}
+                </article>
+              ))}
+            </div>
+            {mode !== 2 && item.differences[mode] && (
+              <p className={s.delta}>{item.differences[mode]}</p>
+            )}
+            {item.rows.length === 0 && (
+              <p>These example rates are unavailable. Try a fresh comparison below.</p>
+            )}
+            <details>
+              <summary>
+                {item.rows.length > 0 && item.rows.every((r) => r.source)
+                  ? "Published"
+                  : "Indicative"}{" "}
+                rates · View sources and terms
+              </summary>
+              {item.rows.map((r) => (
+                <div key={r.version + r.name + r.product}>
+                  <b>
+                    {r.name} · {r.product}
+                  </b>
+                  <p>{r.catchText}</p>
+                  <p>
+                    {r.date} · {r.version}
+                  </p>
+                  {r.source && <a href={r.source}>View source document</a>}
+                </div>
+              ))}
+              <Link href="/limits">How we calculate costs</Link>
+            </details>
             <Link
-              prefetch={false}
-              className={styles.primary}
+              className={s.primary}
               href={"/app?q=" + encodeURIComponent(item.question)}
+              prefetch={false}
             >
-              Compare {item.label.toLowerCase()} <ArrowRight aria-hidden weight="bold" />
+              Compare {item.label.toLowerCase()} <ArrowRight />
             </Link>
-          </article>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+      {sticky && (
+        <a className={s.sticky} href="#landing-question">
+          Ask a question <ArrowUp />
+        </a>
+      )}
+    </>
   );
 }
