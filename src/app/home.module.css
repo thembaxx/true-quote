@@ -76,11 +76,18 @@
   color: var(--color-on-accent);
   background: var(--color-accent-fill);
   padding: 10px 20px;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   font-weight: 600;
 }
-.home .open {
-  border-radius: 32px;
+.home :is(.open, .primary, .sticky),
+.composer,
+.tools :is(label, select),
+.choices :is(button, a),
+.results,
+.modes,
+.modes button,
+.risk {
+  corner-shape: var(--surface-corner, round);
 }
 .hero {
   position: relative;
@@ -125,7 +132,7 @@
   margin: auto;
   padding: 18px 16px 14px;
   border: 1px solid var(--color-line);
-  border-radius: 24px;
+  border-radius: var(--radius-sheet);
   box-shadow:
     0 12px 38px #25489b12,
     0 2px 6px #25489b0c;
@@ -170,7 +177,7 @@
 .tools label {
   position: relative;
   background: var(--color-inset);
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding-left: 10px;
   font-size: 0.875rem;
 }
@@ -179,7 +186,7 @@
   padding: 0 4px;
   field-sizing: content;
   background: var(--color-inset);
-  border-radius: 12px;
+  border-radius: inherit;
 }
 .tools span {
   flex: 1;
@@ -207,7 +214,7 @@
 .choices :is(button, a) {
   color: var(--color-ink);
   font-size: 0.9375rem;
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   padding: 8px 14px;
@@ -290,7 +297,7 @@
 }
 .results {
   border: 1px solid var(--color-line);
-  border-radius: 20px;
+  border-radius: var(--radius-card-mid);
   padding: 24px;
   box-shadow: 0 8px 32px #25489b0c;
 }
@@ -298,7 +305,7 @@
   font-weight: 550;
 }
 .modes {
-  border-radius: 12px;
+  border-radius: var(--radius-control);
   padding: 4px;
   background: var(--color-inset);
   margin: 16px 0;
@@ -308,7 +315,7 @@
   align-self: stretch;
   font-size: 0.875rem;
   line-height: 1.25;
-  border-radius: 8px;
+  border-radius: calc(var(--radius-control) - 4px);
   padding: 4px;
 }
 .modes button[aria-pressed="true"] {
@@ -324,7 +331,7 @@
   font-size: 0.9375rem;
   font-weight: 600;
   padding: 10px 12px;
-  border-radius: 10px;
+  border-radius: var(--radius-input);
 }
 :global([data-theme="dark"]) .risk {
   background: #372914;
@@ -545,7 +552,7 @@
   }
   .composer {
     padding: 14px 12px 10px;
-    border-radius: 20px;
+    border-radius: var(--radius-card-mid);
   }
   .composer textarea {
     font-size: 1rem;
@@ -567,7 +574,7 @@
   }
   .results {
     padding: 16px;
-    border-radius: 16px;
+    border-radius: var(--radius-card);
   }
   .panel .choices {
     gap: 8px;

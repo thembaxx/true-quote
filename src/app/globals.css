@@ -180,24 +180,22 @@
   --text-field--line-height: 1.5;
   --text-field--letter-spacing: 0;
 
-  /* ---- Quizlet radii -----------------------------------------------------
-   * Cards 8px, inputs 4px, feature cards 24px, and the signature 200px
-   * pill on every button, pill control and tab toggle. Rows and compact
-   * wells take the 4px control step; sheets keep the 24px feature radius. */
+  /* Circular-arc fallback. Pills, avatars and round icon buttons keep their
+   * own geometry regardless of corner-shape support. */
   --radius-pill: 200px;
-  --radius-card-mid: 8px;
-  --radius-control: 200px;
-  --radius-input: 4px;
+  --radius-card-mid: 20px;
+  --radius-control: 12px;
+  --radius-input: 10px;
   --radius-sm: 4px;
   --radius-md: 4px;
   --radius-lg: 8px;
   --radius-xl: 8px;
   --radius-2xl: 8px;
   --radius-3xl: 24px;
-  --radius-card: 8px;
+  --radius-card: 16px;
   --radius-sheet: 24px;
-  --radius-card-sm: 8px;
-  --radius-row: 8px;
+  --radius-card-sm: 12px;
+  --radius-row: 12px;
   --radius-tile: 50%;
   --radius-xs: 4px;
   --radius-mini: 200px;
@@ -1470,17 +1468,50 @@ html:has([data-large]) {
     }
   }
 }
+/* A squircle fills more of its corner box. Give it a longer transition
+ * along the edge, leaving the same space for content in both treatments. */
 @supports (corner-shape: squircle) {
-  :is(
+  :root {
+    --surface-corner: squircle;
+    --radius-input: 16px;
+    --radius-control: 20px;
+    --radius-row: 20px;
+    --radius-card-sm: 20px;
+    --radius-card: 26px;
+    --radius-card-mid: 32px;
+    --radius-sheet: 38px;
+  }
+  :where(
+    .squircle,
     .rounded-card,
+    .rounded-card-mid,
     .rounded-sheet,
+    .rounded-t-sheet,
     .rounded-row,
     .rounded-input,
     .rounded-control,
     .rounded-card-sm,
-    .entry-field
-  ) {
-    corner-shape: superellipse(1.38);
+    .composer-focus-ring,
+    .fluid-hover-highlight,
+    .hold-button,
+    .quote-picker,
+    .quote-import .quote-amount > button,
+    .quote-actions > button,
+    [data-new-chat-suggestions] button,
+    [data-inline-result] [data-inline-adjustment],
+    .desk-stage [data-user-turn] p,
+    .desk-menu-sections > button,
+    .desk-menu-sections > section > button,
+    .desk-settings > section > div,
+    .reading-header + main nav[aria-label="Contents"] ol
+  ):not(.rounded-full, .rounded-pill, .rounded-pill-tab, .rounded-tile) {
+    corner-shape: var(--surface-corner);
+  }
+  .hold-button::before,
+  .hold-layer,
+  .hold-layer-progress::before,
+  .desk-settings [role="radio"] > .absolute {
+    corner-shape: inherit;
   }
 }
 
@@ -1582,7 +1613,7 @@ html:has([data-large]) {
   animation: none;
 }
 .conversation-dock .composer-focus-ring {
-  border-radius: 1.625rem;
+  border-radius: var(--radius-sheet);
 }
 .conversation-dock .composer-field {
   display: block;
@@ -1837,7 +1868,8 @@ html:has([data-lite]) .working-change {
 [data-surface="reply"] [data-primary-action],
 [data-surface="reply"] .quote-conditions,
 [data-sidebar] [data-desk-close] {
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
+  corner-shape: var(--surface-corner, round);
 }
 
 [data-surface="reply"] .text-provider {
@@ -1855,7 +1887,7 @@ html:has([data-lite]) .working-change {
   & [role="radio"] {
     flex: 1;
     padding-inline: 0.25rem;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-pill);
     & > span:first-child {
       border-radius: inherit;
     }
@@ -2219,7 +2251,7 @@ html:has([data-lite]) .working-change {
   background: var(--color-inset);
   font-size: 1rem;
   border: 1px solid var(--color-line);
-  border-radius: 1.25rem;
+  border-radius: var(--radius-card-mid);
 }
 .desk-stage [data-inline-figure] .figure {
   font-variant-numeric: tabular-nums;
@@ -2242,7 +2274,7 @@ html:has([data-lite]) .working-change {
 @media (max-width: 639px) {
   .desk-stage .conversation-dock .composer-focus-ring {
     flex-wrap: wrap;
-    border-radius: 1.5rem;
+    border-radius: var(--radius-sheet);
   }
   .desk-stage .conversation-dock .intent-content {
     order: -1;
@@ -2281,7 +2313,7 @@ html:has([data-lite]) .working-change {
   height: 2rem;
 }
 .desk-stage .welcome-composer .composer-focus-ring {
-  border-radius: 24px;
+  border-radius: var(--radius-sheet);
   border-color: var(--color-line);
   box-shadow: var(--shadow-composer);
 }
@@ -2312,7 +2344,7 @@ html:has([data-lite]) .working-change {
   padding: 0.5rem 0.75rem;
   min-height: 3rem;
   border: 1px solid var(--color-line);
-  border-radius: 0.75rem;
+  border-radius: var(--radius-control);
   text-align: start;
   background: var(--color-surface);
   font-size: var(--text-body);
@@ -2508,7 +2540,8 @@ html:has([data-lite]) .working-change {
   padding-inline: 0.25rem;
 }
 .desk-stage [data-user-turn] p {
-  border-radius: 1.35rem 1.35rem 0.45rem 1.35rem;
+  border-radius: var(--radius-card-mid) var(--radius-card-mid) var(--radius-input)
+    var(--radius-card-mid);
   background: var(--color-message);
 }
 .desk-stage [data-quote-byline] {
@@ -2568,20 +2601,22 @@ html:has([data-lite]) .working-change {
   transform: rotate(180deg);
 }
 .desk-settings [role="radiogroup"] {
-  border-radius: 16px;
+  border-radius: var(--radius-card);
+  corner-shape: var(--surface-corner, round);
   gap: 4px;
 }
 .desk-settings [role="radio"],
 .desk-settings [role="radio"] > .absolute,
 .desk-settings [aria-haspopup="listbox"] {
-  border-radius: 12px;
+  border-radius: calc(var(--radius-card) - 4px);
+  corner-shape: var(--surface-corner, round);
 }
 .desk-settings [role="radio"][aria-checked="true"] > .absolute {
   border-color: transparent;
 }
 .desk-settings > section > div {
   padding: 16px;
-  border-radius: 16px;
+  border-radius: var(--radius-card);
   background: var(--color-shell);
 }
 .desk-menu-sections [role="radiogroup"] {

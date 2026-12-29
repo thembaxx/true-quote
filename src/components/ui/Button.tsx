@@ -12,7 +12,7 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "rounded-full bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
+    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
   secondary:
     "border border-line bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
   ghost:
@@ -23,18 +23,16 @@ const VARIANT: Record<ButtonVariant, string> = {
    * filling the row or competing with the single primary button. */
   outline:
     "border border-line-strong bg-transparent text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
-  /** Brand pill CTA: the decisive exit on every card. */
+  /** Brand action on comparison cards. */
   brand:
-    "rounded-full bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
 };
 
 /**
  * Sizes. The visual heights differ but the hit target never drops below 44px:
  * `sm` is a full 44px control, not a smaller visual box with negative margins.
- * `md` is the desk's tall pill: 48px (min-h-12) with 24px horizontal
- * padding, held over the spec's captured ~44px pills on their 12px
- * padding; `sm` takes the subtle pill's 16px horizontal padding at the
- * 44px floor the desk holds everywhere.
+ * The 48px medium control has 24px horizontal padding. Small controls
+ * keep 16px horizontal padding and a 44px minimum height.
  */
 const SIZE: Record<ButtonSize, string> = {
   sm: "min-h-11 px-4 gap-1.5 text-footnote",
