@@ -6,6 +6,7 @@ const labels = {
   "/limits": "What the tables cover",
   "/privacy": "Privacy Policy",
   "/data-usage": "Data Usage",
+  "/breach-check": "Breach check",
 };
 
 export function RelatedPages({ pages }: { pages: (keyof typeof labels)[] }) {

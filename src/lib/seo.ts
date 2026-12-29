@@ -51,6 +51,15 @@ export const SEO_ROUTES: readonly SeoRoute[] = [
     priority: 0.9,
   },
   {
+    path: "/breach-check",
+    title: "Email and password breach check",
+    description:
+      "Check whether an email address appears in public breach indexes, and whether a password has leaked, without either being stored.",
+    lastModified: "2026-12-29",
+    changeFrequency: "monthly",
+    priority: 0.7,
+  },
+  {
     path: "/help",
     title: "Help & frequently asked questions",
     description:

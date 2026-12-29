@@ -29,6 +29,7 @@ describe("sitemap", () => {
     expect(paths).toEqual([
       "/",
       "/renewal",
+      "/breach-check",
       "/help",
       "/limits",
       "/data-usage",
