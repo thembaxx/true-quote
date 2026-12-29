@@ -40,6 +40,7 @@ jobs:
         with:
           node-version: 26
       - run: pnpm insurance:rehearse
+      - run: pnpm insurance:contracts
 
   tear:
     name: tear

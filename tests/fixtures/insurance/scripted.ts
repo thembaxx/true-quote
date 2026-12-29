@@ -1,5 +1,6 @@
 import type { Scenario, RehearsalAdapter, Write } from "@/lib/insurers/rehearsal/workflow";
 import type { PersonalLinesPolicy } from "@/lib/engine/personal-lines";
+import { expectedSchedule } from "./expected-schedule";
 
 // Artificial test units only. No insurer, customer data or tariff.
 export function example(...kinds: ("car" | "building" | "contents")[]): Scenario {
@@ -12,6 +13,17 @@ export function example(...kinds: ("car" | "building" | "contents")[]): Scenario
     riskRevision: "r1",
     start: "2027-01-01",
     scope: kinds.length === 1 ? "standalone" : "bundle",
+    incidentRule: "highest",
+    frequency: "monthly",
+    requested: kinds.map((kind, i) => ({
+      assetId: "asset-" + i,
+      kind,
+      termsKey: "example",
+      valuation: kind === "car" ? "retail" : kind === "building" ? "rebuild" : "replacement",
+      sumInsuredCents: 1000000 + i * 100000,
+      perils: ["fire"],
+      excesses: [{ peril: "fire", stacking: "sum", components: [{ kind: "fixed", cents: 5000 }] }],
+    })),
     assets: kinds.map((kind, i) => ({ kind, assetId: "asset-" + i, code: "test-" + kind })),
   };
 }
@@ -34,11 +46,11 @@ function observation(s: Scenario) {
       discountCents: 0,
       totalCents: identities.length * 10000,
     },
-    assets: identities.map((a) => ({
+    assets: identities.map((a, i) => ({
       ...a,
       termsKey: "example",
       valuation: a.kind === "building" ? "rebuild" : a.kind === "car" ? "retail" : "replacement",
-      sumInsuredCents: 1000000,
+      sumInsuredCents: 1000000 + i * 100000,
       perils: ["fire"],
       excesses: [{ peril: "fire", stacking: "sum", components: [{ kind: "fixed", cents: 5000 }] }],
     })),
@@ -58,7 +70,7 @@ function observation(s: Scenario) {
 export function scripted(s: Scenario, loseReply?: Write["step"]) {
   const receipt = observation(s);
   const schedule = {
-    observation: observation(s),
+    observation: expectedSchedule(s),
     annualCents: s.assets.length * 120000,
     instalments: 12,
     noLead: true,
@@ -86,6 +98,9 @@ export function scripted(s: Scenario, loseReply?: Write["step"]) {
             binding: receipt.bindings.find((b) => b.assetId === op.asset.assetId),
           };
           break;
+        case "batch":
+          response = { status: "success" };
+          break;
         case "quote":
           response = receipt;
           break;
@@ -93,7 +108,10 @@ export function scripted(s: Scenario, loseReply?: Write["step"]) {
           throw Error("Forbidden operation");
       }
       records.set(id, structuredClone(response));
-      if (loseReply === op.step) throw Error("private-reply-lost");
+      if (loseReply === op.step) {
+        loseReply = undefined;
+        throw Error("private-reply-lost");
+      }
       return structuredClone(response);
     },
     async lookup(id) {
@@ -106,4 +124,27 @@ export function scripted(s: Scenario, loseReply?: Write["step"]) {
     },
   };
   return { adapter, receipt, schedule, calls, records };
+}
+
+export function batched(s: Scenario, loseReply?: Write["step"]) {
+  const state = scripted(s, loseReply);
+  const mappings = new Map<string, unknown>();
+  const write = state.adapter.write;
+  state.adapter.write = async (id, op, signal) => {
+    if (op.step === "batch") {
+      const members = new Set(op.assets.map((a) => a.assetId));
+      mappings.set(id, {
+        application: op.application,
+        bindings: structuredClone(
+          state.schedule.observation.bindings.filter((b) => members.has(b.assetId)),
+        ).reverse(),
+      });
+    }
+    return write(id, op, signal);
+  };
+  state.adapter.resolveBatch = async (_app, id) => {
+    state.calls.push("mapping");
+    return structuredClone(mappings.get(id));
+  };
+  return { ...state, mappings };
 }

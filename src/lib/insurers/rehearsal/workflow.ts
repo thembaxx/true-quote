@@ -15,11 +15,16 @@ const scenario = z.strictObject({
   start: z.iso.date(),
   scope: z.enum(["standalone", "bundle"]),
   assets: z.array(risk).min(1).max(50),
+  requested: personalLinesPolicy.shape.assets,
+  incidentRule: personalLinesPolicy.shape.incidentRule,
+  frequency: z.enum(["monthly", "annual", "schedule"]),
 });
 export type Scenario = z.infer<typeof scenario>;
 const bound = risk.extend({ item: key });
 const application = z.strictObject({ application: key });
 const attached = application.extend({ binding: bound });
+const batchAck = z.strictObject({ status: z.literal("success") });
+const mapping = application.extend({ bindings: z.array(bound).min(1).max(50) });
 const quote = application.extend({
   status: z.literal("active"),
   edition: key,
@@ -37,6 +42,7 @@ const confirmation = z.strictObject({
 export type Write =
   | { step: "application"; scenario: Scenario }
   | { step: "risk"; application: string; asset: z.infer<typeof risk> }
+  | { step: "batch"; application: string; assets: Scenario["assets"] }
   | { step: "quote"; application: string; bindings: z.infer<typeof bound>[] };
 
 // Quote-only scripted boundary. No endpoint, credentials or generic operation.
@@ -47,11 +53,14 @@ export interface RehearsalAdapter {
   catalog: string;
   codes: Partial<Record<"car" | "building" | "contents", readonly string[]>>;
   prerequisitesMet: boolean;
+  // Acknowledgement alone cannot identify a risk. This read must be backed
+  // by a separate application-scoped mapping, never by request position.
+  resolveBatch?(application: string, operationId: string, signal: AbortSignal): Promise<unknown>;
   write(id: string, operation: Write, signal: AbortSignal): Promise<unknown>;
   lookup(id: string, signal: AbortSignal): Promise<unknown>;
   verify(reference: string, signal: AbortSignal): Promise<unknown>;
 }
-type Stage = "preflight" | Write["step"] | "verify" | "closed";
+type Stage = "preflight" | Write["step"] | "mapping" | "verify" | "closed";
 type Reason =
   | "invalid_scenario"
   | "unsupported"
@@ -59,6 +68,7 @@ type Reason =
   | "changed_run"
   | "duplicate"
   | "outcome_unknown"
+  | "unresolved_mapping"
   | "mismatch"
   | "invalid_response"
   | "not_current"
@@ -81,6 +91,15 @@ function normalize(q: z.infer<typeof quote>) {
     },
   };
 }
+// Only keyed sets are unordered. Leave payments and all other arrays intact.
+const canonicalQuote = quote
+  .refine(
+    (q) =>
+      [q.bindings, q.policy.assets].every(
+        (rows) => new Set(rows.map((r) => r.assetId)).size === rows.length,
+      ) && new Set(q.bindings.map((b) => b.item)).size === q.bindings.length,
+  )
+  .transform(normalize);
 
 // Bound the wait even if a scripted failure ignores cancellation. A timeout
 // cannot establish that an already dispatched write did not happen.
@@ -140,7 +159,11 @@ export async function rehearse(
   const s = parsed.data;
   if (
     (s.assets.length === 1) !== (s.scope === "standalone") ||
-    new Set(s.assets.map((a) => a.assetId)).size !== s.assets.length
+    new Set(s.assets.map((a) => a.assetId)).size !== s.assets.length ||
+    !isDeepStrictEqual(
+      ordered(s.assets).map(({ assetId, kind }) => ({ assetId, kind })),
+      ordered(s.requested).map(({ assetId, kind }) => ({ assetId, kind })),
+    )
   )
     return finish("invalid_scenario");
   if (
@@ -154,7 +177,9 @@ export async function rehearse(
   if (adapter.prerequisitesMet !== true) return finish("prerequisites");
   if (signal.aborted) return finish("cancelled");
   try {
-    if (!journal.bind(s.run, s, recover)) return finish("changed_run");
+    const batch = adapter.resolveBatch?.bind(adapter);
+    if (!journal.bind(s.run, { scenario: s, mode: batch ? "batch" : "individual" }, recover))
+      return finish("changed_run");
     let index = 0;
     async function execute<T extends z.ZodType>(op: Write, schema: T) {
       enter(op.step);
@@ -177,28 +202,58 @@ export async function rehearse(
       const result = schema.safeParse(raw);
       if (!result.success) return { error: "invalid_response" as const };
       if (!journal.confirm(id, result.data)) return { error: "mismatch" as const };
-      return { data: result.data };
+      return { data: result.data, id };
     }
     const opened = await execute({ step: "application", scenario: s }, application);
     if (opened.error) return finish(opened.error);
     const app = opened.data.application;
     const bindings: z.infer<typeof bound>[] = [];
-    for (const asset of s.assets) {
-      const result = await execute({ step: "risk", application: app, asset }, attached);
-      if (result.error) return finish(result.error);
-      const { item, ...received } = result.data.binding;
-      if (
-        result.data.application !== app ||
-        !isDeepStrictEqual(asset, received) ||
-        bindings.some((b) => b.item === item)
-      )
-        return finish("mismatch");
-      bindings.push(result.data.binding);
-      items++;
-    }
-    const issued = await execute({ step: "quote", application: app, bindings }, quote);
+    if (batch) {
+      for (const kind of new Set(s.assets.map((a) => a.kind))) {
+        const assets = s.assets.filter((a) => a.kind === kind);
+        const ack = await execute({ step: "batch", application: app, assets }, batchAck);
+        if (ack.error) return finish(ack.error);
+        enter("mapping");
+        let raw: unknown;
+        try {
+          raw = await waitForReply(signal, () => batch(app, ack.id, signal));
+        } catch {
+          return finish(signal.aborted ? "cancelled" : "unresolved_mapping");
+        }
+        const map = mapping.safeParse(raw);
+        if (!map.success) return finish("unresolved_mapping");
+        const rows = ordered(map.data.bindings);
+        const ids = [...bindings, ...rows].map((r) => r.item);
+        if (
+          map.data.application !== app ||
+          new Set(ids).size !== ids.length ||
+          !isDeepStrictEqual(
+            ordered(assets),
+            rows.map(({ assetId, code, kind }) => ({ assetId, code, kind })),
+          ) ||
+          !journal.bindMapping(ack.id, rows)
+        )
+          return finish("mismatch");
+        bindings.push(...rows);
+        items += rows.length;
+      }
+    } else
+      for (const asset of s.assets) {
+        const result = await execute({ step: "risk", application: app, asset }, attached);
+        if (result.error) return finish(result.error);
+        const { item, ...received } = result.data.binding;
+        if (
+          result.data.application !== app ||
+          !isDeepStrictEqual(asset, received) ||
+          bindings.some((b) => b.item === item)
+        )
+          return finish("mismatch");
+        bindings.push(result.data.binding);
+        items++;
+      }
+    const issued = await execute({ step: "quote", application: app, bindings }, canonicalQuote);
     if (issued.error) return finish(issued.error);
-    const q = normalize(issued.data),
+    const q = issued.data,
       p = q.policy;
     const expected = ordered(s.assets).map(({ assetId, kind }) => ({ assetId, kind }));
     const matches = (rows: { assetId: string; kind: string }[]) =>
@@ -213,6 +268,9 @@ export async function rehearse(
       p.issuer !== s.issuer ||
       p.start !== s.start ||
       p.riskRevision !== s.riskRevision ||
+      !isDeepStrictEqual(p.assets, ordered(s.requested)) ||
+      p.incidentRule !== s.incidentRule ||
+      p.billing.kind !== s.frequency ||
       !matches(p.assets) ||
       !matches(p.price.items)
     )

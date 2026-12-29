@@ -34,6 +34,12 @@ export class OperationJournal {
   // when observed again via another run or distribution partner.
   observe(issuer: string, reference: string, revision: string, policy: unknown) {
     const id = digest(["observation", issuer, reference, revision]);
+    return this.remember(id, policy);
+  }
+  bindMapping(operation: string, bindings: unknown) {
+    return this.remember(digest(["mapping", operation]), bindings);
+  }
+  private remember(id: string, policy: unknown) {
     this.db.prepare("INSERT OR IGNORE INTO operations VALUES (?,NULL)").run(id);
     return this.confirm(id, policy);
   }

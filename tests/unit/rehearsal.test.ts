@@ -188,10 +188,11 @@ it("blocks conflicting policy evidence across runs for the same immutable quote"
   const { run, s, receipt, schedule } = setup();
   expect((await run()).reason).toBe("passed");
   s.run = "second";
+  s.frequency = "annual";
   for (const q of [receipt, schedule.observation]) q.policy.billing = { kind: "annual" };
   schedule.annualCents = 10000;
   schedule.instalments = 1;
-  expect((await run()).reason).toBe("mismatch");
+  expect(await run()).toMatchObject({ reason: "mismatch", stage: "verify" });
 });
 it.each([429, 503])("keeps an ambiguous %i reserved and never retries the write", async (code) => {
   const { adapter, run } = setup();

@@ -5,6 +5,41 @@ The [Phase 3C.4 contract review](research/phase-3c4-contracts.md) covers observe
 
 Run `pnpm insurance:personal-lines` without keys or customer information. It reads the [recorded response](../tests/fixtures/insurance/nedbank-quote.json) and checks the two documented items, one policy total, blocked contents request and an independent underinsurance example. No quote application, lead, acceptance or network call occurs. The customer desk, saved comparisons and household totals use their existing paths.
 
+## 3C.4 · Check contracts before partner access
+
+Run `pnpm insurance:contracts` on Node 26. CI runs this public mode only. It reads local examples, uses an in-memory journal, and launches without network or filesystem write permissions. No API keys or registration are involved.
+
+### 3C.4a · Documented observations
+
+The [guide checks](../src/lib/insurers/contracts/nedbank-guide.ts) validate sanitised example shapes for reference data, application, motor and building operations. These are synthetic stand-ins for field types. The Create Quote check pins the complete public [fixture](../tests/fixtures/insurance/nedbank-quote.json), including the observation date, and rechecks its components. The digest covers the JSON stringification of the parsed fixture in recorded key order. Review changes against the original guide before updating it. This command does not fetch new documentation or detect upstream changes automatically.
+
+`example_matched` means the local example still matches. The output lists missing evidence. The operation allowlist ends at quotation. The guide's placeholder excesses, test scores and status-only risk acknowledgements supply no accepted terms or verified item mapping.
+
+### 3C.4b · Request, quote and schedule
+
+The [scenario](../src/lib/insurers/rehearsal/workflow.ts) now records requested terms per asset, frequency and incident rule before dispatch. Confirm the start date, risk revision, insured values, valuation, perils, excess components and reviewed conditions against the receipt. Then verify the full receipt, including each premium and Sasria charge, against a [separately authored synthetic schedule](../tests/fixtures/insurance/expected-schedule.ts). Payment order remains significant. Only unique keyed binding, asset and price sets are sorted for comparison and recovery.
+
+An adapter with `resolveBatch` submits one batch per risk kind. The scripted response acknowledges receipt. The mapping read must correlate the application and reserved operation with exactly one distinct item per requested asset. Unresolved mappings stop before quotation. Recovery pins the original submission mode and mappings. In the demonstration the first two-car batch reply is lost. Recovery looks up the application and vehicle batch, resolves their items, then submits the building batch and requests the quote. No vehicle is submitted twice. The resolver is a simulation of a required capability. An actual Nedbank mapping operation remains unconfirmed.
+
+### 3C.4c · Restricted intake infrastructure
+
+Only use approved, already redacted examples. Keep files outside Git, chat, shared logs and CI. Pipe a single UTF-8 JSON envelope to `pnpm insurance:contracts --review` through standard input. The command accepts no file path, URL, credentials or executable collection. An operator must verify permission, provenance, redaction and retention independently. The tool cannot authenticate those claims or delete the original files.
+
+The [envelope contract](../src/lib/insurers/contracts/review.ts) accepts exactly `manifest` and `artifact`. The artifact is a JSON **string**. Compute the lowercase SHA-256 digest of that exact string's UTF-8 bytes before escaping it into the envelope. The digest detects changes to the artifact only. It does not authenticate the manifest. See [the test builder](../tests/unit/contracts.test.ts) for a complete synthetic example.
+
+| Manifest fields    | Required values                                                                                                                                                                         |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Source and scope   | `source=redacted_example`, `use=local_review_only`, `redaction=opaque_ids_v1`, `expected=reconciled`, `scope=standalone` or `bundle`, unique `products` matching the items              |
+| Profile            | `partner=nedbank`, `operation=create_quote`, `profile=guide-2026-12-29` identifies a local observation, separate from the actual edition                                                |
+| Evidence aliases   | `issuer`, `caseId`, `reviewer`, `permission`, `edition`, `catalog` use `id-` followed by 16 lowercase hexadecimal characters. Use stable unrelated aliases, never original identifiers. |
+| Time and integrity | ISO dates with issued ≤ captured ≤ today's UTC date < retainUntil, plus `sha256`                                                                                                        |
+
+The [Nedbank profile](../src/lib/insurers/contracts/nedbank-profile.ts) requires matching issuer, case, edition and catalog aliases inside the artifact, a redacted `response`, and `bindings` containing asset and item aliases plus kind. Its separate `allocation` contains the quote alias, total cents and item rows with asset alias, item reference alias, premium cents and Sasria cents. Obtain that allocation independently. Never reconstruct it from the response being tested. This profile supports successful motor and building receipts with zero policy fee. Unsupported fields, additional charges and unconfirmed terms require review before expanding the profile.
+
+The envelope is limited to 256 KiB. Both JSON layers reject duplicate member names, nesting beyond 20 containers and numeric literals outside the supported unsigned decimal format of up to 12 integer digits and two fractional digits. A zero exit in restricted mode means only `requires_review`. All reports keep `partnerValidated` and `displayEligible` false. Failures use fixed reason codes and a nonzero exit. No raw values are printed.
+
+**Extending intake** · Add a strict profile module and register its partner, operation and edition-specific profile key in the local allowlist. Supply independently maintained positive and negative cases. Keep private payloads out of public fixtures. Run `pnpm exec vitest run tests/unit/contracts.test.ts tests/unit/rehearsal.test.ts`. Approved contract evidence, full partner schedule review, live access and customer display remain separate decisions.
+
 ## 3C.1 through 3C.3 · Rehearse a quotation offline
 
 Run `pnpm insurance:rehearse` with Node 26. The CLI runs fixed synthetic cases without credentials or arguments, with Node's [network permission](https://nodejs.org/api/cli.html#--allow-net) withheld. CI runs it separately from the regular Node 24 checks. Run `pnpm exec vitest run tests/unit/rehearsal.test.ts` for the complete fault suite. No insurer endpoints or customer routes are registered.

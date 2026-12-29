@@ -32,6 +32,7 @@ and building example offline. The [personal lines guide](docs/personal-lines.md)
 covers bundle comparisons, standalone contents and partner qualification.
 Run `pnpm insurance:rehearse` on Node 26 to simulate quotation, independent
 verification and lost-response recovery with networking disabled.
+Run `pnpm insurance:contracts` on Node 26 for [offline contract checks](docs/personal-lines.md#3c4--check-contracts-before-partner-access) and simulated batch recovery.
 
 ### Toolchain
 
