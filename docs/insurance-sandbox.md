@@ -10,7 +10,7 @@ Run `pnpm exec vitest run tests/unit/insurance-sandbox.test.ts` to exercise the 
 
 ## Optional authenticated exercise
 
-Use only a South African sandbox organisation. The historical gadget example documents output, not the inputs required by any particular organisation. The network exercise instead uses the synthetic Dinosure payload from [Root Workbench commands](https://docs.rootplatform.com/docs/workbench-commands) under `rp invoke`. Use an existing compatible draft module. Do not run the full Workbench issue command. Confirm your module supports that sample, returns the requested cover and includes its module type, definition ID, monthly ZAR display premium and issue time.
+Start with the [Root access steps and Guardrisk device pilot](research/guardrisk-device-pilot.md). Use only a South African sandbox organisation. Root's public gadget request is an example. The network exercise uses the synthetic Dinosure payload from [Root Workbench commands](https://docs.rootplatform.com/docs/workbench-commands) under `rp invoke`. Use an existing compatible draft module. Do not run the full Workbench issue command. Confirm your module supports that sample, returns the requested cover and includes its module type, definition ID, monthly ZAR display premium and issue time.
 
 In the ignored `.env.local` file set the following values, or inject them into a trusted Node process.
 
