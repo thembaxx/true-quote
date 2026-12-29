@@ -1,6 +1,7 @@
 # Personal lines · offline evaluation
 
 See the [Phase 3C sandbox investigation](research/phase-3c-sandbox.md) for outstanding partner evidence and the first authorised run.
+The [Phase 3C.4 contract review](research/phase-3c4-contracts.md) covers observed Nedbank payloads, three-way verification and the evidence needed before sandbox access.
 
 Run `pnpm insurance:personal-lines` without keys or customer information. It reads the [recorded response](../tests/fixtures/insurance/nedbank-quote.json) and checks the two documented items, one policy total, blocked contents request and an independent underinsurance example. No quote application, lead, acceptance or network call occurs. The customer desk, saved comparisons and household totals use their existing paths.
 
