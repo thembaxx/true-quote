@@ -31,7 +31,14 @@ import { priceScopeNote } from "@/lib/price-scope";
 /** Carry the source amount through review without parsing a formatted display row. */
 function costToReview(offer: OfferDetail) {
   const { excessZar, initiationFeeZar, lateJoinerPenaltyZar } = offer.attributes ?? {};
-  if (excessZar !== undefined) return { riskLabel: "Excess per claim", riskZar: excessZar };
+  if (excessZar !== undefined)
+    return {
+      riskLabel:
+        offer.productId === "ackermans-phone"
+          ? "First damage excess after day 90"
+          : "Excess per claim",
+      riskZar: excessZar,
+    };
   if (initiationFeeZar !== undefined && initiationFeeZar > 0)
     return { riskLabel: "Once-off initiation fee", riskZar: initiationFeeZar };
   if (offer.annualShortfallZar !== undefined)

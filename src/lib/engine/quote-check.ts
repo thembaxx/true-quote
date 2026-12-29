@@ -188,6 +188,9 @@ export type CheckRow = {
   name: string;
   condition: string;
   primary: Amount & { basis: "monthly" };
+  insured?: [string, Amount];
+  annual?: Amount;
+  withClaim?: Amount;
   facts: [string, Amount | string][];
   basis: string;
 };
@@ -560,6 +563,7 @@ function policy(v: Record<string, number>): Check {
       .quotes[0];
     const plan = INSURANCE_PLANS.find((row) => row.id === q?.planId);
     if (!q || !plan) throw Error("This tariff is unavailable. Choose your insurer quotes instead.");
+    const firstClaim = policyCost(toCents(q.annualPremiumZar), true, toCents(q.excessZar));
     const facts: CheckRow["facts"] = [
       ["Original price", money(toCents(v.purchase))],
       ["Twelve premiums", money(toCents(q.annualPremiumZar))],
@@ -580,6 +584,9 @@ function policy(v: Record<string, number>): Check {
           name: q.plan,
           basis: "phone",
           primary: perMonth(toCents(q.monthlyPremiumZar)),
+          insured: ["Original price", money(toCents(v.purchase))],
+          annual: money(firstClaim.annual, "annual"),
+          withClaim: money(firstClaim.withClaim),
           condition: q.finePrintCatch,
           source: {
             provider: q.provider,
@@ -621,6 +628,9 @@ function policy(v: Record<string, number>): Check {
       name: label + " quote " + key,
       basis: product + (v.compare === 1 && v.coverA !== v.coverB ? key : "-quoted"),
       primary: perMonth(cost.monthly),
+      insured: [life ? "Life benefit" : "Cover amount", money(cover, "benefit")],
+      annual: money(cost.annual, "annual"),
+      ...(!life && { withClaim: money(cost.withClaim) }),
       condition:
         (life
           ? "Check waiting periods, exclusions and premium increases. "
@@ -670,32 +680,43 @@ const calculators = {
   benefit,
   plan,
 };
+/** Validation and conversion shared by editable fields and final calculations. */
+export function parseQuoteField(field: Field, input = "") {
+  if (field.options && !input) throw Error("Choose an option for " + field.label + ".");
+  const raw = input.trim();
+  const n = Number(raw.replaceAll(" ", "").replace(",", "."));
+  if (
+    !/^(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d{1,2})?$/.test(raw) ||
+    (field.options !== undefined && String(n) !== raw) ||
+    n < field.min ||
+    n > field.max ||
+    (field.integer && !Number.isInteger(n))
+  ) {
+    if (field.options) throw Error("Choose an option for " + field.label + ".");
+    const display = field.label.endsWith("(R)") ? formatZar : String;
+    if (!raw || n < field.min || n > field.max || !Number.isFinite(n))
+      throw Error(
+        "Enter " +
+          (field.integer ? "a whole number " : "") +
+          "from " +
+          display(field.min) +
+          " to " +
+          display(field.max) +
+          ".",
+      );
+    throw Error(
+      field.integer ? "Enter a whole number." : "Use digits and up to two decimal places.",
+    );
+  }
+  return field.integer || field.key === "rate" ? n : toCents(n);
+}
+
 export function checkQuote(kind: QuoteKind, entries: Entries, debts = 2): Check {
   if (!Number.isInteger(debts) || debts < 2 || debts > 12)
     throw Error("Compare two to twelve debts.");
   const values: Record<string, number> = {};
   for (const field of quoteFields(kind, debts, entries)) {
-    const raw = (entries[field.key] ?? "").trim();
-    const n = Number(raw.replaceAll(" ", "").replace(",", "."));
-    if (
-      !/^(?:\d+|\d{1,3}(?: \d{3})+)(?:[.,]\d{1,2})?$/.test(raw) ||
-      (field.options !== undefined && String(n) !== raw) ||
-      n < field.min ||
-      n > field.max ||
-      (field.integer && !Number.isInteger(n))
-    )
-      throw Error(
-        "Check " +
-          field.label +
-          ". Enter " +
-          (field.integer ? "a whole number" : "a number with at most two decimal places") +
-          " between " +
-          field.min +
-          " and " +
-          field.max +
-          ".",
-      );
-    values[field.key] = field.integer || field.key === "rate" ? n : toCents(n);
+    values[field.key] = parseQuoteField(field, entries[field.key]);
   }
   return calculators[quoteProducts[kind].engine](values, debts);
 }

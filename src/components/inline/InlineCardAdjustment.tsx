@@ -19,7 +19,7 @@ export function InlineCardAdjustment({
   const [amount, setAmount] = useState(limit ? inputs.desiredLimitZar : inputs.monthlyPaymentZar);
   const card = CREDIT_CARD_OFFERS.find((c) => c.id === offer.productId);
   function estimate() {
-    if (!card) return "This card is no longer priced in these tables.";
+    if (!card) return "This card is no longer priced in these tables. Request a fresh comparison.";
     if (inputs.kind === "credit-card-limit") {
       const row = searchCreditCards({
         ...inputs,
@@ -32,10 +32,10 @@ export function InlineCardAdjustment({
           {card.maxLimitZar !== undefined && <>Published maximum {formatZar(card.maxLimitZar)}. </>}
           Approval depends on the issuer.
         </>
+      ) : card.maxLimitZar !== undefined && amount > card.maxLimitZar ? (
+        "Above the published maximum of " + formatZar(card.maxLimitZar) + ". Try another limit."
       ) : (
-        "Above the published maximum of " +
-          formatZar(card.maxLimitZar ?? 0) +
-          ". Try another limit."
+        "No published rate for this limit. Try another amount."
       );
     }
     if (card.maxAnnualRatePct === undefined)

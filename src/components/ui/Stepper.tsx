@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { motion } from "motion/react";
@@ -48,6 +48,9 @@ export function Stepper({
   const reduce = useAppReducedMotion();
   const text = format(value);
   const [draft, setDraft] = useState<string | null>(null);
+  const hintId = useId();
+  const invalid =
+    draft !== null && (!/^\d+$/.test(draft) || Number(draft) < min || Number(draft) > max);
   const emitted = useRef(value);
   useEffect(() => {
     // Keep the intermediate digits emitted by a normal edit, but let a reset
@@ -87,6 +90,8 @@ export function Stepper({
           autoComplete="off"
           placeholder={String(min)}
           aria-label={inputLabel ?? label}
+          aria-invalid={invalid || undefined}
+          aria-describedby={invalid ? hintId : undefined}
           value={draft ?? (displayFormatted ? text : String(value))}
           disabled={disabled}
           onFocus={(event) => {
@@ -99,9 +104,9 @@ export function Stepper({
           }}
           onBlur={() => setDraft(null)}
           onChange={(event) => {
-            const digits = event.target.value.replace(/[^\d]/g, "");
+            const digits = event.target.value.trim().replace(/^R\s*/i, "").replace(/\s/g, "");
             setDraft(digits);
-            if (!digits) return;
+            if (!/^\d+$/.test(digits)) return;
             const parsed = Number(digits);
             if (!Number.isFinite(parsed)) return;
             if (parsed > max) {
@@ -126,6 +131,11 @@ export function Stepper({
           <Plus aria-hidden className="size-4" weight="bold" />
         </motion.button>
       </div>
+      {invalid && (
+        <p role="status" id={hintId} className="basis-full text-body text-catch">
+          Enter a whole number from {format(min)} to {format(max)}. Using {text} for now.
+        </p>
+      )}
       <span role="status" className="sr-only">
         {text}
       </span>

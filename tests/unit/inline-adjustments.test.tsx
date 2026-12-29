@@ -56,6 +56,25 @@ describe("same product estimates", () => {
     for (const amount of [row.excessZar, row.monthlyPremiumZar, row.annualPremiumZar])
       expect(text()).toContain(formatZar(amount));
   });
+  it("changes the phone price band, clears unavailable totals and resets to the original price", () => {
+    const inputs = { product: "phone" as const, sumInsuredZar: 4000 };
+    const plan = searchInsurance(inputs).quotes[0];
+    const text = show(
+      "searchInsuranceQuotes",
+      inputs,
+      plan.planId,
+      plan.finePrintCatch,
+      plan.monthlyPremiumZar,
+    );
+    change(250);
+    fireEvent.click(screen.getByRole("radio", { name: "1 claim" }));
+    expect(screen.getByText("R169").parentElement?.getAttribute("aria-hidden")).toBe("false");
+    change(8001);
+    expect(text()).toContain("No rate");
+    expect(screen.queryByRole("radiogroup", { name: "Cost view" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Reset to/ }));
+    expect(screen.getByText("R2 116").parentElement?.getAttribute("aria-hidden")).toBe("false");
+  });
   for (const home of [true, false]) {
     const search = home ? searchHomeLoan : searchCredit;
     const tool = home ? "calculateHomeLoanOptions" : "calculateCreditOptions";

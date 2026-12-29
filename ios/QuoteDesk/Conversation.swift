@@ -118,7 +118,7 @@ struct Conversation: View {
                 ForEach(turn.reply.notices.indices, id: \.self) { index in
                   Text(turn.reply.notices[index])
                 }
-                ForEach(turn.reply.quotes) { quote in Offer(quote: quote, busy: busy) }
+                OfferList(quotes: turn.reply.quotes, busy: busy)
                 if turn.reply.checked {
                   ForEach(turn.reply.totals, id: \.self) {
                     Text($0).font(.headline).monospacedDigit()
@@ -204,12 +204,40 @@ struct Conditions: View {
       Label("The catch", systemImage: "exclamationmark.circle").font(.subheadline.bold())
         .foregroundStyle(Color.caution)
       Text(q.catchText).fixedSize(horizontal: false, vertical: true)
+      ForEach(["Admission co-payment", "Excess", "Initiation fee", "Monthly service fee"], id: \.self) { key in
+        if let amount = q.facts[key], !q.catchText.contains(amount) {
+          Divider()
+          LabeledContent(key, value: amount).monospacedDigit()
+        }
+      }
     }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(
       Color.mist, in: RoundedRectangle(cornerRadius: 12))
   }
 }
 
+// Compare like periods only when every displayed quote has a verified premium.
+private struct OfferList: View {
+  let quotes: [Quote]
+  let busy: Bool
+  @State private var annual = false
+
+  var body: some View {
+    let canSwitch = !busy && !quotes.isEmpty && quotes.allSatisfy { $0.verified && $0.yearly != nil }
+    if canSwitch {
+      Picker("Premium period", selection: $annual) {
+        Text("Monthly").tag(false)
+        Text("Annual").tag(true)
+      }.pickerStyle(.segmented).frame(minHeight: 44)
+    }
+    ForEach(quotes) { quote in
+      Offer(quote: quote, busy: busy, annual: canSwitch && annual)
+    }
+  }
+}
+
 struct Price: View {
+  @Environment(\.accessibilityReduceMotion) private var reduce
+  var annual = false
   let q: Quote
   var body: some View {
     VStack(alignment: .leading, spacing: 6) {
@@ -218,7 +246,11 @@ struct Price: View {
         Text(input).padding(.horizontal, 10).padding(.vertical, 5).background(
           Color.mist, in: RoundedRectangle(cornerRadius: 8))
       }
-      Text("\(rand(q.monthly)) / month").monospacedDigit().font(.title3.weight(.semibold))
+      let premium = annual && q.verified ? q.yearly : nil
+      Text(rand(premium ?? q.monthly) + (premium == nil ? " / month" : " / year in premiums"))
+        .monospacedDigit().font(.title3.weight(.semibold))
+        .contentTransition(.opacity)
+        .animation(reduce ? nil : .easeOut(duration: 0.15), value: premium)
       ForEach(["Total repayable", "Total cost of credit"], id: \.self) { label in
         if let value = q.facts[label] { Text(label + " " + value).monospacedDigit() }
       }
@@ -230,6 +262,7 @@ struct Offer: View {
   @Environment(Desk.self) var desk
   let quote: Quote
   let busy: Bool
+  let annual: Bool
   var body: some View {
     let q = quote
     VStack(alignment: .leading, spacing: 12) {
@@ -241,7 +274,7 @@ struct Offer: View {
           "We couldn’t verify this comparison against the recorded rates. Re-price before locking."
         ).foregroundStyle(Color.blocked)
       }
-      Price(q: q)
+      Price(annual: annual, q: q)
       if q.verified,
         let total = q.facts["Plan year including care"] ?? q.facts["Annual cost"]
           ?? q.yearly.map(rand)
@@ -249,7 +282,7 @@ struct Offer: View {
         Button {
           desk.show(.annual(q))
         } label: {
-          Label(total + " / year", systemImage: "calendar").frame(minHeight: 44)
+          Label(annual ? "Annual breakdown" : total + " / year", systemImage: "calendar").frame(minHeight: 44)
         }
       }
       Button {

@@ -33,10 +33,18 @@ struct Inspector: View {
             } else {
               Text("No published link supplied. Check current terms with the provider.")
             }
-            ForEach(q.facts.keys.sorted(), id: \.self) { key in
-              if q.verified || !key.lowercased().contains("annual") && !key.contains("Plan year") {
-                Text(key).font(.headline)
-                Text(q.facts[key] ?? "")
+            let keys = q.facts.keys.sorted().filter { key in
+              if case .annual = item, ["Estimated annual shortfall", "Plan year including care", "Annual cost"].contains(key) {
+                return false
+              }
+              return q.verified || !key.lowercased().contains("annual") && !key.contains("Plan year")
+            }
+            if !keys.isEmpty {
+              DisclosureGroup("Calculation details and benefits") {
+                ForEach(keys, id: \.self) { key in
+                  Divider()
+                  LabeledContent(key, value: q.facts[key] ?? "").monospacedDigit().padding(.vertical, 8)
+                }
               }
             }
           }.padding(24)
@@ -93,6 +101,7 @@ struct Shelf: View {
               }
               ForEach(rows) { q in
                 VStack(alignment: .leading, spacing: 10) {
+                  Divider()
                   Text(q.provider + " · " + q.name).font(.headline)
                   Conditions(q: q)
                   Text(rand(q.monthly) + " / month").font(.title3).monospacedDigit()

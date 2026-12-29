@@ -299,7 +299,6 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card-mid);
   padding: 24px;
-  box-shadow: 0 8px 32px #25489b0c;
 }
 .results > p {
   font-weight: 550;
@@ -311,6 +310,7 @@
   margin: 16px 0;
 }
 .modes button {
+  min-height: 44px;
   flex: 1;
   align-self: stretch;
   font-size: 0.875rem;
@@ -358,14 +358,47 @@
 }
 .pair p,
 .results details {
-  font-size: 0.9375rem;
+  font-size: 1rem;
 }
 .pair strong {
   font-size: 1.125rem;
   margin: 8px 0;
   font-weight: 600;
 }
+.pair article:only-child {
+  grid-column: 1 / -1;
+  padding: 0;
+}
+.unavailable {
+  display: grid;
+  gap: 12px;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.unavailable h3 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-wrap: balance;
+}
+.unavailable p:last-child {
+  color: var(--color-ink-muted);
+}
+.figure > span {
+  grid-area: 1 / 1;
+}
+.figure > span[aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .figure > span {
+    transition:
+      opacity 150ms ease-out,
+      visibility 150ms;
+  }
+}
 .figure {
+  display: grid;
   font-size: clamp(1.4rem, 2.4vw, 2rem);
   letter-spacing: -0.035em;
   font-weight: 600;
@@ -396,6 +429,7 @@
   min-height: 48px;
 }
 .home summary {
+  min-height: 44px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -614,7 +648,7 @@
   }
   .pair p,
   .results details {
-    font-size: 0.875rem;
+    font-size: 1rem;
   }
   .pair strong {
     font-size: 1rem;

@@ -35,6 +35,10 @@ describe("verified policy comparisons", () => {
       expect(fields.some((f) => f.key === "excessA")).toBe(product !== "life");
       const result = checkQuote(local, entries);
       expect(result.rows.map((r) => r.primary.cents)).toEqual([10000, 10833]);
+      expect(result.rows.map((r) => r.annual?.cents)).toEqual([120000, 130001]);
+      expect(result.rows.map((r) => r.withClaim?.cents)).toEqual(
+        product === "life" ? [undefined, undefined] : [270000, 180001],
+      );
       expect(result.note).toContain("Quote A costs R100.01 less");
       const costs = Object.fromEntries(result.rows[1].facts);
       expect(costs["Annual premium"]).toMatchObject({ cents: 130001 });
@@ -82,6 +86,8 @@ describe("verified policy comparisons", () => {
       null,
     ]);
     const [device] = checkQuote(local, { product: "4", schedule: "1", purchase: "4000" }).rows;
+    expect(device.withClaim).toEqual(Object.fromEntries(device.facts)["Year with 1 damage claim"]);
+    expect(device.annual?.cents).toBe(171600);
     const facts = rateRowFacts("ackermans-phone");
     expect(facts.filter((f) => f.value.endsWith(" a month"))).toHaveLength(7);
     expect(facts).toContainEqual({ label: "Reviewed", value: "28 Dec 2026" });

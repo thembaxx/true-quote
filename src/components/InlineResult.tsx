@@ -243,7 +243,8 @@ export function InlineResult({
 
       <div className="flex flex-col min-w-0 gap-3 max-[379px]:gap-1.5 @min-[48rem]:border-t-0 @min-[48rem]:pt-0 @min-[48rem]:col-start-2 @min-[48rem]:row-start-1">
         <div
-          className="relative flex flex-wrap items-baseline gap-2"
+          key={unit}
+          className="cost-change relative flex flex-wrap items-baseline gap-2"
           data-inline-figure
           aria-live="polite"
           aria-atomic="true"

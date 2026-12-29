@@ -196,6 +196,7 @@ export function Preview({ examples }: { examples: Examples }) {
   const demo = useRef<HTMLElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const item = examples[index];
+  const checkCar = item.label === "Car cover" && !item.rows.length;
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) =>
       setSticky(entry.boundingClientRect.bottom < 0 && !entry.isIntersecting),
@@ -293,68 +294,89 @@ export function Preview({ examples }: { examples: Examples }) {
               start.current = null;
             }}
           >
-            <p>{item.inputs}</p>
-            <div className={s.modes}>
-              {["Monthly", item.period, "The catch"].map((label, i) => (
-                <button key={label} aria-pressed={mode === i} onClick={() => setMode(i)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            <div className={s.risk}>
-              <WarningCircle weight="bold" />
-              The catch · {item.risk}
-            </div>
-            <div className={s.pair} data-terms={mode === 2 || undefined}>
-              {item.rows.map((r) => (
-                <article key={r.name + r.product}>
-                  <h3>{r.name}</h3>
-                  <p>{r.product}</p>
-                  <strong>{r.risk}</strong>
-                  {mode === 2 ? (
-                    <p>{r.catchText}</p>
-                  ) : (
-                    <div className={s.figure}>
-                      {mode === 0 ? r.monthly : r.total}
-                      <small>{mode === 0 ? "per month" : item.period}</small>
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-            {mode !== 2 && item.differences[mode] && (
-              <p className={s.delta}>{item.differences[mode]}</p>
-            )}
-            {item.rows.length === 0 && (
-              <p>These example rates are unavailable. Try a fresh comparison below.</p>
-            )}
-            <details>
-              <summary>
-                {item.rows.length > 0 && item.rows.every((r) => r.source)
-                  ? "Published"
-                  : "Indicative"}{" "}
-                rates · View sources and terms
-              </summary>
-              {item.rows.map((r) => (
-                <div key={r.version + r.name + r.product}>
-                  <b>
-                    {r.name} · {r.product}
-                  </b>
-                  <p>{r.catchText}</p>
-                  <p>
-                    {r.date} · {r.version}
-                  </p>
-                  {r.source && <a href={r.source}>View source document</a>}
+            {item.rows.length > 0 ? (
+              <>
+                <p>{item.inputs}</p>
+                <div className={s.modes} role="group" aria-label="Example cost view">
+                  {["Monthly", item.period, "The catch"].map((label, i) => (
+                    <button key={label} aria-pressed={mode === i} onClick={() => setMode(i)}>
+                      {label}
+                    </button>
+                  ))}
                 </div>
-              ))}
-              <Link href="/limits">How we calculate costs</Link>
-            </details>
+                <div className={s.risk}>
+                  <WarningCircle weight="bold" />
+                  The catch · {item.risk}
+                </div>
+                <div className={s.pair} data-terms={mode === 2 || undefined}>
+                  {item.rows.map((r) => (
+                    <article key={r.name + r.product}>
+                      <h3>{r.name}</h3>
+                      <p>{r.product}</p>
+                      <strong>{r.risk}</strong>
+                      {mode === 2 ? (
+                        <p>{r.catchText}</p>
+                      ) : (
+                        <div className={s.figure}>
+                          {[r.monthly, r.total].map((amount, i) => (
+                            <span key={i} aria-hidden={mode !== i}>
+                              {amount}
+                              <small>{i === 0 ? "per month" : item.period}</small>
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+                {mode !== 2 && item.differences[mode] && (
+                  <p className={s.delta}>{item.differences[mode]}</p>
+                )}
+                <details>
+                  <summary>
+                    {item.rows.length > 0 && item.rows.every((r) => r.source)
+                      ? "Published"
+                      : "Indicative"}{" "}
+                    rates · View sources and terms
+                  </summary>
+                  {item.rows.map((r) => (
+                    <div key={r.version + r.name + r.product}>
+                      <b>
+                        {r.name} · {r.product}
+                      </b>
+                      <p>{r.catchText}</p>
+                      <p>
+                        {r.date} · {r.version}
+                      </p>
+                      {r.source && <a href={r.source}>View source document</a>}
+                    </div>
+                  ))}
+                  <Link href="/limits">How we calculate costs</Link>
+                </details>
+              </>
+            ) : (
+              <div className={s.unavailable}>
+                <h3>
+                  {checkCar ? "Have a car insurance quote?" : "No published rates for this example"}
+                </h3>
+                <p>
+                  {checkCar
+                    ? "We don’t have published car premiums for this example. Enter the premium and excess from your written quote to see what a claim could cost."
+                    : "Try a fresh comparison with your own details."}
+                </p>
+                {checkCar && <p>Leave out names, ID numbers and contact details.</p>}
+              </div>
+            )}
             <Link
               className={s.primary}
-              href={"/app?q=" + encodeURIComponent(item.question)}
+              href={
+                "/app?q=" +
+                encodeURIComponent(checkCar ? "Check my car insurance quote" : item.question)
+              }
               prefetch={false}
             >
-              Compare {item.label.toLowerCase()} <ArrowRight />
+              {checkCar ? "Check my car insurance quote" : "Compare " + item.label.toLowerCase()}{" "}
+              <ArrowRight />
             </Link>
           </div>
         </div>

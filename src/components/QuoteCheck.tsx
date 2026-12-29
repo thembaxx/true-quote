@@ -1,10 +1,18 @@
 "use client";
 import { INSURANCE_PRODUCTS, productsForText } from "@/lib/products";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { Sheet } from "./ui/Sheet";
+import { CostView, CostFigure, type CostPeriod } from "./ui/CostView";
 import { Button } from "@/components/ui/Button";
 import { useQuote } from "./quote-context";
 import { quoteProducts, type QuoteKind } from "@/lib/quote-products";
-import { checkQuote, quoteFields, amountText, type Entries } from "@/lib/engine/quote-check";
+import {
+  parseQuoteField,
+  checkQuote,
+  quoteFields,
+  amountText,
+  type Entries,
+} from "@/lib/engine/quote-check";
 
 import { savedQuoteKey } from "@/lib/saved-quotes";
 import { toZar } from "@/lib/engine/money";
@@ -88,6 +96,10 @@ export default function QuoteCheck({
       : seed(kind, question),
   );
   const [debts, setDebts] = useState(initial?.debts ?? 2);
+  const [period, setPeriod] = useState<CostPeriod>("monthly");
+  const [breakdown, setBreakdown] = useState<number | null>(null);
+  const formId = useId();
+  const [messages, setMessages] = useState<Entries>({});
   const [error, setError] = useState("");
   const [result, setResult] = useState<ReturnType<typeof checkQuote> | undefined>(initial?.result);
   const top = useRef<HTMLElement>(null);
@@ -111,9 +123,11 @@ export default function QuoteCheck({
         {result && (
           <Button
             variant="secondary"
-            size="sm"
+            className="min-h-11"
             onClick={() => {
               setResult(undefined);
+              setPeriod("monthly");
+              setBreakdown(null);
               focus();
             }}
           >
@@ -143,8 +157,25 @@ export default function QuoteCheck({
       {!result ? (
         <form
           className="flex flex-col gap-4"
+          noValidate
           onSubmit={(event) => {
             event.preventDefault();
+            setError("");
+            const issues: Entries = {};
+            for (const field of fields) {
+              try {
+                parseQuoteField(field, values[field.key]);
+              } catch (e) {
+                issues[field.key] = e instanceof Error ? e.message : "Check this value.";
+              }
+            }
+            setMessages(issues);
+            const first = fields.find((f) => issues[f.key]);
+            if (first) {
+              const control = event.currentTarget.elements.namedItem(first.key);
+              if (control instanceof HTMLElement) control.focus();
+              return;
+            }
             try {
               const checked = checkQuote(kind, values, debts);
               const id = crypto.randomUUID().replaceAll("-", "").slice(0, 24);
@@ -187,13 +218,26 @@ export default function QuoteCheck({
                     : debt && i === debts * 3
                       ? "Replacement quote"
                       : null;
+              const message = messages[field.key];
+              const errorId = formId + "-" + field.key;
               const props = {
+                "aria-invalid": message ? true : undefined,
+                "aria-describedby": message ? errorId : undefined,
+                onBlur: (event: React.FocusEvent<HTMLInputElement | HTMLSelectElement>) => {
+                  try {
+                    parseQuoteField(field, event.currentTarget.value);
+                  } catch (e) {
+                    const text = e instanceof Error ? e.message : "Check this value.";
+                    setMessages((current) => ({ ...current, [field.key]: text }));
+                  }
+                },
                 name: field.key,
                 required: true,
                 className: control,
                 value: values[field.key] ?? "",
                 onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
                   const value = event.target.value;
+                  setMessages((current) => (field.options ? {} : { ...current, [field.key]: "" }));
                   if (policy && field.key === "product")
                     setValues({ product: value, compare: "0", schedule: "0" });
                   else setValues({ ...values, [field.key]: value });
@@ -235,31 +279,38 @@ export default function QuoteCheck({
                       <h3 className="font-semibold">{heading}</h3>
                     </div>
                   )}
-                  <label className="flex min-w-0 flex-col justify-end gap-1">
-                    {field.label}
-                    {field.options ? (
-                      <select {...props}>
-                        <option value="">
-                          {policy
-                            ? "Choose an option"
-                            : field.key === "financed"
-                              ? "Choose payment method"
-                              : "Choose cover"}
-                        </option>
-                        {field.options.map((option, j) => (
-                          <option key={option} value={j}>
-                            {option}
+                  <div className="min-w-0">
+                    <label className="flex min-w-0 flex-col gap-1">
+                      {field.label}
+                      {field.options ? (
+                        <select {...props}>
+                          <option value="">
+                            {policy
+                              ? "Choose an option"
+                              : field.key === "financed"
+                                ? "Choose payment method"
+                                : "Choose cover"}
                           </option>
-                        ))}
-                      </select>
-                    ) : (
-                      <input
-                        {...props}
-                        autoComplete="off"
-                        inputMode={field.integer ? "numeric" : "decimal"}
-                      />
+                          {field.options.map((option, j) => (
+                            <option key={option} value={j}>
+                              {option}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          {...props}
+                          autoComplete="off"
+                          inputMode={field.integer ? "numeric" : "decimal"}
+                        />
+                      )}
+                    </label>
+                    {message && (
+                      <p id={errorId} role="alert" className="mt-1 text-body text-catch">
+                        {message}
+                      </p>
                     )}
-                  </label>
+                  </div>
                 </div>
               );
             })}
@@ -276,6 +327,13 @@ export default function QuoteCheck({
       ) : (
         <div className="flex flex-col gap-4" aria-live="polite">
           <p>{result.note}</p>
+          {policy && (
+            <CostView
+              value={period}
+              onChange={setPeriod}
+              claims={result.rows.every((row) => !!row.withClaim)}
+            />
+          )}
           {result.rows.map((row, index) => {
             const source = row.source;
             const provider = source?.provider ?? "Your figures";
@@ -292,6 +350,19 @@ export default function QuoteCheck({
             ].join(".");
             const key = savedQuoteKey({ productId, category: product.category });
             const kept = saved.some((q) => savedQuoteKey(q) === key);
+            const facts = (
+              <dl className="divide-y divide-line tabular-nums">
+                {row.facts.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-2"
+                  >
+                    <dt className="min-w-0 text-ink-muted">{label}</dt>
+                    <dd className="max-w-[58%] text-right tabular-nums">{amountText(value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            );
             return (
               <article
                 key={provider + row.name}
@@ -301,14 +372,22 @@ export default function QuoteCheck({
                   {source && provider + " · "}
                   {row.name}
                 </h3>
+                {row.insured && (
+                  <p className="flex flex-wrap items-baseline justify-between gap-2 text-ink-muted">
+                    {row.insured[0]}
+                    <span className="tabular-nums">{amountText(row.insured[1])}</span>
+                  </p>
+                )}
                 <p className="text-catch">{row.condition}</p>
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p>
-                    <strong className="text-xl tabular-nums">{amountText(row.primary)}</strong> /
-                    month
-                  </p>
+                  <CostFigure
+                    period={period}
+                    monthly={amountText(row.primary)}
+                    annual={row.annual && amountText(row.annual)}
+                    withClaim={row.withClaim && amountText(row.withClaim)}
+                  />
                   <Button
-                    size="sm"
+                    className="min-h-11"
                     variant="secondary"
                     aria-pressed={kept}
                     onClick={() =>
@@ -327,14 +406,29 @@ export default function QuoteCheck({
                     {kept ? "Saved" : "Save"}
                   </Button>
                 </div>
-                <dl className="flex flex-col gap-2">
-                  {row.facts.map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-4">
-                      <dt className="min-w-0 text-ink-muted">{label}</dt>
-                      <dd className="max-w-[58%] text-right tabular-nums">{amountText(value)}</dd>
-                    </div>
-                  ))}
-                </dl>
+                {policy ? (
+                  <>
+                    <button
+                      type="button"
+                      className="min-h-11 self-start font-medium text-accent"
+                      aria-haspopup="dialog"
+                      onClick={() => setBreakdown(index)}
+                    >
+                      View breakdown<span className="sr-only"> for {row.name}</span>
+                    </button>
+                    <Sheet
+                      open={breakdown === index}
+                      title={row.name + " breakdown"}
+                      onClose={() => setBreakdown(null)}
+                    >
+                      <p className="mb-3 text-catch">{row.condition}</p>
+                      {facts}
+                      <p className="mt-4 text-ink-muted">{result.note}</p>
+                    </Sheet>
+                  </>
+                ) : (
+                  facts
+                )}
                 {source && (
                   <div className="flex flex-wrap gap-x-4">
                     <a

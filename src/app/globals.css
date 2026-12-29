@@ -3078,3 +3078,38 @@ main p.text-body {
     display: block;
   }
 }
+
+/* Keep the amounts aligned while the selected period changes. */
+.cost-view {
+  flex-wrap: wrap;
+}
+.cost-view [role="radio"] {
+  flex: 1 0 auto;
+  min-width: 44px;
+  padding-inline: 4px;
+}
+.cost-figure > div {
+  grid-area: 1 / 1;
+}
+.cost-figure > [aria-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cost-figure > div {
+    transition:
+      opacity 150ms ease-out,
+      visibility 150ms;
+  }
+  .cost-change {
+    animation: cost-change 150ms ease-out;
+  }
+}
+@keyframes cost-change {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

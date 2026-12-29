@@ -406,6 +406,23 @@ describe("Stepper", () => {
     expect(onChange).toHaveBeenLastCalledWith(24);
   });
 
+  it("explains invalid amounts without turning negatives or decimals into different prices", () => {
+    const onChange = vi.fn();
+    render(<Stepper label="Purchase price" value={400} min={1} max={8000} onChange={onChange} />);
+    const input = screen.getByLabelText("Purchase price");
+    for (const value of ["-40", "12.50", "0"]) {
+      fireEvent.change(input, { target: { value } });
+      expect(input.getAttribute("aria-invalid")).toBe("true");
+      expect(
+        document.getElementById(input.getAttribute("aria-describedby")!)?.textContent,
+      ).toContain("400");
+    }
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.change(input, { target: { value: "R1 200" } });
+    expect(onChange).toHaveBeenCalledWith(1200);
+    expect(input.hasAttribute("aria-invalid")).toBe(false);
+  });
+
   it("holds a below-minimum draft while typing and reverts it on blur", () => {
     const onChange = vi.fn();
     render(<Stepper label="Adults" value={2} min={1} max={6} onChange={onChange} />);

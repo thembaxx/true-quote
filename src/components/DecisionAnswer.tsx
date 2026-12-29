@@ -202,7 +202,22 @@ export function DecisionAnswer({
             </label>
           )}
         </QuoteLead>
-        <div className="flex flex-wrap items-baseline gap-x-2" data-inline-figure>
+        {hasAnnual && (
+          <Segmented
+            label="Price period"
+            value={cadence}
+            onValueChange={setCadence}
+            options={[
+              { value: "monthly", label: "Monthly" },
+              { value: "annual", label: "Annual" },
+            ]}
+          />
+        )}
+        <div
+          key={annual ? "annual" : "monthly"}
+          className="cost-change flex flex-wrap items-baseline gap-x-2"
+          data-inline-figure
+        >
           <Figure
             size="figure"
             value={formatZar(
@@ -290,17 +305,7 @@ export function DecisionAnswer({
           </span>
         </div>
       </div>
-      {hasAnnual && (
-        <Segmented
-          label="Price period"
-          value={cadence}
-          onValueChange={setCadence}
-          options={[
-            { value: "monthly", label: "Monthly" },
-            { value: "annual", label: "Annual" },
-          ]}
-        />
-      )}
+
       <WhyThisPrice
         offer={selected}
         productId={selected.productId}

@@ -133,10 +133,15 @@ function Results({
         {input.kind === "insurance" && (
           <>
             <p>
-              Assumes the full excess applies to each claim. Other costs and claim payouts are
-              unknown.
+              {input.product === "phone"
+                ? "Damage claims after day 90. The excess depends on the claim number."
+                : "Each claim includes its applicable excess."}{" "}
+              No claim payout is assumed.
             </p>
-            <Amount label="Original cover" value={money(input.sumInsuredZar)} />
+            <Amount
+              label={input.product === "phone" ? "Original purchase price" : "Original cover"}
+              value={money(input.sumInsuredZar)}
+            />
           </>
         )}
         {(input.kind === "credit" || input.kind === "home-loan") && (
@@ -219,7 +224,7 @@ function Results({
               )}
               {insurance && (
                 <>
-                  <Amount label="Excess per claim" value={money(insurance.quote.excessZar)} />
+                  <Amount label="Excess for this scenario" value={money(insurance.excess)} />
                   <Headline label="Cost for the year" value={insurance.year} />
                   <Split
                     first={insurance.excess}
@@ -234,6 +239,12 @@ function Results({
               )}
               {loan && (
                 <>
+                  {"monthlyServiceFeeZar" in loan.next && (
+                    <Amount
+                      label="Once-off initiation fee"
+                      value={money(loan.next.initiationFeeZar)}
+                    />
+                  )}
                   <Headline label="Per month" value={loan.next.monthlyTotalZar} />
                   {loan.next.withinBudget === false && (
                     <p className="text-catch">Above your monthly budget</p>
@@ -271,10 +282,6 @@ function Results({
                           value={money(loan.next.monthlyServiceFeeZar)}
                         />
                         <Amount label="Credit life per month" value="Excluded until quoted" />
-                        <Amount
-                          label="Initiation fee once"
-                          value={money(loan.next.initiationFeeZar)}
-                        />
                       </>
                     ) : (
                       <Amount label="Monthly fee" value={money(loan.next.monthlyFeeZar)} />
@@ -377,7 +384,9 @@ export default function ScenarioExplorer({
       {field ? (
         <TermComparison key={field.key} rows={[field]} views={views} />
       ) : (
-        <Results input={input} offers={offers} value={selected.value} />
+        <div key={selected.value} className="cost-change min-w-0">
+          <Results input={input} offers={offers} value={selected.value} />
+        </div>
       )}
     </div>
   );

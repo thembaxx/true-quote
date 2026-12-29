@@ -606,7 +606,7 @@ test.describe("Answer grammar", () => {
   });
   const payoff = { balanceZar: 20000, monthlyPaymentZar: 1000 };
   for (const [tool, inputs, results, label] of [
-    ["searchInsuranceQuotes", phone, searchInsurance(phone), "Cover amount in rand"],
+    ["searchInsuranceQuotes", phone, searchInsurance(phone), "Purchase price in rand"],
     ["calculateCreditOptions", loan, searchCredit(loan), "Repayment term"],
     ["searchCreditCards", limit, searchCreditCards(limit), "Desired limit in rand"],
     ["calculateCreditCardOptions", payoff, searchCreditCard(payoff), "Monthly payment in rand"],
@@ -640,14 +640,17 @@ test.describe("Answer grammar", () => {
         );
         await expect(reply.locator("[data-primary-action]")).toHaveText("View original offer");
         const cover = page.getByLabel(label, { exact: true });
+        await reply.getByRole("radio", { name: "Monthly", exact: true }).click();
         const adjusted = { ...phone, sumInsuredZar: 3500 };
         const estimate = searchInsurance(adjusted).quotes.find((q) => q.planId === next.planId)!;
         await cover.fill(String(adjusted.sumInsuredZar));
         await cover.blur();
         await expect(cover).toHaveValue(formatZar(adjusted.sumInsuredZar));
-        await expect(reply.locator("[data-inline-adjustment]")).toContainText(
-          formatZar(estimate.monthlyPremiumZar),
-        );
+        await expect(
+          reply
+            .locator("[data-inline-adjustment]")
+            .getByText(formatZar(estimate.monthlyPremiumZar), { exact: true }),
+        ).toBeVisible();
       }
       await expect(page.locator("[data-catch-block]").first()).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0);
