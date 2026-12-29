@@ -66,6 +66,7 @@ const paths = urls.map((u) => u.url.replace(SITE_URL, "") || "/");
 const CONTENT_ROUTES = [
   "/",
   "/renewal",
+  "/breach-check",
   "/help",
   "/limits",
   "/data-usage",
