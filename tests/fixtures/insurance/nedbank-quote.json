@@ -1,0 +1,54 @@
+{
+  "source": "https://apim.nedbank.co.za/docs/short-term-insurance-api",
+  "section": "Create Quote",
+  "checked": "2026-12-29",
+  "response": {
+    "quoteReferenceNumber": "271658385771962",
+    "status": "SUCCESS",
+    "product": "NEDBANK INSURANCE",
+    "policyFee": {
+      "value": 0,
+      "currency": "ZAR"
+    },
+    "totalPremium": {
+      "value": 640.76,
+      "currency": "ZAR"
+    },
+    "quoteItems": [
+      {
+        "type": "Motor",
+        "items": [
+          {
+            "status": "SUCCESS",
+            "itemreference": "1",
+            "premium": {
+              "value": 293.42,
+              "currency": "ZAR"
+            },
+            "sasria": {
+              "value": 2.02,
+              "currency": "ZAR"
+            }
+          }
+        ]
+      },
+      {
+        "type": "Building",
+        "items": [
+          {
+            "status": "SUCCESS",
+            "itemreference": "2",
+            "premium": {
+              "value": 341.69,
+              "currency": "ZAR"
+            },
+            "sasria": {
+              "value": 3.63,
+              "currency": "ZAR"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

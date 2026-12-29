@@ -27,6 +27,10 @@ The [insurer gateway guide](docs/insurance-sandbox.md) covers the optional South
 African sandbox, operator access and adding adapters. Customer comparisons never
 use sandbox prices.
 
+Run `pnpm insurance:personal-lines` to reconcile the documented Nedbank motor
+and building example offline. The [personal lines guide](docs/personal-lines.md)
+covers bundle comparisons, standalone contents and partner qualification.
+
 ### Toolchain
 
 Linting and formatting use Oxc: `oxlint` for the linter and `oxfmt` for the formatter.
