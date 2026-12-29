@@ -32,4 +32,6 @@ swiftc ios/QuoteDesk/Comparison.swift ios/Tests/main.swift -o "$samples/check"
 xcodebuild -project ios/QuoteDesk.xcodeproj -scheme QuoteDesk -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
+The Native visual review workflow runs these handler and Swift checks and captures the desk, three populated comparisons, shelf, terms, annual cost and rate source on iPhone and iPad in both appearances. Inspect the two `native-screens-*` artifacts for layout and contrast. Only simulator builds compiled with `QD_VISUAL_REVIEW` can replay the bundled samples. The workflow checks receipt verification before capture and leaves visual judgment to the reviewer.
+
 Use a local test server for decisions. Check compact and regular widths, increasing text size, both appearances, VoiceOver and dictation permission denial. Interrupt a stream, return to the foreground and inspect the replay. Check expired proposals, consent reset and private app-switcher snapshots. See [the design guide](../design/ios/design.md) for the release checks.

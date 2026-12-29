@@ -4,11 +4,17 @@ typealias Object = [String: Any]
 
 func rand(_ amount: Decimal) -> String {
   let number = NumberFormatter()
-  number.locale = Locale(identifier: "en_ZA")
+  // Group even four-digit amounts, matching the supplied rate text.
+  number.locale = Locale(identifier: "en_US_POSIX")
   number.numberStyle = .decimal
+  number.usesGroupingSeparator = true
+  number.groupingSize = 3
   number.groupingSeparator = "\u{202F}"
   number.decimalSeparator = "."
   number.maximumFractionDigits = 2
+  if Decimal(NSDecimalNumber(decimal: amount).int64Value) != amount {
+    number.minimumFractionDigits = 2
+  }
   return "R" + (number.string(from: amount as NSDecimalNumber) ?? "\(amount)")
 }
 
@@ -17,14 +23,14 @@ enum Category: String, Codable, CaseIterable {
   var title: String {
     switch self {
     case .medical: "Medical aid"
-    case .insurance: "Car cover"
+    case .insurance: "Insurance"
     case .credit: "Personal loans"
     }
   }
   var icon: String {
     switch self {
     case .medical: "cross.case"
-    case .insurance: "car"
+    case .insurance: "shield"
     case .credit: "banknote"
     }
   }
@@ -48,7 +54,9 @@ struct Shape: Codable, Hashable, Identifiable {
       ([product]
       + Self.fields.compactMap { key, label in
         guard let value = slots[key] else { return nil }
-        return key.hasSuffix("Zar") ? "R\(value)" : "\(label) \(value)"
+        if key.hasSuffix("Zar"), let amount = Decimal(string: value) { return rand(amount) }
+        if key == "termMonths" { return "\(value) months" }
+        return "\(label) \(value)"
       }).joined(separator: " · ")
   }
   static let fields = [
@@ -113,17 +121,22 @@ struct Quote: Identifiable, Codable {
     ]
   }
   var provenance: String {
-    let kind = category == .medical ? "Medical rate card" : "Indicative · 24-month review"
+    let kind = category == .medical ? "Medical rate card" : "Indicative"
     return [kind, effective, version].filter { !$0.isEmpty }.joined(separator: " · ")
   }
   static let riskKeys = [
     "Excess", "Admission co-payment", "GP co-payment", "Specialist co-payment",
     "Initiation fee", "Monthly service fee", "Credit life per month", "Late joiner penalty",
   ]
+  var conditions: String {
+    terms.isEmpty ? "Conditions unavailable. Check with the provider." : terms
+  }
+  func riskLabel(_ key: String) -> String {
+    product == "ackermans-phone" && key == "Excess" ? "First damage excess after day 90" : key
+  }
   var catchText: String {
-    let risks = Self.riskKeys.compactMap { key in facts[key].map { key + " " + $0 } }
-    return (risks + [terms.isEmpty ? "Conditions unavailable. Check with the provider." : terms])
-      .joined(separator: "\n")
+    let risks = Self.riskKeys.compactMap { key in facts[key].map { riskLabel(key) + " " + $0 } }
+    return (risks + [conditions]).joined(separator: "\n")
   }
   func matches(_ row: Object) -> Bool {
     row.string("productId") == product && row.string("category") == category.rawValue
@@ -147,7 +160,7 @@ struct Quote: Identifiable, Codable {
     terms = row.string("finePrintCatch")
     version = row.string("rateCardVersion")
     effective = row.string("effectiveFrom")
-    source = category == .medical ? row.string("sourceUrl") : ""
+    source = row.string("sourceUrl")
     shape = Shape(category, inputs)
     self.inputs = [
       ("ageYears", "Age"), ("creditableCoverYears", "Years of cover"),

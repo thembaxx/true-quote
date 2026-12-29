@@ -26,14 +26,16 @@ struct Inspector: View {
               }
             }
             Heading("Rate source")
-            Text(q.provenance).font(.body.monospaced()).textSelection(.enabled)
-            Text(q.product).font(.body.monospaced()).textSelection(.enabled)
+            Text(q.provenance).textSelection(.enabled)
             if let url = URL(string: q.source), url.scheme == "https", url.host != nil {
               Link("Open published source", destination: url).frame(minHeight: 44)
             } else {
               Text("No published link supplied. Check current terms with the provider.")
             }
             let keys = q.facts.keys.sorted().filter { key in
+              if Quote.riskKeys.contains(key) || ["Total repayable", "Total cost of credit"].contains(key) {
+                return false
+              }
               if case .annual = item, ["Estimated annual shortfall", "Plan year including care", "Annual cost"].contains(key) {
                 return false
               }
@@ -95,7 +97,6 @@ struct Shelf: View {
           ForEach(groups, id: \.first?.id) { rows in
             if let first = rows.first {
               Text(first.shape.title).font(.title3.bold())
-              Spread(rows: rows)
               if rows.count > 1 {
                 Button("Compare terms") { desk.show(.diff(rows)) }.buttonStyle(Primary())
               }
@@ -105,7 +106,9 @@ struct Shelf: View {
                   Text(q.provider + " · " + q.name).font(.headline)
                   Conditions(q: q)
                   Text(rand(q.monthly) + " / month").font(.title3).monospacedDigit()
-                  if q.id != first.id {
+                  if q.id == first.id && rows.count > 1 {
+                    Spread(rows: rows)
+                  } else if q.monthly > first.monthly {
                     Text("+\(rand(q.monthly-first.monthly)) vs \(first.provider) \(first.name)")
                       .foregroundStyle(Color.muted)
                   }
@@ -139,36 +142,39 @@ struct Differences: View {
   }
   func value(_ key: String, _ q: Quote) -> String {
     switch key {
-    case "The catch": q.catchText
+    case "The catch": q.conditions
     case "Monthly amount": rand(q.monthly)
     default: q.facts[key] ?? "Not sourced"
     }
   }
   var body: some View {
-    ScrollView(type.isAccessibilitySize ? [.vertical] : [.horizontal, .vertical]) {
-      VStack(alignment: .leading, spacing: 16) {
-        ForEach(fields, id: \.self) { key in
-          let differs = Set(rows.map { value(key, $0) }).count > 1
-          Text(key + (differs ? " · Differs" : "")).font(.headline).foregroundStyle(
-            differs ? Color.caution : .ink)
-          let layout =
-            type.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading))
-            : AnyLayout(HStackLayout(alignment: .top))
-          layout {
-            ForEach(rows) { q in
-              VStack(alignment: .leading, spacing: 8) {
-                Text(q.provider + " · " + q.name).font(.subheadline.bold())
-                Text(value(key, q)).fixedSize(horizontal: false, vertical: true)
-              }.frame(width: type.isAccessibilitySize ? nil : 180, alignment: .leading)
-                .accessibilityElement(children: .combine).accessibilityHint(key)
+    GeometryReader { bounds in
+      let stack = type.isAccessibilitySize || bounds.size.width < CGFloat(rows.count) * 164 + 24
+      ScrollView {
+        VStack(alignment: .leading, spacing: 16) {
+          ForEach(fields, id: \.self) { key in
+            let differs = Set(rows.map { value(key, $0) }).count > 1
+            Text(key + (differs ? " · Differs" : "")).font(.headline).foregroundStyle(
+              differs ? Color.caution : .ink)
+            let layout =
+              stack
+              ? AnyLayout(VStackLayout(alignment: .leading, spacing: 16))
+              : AnyLayout(HStackLayout(alignment: .top, spacing: 16))
+            layout {
+              ForEach(rows) { q in
+                VStack(alignment: .leading, spacing: 8) {
+                  Text(q.provider + " · " + q.name).font(.subheadline.bold())
+                  Text(value(key, q)).monospacedDigit().fixedSize(horizontal: false, vertical: true)
+                }.frame(maxWidth: .infinity, alignment: .leading)
+                  .accessibilityElement(children: .combine).accessibilityHint(key)
+              }
             }
+            Divider()
           }
-          Divider()
-        }
-        Text("Check missing terms with the provider before choosing.").frame(
-          maxWidth: 320, alignment: .leading)
-      }.padding(16)
+          Text("Check missing terms with the provider before choosing.").frame(
+            maxWidth: 320, alignment: .leading)
+        }.padding(16)
+      }
     }
   }
 }

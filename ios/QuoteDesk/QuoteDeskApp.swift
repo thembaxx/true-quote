@@ -417,12 +417,15 @@ struct Spread: View {
       rows.allSatisfy({ $0.verified && $0.group == first.group }),
       let low = rows.map(\.monthly).min(), let high = rows.map(\.monthly).max()
     {
-      Text(
-        rows.count == 1
-          ? "\(rand(low)) / month"
-          : "\(rand(low)) – \(rand(high)) · \(rand(high-low)) monthly spread"
-      )
-      .monospacedDigit().foregroundStyle(Color.muted)
+        Group {
+          if rows.count == 1 {
+            Text("\(rand(low)) / month")
+          } else if low == high {
+            Text("All options cost \(rand(low)) per month")
+          } else {
+            Text("\(rand(low)) – \(rand(high)) · \(rand(high-low)) monthly spread")
+          }
+        }.monospacedDigit().foregroundStyle(Color.muted)
     }
   }
 }

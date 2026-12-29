@@ -43,8 +43,9 @@ struct Composer: View {
         Text(message).foregroundStyle(Color.muted).padding(.horizontal, 12)
       }
       VStack(spacing: 0) {
+        let prompt = desk.voice.listening ? "Listening…" : "Ask about cover or costs"
         TextField(
-          desk.voice.listening ? "Listening…" : "Ask about cover or costs", text: $store.draft,
+          prompt, text: $store.draft, prompt: Text(prompt).foregroundColor(Color.muted),
           axis: .vertical
         )
         .lineLimit(1...5).focused($focus).padding(.horizontal, 16).padding(.top, 12)
@@ -200,14 +201,15 @@ struct Conversation: View {
 struct Conditions: View {
   let q: Quote
   var body: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      Label("The catch", systemImage: "exclamationmark.circle").font(.subheadline.bold())
+    VStack(alignment: .leading, spacing: 8) {
+      Label("The catch", systemImage: "exclamationmark.circle").font(.headline)
         .foregroundStyle(Color.caution)
-      Text(q.catchText).fixedSize(horizontal: false, vertical: true)
-      ForEach(["Admission co-payment", "Excess", "Initiation fee", "Monthly service fee"], id: \.self) { key in
-        if let amount = q.facts[key], !q.catchText.contains(amount) {
-          Divider()
-          LabeledContent(key, value: amount).monospacedDigit()
+      Text(q.conditions).fixedSize(horizontal: false, vertical: true)
+      ForEach(Quote.riskKeys, id: \.self) { key in
+        if let amount = q.facts[key] {
+          LabeledContent(q.riskLabel(key)) {
+            Text(amount).monospacedDigit().fontWeight(.medium).foregroundStyle(Color.ink)
+          }
         }
       }
     }.padding(12).frame(maxWidth: .infinity, alignment: .leading).background(
@@ -288,11 +290,19 @@ struct Offer: View {
       Button {
         desk.show(.source(q))
       } label: {
-        Label(q.provenance, systemImage: "doc.text.magnifyingglass").font(.footnote.monospaced())
-          .frame(minHeight: 44).multilineTextAlignment(.leading)
+        Label {
+          VStack(alignment: .leading, spacing: 4) {
+            Text(q.source.isEmpty ? "Rate details" : "View source")
+            if !q.effective.isEmpty {
+              Text("Effective " + q.effective).foregroundStyle(Color.muted)
+            }
+          }
+        } icon: {
+          Image(systemName: "doc.text.magnifyingglass")
+        }.frame(minHeight: 44).multilineTextAlignment(.leading)
       }
       if !busy {
-        HStack {
+        HStack(spacing: 16) {
           if q.verified {
             let saved = desk.archive.shelf.contains { $0.id == q.id }
             Button {
@@ -300,10 +310,17 @@ struct Offer: View {
             } label: {
               Label(
                 saved ? "Remove" : "Compare",
-                systemImage: saved ? "checkmark.circle" : "plus.circle"
+                systemImage: saved ? "minus.circle" : "plus.circle"
               ).frame(minHeight: 44)
             }
-            if saved { Button("View shelf") { desk.show(.shelf) }.frame(minHeight: 44) }
+            if saved && (!desk.regular || desk.detail != nil) {
+              Spacer(minLength: 0)
+              Button {
+                desk.show(.shelf)
+              } label: {
+                Label("View shelf", systemImage: "square.stack").frame(minHeight: 44)
+              }
+            }
           } else {
             Button("Re-price") { desk.start(q.shape.prompt) }.frame(minHeight: 44)
           }

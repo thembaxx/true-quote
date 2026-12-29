@@ -9,7 +9,7 @@ extension Desk {
     let category: Category
     switch screen {
     case "medical", "annual", "shelf", "terms": category = .medical
-    case "insurance": category = .insurance
+    case "insurance", "source": category = .insurance
     case "credit": category = .credit
     default: throw URLError(.badURL)
     }
@@ -38,6 +38,7 @@ extension Desk {
       guard first.yearly != nil else { throw URLError(.cannotParseResponse) }
       show(.annual(first))
     case "shelf": show(.shelf)
+    case "source": show(.source(first))
     case "terms":
       guard pair.count == 2, pair[0].group == pair[1].group else {
         throw URLError(.cannotParseResponse)

@@ -1,5 +1,8 @@
 import Foundation
 
+precondition(rand(5000) == "R5\u{202F}000")
+precondition(rand(Decimal(string: "3388.9")!) == "R3\u{202F}388.90")
+
 for category in Category.allCases {
   let file = URL(fileURLWithPath: CommandLine.arguments[1]).appendingPathComponent(
     category.rawValue + ".json")
@@ -16,6 +19,10 @@ for category in Category.allCases {
   precondition(reply.checked && reply.quotes.allSatisfy(\.verified))
   let q = reply.quotes[0]
   precondition(q.shape.complete)
+  precondition(q.source.hasPrefix("https://"))
+  if q.product == "ackermans-phone" {
+    precondition(q.catchText.contains("First damage excess after day 90"))
+  }
   precondition(Set(reply.quotes.map(\.group)).count == 1)
   precondition(q.matches(q.body))
   let encoded = try JSONEncoder().encode(q)
