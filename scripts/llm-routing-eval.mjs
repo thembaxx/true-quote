@@ -74,7 +74,8 @@ export const CASES = [
   },
   {
     text: "Car loan for a R300 000 car over 60 months, income R60 000",
-    accept: ["calculateCreditOptions"],
+    // Vehicle finance uses the dedicated quote check, outside the personal loan engine.
+    accept: [],
   },
   {
     text: "I owe R25 000 on my credit card and can pay R2 500 a month",

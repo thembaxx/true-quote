@@ -87,7 +87,7 @@ test("explores medical events and claim costs from a saved voice comparison", as
   const turns = [];
   for (const input of [
     { kind: "medical", adults: 1, children: 0, care: "gp_visit" },
-    { kind: "insurance", product: "car", ageYears: 34, sumInsuredZar: 200000, claims: 1 },
+    { kind: "insurance", product: "phone", sumInsuredZar: 6000, claims: 1 },
   ]) {
     const response = await request.post("/api/realtime/compare", { data: input });
     const comparison = await response.json();

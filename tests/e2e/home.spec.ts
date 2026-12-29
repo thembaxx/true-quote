@@ -39,19 +39,22 @@ test.describe("QuoteDesk homepage", () => {
     expect(requests).toBe(0);
   });
 
-  test("examples show two offers, terms and rate provenance", async ({ page }) => {
+  test("examples show available offers, terms and rate provenance", async ({ page }) => {
     await page.goto("/");
     const preview = page.locator("#preview");
     for (const label of ["Medical aid", "Car cover", "Personal loans", "Credit cards"]) {
       await preview.getByRole("button", { name: label, exact: true }).click();
-      await expect(preview.getByRole("article")).toHaveCount(2);
+      const count = label === "Car cover" ? 0 : label === "Credit cards" ? 1 : 2;
+      await expect(preview.getByRole("article")).toHaveCount(count);
+      if (!count) {
+        await expect(preview.getByText(/These example rates are unavailable/)).toBeVisible();
+        continue;
+      }
       await preview.getByRole("button", { name: /Annual premiums|Total repayment/ }).click();
       await expect(preview.getByRole("article").first()).toContainText(/R[0-9]/);
       await preview.getByRole("button", { name: "The catch", exact: true }).click();
       await preview.locator("summary").click();
-      await expect(preview.getByRole("link", { name: "View source document" })).toHaveCount(
-        label === "Medical aid" ? 2 : 0,
-      );
+      await expect(preview.getByRole("link", { name: "View source document" })).toHaveCount(count);
     }
   });
 

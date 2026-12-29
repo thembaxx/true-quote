@@ -50,8 +50,8 @@ module.exports = {
       animation: {
         "reveal-up": "revealUp 500ms var(--ease-editorial) forwards",
         "stagger-in": "staggerIn 200ms var(--ease-editorial) forwards",
-        "crossfade": "crossfade 150ms var(--ease-editorial) forwards",
-        "marquee": "marquee 20s linear infinite",
+        crossfade: "crossfade 150ms var(--ease-editorial) forwards",
+        marquee: "marquee 20s linear infinite",
       },
       keyframes: {
         revealUp: {
@@ -93,17 +93,17 @@ module.exports = {
       // Hairline color utilities (black at 8% opacity)
       colors: {
         hairline: "rgba(0, 0, 0, 0.08)",
-        hairline-mute: "rgba(0, 0, 0, 0.12)",
+        "hairline-mute": "rgba(0, 0, 0, 0.12)",
         scrim: "rgb(40 46 62 / 0.48)",
-        scrim-soft: "rgb(40 46 62 / 0.3)",
-        mesh-gradient: "initial", // set via backgroundImage
-        dot-grid: "rgba(0, 0, 0, 0.03)",
-        edge-fade: "rgba(0, 0, 0, 0.15)",
+        "scrim-soft": "rgb(40 46 62 / 0.3)",
+        "mesh-gradient": "initial", // set via backgroundImage
+        "dot-grid": "rgba(0, 0, 0, 0.03)",
+        "edge-fade": "rgba(0, 0, 0, 0.15)",
         // Elevation shadows
-        shadow-none: "0 0 transparent",
-        shadow-small: "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
-        shadow-medium: "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
-        shadow-large: "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
+        "shadow-none": "0 0 transparent",
+        "shadow-small": "0 1px 2px 0 rgba(0, 0, 0, 0.05)",
+        "shadow-medium": "0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)",
+        "shadow-large": "0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)",
       },
     },
   },

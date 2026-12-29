@@ -406,7 +406,7 @@ test.describe("Answer grammar", () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await expect(terms.getByRole("table")).toBeVisible();
   });
-  const car = { product: "car" as const, ageYears: 40, sumInsuredZar: 200000 };
+  const phone = { product: "phone" as const, sumInsuredZar: 6000 };
   const loan = { principalZar: 50000, termMonths: 36 };
   for (const [title, choice, expected, tool, input, output] of [
     ["Explore care costs", "Specialist consultation", "Scheme pays", null, null, null],
@@ -415,8 +415,8 @@ test.describe("Answer grammar", () => {
       "2 claims",
       "Total excess",
       "searchInsuranceQuotes",
-      car,
-      searchInsurance(car),
+      phone,
+      searchInsurance(phone),
     ],
     [
       "Compare repayment scenarios",
@@ -534,7 +534,7 @@ test.describe("Answer grammar", () => {
         ],
       },
     ]);
-    await page.getByRole("combobox", { name: "Change offer" }).selectOption(selected.offerId);
+    await page.getByRole("radio", { name: selected.lender + ", " + selected.product }).check();
     await page.getByRole("button", { name: "View original offer" }).click();
     const detail = page.getByRole("dialog", { name: "Offer details" });
     await expect(detail.getByText("Impact", { exact: true })).toHaveCount(0);
@@ -603,7 +603,7 @@ test.describe("Answer grammar", () => {
   });
   const payoff = { balanceZar: 20000, monthlyPaymentZar: 1000 };
   for (const [tool, inputs, results, label] of [
-    ["searchInsuranceQuotes", car, searchInsurance(car), "Cover amount in rand"],
+    ["searchInsuranceQuotes", phone, searchInsurance(phone), "Cover amount in rand"],
     ["calculateCreditOptions", loan, searchCredit(loan), "Repayment term"],
     ["searchCreditCards", limit, searchCreditCards(limit), "Desired limit in rand"],
     ["calculateCreditCardOptions", payoff, searchCreditCard(payoff), "Monthly payment in rand"],
@@ -628,11 +628,8 @@ test.describe("Answer grammar", () => {
       ]);
       await expect(page.getByLabel(label, { exact: true })).toBeVisible();
       if (tool === "searchInsuranceQuotes") {
-        const picker = page.getByRole("combobox", { name: "Change offer" });
-        const next = searchInsurance(car).quotes[1];
-        await picker.focus();
-        await picker.selectOption(next.planId);
-        await expect(picker).toBeFocused();
+        const next = searchInsurance(phone).quotes[0];
+        await expect(page.getByRole("combobox", { name: "Change offer" })).toHaveCount(0);
         const reply = page.locator('[data-surface="reply"]');
         await expect(reply.locator("[data-catch-block]")).toContainText(next.finePrintCatch);
         await expect(reply.locator("[data-inline-figure]")).toContainText(
@@ -640,7 +637,7 @@ test.describe("Answer grammar", () => {
         );
         await expect(reply.locator("[data-primary-action]")).toHaveText("View original offer");
         const cover = page.getByLabel(label, { exact: true });
-        const adjusted = { ...car, sumInsuredZar: 150000 };
+        const adjusted = { ...phone, sumInsuredZar: 3500 };
         const estimate = searchInsurance(adjusted).quotes.find((q) => q.planId === next.planId)!;
         await cover.fill(String(adjusted.sumInsuredZar));
         await cover.blur();

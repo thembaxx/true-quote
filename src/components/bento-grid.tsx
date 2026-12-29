@@ -1,13 +1,11 @@
 /**
  * Bento Grid component for QuoteDesk
- * 
+ *
  * Layout: one large main card + three smaller feature cards
  * Uses hairline borders instead of shadows per the design spec
  * Cards stagger in on appearance
  */
 "use client";
-
-import { cn } from "@/lib/utils";
 
 interface BentoCardProps {
   /** Large "main" card - typically the recommended/primary option */
@@ -28,17 +26,10 @@ export function BentoGrid({
   cards,
 }: {
   /** Array of card configs; first element becomes the main large card */
-  cards: Array<{
-    title: string;
-    subtitle: string;
-    isMain?: boolean;
-    action?: string;
-    onAction?: () => void;
-    badge?: string;
-  }>;
+  cards: BentoCardProps[];
 }) {
   const mainCard = cards.find((c) => c.isMain) || cards[0];
-  const secondaryCards = cards.filter((c) => !c.isMain);
+  const secondaryCards = cards.filter((c) => c !== mainCard);
 
   return (
     <div className="container mx-auto py-12">
@@ -47,22 +38,22 @@ export function BentoGrid({
         {mainCard && (
           <div
             key="main"
-            className`
+            className={`
               bg-white
               rounded-lg
               border hairline
               overflow-hidden
               shadow-small
-              transition-all
+              transition-[opacity,transform,box-shadow]
               duration-200
               hover:shadow-medium
               group
-            `
+            `}
           >
             <div className="p-6">
               {mainCard.badge && (
                 <span
-                  className`
+                  className={`
                     inline-flex
                     items-center
                     rounded-full
@@ -73,19 +64,17 @@ export function BentoGrid({
                     px-2.5
                     py-0.5
                     margin-bottom: -1px
-                  `
+                  `}
                 >
                   {mainCard.badge}
                 </span>
               )}
               <h3 className="text-lg font-medium text-ink mt-4">{mainCard.title}</h3>
-              <p className="text-sm text-ink-mute mt-2 line-clamp-3">
-                {mainCard.subtitle}
-              </p>
+              <p className="text-sm text-ink-mute mt-2 line-clamp-3">{mainCard.subtitle}</p>
               {mainCard.action && mainCard.onAction && (
                 <button
                   onClick={mainCard.onAction}
-                  className`
+                  className={`
                     mt-4
                     w-full
                     rounded-md
@@ -96,7 +85,7 @@ export function BentoGrid({
                     font-medium
                     transition-colors
                     hover:bg-brand-500
-                  `
+                  `}
                 >
                   {mainCard.action}
                 </button>
@@ -106,10 +95,10 @@ export function BentoGrid({
         )}
 
         {/* Secondary smaller cards - staggered */}
-        {secondaryCards.map((card, index) => (
+        {secondaryCards.map((card) => (
           <div
             key={card.title}
-            className`
+            className={`
               bg-white
               rounded-lg
               border hairline
@@ -123,12 +112,12 @@ export function BentoGrid({
               hover:transform-[10px]
               stagger-enter
               stagger-leave
-            `
+            `}
           >
             <div className="p-6">
               {card.badge && (
                 <span
-                  className`
+                  className={`
                     inline-flex
                     items-center
                     rounded-full
@@ -139,19 +128,17 @@ export function BentoGrid({
                     px-2.5
                     py-0.5
                     margin-bottom: -1px
-                  `
+                  `}
                 >
                   {card.badge}
                 </span>
               )}
               <h3 className="text-base font-medium text-ink mt-4">{card.title}</h3>
-              <p className="text-sm text-ink-mute mt-2 line-clamp-3">
-                {card.subtitle}
-              </p>
+              <p className="text-sm text-ink-mute mt-2 line-clamp-3">{card.subtitle}</p>
               {card.action && card.onAction && (
                 <button
                   onClick={card.onAction}
-                  className`
+                  className={`
                     mt-4
                     w-full
                     rounded-md
@@ -162,7 +149,7 @@ export function BentoGrid({
                     font-medium
                     transition-colors
                     hover:bg-brand-500
-                  `
+                  `}
                 >
                   {card.action}
                 </button>
@@ -185,7 +172,7 @@ export function BentoGrid({
 
 /**
  * Usage example:
- * 
+ *
  * <BentoGrid
  *   cards={[
  *     { title: "Comprehensive Cover", subtitle: "Full medical coverage for you and your family", isMain: true, badge: "Recommended", action: "Get Quote" },

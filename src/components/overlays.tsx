@@ -1,3 +1,5 @@
+"use client";
+import * as React from "react";
 /**
  * Overlay components from the design cheatsheet
  * Drawer, bottom sheet, popover, tooltip, toast, banner
@@ -6,7 +8,7 @@
 /**
  * Drawer - Panel sliding in from side of screen
  * Used for showing details without taking users away from current page
- * 
+ *
  * Usage: <Drawer side="right" width={480} open={open} onClose={handleClose}>
  *   <p>Full policy details...</p>
  * </Drawer>
@@ -23,69 +25,22 @@ interface DrawerProps {
 }
 
 export function Drawer({ side, width, height, open, onClose, children, className }: DrawerProps) {
-  const drawerStyles = {
-    left: "transform: translateX(-100%);",
-    right: "transform: translateX(100%);",
-    top: "transform: translateY(-100%);",
-    bottom: "transform: translateY(100%);",
-  };
-
+  if (!open) return null;
   return (
     <div
-      className`
-        fixed
-        inset-0
-        z-50
-        hidden
-        data-[open]:flex
-        data-[open]:items-start
-        data-[open]:justify-center
-        transition-transform
-        duration-300
-        data-[state=open]:${drawerStyles[side as keyof typeof drawerStyles]}
-      `
-      onClick={e => e.target === e.currentTarget && onClose()}
+      className="fixed inset-0 z-50 bg-scrim"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
     >
       <div
-        className`
-          bg-white
-          shadow-medium
-          rounded-lg
-          w-full max-w-2xl
-          translate-x-0
-          data-[open]:translate-x-[${side === "right" ? "-100%" : "100%"}]
-          data-[open]:transition-transform
-          data-[open]:duration-300
-        `
-        style={side === "right" ? { right: 0 } : { left: 0 }}
+        className={"absolute bg-white p-6 " + (className ?? "")}
+        style={{ width, height, [side]: 0 }}
       >
-        <div className="p-6 border-b hairline">
-          {children}
-        </div>
-        <div className="p-4 pt-0 flex justify-end">
-          <button
-            onClick={onClose}
-            className`
-              text-ink-muted
-              hover:text-ink
-              rounded-md
-              p-1
-              inline-flex
-              items-center
-              justify-center
-            `
-          >
-            <svg
-              className="w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
+        {children}
+        <button type="button" onClick={onClose}>
+          Close
+        </button>
       </div>
     </div>
   );
@@ -101,68 +56,16 @@ interface BottomSheetProps {
 
 export function BottomSheet({ open, onClose, children, className }: BottomSheetProps) {
   return (
-    <div
-      className`
-        fixed
-        inset-0
-        z-50
-        hidden
-        data-[open]:flex
-        data-[open]:items-end
-        transition-transform
-        duration-300
-      `
-      onClick={e => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        className`
-          bg-white
-          rounded-t-2xl
-          shadow-medium
-          w-full
-          max-w-full
-          transform
-          data-[open]:translate-y-0
-          data-[open]:transition-transform
-          data-[open]:duration-300
-        `
-      >
-        <div className="p-6 border-b hairline">
-          {children}
-        </div>
-        <div className="p-4 pt-0 flex justify-end">
-          <button
-            onClick={onClose}
-            className`
-              text-ink-muted
-              hover:text-ink
-              rounded-md
-              p-1
-              inline-flex
-              items-center
-              justify-center
-            `
-          >
-            <svg
-              className="w-5 h-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-            >
-              <path d="M18 6L6 18M6 6l12 12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
+    <Drawer side="bottom" width="100%" open={open} onClose={onClose} className={className}>
+      {children}
+    </Drawer>
   );
 }
 
 /**
  * Popover - Small panel appearing next to clicked element
  * Can contain buttons, inputs, or short form
- * 
+ *
  * Usage: <Popover trigger={buttonRef}>
  *   <p>Filter options...</p>
  * </Popover>
@@ -176,42 +79,29 @@ interface PopoverProps {
   className?: string;
 }
 
-export function Popover({ trigger, children, position = "bottom", onOutsideClick, className }: PopoverProps) {
+export function Popover({
+  trigger,
+  children,
+  position = "bottom",
+  onOutsideClick,
+  className,
+}: PopoverProps) {
+  const panel = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    function outside(e: MouseEvent) {
+      if (
+        e.target instanceof Node &&
+        !panel.current?.contains(e.target) &&
+        !trigger.current?.contains(e.target)
+      )
+        onOutsideClick?.();
+    }
+    document.addEventListener("click", outside);
+    return () => document.removeEventListener("click", outside);
+  }, [trigger, onOutsideClick]);
   return (
-    <div
-      ref={trigger}
-      className`
-        relative
-        inline-flex
-      `
-    >
-      {children && (
-        <div
-          className`
-            absolute
-            z-10
-            mt-2
-            min-w-64
-            rounded-lg
-            border hairline
-            bg-white
-            shadow-medium
-            opacity-0
-            pointer-events-none
-            transition-opacity
-            duration-200
-            data-[data-open]:opacity-100
-            data-[data-open]:pointer-events-auto
-            data-[data-[position=bottom]]:translate-y-2
-            data-[data-[position=top]]:-translate-y-2
-            data-[data-[position=left]]:translate-x-2
-            data-[data-[position=right]]:-translate-x-2
-            ${className || ""}
-          `
-        >
-          {children}
-        </div>
-      )}
+    <div ref={panel} className={className} style={{ position: "absolute", [position]: "100%" }}>
+      {children}
     </div>
   );
 }
@@ -219,7 +109,7 @@ export function Popover({ trigger, children, position = "bottom", onOutsideClick
 /**
  * Tooltip - Small label on hover/focus explaining icon/button
  * Don't put important content - phones don't have hover
- * 
+ *
  * Usage: <Tooltip text="Includes 24/7 emergency assistance">
  *   <InfoIcon />
  * </Tooltip>
@@ -232,44 +122,9 @@ interface TooltipProps {
   className?: string;
 }
 
-export function Tooltip({ text, children, disabled = false, className }: TooltipProps) {
-  return (
-    <div
-      className`
-        relative
-        inline-block
-        ${disabled ? "opacity-50 cursor-not-allowed" : ""}
-      `
-    >
-      {children}
-      <span
-        className`
-          invisible
-          absolute
-          top-0
-          left-1/2
-          -translate-x-1/2
-          px-2
-          text-xs
-          text-ink-muted
-          bg-white
-          rounded
-          shadow-medium
-          opacity-0
-          transition-opacity
-          duration-150
-          data-[data-hover]:opacity-100
-          data-[data-hover]:data-[focus]:opacity-100
-          data-[data-hover]:data-[data-[pointer-events]]:opacity-100
-        `
-        role="tooltip"
-      >
-        {text}
-      </span>
-    </div>
-  );
+export function Tooltip(props: TooltipProps) {
+  return <TooltipWithHover {...props} />;
 }
-
 /** Tooltip on hover/focus */
 export function TooltipWithHover({
   text,
@@ -288,11 +143,11 @@ export function TooltipWithHover({
 }) {
   return (
     <div
-      className`
-        relative
+      className={`
+        group relative
         inline-block
-        ${disabled ? "opacity-50 cursor-not-allowed" : ""}
-      `
+        ${className ?? ""} ${disabled ? "opacity-50 cursor-not-allowed" : ""}
+      `}
       onMouseOver={onHover}
       onMouseOut={onFocusOut}
       onFocus={onHover}
@@ -300,7 +155,7 @@ export function TooltipWithHover({
     >
       {children}
       <span
-        className`
+        className={`
           invisible
           absolute
           top-0
@@ -315,10 +170,8 @@ export function TooltipWithHover({
           opacity-0
           transition-opacity
           duration-150
-          data-[data-hover]:opacity-100
-          data-[data-hover]:data-[focus]:opacity-100
-          data-[data-hover]:data-[data-[pointer-events]]:opacity-100
-        `
+          group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100
+        `}
         role="tooltip"
       >
         {text}
@@ -330,7 +183,7 @@ export function TooltipWithHover({
 /**
  * Toast - Short message near edge of screen, disappears automatically
  * Good for confirming actions
- * 
+ *
  * Usage: <Toast
  *   message="Changes saved"
  *   action={{
@@ -352,23 +205,22 @@ interface ToastProps {
 
 export function Toast({ message, action, autoHide = true, hideDelay = 4000 }: ToastProps) {
   const [show, setShow] = React.useState(true);
-  const [opened, setOpened] = React.useState(false);
 
   React.useEffect(() => {
-    if (show) {
+    if (show && autoHide) {
       const timer = setTimeout(() => setShow(false), hideDelay);
       return () => clearTimeout(timer);
     }
-  }, [show]);
+  }, [show, autoHide, hideDelay]);
+  if (!show) return null;
 
   return (
     <div
-      className`
+      className={`
         fixed
         bottom-4
         right-4
         z-50
-        hidden
         flex
         flex-col
         items-start
@@ -378,13 +230,11 @@ export function Toast({ message, action, autoHide = true, hideDelay = 4000 }: To
         shadow-small
         rounded-lg
         p-4
-        transition-all
+        transition-[opacity,transform,box-shadow]
         duration-300
-        data-[show]:flex
-        data-[show]:animate-in
         data-[hide]:animate-out
         data-[hide]:duration-300
-      `
+      `}
       role="status"
       aria-live="polite"
     >
@@ -409,12 +259,12 @@ export function Toast({ message, action, autoHide = true, hideDelay = 4000 }: To
                 action.onClick();
                 setShow(false);
               }}
-              className`
+              className={`
                 text-xs
                 text-brand-600
                 hover:underline
                 mt-0.5
-              `
+              `}
             >
               {action.label}
             </button>
@@ -428,7 +278,7 @@ export function Toast({ message, action, autoHide = true, hideDelay = 4000 }: To
 /**
  * Banner - Full-width bar for important notices
  * Stays on screen until dismissed (unlike toast which auto-hides)
- * 
+ *
  * Usage: <Banner
  *   title="3 days left on trial period"
  *  onUpgrade={handleUpgrade}
@@ -450,7 +300,7 @@ interface BannerProps {
 export function Banner({ title, subtitle, action, onAction, onClose, className }: BannerProps) {
   return (
     <div
-      className`
+      className={`
         border-b
         hairline
         bg-white
@@ -461,7 +311,7 @@ export function Banner({ title, subtitle, action, onAction, onClose, className }
         right-0
         z-50
         ${className || ""}
-      `
+      `}
       role="alert"
     >
       <div className="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between">
@@ -473,12 +323,12 @@ export function Banner({ title, subtitle, action, onAction, onClose, className }
           {action && (
             <button
               onClick={onAction}
-              className`
+              className={`
                 text-sm
                 font-medium
                 text-brand-600
                 hover:underline
-              `
+              `}
             >
               {action}
             </button>
@@ -486,15 +336,15 @@ export function Banner({ title, subtitle, action, onAction, onClose, className }
           {onClose && (
             <button
               onClick={onClose}
-              className`
+              className={`
                 text-ink-muted
                 hover:text-ink
                 p-1
                 rounded-md
                 hover:bg-gray-100
-              `
+              `}
             >
-              SVG close icon or "×"
+              Close
             </button>
           )}
         </div>
