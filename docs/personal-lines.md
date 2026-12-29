@@ -1,5 +1,7 @@
 # Personal lines · offline evaluation
 
+See the [Phase 3C sandbox investigation](research/phase-3c-sandbox.md) for the offline rehearsal, outstanding partner evidence and first authorised run.
+
 Run `pnpm insurance:personal-lines` without keys or customer information. It reads the [recorded response](../tests/fixtures/insurance/nedbank-quote.json) and checks the two documented items, one policy total, blocked contents request and an independent underinsurance example. No quote application, lead, acceptance or network call occurs. The customer desk, saved comparisons and household totals use their existing paths.
 
 ## 3A · Reconcile the evidence
