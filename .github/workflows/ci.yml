@@ -35,6 +35,11 @@ jobs:
       - run: pnpm eval:routing --offline
       # pnpm check = text-policy script checks + the full Vitest run.
       - run: pnpm check
+      # The isolated CLI requires Node's network permission control.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+      - run: pnpm insurance:rehearse
 
   tear:
     name: tear

@@ -77,7 +77,7 @@ const billing = z.discriminatedUnion("kind", [
   }),
 ]);
 
-const policy = z.strictObject({
+export const personalLinesPolicy = z.strictObject({
   issuer: key,
   reference: key,
   riskRevision: key,
@@ -105,14 +105,14 @@ const request = z.strictObject({
     })
     .optional(),
 });
-const selection = z.array(policy).min(1).max(50);
+const selection = z.array(personalLinesPolicy).min(1).max(50);
 
-export type PersonalLinesPolicy = z.infer<typeof policy>;
+export type PersonalLinesPolicy = z.infer<typeof personalLinesPolicy>;
 export type PersonalLinesRequest = z.infer<typeof request>;
 type Terms = z.infer<typeof terms>;
 type Incident = NonNullable<PersonalLinesRequest["incident"]>;
 
-function yearly(p: PersonalLinesPolicy) {
+export function firstYearCost(p: PersonalLinesPolicy) {
   const { billing, price } = p;
   if (billing.kind !== "schedule")
     return premiumCost(price.totalCents, billing.kind === "annual").annual + p.upfrontCents;
@@ -183,7 +183,7 @@ function portfolio(policies: PersonalLinesPolicy[], asked: PersonalLinesRequest,
         return blocked("item_mismatch");
       covered.set(a.assetId, a);
     }
-    const annual = yearly(p);
+    const annual = firstYearCost(p);
     if (annual === null || !Number.isSafeInteger(annualCents + annual))
       return blocked("invalid_schedule");
     annualCents += annual;

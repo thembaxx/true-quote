@@ -1,8 +1,30 @@
 # Personal lines · offline evaluation
 
-See the [Phase 3C sandbox investigation](research/phase-3c-sandbox.md) for the offline rehearsal, outstanding partner evidence and first authorised run.
+See the [Phase 3C sandbox investigation](research/phase-3c-sandbox.md) for outstanding partner evidence and the first authorised run.
 
 Run `pnpm insurance:personal-lines` without keys or customer information. It reads the [recorded response](../tests/fixtures/insurance/nedbank-quote.json) and checks the two documented items, one policy total, blocked contents request and an independent underinsurance example. No quote application, lead, acceptance or network call occurs. The customer desk, saved comparisons and household totals use their existing paths.
+
+## 3C.1 through 3C.3 · Rehearse a quotation offline
+
+Run `pnpm insurance:rehearse` with Node 26. The CLI runs fixed synthetic cases without credentials or arguments, with Node's [network permission](https://nodejs.org/api/cli.html#--allow-net) withheld. CI runs it separately from the regular Node 24 checks. Run `pnpm exec vitest run tests/unit/rehearsal.test.ts` for the complete fault suite. No insurer endpoints or customer routes are registered.
+
+| Case                           | Expected evidence                                                                                          |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| Motor and buildings separately | Each trace has one application, one risk, one quote and a verification read.                               |
+| Bundle                         | Both risks belong to one application. One policy reconciles against the separate schedule.                 |
+| Contents                       | The example adapter has no contents code. Preflight stops before the first write.                          |
+| Expired or partial             | An expired quote or incomplete asset set stops before verification.                                        |
+| Lost quote reply               | The write is reserved. Explicit recovery uses three lookups and zero new writes, then verifies the result. |
+
+**3C.1** · The [workflow](../src/lib/insurers/rehearsal/workflow.ts) binds a run to the adapter, issuing entity, contract edition, reference catalog, risk revision, cover start, scope and ordered assets. Only application, risk and quote writes are available. Each risk must have a supported code and a unique item binding. An opaque prerequisite flag stands in for reviewed test data and score availability.
+
+**3C.2** · The [scripted adapter](../tests/fixtures/insurance/scripted.ts) constructs the receipt and comparison record separately before dispatch. Both use synthetic inputs from the same test factory. This exercises mismatches without establishing independent insurer provenance. The workflow requires an active quote, a separate verification response, no-lead confirmation, exact identity and policy agreement, an excess rule for every peril, and a shared incident rule for bundles. It reuses the [first-year calculation](../src/lib/engine/personal-lines.ts), checks the annual cents and instalment count, and rechecks the exclusive expiry boundary after verification. A previously confirmed issuer, reference and revision cannot silently acquire new terms in the same journal. A pass always remains a simulation. Diagnostics omit IDs, raw errors, premiums and customer data.
+
+**3C.3** · The [SQLite journal](../src/lib/insurers/rehearsal/journal.ts) reserves a unique run and operation index before each dispatch. It stores fingerprints of synthetic data. The CLI uses a fresh in-memory journal for repeatable demonstrations. The restart tests reopen a temporary file while the simulated insurer retains its records. A normal repeat stops as a duplicate. Explicit recovery requires the original run ID, identical inputs and the same journal. It looks up every reserved step by its pre-dispatch ID and can continue with never-reserved steps. A missing result leaves the outcome unknown. Never change the run ID to resolve uncertainty.
+
+**Adding a scripted insurer** · Implement `RehearsalAdapter` in a separate fixture module. Declare supported codes per line, map responses to the strict application, item and policy contracts, and implement distinct operation lookup and quote verification. Supply a deterministic clock and an independently prepared expected schedule. Exercise the [same failure cases](../tests/unit/rehearsal.test.ts) before adding a fixed CLI case. Keep host selection, credentials and live distribution outside this workflow.
+
+**Limits** · Protection is scoped to one shared journal and stable logical run IDs. A fresh database or new run cannot deduplicate previous submissions. The local SQLite harness provides no distributed coordination. A real transport still requires partner-confirmed recovery semantics, authorised test records, a verified schedule, side-effect evidence and operational storage controls. Keep the public Nedbank fixture separate from synthetic billing and validity.
 
 ## 3A · Reconcile the evidence
 

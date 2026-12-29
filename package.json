@@ -6,6 +6,7 @@
     "research": "node scripts/research.mjs",
     "insurance:sandbox": "node --env-file-if-exists=.env.local --import ./scripts/lib/alias-hooks.mjs scripts/insurance-sandbox.mjs",
     "insurance:personal-lines": "node --import ./scripts/lib/alias-hooks.mjs scripts/personal-lines.mjs",
+    "insurance:rehearse": "node --permission --allow-fs-read=* --import ./scripts/lib/alias-hooks.mjs scripts/rehearse.mjs",
     "dev": "next dev -p 3000 -H 0.0.0.0",
     "build": "node scripts/copy-pdf-worker.mjs && next build",
     "analyze": "next build --analyze",

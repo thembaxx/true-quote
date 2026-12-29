@@ -30,6 +30,8 @@ use sandbox prices.
 Run `pnpm insurance:personal-lines` to reconcile the documented Nedbank motor
 and building example offline. The [personal lines guide](docs/personal-lines.md)
 covers bundle comparisons, standalone contents and partner qualification.
+Run `pnpm insurance:rehearse` on Node 26 to simulate quotation, independent
+verification and lost-response recovery with networking disabled.
 
 ### Toolchain
 
