@@ -15,7 +15,7 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 35
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Build for iOS Simulator
         run: |
           set -eo pipefail
@@ -41,7 +41,7 @@ jobs:
             done
             xcrun simctl shutdown "$udid"
           done
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: native-screens
           path: captures/
