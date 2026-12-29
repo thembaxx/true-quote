@@ -1280,6 +1280,7 @@ test.describe("Interactive comparisons", () => {
     const increment = sheet.getByRole("button", { name: "Increase adults" });
     await increment.click();
     await sheet.getByRole("radio", { name: "Scenario B" }).click();
+    await expect(sheet.getByRole("radio", { name: "Scenario B" })).toBeChecked();
     await increment.click();
     await sheet.getByRole("radio", { name: "Scenario A" }).click();
     const adults = sheet.getByRole("textbox", { name: "Adults" });

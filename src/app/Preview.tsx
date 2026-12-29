@@ -35,6 +35,7 @@ function Composer() {
   const [listening, setListening] = useState(false);
   const session = useRef<SpeechRecognitionLike | null>(null);
   useEffect(() => {
+    performance.mark("quotedesk.landing.editable");
     // oxlint-disable-next-line react/set-state-in-effect -- detect dictation after hydration
     setMic(!!speechRecognitionCtor());
     try {

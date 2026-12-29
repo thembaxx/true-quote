@@ -6,6 +6,7 @@ import { searchHomeLoan } from "../../src/lib/engine/home-loan";
 import { formatZar } from "../../src/lib/engine/money";
 import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
+import { settledBox } from "./settle";
 
 async function openReply(page: Page, messages: unknown = fixture.messages) {
   await page.route("**/api/generate-ui/resume**", (r) => r.fulfill({ status: 204 }));
@@ -265,10 +266,12 @@ test.describe("Answer grammar", () => {
     const pair = page.getByRole("region", { name: "Compare two offers" });
     const cost = pair.getByText("Estimated annual cost", { exact: true });
     const picker = pair.getByRole("button", { name: /^Second offer/ });
+    // Let the comparison finish expanding before positioning the sticky picker.
+    await settledBox(pair);
     await cost.evaluate((el) => el.scrollIntoView({ block: "center", behavior: "instant" }));
     await expect(picker).toBeInViewport();
     const y = () => cost.evaluate((el) => el.getBoundingClientRect().top);
-    const before = await y();
+    const before = (await settledBox(cost)).y;
     await picker.click();
     await page.getByRole("radio", { name: /Discovery Health/ }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);

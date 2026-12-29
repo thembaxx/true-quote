@@ -28,6 +28,9 @@ test.describe("QuoteDesk homepage", () => {
       if (request.url().includes("/api/generate-ui") && request.method() === "POST") requests++;
     });
     await page.goto("/");
+    await page.waitForFunction(
+      () => performance.getEntriesByName("quotedesk.landing.editable").length > 0,
+    );
     const question = "Compare hospital plans for two adults";
     await page.getByRole("textbox", { name: "What are you comparing?" }).fill(question);
     await page.getByRole("button", { name: "Review question in QuoteDesk" }).click();
