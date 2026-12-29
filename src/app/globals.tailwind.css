@@ -1,0 +1,10 @@
+/* Design pattern variables from cheatsheet */
+--hairline-color: var(--color-hairline, #d9dde8);
+--scrim-color: var(--color-scrim, rgb(40 46 62 / 0.48));
+--mesh-gradient-start: 145 0 100;
+--mesh-gradient-mid: 200 0 100;
+--mesh-gradient-end: 270 0 100;
+--dot-grid-spacing: 24px;
+--elevation-small: var(--shadow-small);
+--elevation-medium: var(--shadow-medium);
+--elevation-large: var(--shadow-large);

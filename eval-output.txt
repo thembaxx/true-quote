@@ -1,0 +1,108 @@
+$ node scripts/agent-readiness-eval.mjs
+
+Canonical facts (src/lib/site.ts)
+  PASS origin is https (https://true-quote-ten.vercel.app)
+  PASS name and operator set
+  PASS description fits a search snippet (157 chars)
+  PASS no em-dash in description
+
+Sitemap (src/app/sitemap.ts)
+  PASS the content routes, in order, with no extras (/, /renewal, /breach-check, /help, /limits, /data-usage, /privacy, /accessibility)
+  PASS home first at priority 1
+  PASS no api, redirect or noindex partner routes
+  PASS every entry dated and under the canonical origin
+
+Robots (src/app/robots.ts)
+  PASS wildcard allows content, disallows /api/
+  PASS GPTBot explicitly welcomed
+  PASS ClaudeBot explicitly welcomed
+  PASS PerplexityBot explicitly welcomed
+  PASS Google-Extended explicitly welcomed
+  PASS ai group also excludes /api/
+  PASS sitemap pointer on canonical origin
+  PASS host matches origin
+
+llms.txt (public/llms.txt)
+  PASS file exists
+  PASS opens with the project H1
+  PASS has the blockquote summary
+  PASS links at least four pages (8 links)
+  PASS every link on the canonical origin
+  PASS content links are in the sitemap (briefing files exempt)
+  PASS no em-dash
+
+llms-full.txt (public/llms-full.txt)
+  PASS file exists
+  PASS opens with an H1
+  PASS covers "Medical aid"
+  PASS covers "personal loan"
+  PASS covers "shortlist"
+  PASS covers "indicative"
+  PASS states shortlisting is not an application
+  PASS states the opt-in contact rule
+  PASS no em-dash
+  PASS sane briefing size (4122 chars)
+
+Metadata and structured data (source)
+  PASS metadataBase reads the shared origin
+  PASS canonical root declared
+  PASS markdown alternate to llms.txt
+  PASS robots index follow
+  PASS en_ZA locale
+  PASS JSON-LD graph present
+  PASS JSON-LD includes Organization
+  PASS JSON-LD includes WebSite
+  PASS JSON-LD includes SoftwareApplication
+  PASS no invented aggregateRating
+  PASS /renewal declares its own canonical
+  PASS /renewal declares its own og url
+  PASS /renewal description fits a search snippet (137 chars)
+  PASS /renewal OG card carries the generated image with dimensions
+  PASS /renewal Twitter card carries the image
+  PASS /help declares its own canonical
+  PASS /help declares its own og url
+  PASS /help description fits a search snippet (139 chars)
+  PASS /help OG card carries the generated image with dimensions
+  PASS /help Twitter card carries the image
+  PASS /limits declares its own canonical
+  PASS /limits declares its own og url
+  PASS /limits description fits a search snippet (140 chars)
+  PASS /limits OG card carries the generated image with dimensions
+  PASS /limits Twitter card carries the image
+  PASS /data-usage declares its own canonical
+  PASS /data-usage declares its own og url
+  PASS /data-usage description fits a search snippet (135 chars)
+  PASS /data-usage OG card carries the generated image with dimensions
+  PASS /data-usage Twitter card carries the image
+  PASS /privacy declares its own canonical
+  PASS /privacy declares its own og url
+  PASS /privacy description fits a search snippet (134 chars)
+  PASS /privacy OG card carries the generated image with dimensions
+  PASS /privacy Twitter card carries the image
+  PASS /accessibility declares its own canonical
+  PASS /accessibility declares its own og url
+  PASS /accessibility description fits a search snippet (144 chars)
+  PASS /accessibility OG card carries the generated image with dimensions
+  PASS /accessibility Twitter card carries the image
+  PASS /partner share rooms are noindex
+  PASS root OG card carries the generated image
+
+Facts drift (same story on every surface)
+  PASS dataset vintage states its rates year (2026)
+  PASS briefing never contradicts the rates year (no year claimed)
+  PASS operator named in llms.txt
+  PASS operator named in llms-full.txt
+  PASS tagline verbatim in llms.txt
+  PASS briefing covers medical aid
+  PASS briefing covers car cover
+  PASS briefing covers personal loans
+
+OG image (src/app/opengraph-image.tsx)
+  PASS generator exists
+  PASS 1200x630 png
+  PASS no fetched assets
+
+Live fetches
+  SKIP set BASE_URL=http://localhost:3000 against `pnpm start` to run the live half
+
+AGENT READINESS: 86/86 checks passed (100%)
