@@ -352,7 +352,7 @@ const CASES = [
       assert.equal(lateJoinerPenaltyPct(Number.NaN, 0), 0);
       assert.equal(amortizedPaymentCents(1_000_000, 12, 0), 0);
       assert.ok(Number.isFinite(amortizedPaymentCents(1_000_000, Number.NaN, 12)));
-      assert.equal(insuranceMonthlyCents(INSURANCE_PLANS[0],Number.NaN),null);
+      assert.equal(insuranceMonthlyCents(INSURANCE_PLANS[0], Number.NaN), null);
       const plan = MEDICAL_PLANS[0];
       assert.equal(
         householdPremiumCents(plan, { children: 1.9, adults: 1.9 }),
@@ -662,8 +662,8 @@ const CASES = [
         quotes.map((q) => q.monthlyPremiumZar),
         "phone premiums must not depend on the age default",
       );
-      assert.equal(quotes.length,1);
-      assert.equal(quotes[0].monthlyPremiumZar,215);
+      assert.equal(quotes.length, 1);
+      assert.equal(quotes[0].monthlyPremiumZar, 215);
       assert.ok(quotes.every((quote) => quote.product === "phone"));
       for (let i = 1; i < quotes.length; i += 1) {
         assert.ok(quotes[i].monthlyPremiumZar >= quotes[i - 1].monthlyPremiumZar);
@@ -707,9 +707,13 @@ const CASES = [
     },
   ],
   [
-    "risk-based cover requires insurer terms",()=>{
-      for(const product of ["car","building","contents","life"])
-      assert.deepEqual(searchInsurance({product,sumInsuredZar:180000,ageYears:40}).quotes,[]);
+    "risk-based cover requires insurer terms",
+    () => {
+      for (const product of ["car", "building", "contents", "life"])
+        assert.deepEqual(
+          searchInsurance({ product, sumInsuredZar: 180000, ageYears: 40 }).quotes,
+          [],
+        );
     },
   ],
   [

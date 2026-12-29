@@ -148,14 +148,16 @@ function BudgetHarness() {
   );
 }
 
-const budgetOffers: InlineOffer[] = [0,1,2].map(i=>({...INSURANCE_PLANS[0],id:"budget-"+i})).map((plan, index) => ({
-  productId: plan.id,
-  category: "insurance",
-  provider: plan.provider,
-  name: plan.id,
-  monthlyZar: (index + 1) * 2000,
-  finePrintCatch: plan.finePrintCatch,
-}));
+const budgetOffers: InlineOffer[] = [0, 1, 2]
+  .map((i) => ({ ...INSURANCE_PLANS[0], id: "budget-" + i }))
+  .map((plan, index) => ({
+    productId: plan.id,
+    category: "insurance",
+    provider: plan.provider,
+    name: plan.id,
+    monthlyZar: (index + 1) * 2000,
+    finePrintCatch: plan.finePrintCatch,
+  }));
 
 describe("budget assumption changes", () => {
   it("shows the previous limit, how many offers then fit, and the current result", () => {

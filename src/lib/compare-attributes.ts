@@ -100,14 +100,23 @@ function insuranceOption(planId: string): CompareOptionView | null {
   const plan = INSURANCE_PLANS.find((item) => item.id === planId);
   if (!plan) return null;
   const attributes: ComparableAttribute[] = [
-    {
-      key: "firstClaimPct",
-      label: "First damage excess (%)",
-      importance: 10,
-      regulated: true,
-      format: "count",
-      value: plan.claimPercentages[0],
-    },
+    plan.excess.kind === "fixed"
+      ? {
+          key: "excessZar",
+          label: "Excess per claim",
+          importance: 10,
+          regulated: true,
+          format: "money",
+          value: plan.excess.zar,
+        }
+      : {
+          key: "firstClaimPct",
+          label: "First damage excess (%)",
+          importance: 10,
+          regulated: true,
+          format: "count",
+          value: plan.excess.byClaim[0],
+        },
   ];
   return {
     id: plan.id,
@@ -313,8 +322,17 @@ export function buildChargeRows(
   const ids = views.map((view) => view.id);
   const rows: ChargeRow[] = [];
 
-  // Device excess depends on purchase price and claim number, never a plan constant.
-  if (category === "medical") {
+  // Only a fixed excess can be compared without the purchase price and claim number.
+  if (category === "insurance") {
+    rows.push({
+      key: "excessZar",
+      label: "Excess per claim",
+      values: chargeValues(ids, (id) => {
+        const excess = INSURANCE_PLANS.find((p) => p.id === id)?.excess;
+        return excess?.kind === "fixed" ? excess.zar : undefined;
+      }),
+    });
+  } else if (category === "medical") {
     const plan = (id: string) => MEDICAL_PLANS.find((item) => item.id === id);
     rows.push({
       key: "admissionCopayZar",

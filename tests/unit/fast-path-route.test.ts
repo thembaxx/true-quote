@@ -136,8 +136,9 @@ describe("deterministic fast path", () => {
     assert.equal(r.turn?.path, "deterministic");
     assert.equal(r.turn?.category, "insurance");
     assert.equal(r.turn?.ok, true);
-    assert.equal(r.turn?.rows.length,0);
-    assert.ok(r.body.includes("UnavailableCard"));
+    assert.equal(r.turn?.rows.length, 0);
+    assert.ok(r.body.includes("A personalised insurer quote is required"));
+    assert.ok(r.body.includes("Check my car insurance quote"));
   });
 
   it("a paused category answers with the gate card and prices nothing", async () => {

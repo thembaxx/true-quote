@@ -301,7 +301,7 @@ export const REPLY_BLOCK_CATALOG = [
   {
     kind: "excess-tradeoff",
     props: "planA, planB?, sumInsuredZar, ageYears?, sumInsuredKey?, ageKey?",
-    role: "Indicative insurance premium vs fixed excess ratio",
+    role: "Published insurance premium vs first excess ratio",
   },
   {
     kind: "quote-check",

@@ -47,3 +47,17 @@ it("keeps monthly bills and claim costs separate and rejects incomplete trials",
   for (const claims of [-1, 13, 1.5, NaN]) expect(budgetTrial(a, 1, 0, claims)).toBeNull();
   expect(budgetTrial(a, Infinity, 0, 0)).toBeNull();
 });
+
+it("uses the scheduled damage excess for each covered phone claim", () => {
+  const phone = {
+    ...a,
+    productId: "ackermans-phone",
+    monthlyZar: 143,
+    attributes: { excessZar: 400.1 },
+  };
+  expect(budgetTrial(phone, 200, 0, 2)?.events).toBe(1200.3);
+  expect(budgetTrial(phone, 200, 0, 3)?.annual).toBe(4116.6);
+  expect(budgetTrial(phone, 200, 0, 4)).toBeNull();
+  expect(budgetTrial({ ...phone, monthlyZar: 95 }, 200, 0, 2)).toBeNull();
+  expect(claimThreshold(phone, b)).toBeNull();
+});

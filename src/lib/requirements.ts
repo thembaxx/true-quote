@@ -422,20 +422,7 @@ export function missingFields(
     if (!known.has(field)) missing.add(field);
   }
 
-  // Age is optional in the insurance schema because phone premiums do not
-  // depend on it; every other insurance product still needs a date of birth
-  // before it can be priced honestly (over-60 surcharges, life pricing).
-  if (selected.includes("searchInsuranceQuotes") && !known.has("dateOfBirth")) {
-    const insuranceProducts = productsForText(text).filter(
-      (product) => product.category === "insurance",
-    );
-    const needsAge =
-      insuranceProducts.length === 0
-        ? namedInsuranceProduct(text) !== "phone"
-        : insuranceProducts.some((product) => product.insuranceProduct !== "phone");
-    if (needsAge) missing.add("dateOfBirth");
-  }
-
+  // Public device bands and on-device policy checks do not use date of birth.
   const medical =
     selected.includes("searchMedicalPlans") ||
     selected.includes("planMedicalYear") ||

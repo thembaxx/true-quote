@@ -563,6 +563,7 @@ function policy(v: Record<string, number>): Check {
     const facts: CheckRow["facts"] = [
       ["Original price", money(toCents(v.purchase))],
       ["Twelve premiums", money(toCents(q.annualPremiumZar))],
+      ["First damage excess", money(toCents(q.excessZar))],
     ];
     for (const count of [1, 2, 3]) {
       const excess = claimExcessCents(plan, v.purchase, count);
@@ -600,11 +601,13 @@ function policy(v: Record<string, number>): Check {
     phone: "Phone",
   }[product];
   const rows: CheckRow[] = [];
+  const costs: ReturnType<typeof policyCost>[] = [];
   for (const key of v.compare === 1 ? ["A", "B"] : ["A"]) {
     const cover = v["cover" + key],
       excess = life ? 0 : v["excess" + key],
       annual = v["billing" + key] === 1;
     const cost = policyCost(v["premium" + key], annual, excess);
+    costs.push(cost);
     const facts: CheckRow["facts"] = [
       [life ? "Life benefit" : "Cover amount", money(cover, "benefit")],
       ["Annual premium", money(cost.annual, "annual")],
@@ -616,7 +619,7 @@ function policy(v: Record<string, number>): Check {
       );
     rows.push({
       name: label + " quote " + key,
-      basis: product + key,
+      basis: product + (v.compare === 1 && v.coverA !== v.coverB ? key : "-quoted"),
       primary: perMonth(cost.monthly),
       condition:
         (life
@@ -630,12 +633,32 @@ function policy(v: Record<string, number>): Check {
       facts,
     });
   }
-  return {
-    rows,
-    note:
-      (v.compare === 1 && v.coverA !== v.coverB ? "Cover amounts differ. " : "") +
-      "Based on your figures only. Compare the same benefits and exclusions. No claim payout is assumed.",
-  };
+  const notes: string[] = [];
+  if (costs.length === 2) {
+    if (v.coverA !== v.coverB)
+      notes.push("Cover amounts differ. Check the benefits before comparing premiums.");
+    else {
+      const difference = (a: number, b: number, period: string) =>
+        a === b
+          ? "Both cost the same " + period + "."
+          : "Quote " +
+            (a < b ? "A" : "B") +
+            " costs " +
+            formatZar(toZar(Math.abs(a - b))) +
+            " less " +
+            period +
+            ".";
+      notes.push(difference(costs[0].annual, costs[1].annual, "in annual premiums"));
+      if (!life)
+        notes.push(difference(costs[0].withClaim, costs[1].withClaim, "with one full excess"));
+    }
+  }
+  notes.push(
+    life
+      ? "Compare exclusions, waiting periods and future increases."
+      : "Assumes unchanged premiums. No claim payout is estimated.",
+  );
+  return { rows, note: notes.join(" ") };
 }
 const calculators = {
   policy,

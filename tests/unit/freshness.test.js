@@ -43,14 +43,15 @@ const CASES = [
     },
   ],
   [
-    "every insurance tariff is sourced and reviewed",()=>{
+    "every insurance tariff is sourced and reviewed",
+    () => {
       assert.ok(INSURANCE_PLANS.length);
-      for(const plan of INSURANCE_PLANS){
-        assertDated(plan,plan.id);
+      for (const plan of INSURANCE_PLANS) {
+        assertDated(plan, plan.id);
         assert.ok(isPublishedRateCard(plan));
-        assert.match(plan.reviewedOn,DATE);
+        assert.match(plan.reviewedOn, DATE);
       }
-    }
+    },
   ],
   [
     "credit rows cite lender schedules and expire on the applicable review date",

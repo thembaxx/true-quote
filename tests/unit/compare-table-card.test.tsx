@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import "./fixed-excess-fixture";
 
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MotionConfig } from "motion/react";

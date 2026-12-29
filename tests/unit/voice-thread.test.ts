@@ -136,6 +136,6 @@ it("shows the cost split for one event and the annual effect of full excesses", 
     const split = row.split!;
     expect(split.personalZar + split.otherZar).toBeCloseTo(split.totalZar, 2);
   }
-  expect(next.rows[0].split?.personalZar).toBe(first.rows[0].split!.personalZar * 2);
+  expect(next.rows[0].split?.personalZar).toBe(first.rows[0].split!.personalZar * 3);
   expect(comparisonDelta(first, next)?.impact).toContain("excess");
 });

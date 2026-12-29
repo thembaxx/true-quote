@@ -344,8 +344,8 @@ the gate that fails; this script is how you find out what to refresh before it d
 Start in September, not January. The documents behind the current medical rows were
 published around September of the prior year (see each row's `rateCardVersion` and
 `sourceUrl`), and a card lapses the moment its year turns. Discovery's year starts in
-April; the others in January. The indicative insurance and credit vintage lapses on its
-own 24-month review clock.
+April; the others in January. The Ackermans phone schedule requires review
+within 90 days. Other assessed premiums require a written quote.
 
 ```
 +------------------------ [ REFRESH ] -------------------------+
@@ -356,7 +356,7 @@ own 24-month review clock.
 | │                                                            |
 | ○ Apr  Discovery year starts                                 |
 | │                                                            |
-| ○ 24m  indicative vintage review lapses                      |
+| ○ 90d  phone tariff review lapses                           |
 |                                                              |
 | Freshness gate fails stale rows: pnpm check:freshness        |
 |                                                              |
@@ -366,11 +366,8 @@ own 24-month review clock.
 Every refreshed row needs all five provenance facts copied from the publisher's own
 document: the figures per dependant class, any child-age or charged-child rule, the
 effective date, the document version, and the document URL. A row whose publisher
-document cannot be read does not ship; it stays indicative with no source URL rather
-than carrying an invented one. For the indicative datasets, revalidation means recording
-the choice in the data file header: either source published rows the same way, or
-re-date the vintage with a note of who revalidated it and against what. Bumping a date
-without that note is the one forbidden move. The full procedure is
+document cannot be read does not ship. Record what was checked before updating
+a review date. The full procedure is
 [`plans/013-rate-card-refresh-pipeline.md`](plans/013-rate-card-refresh-pipeline.md).
 
 ## Signals
@@ -445,12 +442,10 @@ version every change is judged against.
 ## Honesty rules
 
 - Medical contributions are each scheme's published 2027 community rates, with an effective
-  date, document version and source URL on every row. Insurance and credit figures are
-  indicative rates revalidated in Dec 2026 against the current NCA caps and published
-  market ranges (the review is recorded in `src/lib/data/rate-card.ts`): those rows carry
-  the dataset vintage and version with no source URL, because there is no published rate
-  card behind them to cite, and the freshness check fails them once the vintage leaves
-  its 24-month review window. Final terms require
+  date, document version and source URL on every row. The [pricing audit](docs/verified-pricing-audit.md)
+  records published credit fees, benchmark assumptions and the phone tariff.
+  Compare assessed insurance premiums using written quotes. User entries are
+  unverified. Final terms require
   underwriting and, for credit, an NCA affordability assessment.
 - Simulations use benchmark costs, not a quote for specific treatment.
 - The dataset has no hospital network list, waiting-period or day-to-day limit tables yet

@@ -5,8 +5,6 @@ import { toCents, toZar } from "./money";
 import type { MedicalYearOption } from "./medical";
 import type { InsuranceProduct } from "@/lib/data/insurance-plans";
 
-const MONTHS_PER_YEAR = 12;
-
 /** One priced line in the household total. Field names match the offer card props. */
 export interface HouseholdPart {
   category: "medical" | "insurance" | "credit";
@@ -73,7 +71,7 @@ function insurancePart(quote: InsuranceQuote): HouseholdPart {
     name: quote.plan,
     monthlyZar: quote.monthlyPremiumZar,
     // No claims gap is modelled for insurance, so a year is twelve premiums.
-    annualZar: toZar(toCents(quote.monthlyPremiumZar) * MONTHS_PER_YEAR),
+    annualZar: quote.annualPremiumZar,
     finePrintCatch: quote.finePrintCatch,
   };
 }
@@ -125,8 +123,13 @@ export function householdOptions(input: HouseholdInput) {
   if (input.insurance) {
     options.insurance = searchInsurance(input.insurance).quotes.map(insurancePart);
     if (!options.insurance.length) {
-      unpriced.push({ category: "insurance", reason: "No insurance quote matched this cover." });
-      caveats.push("No insurance quote matched, so the total omits insurance.");
+      unpriced.push({
+        category: "insurance",
+        reason: "An insurer quote is needed. Ask to check my insurance quotes.",
+      });
+      caveats.push(
+        "Insurance is excluded until the premium is confirmed. Check your insurance quotes separately.",
+      );
     }
   }
 

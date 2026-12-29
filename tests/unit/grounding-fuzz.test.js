@@ -93,16 +93,15 @@ describe("grounding mutation fuzz", () => {
   });
 
   it("insurance spec: every traced mutation is rejected", async () => {
-    const output = await tools.searchInsuranceQuotes.execute(
-      { product: "phone", sumInsuredZar: 4000, ageYears: 40 },
-      {},
-    );
-    const { total, survivors } = await fuzz("insurance", [
-      { type: "tool-searchInsuranceQuotes", output },
-    ]);
-    console.log(
-      `insurance fuzz: ${total} mutations, survivors=${survivors.length} (titles/columns only)`,
-    );
+    let total = 0;
+    for (const sumInsuredZar of [250, 1001, 4000, 8000]) {
+      const output = await tools.searchInsuranceQuotes.execute(
+        { product: "phone", sumInsuredZar },
+        {},
+      );
+      const result = await fuzz("insurance", [{ type: "tool-searchInsuranceQuotes", output }]);
+      total += result.total;
+    }
     assert.ok(total >= 50, `insurance fuzz too thin: ${total}`);
   });
 

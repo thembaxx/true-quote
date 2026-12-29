@@ -14,7 +14,7 @@ it("shows supported insurance types and filters by everyday names", () => {
     <ProductPicker field="insuranceProduct" value={undefined} onChange={change} invalid={false} />,
   );
   const input = screen.getByRole("combobox");
-  expect(screen.getAllByRole("option")).toHaveLength(INSURANCE_PRODUCTS.length + 2);
+  expect(screen.getAllByRole("option")).toHaveLength(INSURANCE_PRODUCTS.length + 3);
   fireEvent.change(input, { target: { value: "vehicle" } });
   expect(screen.getByRole("option").textContent).toBe("Car");
   fireEvent.change(input, { target: { value: "travel" } });
@@ -30,7 +30,7 @@ it("shows supported insurance types and filters by everyday names", () => {
 it("asks for cover first and keeps the phone flow free of age questions through submission", () => {
   const fields = missingRequiredDetails("insurance");
   expect(fields[0]).toBe("insuranceProduct");
-  expect(deriveSteps(fields, { insuranceProduct: "car" })).toContain("dateOfBirth");
+  expect(deriveSteps(fields, { insuranceProduct: "car" })).not.toContain("dateOfBirth");
   expect(deriveSteps(fields, { insuranceProduct: "phone" })).toEqual([
     "insuranceProduct",
     "sumInsured",

@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import "./fixed-excess-fixture";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CompareTableCard } from "@/components/cards/CompareTableCard";

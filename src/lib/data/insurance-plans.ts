@@ -13,7 +13,7 @@ export interface InsurancePlan extends RateCardMeta {
   sourceUrl: string;
   // Inclusive whole-rand purchase price bands and monthly premium in rand.
   bands: readonly (readonly [number, number, number])[];
-  claimPercentages: readonly number[];
+  excess: { kind: "fixed"; zar: number } | { kind: "percent"; byClaim: readonly number[] };
 }
 
 export const INSURANCE_PLANS: InsurancePlan[] = [
@@ -35,9 +35,9 @@ export const INSURANCE_PLANS: InsurancePlan[] = [
       [3501, 5000, 143],
       [5001, 8000, 215],
     ],
-    claimPercentages: [10, 20, 30],
+    excess: { kind: "percent", byClaim: [10, 20, 30] },
     highlight: "Hollard cover for a new phone bought in an Ackermans store by an account holder.",
     finePrintCatch:
-      "Ackermans account holders buying a new phone in store only. Voucher settlement. Damage excess after day 90 is 10%, then 20% and 30%. A 30% early penalty may apply.",
+      "Ackermans account holders buying a new phone in store only. Voucher settlement. Damage excess after day 90 is 10%, then 20% and 30%. A 30% penalty applies in the first 90 days.",
   },
 ];

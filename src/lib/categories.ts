@@ -48,6 +48,16 @@ export function productLabel(category: DeskCategory, productId: string) {
 }
 
 export function productSource(category: DeskCategory, productId: string) {
+  if (productId.startsWith("check.insurance-quote."))
+    return productId.split(".")[2]?.endsWith("-phone")
+      ? "Published provider schedule"
+      : "User-supplied insurer quote";
+  if (
+    category === "insurance" &&
+    !productId.startsWith("check.") &&
+    productId !== "ackermans-phone"
+  )
+    return "Historical insurance estimate, request a fresh quote";
   if (productId.startsWith("check.")) {
     const kind = productId.split(".")[1] as QuoteKind;
     if (Object.hasOwn(quoteProducts, kind))

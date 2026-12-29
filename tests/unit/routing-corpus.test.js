@@ -128,7 +128,7 @@ const CORPUS = [
     cls: "insurance-ask",
     texts: ["Short-term insurance quote for my house contents worth R500 000"],
     toolsAll: ["searchInsuranceQuotes"],
-    missingAll: ["dateOfBirth"],
+    missingNone: ["insuranceProduct", "dateOfBirth", "sumInsured"],
   },
   // --- credit ---------------------------------------------------------------
   {

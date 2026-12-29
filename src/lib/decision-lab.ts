@@ -1,3 +1,5 @@
+import { INSURANCE_PLANS } from "./data/insurance-plans";
+import { claimExcessCents, insuranceMonthlyCents } from "./engine/insurance";
 import type { InlineOffer } from "./inline-result";
 import { toCents, toZar } from "./engine/money";
 import { OFFER_NUMERIC_ATTRIBUTES } from "./verify/fields";
@@ -69,9 +71,19 @@ export function switching(current: number, alternative: number, fee: number) {
     net: (months: number) => toZar(saved * months - cost),
   };
 }
+function percentagePlan(offer: InlineOffer) {
+  return INSURANCE_PLANS.find((p) => p.id === offer.productId && p.excess.kind === "percent");
+}
+
+export function claimLimit(offer: InlineOffer) {
+  const schedule = percentagePlan(offer)?.excess;
+  return schedule?.kind === "percent" ? schedule.byClaim.length : 12;
+}
+
 export function claimThreshold(a: InlineOffer, b: InlineOffer) {
   if (a.category !== "insurance" || !sharedMetrics([a, b]).some((x) => x.key === "excessZar"))
     return null;
+  if (percentagePlan(a) || percentagePlan(b)) return null;
   const premium = 12 * (toCents(a.monthlyZar) - toCents(b.monthlyZar));
   const excess = toCents(metricValue(a, "excessZar")!) - toCents(metricValue(b, "excessZar")!);
   if (!premium || !excess || Math.sign(premium) === Math.sign(excess)) return null;
@@ -94,7 +106,19 @@ export function budgetTrial(offer: InlineOffer, limit: number, extra: number, cl
   const excess = offer.category === "insurance" ? metricValue(offer, "excessZar") : null;
   if (claims && excess === null) return null;
   const recurring = toCents(offer.monthlyZar) + toCents(extra);
-  const events = claims * toCents(excess ?? 0);
+  let events = claims * toCents(excess ?? 0);
+  const plan = percentagePlan(offer);
+  if (claims && plan?.excess.kind === "percent") {
+    // Only recover a whole-rand purchase price when the first excess identifies
+    // it exactly and the published premium matches the displayed offer.
+    const firstPct = plan.excess.byClaim[0];
+    if (firstPct < 1 || !Number.isInteger(firstPct)) return null;
+    const value = toCents(excess!) / firstPct;
+    if (insuranceMonthlyCents(plan, value) !== toCents(offer.monthlyZar)) return null;
+    const total = claimExcessCents(plan, value, claims);
+    if (total === null) return null;
+    events = total;
+  }
   return {
     monthly: toZar(recurring),
     left: toZar(toCents(limit) - recurring),

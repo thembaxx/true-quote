@@ -1380,7 +1380,7 @@ export function verifySpec(
     }
 
     // A grid that mixes categories or price bases is ordered by judgement, not by price.
-    if (priced.length < 2 || new Set(priced.map((row) => row.category)).size !== 1) return;
+    if (priced.length === 0 || new Set(priced.map((row) => row.category)).size !== 1) return;
     if (new Set(priced.map((row) => row.type)).size !== 1) return;
 
     const unsorted = priced.some(

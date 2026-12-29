@@ -2,7 +2,7 @@
 import { useWorkingLimit } from "./WorkingArea";
 import { useReading } from "./ReadingPreferences";
 import { useState, useEffect } from "react";
-import { budgetTrial, metricValue } from "@/lib/decision-lab";
+import { budgetTrial, claimLimit, metricValue } from "@/lib/decision-lab";
 import type { InlineOffer } from "@/lib/inline-result";
 import { formatZar, toCents, toZar } from "@/lib/engine/money";
 import { readRand } from "@/lib/entry-values";
@@ -61,6 +61,7 @@ export function ScenarioStudio({
   expanded?: boolean;
   close?: () => void;
 }) {
+  const maxClaims = Math.min(12, ...offers.map(claimLimit));
   const key = scope && scope + ".trials";
   const [saved, set] = useState<Trial[]>(() => load(key));
   const [undo, remember] = useState<Trial[] | null>(null);
@@ -129,8 +130,9 @@ export function ScenarioStudio({
         </p>
         {insurance && (
           <p className="text-catch">
-            Annual estimates assume unchanged premiums and one full excess per covered claim. Check
-            exclusions and whether the excess applies.
+            {maxClaims < 12
+              ? "Damage claims after day 90 only. Excesses increase with each claim. Premiums stay unchanged."
+              : "Annual estimates assume unchanged premiums and one full excess per covered claim. Check exclusions and whether the excess applies."}
           </p>
         )}
         <label className="block">
@@ -234,7 +236,7 @@ export function ScenarioStudio({
             <input
               type="range"
               min={0}
-              max={12}
+              max={maxClaims}
               value={draft.claims}
               className="block h-11 w-full accent-accent"
               onChange={(e) => edit({ ...draft, claims: e.target.valueAsNumber })}

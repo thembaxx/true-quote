@@ -51,7 +51,9 @@ it("adds only applicable stated excesses to annual premiums", () => {
   const options = [offer(q.planId, q.monthlyPremiumZar, "insurance")];
   for (const count of [0, 1, 2, 3]) {
     const [result] = claimScenarios(input, options, count);
-    expect(toCents(result!.year)).toBe(toCents(q.annualPremiumZar) + (count*(count+1)/2) * toCents(q.excessZar));
+    expect(toCents(result!.year)).toBe(
+      toCents(q.annualPremiumZar) + ((count * (count + 1)) / 2) * toCents(q.excessZar),
+    );
   }
   expect(claimScenarios(input, options, 1.5)[0]).toBeNull();
 });

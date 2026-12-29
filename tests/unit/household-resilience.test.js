@@ -13,7 +13,9 @@ describe("incomplete comparisons", () => {
       expect(result.caveats.length).toBeGreaterThan(0);
     }
     expect(searchInsurance({ ...cover, ageYears: 65 }).quotes.length).toBe(0);
-    expect(searchInsurance({ product: "phone",sumInsuredZar:5000 }).quotes.length).toBeGreaterThan(0);
+    expect(
+      searchInsurance({ product: "phone", sumInsuredZar: 5000 }).quotes.length,
+    ).toBeGreaterThan(0);
   });
 
   it("does not silently change dependants or charge for invalid events", () => {
@@ -44,7 +46,7 @@ describe("incomplete comparisons", () => {
     );
     expect(result.parts).toEqual(householdTotal(input).parts);
     expect(result.unpriced.map((row) => row.category)).toEqual(["insurance", "credit"]);
-    expect(result.caveats.join(" ")).toMatch(/omits insurance/);
+    expect(result.caveats.join(" ")).toMatch(/insurance is excluded/i);
     expect(result.caveats.join(" ")).toMatch(/omits credit/);
   });
 

@@ -359,16 +359,12 @@ const CASES = [
     },
   ],
   [
-    "insurance excess is a regulated differing attribute",
+    "withdrawn insurance product IDs cannot quote a fixed excess",
     () => {
-      const views = buildComparableOptions("insurance", ["outsurance-car", "santam-car"]);
-      assert.equal(views.length, 2);
-      const diff = compareViews(views);
-      const excess = diff.differing.find((row) => row.key === "excessZar");
-      assert.ok(excess, "excess must be listed when it differs");
-      assert.equal(excess.regulated, true);
-      assert.equal(excess.values["outsurance-car"], 2500);
-      assert.equal(excess.values["santam-car"], 2000);
+      assert.deepEqual(
+        buildComparableOptions("insurance", ["outsurance-car", "santam-car", "naked-phone"]),
+        [],
+      );
     },
   ],
   [
@@ -385,10 +381,13 @@ const CASES = [
   [
     "phone, home loan and credit card rows enter the same table",
     () => {
-      const phone = buildComparableOptions("insurance", ["naked-phone", "santam-phone"]);
-      assert.equal(phone.length, 2);
-      const phoneDiff = compareViews(phone);
-      assert.ok(phoneDiff.differing.some((row) => row.key === "excessZar"));
+      const phone = buildComparableOptions("insurance", ["ackermans-phone"]);
+      assert.equal(phone.length, 1);
+      assert.equal(phone[0].option.attributes.find((a) => a.key === "firstClaimPct").value, 10);
+      assert.equal(
+        phone[0].option.attributes.some((a) => a.key === "excessZar"),
+        false,
+      );
 
       const home = buildComparableOptions("credit", ["fnb-home-loan", "nedbank-home-loan"]);
       assert.equal(home.length, 2);

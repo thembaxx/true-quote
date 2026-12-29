@@ -16,6 +16,6 @@ export const insuranceComponents = {
       annualPremiumZar: zarAmount.optional(),
     }),
     description:
-      "One short-term or life insurance quote from searchInsuranceQuotes (or a household insurance part). The premium heroes, then the excess per claim spotlights what the policyholder pays when claiming. finePrintCatch is REQUIRED. Shortlist is built in.",
+      "One published device insurance scenario from searchInsuranceQuotes (or a household insurance part). The premium heroes, then the first damage excess spotlights what the policyholder pays when claiming. finePrintCatch is REQUIRED. Shortlist is built in.",
   },
 } as const;

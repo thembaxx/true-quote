@@ -38,7 +38,7 @@ const SUM_INSURED_RANGE: Record<InsuranceProduct, { min: number; max: number; st
   building: { min: 100000, max: 5000000, step: 25000 },
   contents: { min: 20000, max: 1000000, step: 5000 },
   life: { min: 50000, max: 2000000, step: 25000 },
-  phone: { min: 1000, max: 60000, step: 500 },
+  phone: { min: 1, max: 60000, step: 1 },
 };
 
 /**

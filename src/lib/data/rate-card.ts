@@ -21,28 +21,7 @@ export interface RateCardMeta {
   sourceUrl: string | null;
 }
 
-/**
- * The insurance datasets are indicative rates with no published
- * rate card behind them (see the Honesty rules in README.md): no provider
- * publishes the per-mille / flat-rate tables this dataset models, so there
- * is no publisher document to cite and `sourceUrl` stays null.
- *
- * Revalidated 2026-12-08 (plan 013), figures retained. The review checked:
- * the NCA fee caps against current prescribed maxima (initiation
- * R1 050 excl. VAT and service fee R60 excl. VAT are still the prescribed
- * ceilings in 2026 reporting, i.e. the R1 207.50 and R69 incl. VAT used
- * here); the loan nominal rates against lenders' published 2026
- * personalised ranges (from roughly 12% to the repo + 21% unsecured
- * ceiling; this dataset's 18.75%-22% sits mid-range); term life against
- * published 2026 ranges (roughly R150-R350 a month per R1m for a healthy
- * person in their 30s; this dataset's per-mille sits at the top of that
- * range because it prices age only over 60); and car per-mille against
- * published comprehensive averages (roughly R800-R1 400 a month across the
- * market, which includes financed and high-risk books this sum-insured-only
- * model does not price, so direct-insurer entry rates sit below it).
- * Retained as illustrative midpoints under those checks, not as any
- * provider's tariff. `effectiveFrom` is the revalidation month's start.
- */
+/** Legacy metadata for historical indicative records and freshness tests. */
 export const INDICATIVE_2026_META: RateCardMeta = {
   effectiveFrom: "2026-12-01",
   rateCardVersion:

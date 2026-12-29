@@ -11,7 +11,7 @@ import { toZar } from "@/lib/engine/money";
 
 const guidance = {
   policy:
-    "Copy the premium and cover from each insurer quote. For a claim use the total applicable excess in rand, including any additional charges.",
+    "Copy the cover and premium from each insurer quote. Include fees in the premium. Compare the same type of claim and include all applicable excesses.",
   mortgage:
     "Use the loan after your deposit, before initiation fees. Enter the quoted annual rate and monthly insurance, or zero to exclude cover.",
   agreement:
@@ -33,7 +33,7 @@ function seed(kind: QuoteKind, question: string): Entries {
   if (kind === "insurance-quote") {
     const product = productsForText(question).find((p) => p.insuranceProduct)?.insuranceProduct;
     if (product) entries.product = String(INSURANCE_PRODUCTS.indexOf(product));
-    entries.compare = "0";
+    entries.compare = /\b(?:two|2|both)\b.*\bquotes?\b/i.test(question) ? "1" : "0";
     if (product === "phone") entries.schedule = /ackermans/i.test(question) ? "1" : "0";
   }
   if (kind === "vehicle-finance") {
@@ -121,7 +121,7 @@ export default function QuoteCheck({
           </Button>
         )}
       </header>
-      {policy ? (
+      {policy && result ? null : policy ? (
         <p className="text-catch">
           {values.product === "4" && values.schedule === "1"
             ? "For account holders buying a new phone at Ackermans. A penalty may apply in the first 90 days."
@@ -165,9 +165,11 @@ export default function QuoteCheck({
           <p>
             {policy && values.product === "4" && values.schedule === "1"
               ? "Enter the original in-store price in whole rand. Cover is limited to the published bands."
-              : values.edition === "0"
-                ? "Use the oldest member’s age at policy start."
-                : guidance[product.engine]}
+              : policy && values.product === "3"
+                ? "Use the insured benefit and total premium from each written quote. Include policy fees and compare the same term."
+                : values.edition === "0"
+                  ? "Use the oldest member’s age at policy start."
+                  : guidance[product.engine]}
           </p>
           <div
             className={
@@ -202,7 +204,7 @@ export default function QuoteCheck({
                 <div key={field.key} className="contents">
                   {heading && (
                     <div className="col-span-full flex flex-wrap items-center gap-2">
-                      {i === debts * 3 && (
+                      {debt && i === debts * 3 && (
                         <div className="flex w-full flex-wrap gap-2">
                           {debts < 12 && (
                             <Button

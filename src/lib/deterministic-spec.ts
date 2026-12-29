@@ -231,8 +231,8 @@ function noMatchesSection(builder: Builder, output: unknown): string {
         ? `No plan in the tables covers ${product} at those details.`
         : "No plan in the tables matched those details.",
       canStill:
-        "We can compare car, home/building, contents, life and phone/gadget insurance. Try one of those, or change the amount, age or provider.",
-      nextStep: "Tell me a type and amount and I will compare it.",
+        "Compare your written insurance quotes using the premium, cover and applicable excess.",
+      nextStep: "Ask to check my insurance quotes on this device.",
     },
   };
   builder.elements[id] = {

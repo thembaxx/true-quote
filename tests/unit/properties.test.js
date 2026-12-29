@@ -312,14 +312,29 @@ const CASES = [
       ),
   ],
   [
-    "published device premiums respect inclusive band boundaries",()=>fc.assert(fc.property(insurancePlan,fc.integer({min:1,max:8000}),(plan,value)=>{
-      const premium=insuranceMonthlyCents(plan,value);
-      assert.ok(Number.isInteger(premium));
-      assert.equal(premium,plan.bands.find(([min,max])=>value>=min&&value<=max)[2]*100);
-    }),{numRuns:RUNS}),
+    "published device premiums respect inclusive band boundaries",
+    () =>
+      fc.assert(
+        fc.property(insurancePlan, fc.integer({ min: 1, max: 8000 }), (plan, value) => {
+          const premium = insuranceMonthlyCents(plan, value);
+          assert.ok(Number.isInteger(premium));
+          assert.equal(
+            premium,
+            plan.bands.find(([min, max]) => value >= min && value <= max)[2] * 100,
+          );
+        }),
+        { numRuns: RUNS },
+      ),
   ],
   [
-    "device premiums never extrapolate beyond the last published band",()=>fc.assert(fc.property(insurancePlan,fc.integer({min:8001,max:5000000}),(plan,value)=>assert.equal(insuranceMonthlyCents(plan,value),null)),{numRuns:RUNS}),
+    "device premiums never extrapolate beyond the last published band",
+    () =>
+      fc.assert(
+        fc.property(insurancePlan, fc.integer({ min: 8001, max: 5000000 }), (plan, value) =>
+          assert.equal(insuranceMonthlyCents(plan, value), null),
+        ),
+        { numRuns: RUNS },
+      ),
   ],
 ];
 

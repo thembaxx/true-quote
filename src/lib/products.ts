@@ -124,7 +124,7 @@ export const PRODUCTS: readonly ProductDef[] = [
     label: "Home contents insurance",
     tool: "searchInsuranceQuotes",
     insuranceProduct: "contents",
-    keywords: ["contents insurance", "contents cover", "household contents"],
+    keywords: ["contents insurance", "contents cover", "household contents", "house contents"],
   },
   {
     id: "life-insurance",

@@ -720,7 +720,7 @@ const CASES = [
           "Compare medical aid and car cover for 2 adults and 2 children aged 7 and 9, car worth R250 000",
           decline,
         ]),
-        false,
+        true, // medical aid can price while the insurer quote remains outstanding
       );
     },
   ],
@@ -904,7 +904,7 @@ const CASES = [
       assert.equal(yearOnly.dateOfBirth, undefined);
       assert.deepEqual(
         missingRequiredDetails("Car insurance for my car worth R300 000, born in 1990."),
-        ["dateOfBirth"],
+        [],
       );
       assert.equal(
         statedDetailsFromText("Car insurance for my car worth R300 000, D.O.B. 15/05/1990.")
@@ -1328,12 +1328,9 @@ const CASES = [
     },
   ],
   [
-    "car insurance asks for age and sum insured",
+    "car insurance does not ask for an unused date of birth",
     () => {
-      assert.deepEqual(missingRequiredDetails("Car insurance for my car"), [
-        "dateOfBirth",
-        "sumInsured",
-      ]);
+      assert.deepEqual(missingRequiredDetails("Car insurance for my car"), ["sumInsured"]);
     },
   ],
   [
@@ -1707,8 +1704,8 @@ const CASES = [
       }
       assert.deepEqual(missingRequiredDetails("Insurance for my phone worth R12 000"), []);
       assert.ok(
-        missingRequiredDetails("Car insurance for my car worth R300 000").includes("dateOfBirth"),
-        "car insurance still needs a date of birth",
+        !missingRequiredDetails("Car insurance for my car worth R300 000").includes("dateOfBirth"),
+        "quote comparisons need no date of birth",
       );
     },
   ],
@@ -1748,7 +1745,7 @@ const CASES = [
       // A specific product with no amount/age now asks for those instead of
       // being left un-gated (the old hole let the model invent figures).
       const car = missingRequiredDetails("car insurance");
-      assert.ok(car.includes("dateOfBirth"), "car insurance asks for a date of birth");
+      assert.ok(!car.includes("dateOfBirth"));
       assert.ok(car.includes("sumInsured"), "car insurance asks for a sum insured");
       assert.ok(!car.includes("insuranceProduct"), "a named product does not re-ask the type");
 
@@ -1759,7 +1756,7 @@ const CASES = [
       // "cheap car insurance" is still a pricing request for car, not a picker.
       const cheap = missingRequiredDetails("cheap car insurance");
       assert.ok(!cheap.includes("insuranceProduct"), "cheap car insurance keeps its product");
-      assert.ok(cheap.includes("dateOfBirth"));
+      assert.ok(!cheap.includes("dateOfBirth"));
     },
   ],
   [

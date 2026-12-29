@@ -34,11 +34,13 @@ export function claimExcessCents(plan: InsurancePlan, value: number, count: numb
   if (
     !Number.isInteger(count) ||
     count < 0 ||
-    count > plan.claimPercentages.length ||
+    count > 3 ||
     insuranceMonthlyCents(plan, value) === null
   )
     return null;
-  return plan.claimPercentages
+  if (plan.excess.kind === "fixed") return count * toCents(plan.excess.zar);
+  if (count > plan.excess.byClaim.length) return null;
+  return plan.excess.byClaim
     .slice(0, count)
     .reduce((sum, pct) => sum + Math.round((toCents(value) * pct) / 100), 0);
 }
@@ -72,10 +74,7 @@ export function searchInsurance(input: {
   limit?: number;
 }): { quotes: InsuranceQuote[]; caveats: string[] } {
   const parsed = insuranceSearchSchema.safeParse(input);
-  const unavailable =
-    "Check my " +
-    (input?.product === "building" ? "building" : (input?.product ?? "insurance")) +
-    " insurance quote";
+  const unavailable = "Check my " + (input?.product ?? "") + " insurance quote";
   if (!parsed.success)
     return {
       quotes: [],

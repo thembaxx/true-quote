@@ -132,17 +132,17 @@ describe("decision replies", () => {
     });
   });
 
-  it("recalculates a partial household total when insurance is swapped, keeping the original", async () => {
+  it("recalculates a partial household total when medical aid is swapped with insurance unpriced, keeping the original", async () => {
     const inputs = {
       adults: 2,
       children: 1,
-      childAges: [24],
+      childAges: [7],
       monthlyBudgetZar: 5000,
       insurance: { product: "car" as const, sumInsuredZar: 150000, ageYears: 35 },
       loan: { principalZar: 500000, termMonths: 36 },
     };
     const output = householdDecisionOutput.parse({ inputs, ...householdTotal(inputs) });
-    const [original, alternative] = householdOptions(inputs).options.insurance;
+    const [original, alternative] = householdOptions(inputs).options.medical;
     const monthly =
       toCents(output.monthlyTotalZar) -
       toCents(original.monthlyZar) +
@@ -151,8 +151,8 @@ describe("decision replies", () => {
       toCents(output.annualTotalZar) - toCents(original.annualZar) + toCents(alternative.annualZar);
     render(<HouseholdDecision output={output} turnId="household-test" />);
     fireEvent.click(screen.getByRole("button", { name: "Try other household options" }));
-    await screen.findByRole("button", { name: "Insurance policy" });
-    choose("Insurance policy", `${alternative.provider}, ${alternative.name}`);
+    await screen.findByRole("button", { name: "Medical aid plan" });
+    choose("Medical aid plan", `${alternative.provider}, ${alternative.name}`);
     expect(screen.getByText("This is a partial total, not a full household budget.")).toBeTruthy();
     expect(screen.getByText("Priced monthly subtotal").nextElementSibling?.textContent).toBe(
       formatZar(monthly / 100),

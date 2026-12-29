@@ -263,6 +263,8 @@ describe("parseIntent fail-closed cases (null keeps the model turn)", () => {
   });
 
   it("routes a quote-only product without collecting age", () => {
-    expect(parseIntent(["Car insurance for my car worth R350 000"])?.tool).toBe("searchInsuranceQuotes");
+    expect(parseIntent(["Car insurance for my car worth R350 000"])?.tool).toBe(
+      "searchInsuranceQuotes",
+    );
   });
 });

@@ -1,3 +1,4 @@
+import { INSURANCE_PLANS } from "./data/insurance-plans";
 import { formatZar } from "@/lib/engine/money";
 import { rateCardFor } from "./rate-history";
 
@@ -15,7 +16,7 @@ export interface RateFact {
   value: string;
 }
 
-type FactKind = "zar" | "pct" | "perMille" | "count" | "months" | "years";
+type FactKind = "zar" | "pct" | "count" | "months" | "years";
 
 const ROW_FACTS: readonly [string, string, FactKind][] = [
   ["principalMonthlyZar", "Principal member a month", "zar"],
@@ -42,7 +43,6 @@ const ROW_FACTS: readonly [string, string, FactKind][] = [
 function formatFact(value: number, kind: FactKind): string {
   if (kind === "zar") return formatZar(value);
   if (kind === "pct") return `${value}%`;
-  if (kind === "perMille") return `R${value.toFixed(2)} per R1 000 a year`;
   if (kind === "months") return `${value} months`;
   if (kind === "years") return `${value} years`;
   return String(value);
@@ -58,6 +58,15 @@ export function rateRowFacts(productId: string): RateFact[] {
   if (!source) return [];
   const row = source.meta as unknown as Record<string, unknown>;
   const facts: RateFact[] = [];
+  const insurance = INSURANCE_PLANS.find((plan) => plan.id === productId);
+  if (insurance) {
+    facts.push({ label: "Conditions", value: insurance.finePrintCatch });
+    for (const [low, high, premium] of insurance.bands)
+      facts.push({
+        label: formatZar(low) + " to " + formatZar(high),
+        value: formatZar(premium) + " a month",
+      });
+  }
   for (const [key, label, kind] of ROW_FACTS) {
     const value = row[key];
     if (typeof value === "number" && Number.isFinite(value)) {
@@ -85,7 +94,9 @@ export function rateRowFacts(productId: string): RateFact[] {
   facts.push(
     { label: "Publisher", value: source.publisher },
     { label: "Source", value: source.published ? "Published rate card" : "Indicative dataset" },
-    { label: "Effective", value: formatRateDate(source.meta.effectiveFrom) },
+    insurance?.reviewedOn
+      ? { label: "Reviewed", value: formatRateDate(insurance.reviewedOn) }
+      : { label: "Effective", value: formatRateDate(source.meta.effectiveFrom) },
     { label: "Version", value: source.meta.rateCardVersion },
   );
   return facts;
