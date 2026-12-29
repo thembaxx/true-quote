@@ -233,7 +233,7 @@ function isPricingRequest(text: string): boolean {
     .replace(/[.!?]+$/, "");
   if (BARE_INSURANCE_ASK.test(ask)) return true;
   if (
-    /^(?:personal loans?|home loans?|credit cards?|hospital[- ]only medical aid|saver medical aid|hospital plans?)$/i.test(
+    /^(?:personal loans?|home loans?|credit cards?|car loans?|hospital[- ]only medical aid|saver medical aid|hospital plans?)$/i.test(
       ask,
     )
   )
