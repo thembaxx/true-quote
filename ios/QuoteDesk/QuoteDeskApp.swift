@@ -139,6 +139,24 @@ struct Workspace: View {
         openRequest()
       }
     }
+    #if QD_VISUAL_REVIEW && targetEnvironment(simulator)
+    .task(id: phase) {
+      guard phase == .active, let screen = ProcessInfo.processInfo.environment["QD_SCREEN"] else {
+        return
+      }
+      let marker = URL.documentsDirectory.appending(path: screen + ".ready")
+      guard !FileManager.default.fileExists(atPath: marker.path) else { return }
+      do {
+        try desk.prepareCapture(screen)
+        try await Task.sleep(for: .seconds(2))
+        try Data(screen.utf8).write(to: marker, options: .atomic)
+      } catch is CancellationError {
+        return
+      } catch {
+        fatalError("Could not prepare \(screen): \(error)")
+      }
+    }
+    #endif
     .onReceive(NotificationCenter.default.publisher(for: .openRequest)) { _ in openRequest() }
     .animation(reduce ? nil : .easeInOut(duration: 0.2), value: desk.regular)
   }

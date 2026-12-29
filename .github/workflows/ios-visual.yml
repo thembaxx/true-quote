@@ -5,45 +5,65 @@ on:
     branches: [main]
     paths:
       - "ios/**"
+      - "tests/unit/native-verification.test.ts"
       - ".github/workflows/ios-visual.yml"
 
 permissions:
   contents: read
 
 jobs:
+  samples:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: pnpm/action-setup@v5
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Export comparisons from the real handlers
+        run: |
+          mkdir -p samples
+          QD_TEST_EXPORT="$PWD/samples" pnpm exec vitest run tests/unit/native-verification.test.ts
+      - uses: actions/upload-artifact@v6
+        with:
+          name: comparison-streams
+          path: samples/*.json
+          if-no-files-found: error
+          retention-days: 1
+
   simulator:
+    needs: samples
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
     runs-on: macos-26-intel
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: comparison-streams
+          path: ${{ runner.temp }}/samples
+      - name: Check stream parsing and verification in Swift
+        run: |
+          swiftc ios/QuoteDesk/Comparison.swift ios/Tests/main.swift -o "$RUNNER_TEMP/check"
+          "$RUNNER_TEMP/check" "$RUNNER_TEMP/samples"
       - name: Build for iOS Simulator
         run: |
           set -eo pipefail
           xcodebuild -version
           xcodebuild -project ios/QuoteDesk.xcodeproj -scheme QuoteDesk \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath "$RUNNER_TEMP/qd" \
-            -configuration Debug CODE_SIGNING_ALLOWED=NO build
-      - name: Capture compact and regular layouts
-        run: |
-          set -euo pipefail
-          mkdir -p captures
-          xcrun simctl list devices available -j > "$RUNNER_TEMP/devices.json"
-          for family in iPhone iPad; do
-            udid=$(jq -er --arg family "$family" '[.devices | to_entries[] | select(.key | contains("iOS-26-")) | .value[] | select(.name | startswith($family))][0].udid' "$RUNNER_TEMP/devices.json")
-            xcrun simctl bootstatus "$udid" -b
-            xcrun simctl install "$udid" "$RUNNER_TEMP/qd/Build/Products/Debug-iphonesimulator/QuoteDesk.app"
-            xcrun simctl launch "$udid" app.quotedesk.ios
-            sleep 6
-            for appearance in light dark; do
-              xcrun simctl ui "$udid" appearance "$appearance"
-              sleep 3
-              xcrun simctl io "$udid" screenshot "captures/$family-$appearance.png"
-            done
-            xcrun simctl shutdown "$udid"
-          done
+            -configuration Debug CODE_SIGNING_ALLOWED=NO SWIFT_ACTIVE_COMPILATION_CONDITIONS=QD_VISUAL_REVIEW build
+      - name: Capture populated comparisons
+        run: bash ios/Tests/capture.sh "${{ matrix.family }}"
       - uses: actions/upload-artifact@v6
+        if: ${{ !cancelled() }}
         with:
-          name: native-screens
+          name: native-screens-${{ matrix.family }}
           path: captures/
           if-no-files-found: error
           retention-days: 7

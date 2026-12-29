@@ -45,7 +45,7 @@ it("checks both journal identifiers before returning a lockable native row", asy
     if (process.env.QD_TEST_EXPORT) {
       writeFileSync(
         join(process.env.QD_TEST_EXPORT, category + ".json"),
-        JSON.stringify({ stream, receipt, chatId }),
+        JSON.stringify({ stream, receipt, chatId, prompt: text }),
       );
     }
     expect(receipt.ok, category).toBe(true);
