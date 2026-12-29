@@ -17,7 +17,7 @@ const example = {
   extraction_benefit: true,
 } as const;
 
-const quotePackage = z.object({
+export const quotePackage = z.object({
   quote_package_id: z.string().uuid(),
   product_module_definition_id: z.string().uuid(),
   module: z.object({ type: z.string() }),
@@ -49,25 +49,27 @@ export function rootOption(raw: unknown, moduleId: string) {
   };
 }
 
-export function rootSandbox(): SandboxAdapter {
-  const moduleId = process.env.ROOT_SANDBOX_MODULE;
+export function rootTransport(payload: Record<string, unknown>, version: "draft" | "live") {
   const key = process.env.ROOT_SANDBOX_API_KEY;
-  if (!moduleId || !/^[a-zA-Z0-9_-]{1,100}$/.test(moduleId) || !key || /[:\s]/.test(key))
-    throw new QuoteFailure("unavailable");
-
-  async function request(signal: AbortSignal, reference?: string) {
-    const res = await fetch(reference ? endpoint + "/" + reference : endpoint + "?version=draft", {
-      method: reference ? "GET" : "POST",
-      headers: {
-        authorization: "Basic " + Buffer.from(key + ":").toString("base64"),
-        accept: "application/json",
-        "content-type": "application/json",
+  if (!key || /[:\s]/.test(key)) throw new QuoteFailure("unavailable");
+  return async function request(signal: AbortSignal, reference?: string) {
+    if (reference !== undefined && !z.string().uuid().safeParse(reference).success)
+      throw new QuoteFailure("invalid_response");
+    const res = await fetch(
+      reference ? endpoint + "/" + reference : endpoint + "?version=" + version,
+      {
+        method: reference ? "GET" : "POST",
+        headers: {
+          authorization: "Basic " + Buffer.from(key + ":").toString("base64"),
+          accept: "application/json",
+          "content-type": "application/json",
+        },
+        body: reference ? undefined : JSON.stringify(payload),
+        signal,
+        redirect: "error",
+        cache: "no-store",
       },
-      body: reference ? undefined : JSON.stringify({ type: moduleId, ...example }),
-      signal,
-      redirect: "error",
-      cache: "no-store",
-    });
+    );
     if (!res.ok || !/^application\/json\b/i.test(res.headers.get("content-type") ?? "")) {
       await res.body?.cancel();
       throw new QuoteFailure(res.ok ? "invalid_response" : "upstream");
@@ -75,7 +77,13 @@ export function rootSandbox(): SandboxAdapter {
     const data = await readJsonWithLimit(res, 128 * 1024);
     if (data.status !== "ok") throw new QuoteFailure("invalid_response");
     return data.value;
-  }
+  };
+}
+
+export function rootSandbox(): SandboxAdapter {
+  const moduleId = process.env.ROOT_SANDBOX_MODULE;
+  if (!moduleId || !/^[a-zA-Z0-9_-]{1,100}$/.test(moduleId)) throw new QuoteFailure("unavailable");
+  const request = rootTransport({ type: moduleId, ...example }, "draft");
   return {
     id: "root",
     scenario: "workbench-demo-v1",
@@ -89,8 +97,6 @@ export function rootSandbox(): SandboxAdapter {
       });
     },
     async retrieve(reference, signal) {
-      if (!z.string().uuid().safeParse(reference).success)
-        throw new QuoteFailure("invalid_response");
       return rootOption(await request(signal, reference), moduleId);
     },
   };

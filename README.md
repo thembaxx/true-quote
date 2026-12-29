@@ -21,6 +21,8 @@ Open [http://localhost:3000](http://localhost:3000). Without the key the assista
 a 503 and says why; the engines and every check still run.
 
 Run `pnpm insurance:sandbox` to check Root's historical quote example offline.
+Use `pnpm insurance:sandbox --gadget` to replay the device quote and retrieval
+fixtures, including the incomplete second option, without credentials.
 The [insurer gateway guide](docs/insurance-sandbox.md) covers the optional South
 African sandbox, operator access and adding adapters. Customer comparisons never
 use sandbox prices.

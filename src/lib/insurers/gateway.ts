@@ -13,13 +13,18 @@ const option = z.strictObject({
   premiumCents: cents,
   coverCents: cents,
   frequency: z.enum(["monthly", "annual"]),
+  // Never project a partner-provided string. New coverage codes need review.
+  coverage: z.enum(["theft_only", "theft_and_comprehensive"]).optional(),
+  baseCents: z.number().int().nonnegative().optional(),
 });
 
+// Some create receipts omit metadata. Only retrieval can supply missing fields.
+const receipt = option.partial({ revision: true, currency: true, frequency: true });
 type Option = z.infer<typeof option>;
 export interface SandboxAdapter {
   id: string;
   scenario: string;
-  create(signal: AbortSignal): Promise<Option[]>;
+  create(signal: AbortSignal): Promise<z.infer<typeof receipt>[]>;
   retrieve(reference: string, signal: AbortSignal): Promise<Option>;
 }
 
@@ -40,8 +45,12 @@ export class QuoteFailure extends Error {
   readonly code: string;
 }
 
-function validate(value: unknown, now: number) {
-  const parsed = option.safeParse(value);
+function validate<T extends typeof receipt | typeof option>(
+  schema: T,
+  value: unknown,
+  now: number,
+): z.infer<T> {
+  const parsed = schema.safeParse(value);
   if (
     !parsed.success ||
     parsed.data.issuedAt > now + 60_000 ||
@@ -49,29 +58,38 @@ function validate(value: unknown, now: number) {
   )
     throw new QuoteFailure("invalid_response");
   if (parsed.data.expiresAt <= now) throw new QuoteFailure("expired");
-  return parsed.data;
+  return parsed.data as z.infer<T>;
 }
 
 // Request-scoped reconciliation. No endpoint accepts an arbitrary insurer reference.
 // Never expose raw packages, keys, input data or an identifier usable as a live quote.
-export async function runSandbox(adapter: SandboxAdapter, signal: AbortSignal) {
+export async function runSandbox(
+  adapter: SandboxAdapter,
+  signal: AbortSignal,
+  now: () => number = Date.now,
+) {
   signal.throwIfAborted();
   const created = await adapter.create(signal);
   if (!created.length) throw new QuoteFailure("no_options");
   if (created.length > 8) throw new QuoteFailure("invalid_response");
-  const options = created.map((o) => validate(o, Date.now()));
+  const options = created.map((o) => validate(receipt, o, now()));
   if (new Set(options.map((o) => o.reference)).size !== options.length)
     throw new QuoteFailure("invalid_response");
   const results = [];
   for (const expected of options) {
     signal.throwIfAborted();
-    const actual = validate(await adapter.retrieve(expected.reference, signal), Date.now());
-    if (option.keyof().options.some((key) => actual[key] !== expected[key]))
+    const actual = validate(option, await adapter.retrieve(expected.reference, signal), now());
+    if (
+      option
+        .keyof()
+        .options.some((key) => expected[key] !== undefined && actual[key] !== expected[key])
+    )
       throw new QuoteFailure("mismatch");
     // This is premium arithmetic only. No excess or claim cost is known.
     const { annual, monthly } = premiumCost(actual.premiumCents, actual.frequency === "annual");
     results.push({
       option: results.length + 1,
+      ...(actual.coverage ? { coverage: actual.coverage, excessStatus: "unknown" as const } : {}),
       currency: actual.currency,
       frequency: actual.frequency,
       premiumCents: actual.premiumCents,
@@ -83,7 +101,7 @@ export async function runSandbox(adapter: SandboxAdapter, signal: AbortSignal) {
     });
   }
   signal.throwIfAborted();
-  for (const o of options) validate(o, Date.now());
+  if (options.some((o) => o.expiresAt <= now())) throw new QuoteFailure("expired");
   return {
     environment: "sandbox" as const,
     provider: adapter.id,
