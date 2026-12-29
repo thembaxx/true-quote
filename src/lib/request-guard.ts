@@ -18,7 +18,7 @@ export type LimitedJsonRead =
  * the stream the moment the cap is exceeded — never buffering an unbounded body to parse.
  */
 export async function readJsonWithLimit(
-  request: Request,
+  request: Pick<Request, "headers" | "body">,
   maxBytes: number = MAX_JSON_BODY_BYTES,
 ): Promise<LimitedJsonRead> {
   const declared = Number(request.headers.get("content-length") ?? 0);

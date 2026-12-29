@@ -8,18 +8,22 @@ import { matchesProvider, toCents, toZar } from "./money";
 
 import { publishedRateCardIsCurrent } from "@/lib/data/rate-card";
 
-/** Cash flows for a confirmed policy. Annual billing retains its exact cents. */
-export function policyCost(premiumCents: number, annualBilling: boolean, excessCents: number) {
-  if (
-    !Number.isSafeInteger(premiumCents) ||
-    premiumCents <= 0 ||
-    !Number.isSafeInteger(excessCents) ||
-    excessCents < 0
-  )
+/** Premium-only comparison for level payments. No claim terms are implied. */
+export function premiumCost(premiumCents: number, annualBilling: boolean) {
+  if (!Number.isSafeInteger(premiumCents) || premiumCents <= 0)
     throw Error("Check the premium and excess.");
   const annual = annualBilling ? premiumCents : premiumCents * 12;
+  if (!Number.isSafeInteger(annual)) throw Error("Check the policy amounts.");
+  return { monthly: Math.round(annual / 12), annual };
+}
+
+/** Cash flows for a confirmed policy. Annual billing retains its exact cents. */
+export function policyCost(premiumCents: number, annualBilling: boolean, excessCents: number) {
+  if (!Number.isSafeInteger(excessCents) || excessCents < 0)
+    throw Error("Check the premium and excess.");
+  const { monthly, annual } = premiumCost(premiumCents, annualBilling);
   if (!Number.isSafeInteger(annual + excessCents)) throw Error("Check the policy amounts.");
-  return { monthly: Math.round(annual / 12), annual, withClaim: annual + excessCents };
+  return { monthly, annual, withClaim: annual + excessCents };
 }
 
 /** No interpolation, age loading or fallback premium outside a published band. */
