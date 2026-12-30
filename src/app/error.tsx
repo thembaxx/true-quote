@@ -30,7 +30,7 @@ export default function DeskError({
   }, [error]);
 
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 py-10">
+    <main className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-center px-4 pb-[calc(2.5rem+env(safe-area-inset-bottom))] pt-[calc(2.5rem+env(safe-area-inset-top))]">
       <div role="alert" className="flex flex-col gap-3 rounded-sheet bg-shell p-5 shadow-rest">
         <div className="flex flex-col gap-3 rounded-row bg-warn-soft/45 px-4 py-4">
           <div className="flex flex-col gap-1.5">

@@ -5,7 +5,7 @@ import { once } from "node:events";
 import { jsPDF } from "jspdf";
 import fixture from "../fixtures/medical-transcript.json";
 import { openReady } from "./open-ready";
-// The desk lives at /app; / is the landing page and registers no worker.
+// The desk lives at /app; the worker registers from the root layout with scope "/".
 const DESK_PATH = "/app";
 test.beforeEach(async ({ page }) => {
   await page.route("**/api/generate-ui", (r) => r.abort());

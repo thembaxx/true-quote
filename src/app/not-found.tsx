@@ -3,7 +3,7 @@ import { Brand } from "@/components/brand";
 
 export default function NotFound() {
   return (
-    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-5 px-6 py-16 text-center text-ink">
+    <main className="relative isolate flex min-h-dvh flex-col items-center justify-center gap-5 px-6 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-[calc(4rem+env(safe-area-inset-top))] text-center text-ink">
       <Brand crowded={false} />
       <h1 className="text-title-1 font-semibold">We couldn’t find this page</h1>
       <p className="text-body text-ink-muted">

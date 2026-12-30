@@ -547,10 +547,6 @@ function DeskSession({
   } = useSavedQuotes({ quoteEvidence });
 
   useEffect(() => {
-    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
-      void navigator.serviceWorker
-        .register("/desk-offline.js", { updateViaCache: "none" })
-        .catch(() => {});
     const update = () => setOnline(navigator.onLine);
     update();
     window.addEventListener("online", update);

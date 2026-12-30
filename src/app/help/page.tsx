@@ -96,7 +96,7 @@ export default function HelpPage() {
       <JsonLd data={breadcrumbSchema([{ name: "Help", path: "/help" }])} />
       <JsonLd data={HELP_FAQ_SCHEMA} />
       <PageHeader title="Help" />
-      <main className="mx-auto w-full max-w-[48rem] px-4 pb-20 pt-6 max-[23rem]:px-3 sm:px-6 sm:pt-10">
+      <main className="mx-auto w-full max-w-[48rem] px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-6 max-[23rem]:px-3 sm:px-6 sm:pt-10">
         <h1 className="text-balance text-title-1 font-semibold text-ink">How QuoteDesk works</h1>
 
         <div className="mt-8">

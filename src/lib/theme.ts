@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useSyncExternalStore } from "react";
+import { BRAND_COLORS } from "@/lib/brand-mark";
 
 /**
  * Appearance preference. `auto` follows the operating system; the resolved
@@ -81,8 +82,15 @@ function resolve(mode: ThemeMode): "light" | "dark" {
 }
 
 function apply(mode: ThemeMode): void {
+  const resolved = resolve(mode);
   try {
-    document.documentElement.dataset.theme = resolve(mode);
+    document.documentElement.dataset.theme = resolved;
+    // Keep browser chrome (and iOS standalone status bar) on the app's ground,
+    // even when the chosen theme differs from the operating system scheme.
+    const ground = resolved === "dark" ? BRAND_COLORS.darkGround : BRAND_COLORS.lightGround;
+    document
+      .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
+      .forEach((meta) => meta.setAttribute("content", ground));
   } catch {
     // Nothing to apply into.
   }

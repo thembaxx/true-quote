@@ -8,6 +8,7 @@ import { Monitor } from "@phosphor-icons/react/dist/csr/Monitor";
 import { Moon } from "@phosphor-icons/react/dist/csr/Moon";
 import { Sun } from "@phosphor-icons/react/dist/csr/Sun";
 import { Segmented, type SegmentOption } from "@/components/ui/Segmented";
+import { InstallApp } from "./InstallApp";
 import { ReadingPreferences } from "./ReadingPreferences";
 import { useTheme, type ThemeMode } from "@/lib/theme";
 
@@ -288,6 +289,7 @@ export function SettingsDrawer({ open, onClose, returnFocus }: SettingsDrawerPro
                   className="grid w-full grid-cols-3 [&>*]:min-w-0 [&>*]:px-1 [&_span]:whitespace-normal [&_span]:wrap-anywhere [&_svg]:max-[380px]:hidden"
                 />
               </section>
+              <InstallApp />
               <Toggle
                 checked={prefs.sounds}
                 onChange={() => setPref("sounds", !prefs.sounds)}

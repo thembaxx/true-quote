@@ -13,7 +13,7 @@ export default function BreachCheckPage() {
     <div className="min-h-dvh bg-page text-ink">
       <JsonLd data={breadcrumbSchema([{ name: "Breach check", path: "/breach-check" }])} />
       <PageHeader title="Breach check" />
-      <main className="mx-auto w-full max-w-[48rem] px-4 pb-20 pt-6 max-[23rem]:px-3 sm:px-6 sm:pt-10">
+      <main className="mx-auto w-full max-w-[48rem] px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] pt-6 max-[23rem]:px-3 sm:px-6 sm:pt-10">
         <h1 className="text-balance text-title-1 font-semibold text-ink">
           Check what has already leaked
         </h1>

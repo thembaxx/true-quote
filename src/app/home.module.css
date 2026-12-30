@@ -1,6 +1,8 @@
 .home {
   --pad: clamp(20px, 5vw, 80px);
   --space: max(var(--pad), calc((100% - 1152px) / 2));
+  min-height: 100vh;
+  min-height: 100dvh;
   background: var(--color-surface);
   color: var(--color-ink);
   font: 400 1rem/1.55 var(--font-sans);
@@ -53,6 +55,12 @@
   gap: 16px;
   padding: 16px var(--space);
   font-size: 0.94rem;
+}
+header.mast {
+  padding-top: calc(16px + env(safe-area-inset-top));
+}
+footer.mast {
+  padding-bottom: calc(16px + env(safe-area-inset-bottom));
 }
 .brand,
 .mast nav {
@@ -611,6 +619,9 @@
   .mast {
     padding-block: 12px;
   }
+  header.mast {
+    padding-top: calc(12px + env(safe-area-inset-top));
+  }
   header.mast nav {
     display: none;
   }
@@ -720,7 +731,7 @@
   }
   footer.mast {
     flex-direction: column;
-    padding: 32px 12px 88px;
+    padding: 32px 12px calc(88px + env(safe-area-inset-bottom));
   }
   footer.mast nav {
     flex-wrap: wrap;

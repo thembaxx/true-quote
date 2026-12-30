@@ -31,6 +31,7 @@ const GeistMono = localFont({
   weight: "100 900",
   preload: false,
 });
+import { BRAND_COLORS } from "@/lib/brand-mark";
 import { OG_IMAGE } from "@/lib/seo";
 import {
   SITE_COUNTRY,
@@ -40,7 +41,46 @@ import {
   SITE_TAGLINE,
   SITE_URL,
 } from "@/lib/site";
+import { PwaRuntime } from "@/components/PwaRuntime";
 import "./globals.css";
+
+/**
+ * iOS standalone launch screens. Each entry pairs a dark launch image with a
+ * light fallback for the same Device Metrics values so the app opens on its
+ * own ground instead of a white flash.
+ */
+const STARTUP_DEVICES = [
+  { name: "iphone16promax", width: 440, height: 956, ratio: 3 },
+  { name: "iphone16pro", width: 402, height: 874, ratio: 3 },
+  { name: "iphone15", width: 393, height: 852, ratio: 3 },
+  { name: "iphone15plus", width: 430, height: 932, ratio: 3 },
+  { name: "iphone13promax", width: 428, height: 926, ratio: 3 },
+  { name: "iphone13", width: 390, height: 844, ratio: 3 },
+  { name: "iphone11pro", width: 375, height: 812, ratio: 3 },
+  { name: "iphone11", width: 414, height: 896, ratio: 2 },
+  { name: "iphone8plus", width: 414, height: 736, ratio: 3 },
+  { name: "iphonese", width: 375, height: 667, ratio: 2 },
+  { name: "ipad102", width: 810, height: 1080, ratio: 2 },
+  { name: "ipadair", width: 820, height: 1180, ratio: 2 },
+  { name: "ipadpro11", width: 834, height: 1194, ratio: 2 },
+  { name: "ipadpro12", width: 1024, height: 1366, ratio: 2 },
+  { name: "ipadmini", width: 744, height: 1133, ratio: 2 },
+  { name: "ipad97", width: 768, height: 1024, ratio: 2 },
+] as const;
+
+const STARTUP_IMAGES = STARTUP_DEVICES.flatMap(({ name, width, height, ratio }) => {
+  const base = `(device-width: ${width}px) and (device-height: ${height}px) and (-webkit-device-pixel-ratio: ${ratio}) and (orientation: portrait)`;
+  return [
+    {
+      url: `/splash/${name}-dark.png`,
+      media: `${base} and (prefers-color-scheme: dark)`,
+    },
+    {
+      url: `/splash/${name}.png`,
+      media: `${base} and (prefers-color-scheme: light)`,
+    },
+  ];
+});
 // Fonts (see the font tokens in globals.css): Geist Smart carries display,
 // prose, labels and figures, with all eight smart-fonts features on.
 // Geist Mono is kept only where a fixed advance matters (reference codes,
@@ -86,7 +126,10 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: SITE_NAME,
+    // Edge-to-edge under the status bar in standalone mode; the dynamic
+    // theme-color pair below tells iOS which contrast to use for its glyphs.
     statusBarStyle: "black-translucent",
+    startupImage: STARTUP_IMAGES,
   },
   openGraph: {
     type: "website",
@@ -120,8 +163,8 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f6f7fb" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d1018" },
+    { media: "(prefers-color-scheme: light)", color: BRAND_COLORS.lightGround },
+    { media: "(prefers-color-scheme: dark)", color: BRAND_COLORS.darkGround },
   ],
   colorScheme: "light dark",
   width: "device-width",
@@ -138,7 +181,13 @@ export const viewport: Viewport = {
  * Runs before hydration; the html element carries suppressHydrationWarning
  * because the attribute is set outside React.
  */
-const THEME_SCRIPT = `try{if(location.pathname==="/app"&&!location.search&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone){document.documentElement.dataset.cold="1";try{if(sessionStorage.getItem("truequote.chat"))document.documentElement.dataset.resume="1"}catch(e){}}}catch(e){}try{let t=localStorage.getItem("truequote.theme");if(t!=="light"&&t!=="dark"){t=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+const THEME_SCRIPT = `try{if(location.pathname==="/app"&&!location.search&&!matchMedia("(display-mode: standalone)").matches&&!navigator.standalone){document.documentElement.dataset.cold="1";try{if(sessionStorage.getItem("truequote.chat"))document.documentElement.dataset.resume="1"}catch(e){}}}catch(e){}try{var c=function(r){var m=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<m.length;i++)m[i].setAttribute("content",r==="dark"?"${BRAND_COLORS.darkGround}":"${BRAND_COLORS.lightGround}")};var q=window.matchMedia("(prefers-color-scheme: dark)");var t=null;try{t=localStorage.getItem("truequote.theme")}catch(e){}if(t!=="light"&&t!=="dark"){t=q.matches?"dark":"light"}document.documentElement.dataset.theme=t;c(t);try{q.addEventListener("change",function(){var s=null;try{s=localStorage.getItem("truequote.theme")}catch(e){}if(s==="light"||s==="dark")return;var r=q.matches?"dark":"light";document.documentElement.dataset.theme=r;c(r)})}catch(e){}}catch(e){}`;
+/**
+ * Captures the Chromium install prompt before hydration so the settings
+ * install button can offer it later, and records an installed event so the
+ * button can retire once the app has been added to the home screen.
+ */
+const INSTALL_PROMPT_SCRIPT = `try{window.addEventListener("beforeinstallprompt",function(e){try{e.preventDefault()}catch(_){}window.__quotedeskInstallPrompt=e;window.dispatchEvent(new Event("quotedesk:installprompt"))});window.addEventListener("appinstalled",function(){window.__quotedeskInstallPrompt=null;window.__quotedeskAppInstalled=true;window.dispatchEvent(new Event("quotedesk:installed"))})}catch(e){}`;
 /**
  * Applies saved display settings (large text, high contrast, reduced motion)
  * before first paint, so nothing flashes from small to large or low to high contrast.
@@ -225,11 +274,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       data-theme="light"
     >
       <head>
-        <meta charSet="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+        {/* Safari still keys standalone mode off the Apple-prefixed name;
+            Next metadata emits only the standard mobile-web-app-capable. */}
         <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-        <meta name="mobile-web-app-capable" content="yes" />
         <link
           rel="preload"
           href="/fonts/GeistSmart-2.0.0.woff2"
@@ -240,13 +287,17 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DISPLAY_SETTINGS_SCRIPT }} />
         <script nonce={nonce} dangerouslySetInnerHTML={{ __html: DRAFT_CAPTURE_SCRIPT }} />
+        <script nonce={nonce} dangerouslySetInnerHTML={{ __html: INSTALL_PROMPT_SCRIPT }} />
         <script
           nonce={nonce}
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: STRUCTURED_DATA }}
         />
       </head>
-      <body className="flex min-h-full flex-col bg-canvas text-ink">{children}</body>
+      <body className="flex min-h-full flex-col bg-canvas text-ink">
+        {children}
+        <PwaRuntime />
+      </body>
     </html>
   );
 }

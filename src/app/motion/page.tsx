@@ -66,8 +66,8 @@ export default function MotionPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-8 sm:py-10">
+    <div className="min-h-dvh bg-canvas">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-[calc(1.5rem+env(safe-area-inset-top))] sm:px-8 sm:pb-[calc(2.5rem+env(safe-area-inset-bottom))] sm:pt-[calc(2.5rem+env(safe-area-inset-top))]">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/"
