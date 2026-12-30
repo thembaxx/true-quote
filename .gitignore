@@ -36,6 +36,8 @@
 # misc
 .DS_Store
 *.pem
+# local scratch scripts (audits, one-off repros)
+/.tmp-*
 
 # package manager lockfiles other than pnpm
 package-lock.json

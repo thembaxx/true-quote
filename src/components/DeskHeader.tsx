@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ComponentProps } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { List } from "@phosphor-icons/react/dist/csr/List";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
@@ -11,13 +12,19 @@ import { Brand } from "@/components/brand";
 import { ConversationTools } from "@/components/ConversationTools";
 import { DeskMenu } from "@/components/DeskMenu";
 import { NotificationBell } from "@/components/NotificationBell";
-import { SettingsDrawer } from "@/components/SettingsDrawer";
 import { Button } from "@/components/ui/Button";
 import { ScrollProgressBar } from "@/components/ui/ScrollProgressBar";
 import { Sheet } from "@/components/ui/Sheet";
 import { Tooltip } from "@/components/ui/Tooltip";
 import { duration, ease, press, spring } from "@/lib/motion";
 import type { Profile } from "@/lib/profile";
+
+// Settings is only opened from the menu; keeping the drawer and its install
+// and voice controls out of the initial /app chunk protects first paint.
+const SettingsDrawer = dynamic(
+  () => import("@/components/SettingsDrawer").then((module) => module.SettingsDrawer),
+  { ssr: false, loading: () => null },
+);
 
 const control =
   "grid size-11 place-items-center rounded-full text-ink transition-colors duration-micro ease-ui active:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
