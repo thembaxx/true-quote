@@ -209,6 +209,7 @@ struct DecisionView: View {
                     .monospacedDigit()
                 }
                 Toggle("I accept these terms and consent to confirmation.", isOn: $consent)
+                  .accessibilityIdentifier("consent")
                 Button(
                   p.uncertain
                     ? "Retry confirmation"
@@ -216,6 +217,7 @@ struct DecisionView: View {
                 ) {
                   Task { await desk.bind(p, consent: consent) }
                 }.buttonStyle(Primary()).disabled(!consent || desk.sending)
+                  .accessibilityIdentifier("confirm")
               } else {
                 Text("Expired. Review a fresh proposal to continue.").foregroundStyle(Color.blocked)
                   .onAppear { consent = false }
@@ -250,6 +252,7 @@ struct DecisionView: View {
       Task { await desk.lock(quote) }
     }
     .buttonStyle(Primary()).disabled(!quote.verified || desk.sending)
+    .accessibilityIdentifier("propose")
   }
 }
 

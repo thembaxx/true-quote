@@ -250,6 +250,7 @@ struct Price: View {
       }
       let premium = annual && q.verified ? q.yearly : nil
       Text(rand(premium ?? q.monthly) + (premium == nil ? " / month" : " / year in premiums"))
+        .accessibilityIdentifier("price-" + q.product)
         .monospacedDigit().font(.title3.weight(.semibold))
         .contentTransition(.opacity)
         .animation(reduce ? nil : .easeOut(duration: 0.15), value: premium)
@@ -312,7 +313,8 @@ struct Offer: View {
                 saved ? "Remove" : "Compare",
                 systemImage: saved ? "minus.circle" : "plus.circle"
               ).frame(minHeight: 44)
-            }
+            }.accessibilityIdentifier("save-" + q.product)
+              .accessibilityLabel((saved ? "Remove " : "Compare ") + q.provider + " " + q.name)
             if saved && (!desk.regular || desk.detail != nil) {
               Spacer(minLength: 0)
               Button {
@@ -327,6 +329,7 @@ struct Offer: View {
         }
         Button(desk.proposal(q) == nil ? "Lock Quote" : "View decision") { desk.open(q) }
           .buttonStyle(Primary()).disabled(!q.verified)
+          .accessibilityIdentifier("decision-" + q.product)
       }
       Divider().padding(.top, 8)
     }

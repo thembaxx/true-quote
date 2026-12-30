@@ -38,7 +38,12 @@ struct Archive: Codable {
     checks.removeAll { $0.kept == nil && $0.dates.isEmpty }
   }
   static var file: URL {
-    URL.applicationSupportDirectory.appending(path: "QuoteDesk-v1.json")
+    #if QD_VISUAL_REVIEW && targetEnvironment(simulator)
+    if let run = ProcessInfo.processInfo.environment["QD_RUN"] {
+      return URL.applicationSupportDirectory.appending(path: "review-\(run).json")
+    }
+    #endif
+    return URL.applicationSupportDirectory.appending(path: "QuoteDesk-v1.json")
   }
   static func read() -> Archive {
     guard let bytes = try? Data(contentsOf: file),
@@ -207,7 +212,9 @@ final class Desk {
       } catch {
         guard !Task.isCancelled else { return }
         threads[id]?.turns[index].issue = error.localizedDescription
-        if replay || error is API.Problem { archive.pendingChat = nil }
+        // Keep a replayable ID through transient network failures, including
+        // when the first foreground replay itself was offline.
+        if error is API.Problem { archive.pendingChat = nil }
       }
     }
   }

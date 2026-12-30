@@ -42,23 +42,27 @@ it("checks both journal identifiers before returning a lockable native row", asy
     const response = await verify(post({ chatId, turnId }));
     expect(response.headers.get("cache-control")).toBe("no-store");
     const receipt = await response.json();
-    if (process.env.QD_TEST_EXPORT) {
-      writeFileSync(
-        join(process.env.QD_TEST_EXPORT, category + ".json"),
-        JSON.stringify({ stream, receipt, chatId, prompt: text }),
-      );
-    }
     expect(receipt.ok, category).toBe(true);
     const quote = receipt.rows[0];
     expect(quote.category).toBe(category);
     if (category === "medical") expect(quote.yearlyPremium).toBeCloseTo(quote.monthlyZar * 12);
     const proposal = await decide(post({ action: "propose", chatId, turnId, quote }));
     expect(proposal.status).toBe(200);
-    const { decisionId, evidence } = await proposal.json();
+    const decision = await proposal.json();
+    const { decisionId, evidence } = decision;
     expect(evidence).toMatchObject({ turnId, ok: true });
     expect((await decide(post({ action: "confirm", decisionId, consent: false }))).status).toBe(
       409,
     );
-    expect((await decide(post({ action: "confirm", decisionId, consent: true }))).status).toBe(200);
+    const confirmation = await decide(post({ action: "confirm", decisionId, consent: true }));
+    expect(confirmation.status).toBe(200);
+    if (process.env.QD_TEST_EXPORT) {
+      const confirmed = await confirmation.json();
+      expect(confirmed.reference).toBeTruthy();
+      writeFileSync(
+        join(process.env.QD_TEST_EXPORT, category + ".json"),
+        JSON.stringify({ stream, receipt, chatId, prompt: text, decision, confirmed }),
+      );
+    }
   }
 });

@@ -1,6 +1,11 @@
 name: Native visual review
 on:
   workflow_dispatch:
+    inputs:
+      interactionsOnly:
+        description: Run only native interaction tests
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -33,7 +38,38 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
+  interactions:
+    needs: samples
+    strategy:
+      fail-fast: false
+      matrix:
+        family: [iPhone, iPad]
+    runs-on: macos-26-intel
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: comparison-streams
+          path: ${{ runner.temp }}/samples
+      - name: Exercise comparisons with XCUITest
+        run: bash ios/Tests/interactions.sh "${{ matrix.family }}"
+      - name: Export test attachments
+        if: ${{ !cancelled() }}
+        run: |
+          result="$RUNNER_TEMP/interaction/Results.xcresult"
+          if [[ -d "$result" ]]; then
+            xcrun xcresulttool export attachments --path "$result" --output-path attachments
+          fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: interactions-${{ matrix.family }}
+          path: attachments/
+          retention-days: 7
+
   simulator:
+    if: ${{ !inputs.interactionsOnly }}
     needs: samples
     strategy:
       fail-fast: false

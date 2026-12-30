@@ -22,7 +22,19 @@ extension Notification.Name { static let openRequest = Notification.Name("QuoteD
 @main struct QuoteDeskApp: App {
   private let alerts = Alerts()
   init() { UNUserNotificationCenter.current().delegate = alerts }
-  var body: some Scene { WindowGroup { Workspace() } }
+  var body: some Scene {
+    WindowGroup {
+      #if QD_VISUAL_REVIEW && targetEnvironment(simulator)
+      if ProcessInfo.processInfo.environment["QD_NARROW"] == "1" {
+        Workspace().environment(\.horizontalSizeClass, .compact).frame(width: 375)
+      } else {
+        Workspace()
+      }
+      #else
+      Workspace()
+      #endif
+    }
+  }
 }
 
 extension Color {
@@ -144,7 +156,8 @@ struct Workspace: View {
       guard phase == .active, let screen = ProcessInfo.processInfo.environment["QD_SCREEN"] else {
         return
       }
-      let marker = URL.documentsDirectory.appending(path: screen + ".ready")
+      let key = ProcessInfo.processInfo.environment["QD_RUN"] ?? screen
+      let marker = URL.documentsDirectory.appending(path: key + ".ready")
       guard !FileManager.default.fileExists(atPath: marker.path) else { return }
       do {
         try desk.prepareCapture(screen)

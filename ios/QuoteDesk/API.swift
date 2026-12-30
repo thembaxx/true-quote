@@ -5,7 +5,13 @@ enum API {
   static let base = URL(
     string: Bundle.main.object(forInfoDictionaryKey: "QuoteDeskServer") as? String
       ?? "https://true-quote-ten.vercel.app")!
-  static let session = URLSession(configuration: .ephemeral)
+  static let session: URLSession = {
+    let config = URLSessionConfiguration.ephemeral
+    #if QD_VISUAL_REVIEW && targetEnvironment(simulator)
+    config.protocolClasses = [ReviewTransport.self]
+    #endif
+    return URLSession(configuration: config)
+  }()
 
   struct Problem: LocalizedError {
     let status: Int
