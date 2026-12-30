@@ -75,7 +75,7 @@ function SwipeLibraryRow({
             snapTo(0);
             onTogglePin();
           }}
-          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 bg-accent px-2 text-caption font-semibold text-on-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-accent"
+          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 bg-accent-fill px-2 text-caption font-semibold text-on-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-accent"
         >
           <PushPin aria-hidden className="size-4" />
           <span>{pinned ? "Unpin" : "Pin"}</span>
@@ -88,7 +88,7 @@ function SwipeLibraryRow({
             snapTo(0);
             onDelete();
           }}
-          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 bg-warn px-2 text-caption font-semibold text-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-canvas"
+          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-0.5 bg-warn px-2 text-caption font-semibold text-on-warn focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-warn"
         >
           <Trash aria-hidden className="size-4" />
           <span>Delete</span>

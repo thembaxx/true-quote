@@ -241,6 +241,11 @@
   align-items: start;
   padding: clamp(64px, 8vw, 120px) var(--space);
 }
+.demo > *,
+.guide > *,
+.faq > * {
+  min-width: 0;
+}
 .intro {
   padding-top: 20px;
 }
@@ -311,12 +316,14 @@
 }
 .modes button {
   min-height: 44px;
+  min-width: 0;
   flex: 1;
   align-self: stretch;
   font-size: 0.875rem;
   line-height: 1.25;
   border-radius: calc(var(--radius-control) - 4px);
   padding: 4px;
+  white-space: nowrap;
 }
 .modes button[aria-pressed="true"] {
   background: var(--color-surface);
@@ -435,6 +442,12 @@
   justify-content: space-between;
   gap: 12px;
   list-style: none;
+}
+.summaryLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .home summary::-webkit-details-marker {
   display: none;

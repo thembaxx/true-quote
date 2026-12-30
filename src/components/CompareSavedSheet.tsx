@@ -201,7 +201,7 @@ function SwipeToRemoveRow({
               snapTo(0);
               onReopen();
             }}
-            className="flex min-h-11 flex-1 flex-col items-center justify-center gap-1 bg-accent px-2 text-caption font-semibold text-on-accent transition-opacity disabled:opacity-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-accent"
+            className="flex min-h-11 flex-1 flex-col items-center justify-center gap-1 bg-accent-fill px-2 text-caption font-semibold text-on-accent transition-opacity disabled:opacity-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-accent"
           >
             <ArrowRight aria-hidden className="size-4" />
             <span>Open</span>
@@ -215,7 +215,7 @@ function SwipeToRemoveRow({
             snapTo(0);
             onRemove();
           }}
-          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-1 bg-warn px-2 text-caption font-semibold text-canvas focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-canvas"
+          className="flex min-h-11 flex-1 flex-col items-center justify-center gap-1 bg-warn px-2 text-caption font-semibold text-on-warn focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-on-warn"
         >
           <Trash aria-hidden className="size-4" />
           <span>Remove</span>

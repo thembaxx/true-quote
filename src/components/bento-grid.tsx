@@ -39,7 +39,7 @@ export function BentoGrid({
           <div
             key="main"
             className={`
-              bg-white
+              bg-shell
               rounded-lg
               border hairline
               overflow-hidden
@@ -57,8 +57,8 @@ export function BentoGrid({
                     inline-flex
                     items-center
                     rounded-full
-                    bg-brand-100
-                    text-brand-800
+                    bg-accent-soft
+                    text-accent
                     text-xs
                     font-medium
                     px-2.5
@@ -77,14 +77,15 @@ export function BentoGrid({
                   className={`
                     mt-4
                     w-full
+                    whitespace-nowrap
                     rounded-md
-                    bg-brand-600
-                    text-white
+                    bg-accent-fill
+                    text-on-accent
                     px-4
                     py-2
                     font-medium
                     transition-colors
-                    hover:bg-brand-500
+                    hover:bg-accent-deep
                   `}
                 >
                   {mainCard.action}
@@ -99,7 +100,7 @@ export function BentoGrid({
           <div
             key={card.title}
             className={`
-              bg-white
+              bg-shell
               rounded-lg
               border hairline
               overflow-hidden
@@ -121,8 +122,8 @@ export function BentoGrid({
                     inline-flex
                     items-center
                     rounded-full
-                    bg-brand-100
-                    text-brand-800
+                    bg-accent-soft
+                    text-accent
                     text-xs
                     font-medium
                     px-2.5
@@ -141,14 +142,15 @@ export function BentoGrid({
                   className={`
                     mt-4
                     w-full
+                    whitespace-nowrap
                     rounded-md
-                    bg-brand-600
-                    text-white
+                    bg-accent-fill
+                    text-on-accent
                     px-4
                     py-2
                     font-medium
                     transition-colors
-                    hover:bg-brand-500
+                    hover:bg-accent-deep
                   `}
                 >
                   {card.action}

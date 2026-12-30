@@ -42,8 +42,8 @@ export function PlanPicker({
         aria-label={label + ", " + selected.provider + ", " + selected.name}
         className={
           compact
-            ? "flex h-full min-h-12 w-full items-center justify-between gap-1 rounded-input bg-inset px-2.5 py-2 text-left text-callout wrap-anywhere transition-colors duration-micro active:bg-line focus-visible:outline-accent"
-            : "flex min-h-12 w-full items-center justify-between gap-1 rounded-input bg-inset px-3 py-2 text-left text-body wrap-anywhere"
+            ? "flex h-full min-h-12 w-full items-center justify-between gap-1 rounded-input bg-inset px-2.5 text-left text-callout transition-colors duration-micro active:bg-line focus-visible:outline-accent"
+            : "flex min-h-12 w-full items-center justify-between gap-2 rounded-input bg-inset px-3 py-2 text-left text-body"
         }
         onClick={() => {
           search("");
@@ -52,17 +52,19 @@ export function PlanPicker({
       >
         {compact ? (
           <>
-            <span className="min-w-0">
-              <strong className="block font-semibold text-ink">{selected.provider}</strong>
-              <span className="block text-caption text-ink-muted">{selected.name}</span>
+            <span className="min-w-0 flex-1 truncate">
+              <strong className="font-semibold text-ink">{selected.provider}</strong>{" "}
+              <span className="text-caption text-ink-muted">{selected.name}</span>
             </span>
             <CaretDown className="size-4 shrink-0 text-link" aria-hidden weight="bold" />
           </>
         ) : (
           <>
-            <span className="min-w-0">
-              <span className="block text-ink-muted">{label}</span>
-              <strong>{selected.provider}</strong>, {selected.name}
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-ink-muted">{label}</span>
+              <span className="block truncate">
+                <strong>{selected.provider}</strong>, {selected.name}
+              </span>
             </span>
             <CaretDown className="size-5 shrink-0" aria-hidden />
           </>

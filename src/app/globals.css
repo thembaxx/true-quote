@@ -435,7 +435,7 @@ html:has([data-large]) {
   --secondary-foreground: var(--color-ink);
   --muted-foreground: var(--color-ink-muted);
   --destructive: var(--color-warn);
-  --destructive-foreground: var(--color-on-accent);
+  --destructive-foreground: var(--color-on-warn);
   --border: var(--color-line);
   --input: var(--color-line-strong);
   --ring: var(--color-accent);

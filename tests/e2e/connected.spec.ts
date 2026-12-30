@@ -63,7 +63,7 @@ test("local document search finds a term and flags duplicate labels", async ({ p
       "Monthly premium R100\nMonthly premium R100\nRenewal date 2028-12-01\nPrivate wording",
     ),
   });
-  await page.getByText("Second opinion, search and review").click();
+  await page.getByText("Second opinion", { exact: true }).click();
   await expect(page.getByText(/Repeated labels/)).toBeVisible();
   await expect(page.getByText(/Page 1, Renewal date/)).toBeVisible();
   await page.getByLabel("Search document text").fill("wording");

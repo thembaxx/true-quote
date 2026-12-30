@@ -7,7 +7,7 @@
  */
 export function useFocusRing() {
   return {
-    focusVisible: "focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2",
-    focusVisibleSm: "focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-1",
+    focusVisible: "focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2",
+    focusVisibleSm: "focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-1",
   };
 }

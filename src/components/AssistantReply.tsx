@@ -437,21 +437,33 @@ export function AssistantReply({
       type="button"
       whileTap={reduceMotion ? undefined : press}
       transition={spring.snappy}
-      className="inline-flex w-full min-h-12 items-center justify-center gap-2 text-center rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      className="inline-flex w-full min-h-12 items-center justify-center gap-2 whitespace-nowrap text-center rounded-full bg-accent-fill px-4 text-callout font-semibold text-on-accent transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-accent-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       ref={comparisonTrigger}
       data-primary-action=""
       aria-expanded={comparisonOpen}
       aria-controls={comparisonOpen ? deckId : undefined}
+      aria-label={
+        comparisonOpen
+          ? "Hide full comparison"
+          : medical
+            ? inline.offers.length > 0 &&
+              inline.offers.every((offer) => offer.annualTotalZar !== undefined)
+              ? `Compare annual costs for ${inline.count} plans`
+              : `Compare ${inline.count} plans`
+            : `Compare all ${inline.count} options`
+      }
       onClick={() => setOpenTurn(comparisonOpen ? null : message.id)}
     >
-      {comparisonOpen
-        ? "Hide full comparison"
-        : medical
-          ? inline.offers.length > 0 &&
-            inline.offers.every((offer) => offer.annualTotalZar !== undefined)
-            ? `Compare annual costs for ${inline.count} plans`
-            : `Compare ${inline.count} plans`
-          : `Compare all ${inline.count} options`}
+      <span className="min-w-0 truncate">
+        {comparisonOpen
+          ? "Hide full comparison"
+          : medical
+            ? inline.offers.length > 0 &&
+              inline.offers.every((offer) => offer.annualTotalZar !== undefined)
+              ? "Compare annual costs"
+              : `Compare ${inline.count} plans`
+            : "Compare all options"}
+      </span>
       <CaretDown
         aria-hidden
         className={`size-4 shrink-0 motion-safe:transition-transform duration-short ease-ui ${comparisonOpen ? "rotate-180" : ""}`}

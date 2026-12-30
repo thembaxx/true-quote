@@ -65,11 +65,7 @@ import {
 import { buildComposerPicker, type ComposerOption } from "@/lib/composer-picker";
 import { composerScope, type ComposerScope } from "@/lib/composer-scope";
 import { looksLikeQuoteText } from "@/lib/import-quote";
-import {
-  clearPromptHistory,
-  readPromptHistory,
-  rememberPrompt,
-} from "@/lib/prompt-history";
+import { clearPromptHistory, readPromptHistory, rememberPrompt } from "@/lib/prompt-history";
 import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
 import { savedCheckAgeLabel, type SavedCheck } from "@/lib/saved-checks";
 import { savedCheckDueNote } from "@/components/RateCardNote";
@@ -214,9 +210,9 @@ export function IntentBar({
   const [paletteIndex, setPaletteIndex] = useState(0);
   const [scopeOpen, setScopeOpen] = useState(false);
   const [scopeQuery, setScopeQuery] = useState("");
-  const [scopeOverride, setScopeOverride] = useState<
-    { key: string; scope: ComposerScope } | null
-  >(null);
+  const [scopeOverride, setScopeOverride] = useState<{ key: string; scope: ComposerScope } | null>(
+    null,
+  );
   const [scopeDismissedKey, setScopeDismissedKey] = useState<string | null>(null);
   const paletteRef = useRef<HTMLDivElement>(null);
   const paletteInputRef = useRef<HTMLInputElement>(null);
@@ -642,13 +638,7 @@ export function IntentBar({
       optionsRef.current?.focus();
       return;
     }
-    if (
-      event.key === "ArrowUp" &&
-      !value &&
-      promptHistory.length > 0 &&
-      !picker &&
-      !busy
-    ) {
+    if (event.key === "ArrowUp" && !value && promptHistory.length > 0 && !picker && !busy) {
       event.preventDefault();
       setValue(promptHistory[0]);
       return;
@@ -875,8 +865,7 @@ export function IntentBar({
 
   const latestUserId = history?.at(-1)?.id ?? "";
   const computedScope = useMemo(() => composerScope(history), [history]);
-  const activeScope =
-    scopeOverride?.key === latestUserId ? scopeOverride.scope : computedScope;
+  const activeScope = scopeOverride?.key === latestUserId ? scopeOverride.scope : computedScope;
   const scopeHidden = !!activeScope && scopeDismissedKey === latestUserId;
   const scopeChoices = ENTRY_SUGGESTIONS.map((entry) => ({
     id: entry.id,
@@ -941,10 +930,7 @@ export function IntentBar({
       return [];
     const label = activeScope.label.toLowerCase();
     if (label.includes("medical")) {
-      return [
-        "Add my partner to this medical aid",
-        "What if I lower my budget?",
-      ];
+      return ["Add my partner to this medical aid", "What if I lower my budget?"];
     }
     if (label.includes("insurance") || label.includes("cover")) {
       return ["What if I raise my cover?", "Add a second driver"];
@@ -1170,7 +1156,11 @@ export function IntentBar({
                     aria-label="Search products to compare"
                     className="min-h-11 w-full rounded-xs bg-inset px-3 text-callout text-ink outline-none placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                   />
-                  <div role="listbox" aria-label="Compare another product" className="mt-1 flex flex-col">
+                  <div
+                    role="listbox"
+                    aria-label="Compare another product"
+                    className="mt-1 flex flex-col"
+                  >
                     {visibleScopeChoices.map((choice) => (
                       <button
                         key={choice.id}
@@ -1250,7 +1240,11 @@ export function IntentBar({
                 placeholder="Search comparisons, saved checks or import"
                 className="min-h-11 w-full rounded-xs bg-inset px-3 text-callout text-ink outline-none placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
               />
-              <div role="listbox" aria-label="Commands" className="mt-1 flex max-h-64 flex-col overflow-y-auto">
+              <div
+                role="listbox"
+                aria-label="Commands"
+                className="mt-1 flex max-h-64 flex-col overflow-y-auto"
+              >
                 {visiblePalette.map((action, index) => (
                   <button
                     key={action.id}
@@ -1967,7 +1961,7 @@ export function IntentBar({
                     transition={spring.snappy}
                     className={`composer-mic relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 ${
                       listening
-                        ? "bg-warn text-on-accent"
+                        ? "bg-warn text-on-warn"
                         : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"
                     }`}
                     onClick={() => {
@@ -2021,31 +2015,27 @@ export function IntentBar({
               )}
             </AnimatePresence>
           </form>
-          {!busy &&
-            !value &&
-            !reply &&
-            online &&
-            contextualAsks.length > 0 && (
-              <div
-                role="group"
-                aria-label="Suggested follow-ups"
-                className="flex flex-wrap gap-1.5 px-1"
-              >
-                {contextualAsks.map((ask) => (
-                  <button
-                    key={ask}
-                    type="button"
-                    className="min-h-11 rounded-control border border-line bg-shell px-3 text-callout font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    onClick={() => {
-                      setValue(ask);
-                      focusField();
-                    }}
-                  >
-                    {ask}
-                  </button>
-                ))}
-              </div>
-            )}
+          {!busy && !value && !reply && online && contextualAsks.length > 0 && (
+            <div
+              role="group"
+              aria-label="Suggested follow-ups"
+              className="flex flex-wrap gap-1.5 px-1"
+            >
+              {contextualAsks.map((ask) => (
+                <button
+                  key={ask}
+                  type="button"
+                  className="min-h-11 rounded-control border border-line bg-shell px-3 text-callout font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  onClick={() => {
+                    setValue(ask);
+                    focusField();
+                  }}
+                >
+                  {ask}
+                </button>
+              ))}
+            </div>
+          )}
           {dock === "inline" && draftTools}
           <AnimatePresence initial={false}>
             {extrasOpen && !busy && hasExtras && (

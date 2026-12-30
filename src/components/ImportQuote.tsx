@@ -54,6 +54,12 @@ export function ImportQuote({
   );
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
+  // Parents pass a fresh status callback each render. Keep it in a ref so a
+  // report rerender never makes `read` change identity and restart the file.
+  const report = useRef(onStatus);
+  useEffect(() => {
+    report.current = onStatus;
+  });
   const read = useCallback(
     async function read(file: File, approved = false) {
       hold(null);
@@ -72,7 +78,7 @@ export function ImportQuote({
         setPreview(URL.createObjectURL(new Blob([file], { type: "application/pdf" })));
       }
       setReading(true);
-      onStatus?.("reading");
+      report.current?.("reading");
       setNote("Reading on this device…");
       try {
         const contents: string[] = [];
@@ -90,7 +96,7 @@ export function ImportQuote({
         if (abort.signal.aborted) return;
         capture(contents);
         setRows(found);
-        onStatus?.("done");
+        report.current?.("done");
         setNote(
           found.length
             ? "Check each amount against the original before using it."
@@ -98,7 +104,7 @@ export function ImportQuote({
         );
       } catch (error) {
         if (abort.signal.aborted) return;
-        onStatus?.("failed");
+        report.current?.("failed");
         if (error instanceof Error && error.message === "scan-permission") {
           hold(file);
           setNote(
@@ -113,7 +119,7 @@ export function ImportQuote({
         if (!abort.signal.aborted) setReading(false);
       }
     },
-    [lite, onStatus],
+    [lite],
   );
   useEffect(() => {
     if (!initialFile) return;

@@ -103,7 +103,7 @@ export function FaqPanel({
                   !active && "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset/60",
                 )}
               >
-                <span className="min-w-0 text-pretty wrap-anywhere">{item.question}</span>
+                <span className="min-w-0 truncate">{item.question}</span>
                 <CaretDown
                   aria-hidden
                   weight="bold"

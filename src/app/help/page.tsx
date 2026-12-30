@@ -17,7 +17,7 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
   mainEntity: [
     {
       "@type": "Question",
-      name: "Do I need an account or a phone number to compare?",
+      name: "Do I need an account?",
       acceptedAnswer: {
         "@type": "Answer",
         text: "No. We only ask for details that affect the price, such as age, province or household size. Skip those questions and you can still get a general answer. We never ask for an ID number, bank details or medical records.",
@@ -33,7 +33,7 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
     },
     {
       "@type": "Question",
-      name: "What does shortlisting a quote do?",
+      name: "What does shortlisting do?",
       acceptedAnswer: {
         "@type": "Answer",
         text: "It saves a dated record of the comparison you saw. It is not an application. Shortlisting stores the comparison with a server-issued reference and the date, and lets you download a PDF schedule. Underwriting and final acceptance still sit with the provider, and credit comparisons still need an affordability assessment.",
@@ -57,7 +57,7 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
     },
     {
       "@type": "Question",
-      name: "How do I delete my saved quotes?",
+      name: "Delete saved quotes?",
       acceptedAnswer: {
         "@type": "Answer",
         text: "Remove them in the compare shelf, or clear site data in your browser. Starting a new comparison clears this tab's conversation but keeps your shelf; clearing site data removes the shelf and your theme choice as well.",

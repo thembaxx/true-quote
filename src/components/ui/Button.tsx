@@ -18,7 +18,7 @@ const VARIANT: Record<ButtonVariant, string> = {
   ghost:
     "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60",
   danger:
-    "bg-warn text-canvas [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint",
+    "bg-warn text-on-warn [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint",
   /** Outlined commit (shortlist from a live row): reads clearly without
    * filling the row or competing with the single primary button. */
   outline:
@@ -80,7 +80,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       whileTap={blocked || reduceMotion ? undefined : { scale: pressScale }}
       transition={spring.snappy}
       className={cn(
-        "relative inline-flex select-none items-center justify-center rounded-control font-medium transition-[transform] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "relative inline-flex select-none items-center justify-center whitespace-nowrap rounded-control font-medium transition-[transform] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         SIZE[size],
         VARIANT[variant],
         fullWidth && "w-full",

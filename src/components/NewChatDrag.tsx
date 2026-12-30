@@ -210,7 +210,7 @@ export function NewChatDrag({ onNewChat }: NewChatDragProps) {
       }}
       className={`
         size-11 rounded-full flex items-center justify-center
-        ${committed ? "bg-accent border-none shadow-lift" : "bg-surface border border-line/70"}
+        ${committed ? "bg-accent-fill border-none shadow-lift" : "bg-surface border border-line/70"}
         [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent
       `}

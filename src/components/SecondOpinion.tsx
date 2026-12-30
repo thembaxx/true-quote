@@ -81,7 +81,7 @@ export default function SecondOpinion({
   const action = "min-h-11 text-left font-medium text-accent";
   return (
     <details className="space-y-3 border-t border-line">
-      <summary className={action}>Second opinion, search and review</summary>
+      <summary className={action + " whitespace-nowrap"}>Second opinion</summary>
       <p className="text-catch">
         Check the original document. A missed label does not establish that a fee or exclusion is
         absent.

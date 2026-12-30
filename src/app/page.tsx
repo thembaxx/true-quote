@@ -17,7 +17,7 @@ function Logo() {
 }
 const answers = [
   [
-    "Do I need to share my phone number?",
+    "Do I need a phone number?",
     "No. You can compare without an account, ID number or phone number. A callback is optional. Leave personal identifiers out of your question.",
   ],
   [
@@ -29,7 +29,7 @@ const answers = [
     "No. A comparison helps you shortlist options. Confirm the latest terms with the provider. Final cover may require underwriting, and credit depends on an affordability assessment.",
   ],
   [
-    "Can I check my medical aid renewal?",
+    "Can I check my renewal?",
     "Yes. Choose your current plan and household size to compare the new contribution with what you pay today.",
   ],
 ];
@@ -98,7 +98,9 @@ export default function Home() {
           <div>
             {answers.map(([q, a], i) => (
               <details key={q}>
-                <summary>{q}</summary>
+                <summary>
+                  <span className={s.summaryLabel}>{q}</span>
+                </summary>
                 <p>{a}</p>
                 {i === 3 && (
                   <Link href="/renewal">

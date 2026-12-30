@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import { CheckCircle } from "@phosphor-icons/react/dist/csr/CheckCircle";
 /**
  * Overlay components from the design cheatsheet
  * Drawer, bottom sheet, popover, tooltip, toast, banner
@@ -34,7 +35,7 @@ export function Drawer({ side, width, height, open, onClose, children, className
       }}
     >
       <div
-        className={"absolute bg-white p-6 " + (className ?? "")}
+        className={"absolute bg-shell p-6 text-ink " + (className ?? "")}
         style={{ width, height, [side]: 0 }}
       >
         {children}
@@ -163,8 +164,8 @@ export function TooltipWithHover({
           -translate-x-1/2
           px-2
           text-xs
-          text-ink-muted
-          bg-white
+          text-ink
+          bg-shell
           rounded
           shadow-medium
           opacity-0
@@ -225,7 +226,8 @@ export function Toast({ message, action, autoHide = true, hideDelay = 4000 }: To
         flex-col
         items-start
         gap-2
-        bg-white
+        bg-shell
+        text-ink
         border hairline
         shadow-small
         rounded-lg
@@ -239,17 +241,8 @@ export function Toast({ message, action, autoHide = true, hideDelay = 4000 }: To
       aria-live="polite"
     >
       <div className="flex items-start gap-3">
-        <div className="w-8 h-8 rounded bg-brand-100 flex items-center justify-center flex-shrink-0">
-          <svg
-            className="w-4 h-4 text-brand-800"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-            <polyline points="22 4 12 14 9 10.5" />
-          </svg>
+        <div className="flex size-8 shrink-0 items-center justify-center rounded bg-accent-soft">
+          <CheckCircle aria-hidden className="size-4 text-accent" weight="fill" />
         </div>
         <div>
           <p className="text-sm text-ink">{message}</p>
@@ -261,7 +254,7 @@ export function Toast({ message, action, autoHide = true, hideDelay = 4000 }: To
               }}
               className={`
                 text-xs
-                text-brand-600
+                text-accent
                 hover:underline
                 mt-0.5
               `}
@@ -303,7 +296,7 @@ export function Banner({ title, subtitle, action, onAction, onClose, className }
       className={`
         border-b
         hairline
-        bg-white
+        bg-shell
         shadow-small
         fixed
         top-0
@@ -326,7 +319,7 @@ export function Banner({ title, subtitle, action, onAction, onClose, className }
               className={`
                 text-sm
                 font-medium
-                text-brand-600
+                text-accent
                 hover:underline
               `}
             >
@@ -341,7 +334,7 @@ export function Banner({ title, subtitle, action, onAction, onClose, className }
                 hover:text-ink
                 p-1
                 rounded-md
-                hover:bg-gray-100
+                hover:bg-inset
               `}
             >
               Close

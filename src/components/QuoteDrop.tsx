@@ -354,20 +354,25 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                   <button
                     type="button"
                     aria-pressed={current === i}
-                    className="quote-file min-h-12 min-w-0 flex-1 rounded-control px-3 py-2 text-left wrap-anywhere aria-pressed:bg-inset aria-pressed:text-ink"
+                    className="quote-file flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control px-3 py-2 text-left aria-pressed:bg-inset aria-pressed:text-ink"
                     onClick={() => select(i)}
                   >
-                    {i + 1}, {f.name}{" "}
-                    {state === "reading" && (
-                      <span className="text-ink-muted">Reading on this device</span>
-                    )}
-                    {state === "done" && <span className="text-verify">Ready to review</span>}
-                    {state === "failed" && <span className="text-catch">Could not read</span>}
-                    {confirmed[i] && (
-                      <span className="flex items-center gap-1 text-verify">
-                        <CheckCircle aria-hidden className="size-4" /> Reviewed amounts
+                    <span className="min-w-0 flex-1 truncate">
+                      {i + 1}, {f.name}
+                    </span>
+                    {confirmed[i] ? (
+                      <span className="flex shrink-0 items-center gap-1 whitespace-nowrap text-verify">
+                        <CheckCircle aria-hidden className="size-4" /> Reviewed
                       </span>
-                    )}
+                    ) : state === "reading" ? (
+                      <span className="shrink-0 whitespace-nowrap text-ink-muted">Reading</span>
+                    ) : state === "done" ? (
+                      <span className="shrink-0 whitespace-nowrap text-verify">
+                        Ready to review
+                      </span>
+                    ) : state === "failed" ? (
+                      <span className="shrink-0 whitespace-nowrap text-catch">Could not read</span>
+                    ) : null}
                   </button>
                   {state === "failed" && (
                     <button
@@ -393,7 +398,9 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                       confirm(confirmed.filter((_, j) => j !== i));
                       rename(names.filter((_, j) => j !== i));
                       select(
-                        i < current ? current - 1 : Math.min(current, Math.max(0, files.length - 2)),
+                        i < current
+                          ? current - 1
+                          : Math.min(current, Math.max(0, files.length - 2)),
                       );
                       save(
                         Object.fromEntries(
@@ -421,9 +428,7 @@ export function QuoteDrop({ children }: { children: ReactNode }) {
                 initialFile={file}
                 charges={keys}
                 embedded
-                onStatus={(next) =>
-                  setStatus((old) => ({ ...old, [fileIdentity(file)]: next }))
-                }
+                onStatus={(next) => setStatus((old) => ({ ...old, [fileIdentity(file)]: next }))}
                 apply={(key, value) => {
                   save((old) => ({ ...old, [key]: value }));
                   origin((old) => ({ ...old, [key]: file }));

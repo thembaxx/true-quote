@@ -1,6 +1,8 @@
 "use client";
 import { useFocusRing } from "./states";
 import * as React from "react";
+import { DotsThreeVertical } from "@phosphor-icons/react/dist/csr/DotsThreeVertical";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 const Selection = React.createContext<{ value?: string; choose?: (v: string) => void }>({});
 /**
  * Navigation and interaction components from the design cheatsheet
@@ -78,13 +80,13 @@ export function TabsTab({
       data-state={active ? "selected" : "unchecked"}
       value={value}
       className={`
-        ${focusVisible} inline-flex items-center rounded-md
+        ${focusVisible} inline-flex items-center whitespace-nowrap rounded-md
         px-4 py-2
         text-sm font-medium
         transition-colors
-        data-[state=selected]:bg-brand-600
-        data-[state=selected]:text-white
-        data-[state=selected]:hover:bg-brand-500
+        data-[state=selected]:bg-accent-fill
+        data-[state=selected]:text-on-accent
+        data-[state=selected]:hover:bg-accent-deep
         data-[state=unchecked]:text-ink-muted
         data-[state=unchecked]:hover:bg-transparent
         ${className || ""}
@@ -165,13 +167,13 @@ export function SegmentedControlValue({
       aria-checked={active}
       data-checked={active}
       className={`
-        ${focusVisible} inline-flex items-center rounded-md
+        ${focusVisible} inline-flex items-center whitespace-nowrap rounded-md
         px-4 py-2
         text-sm font-medium
         transition-colors
-        data-[checked=true]:bg-brand-600
-        data-[checked=true]:text-white
-        data-[checked=true]:hover:bg-brand-500
+        data-[checked=true]:bg-accent-fill
+        data-[checked=true]:text-on-accent
+        data-[checked=true]:hover:bg-accent-deep
         data-[checked=false]:text-ink-muted
         data-[checked=false]:hover:bg-transparent
         ${className || ""}
@@ -204,32 +206,22 @@ export function Chip({ selected, onRemove, children, className }: ChipProps) {
       role="button"
       aria-label={selected ? "remove chip" : "select chip"}
       className={`
-        inline-flex items-center rounded-full
+        inline-flex items-center whitespace-nowrap rounded-full
         px-2.5 py-1
         text-xs font-medium
         transition-colors
-        data-[selected=true]:bg-brand-100
-        data-[selected=true]:text-brand-800
-        data-[selected=true]:hover:bg-brand-200
+        data-[selected=true]:bg-accent-soft
+        data-[selected=true]:text-accent
+        data-[selected=true]:hover:bg-inset
         data-[selected=false]:bg-muted
         data-[selected=false]:text-ink-muted
-        data-[selected=false]:hover:bg-muted-soft
+        data-[selected=false]:hover:bg-inset
         ${className || ""}
       `}
       onClick={!selected ? undefined : onRemove}
     >
       {children}
-      {selected && (
-        <svg
-          className="ml-2 w-3 h-3"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={2}
-        >
-          <path d="M18 6L6 18M6 6l12 12" />
-        </svg>
-      )}
+      {selected && <X aria-hidden className="ml-2 size-3" weight="bold" />}
     </div>
   );
 }
@@ -252,20 +244,20 @@ interface BadgeProps {
 
 export function Badge({ variant, children, className }: BadgeProps) {
   const variants = {
-    paid: "bg-green-100 text-green-800",
-    pending: "bg-amber-100 text-amber-800",
-    overdue: "bg-red-100 text-red-800",
-    recommended: "bg-brand-100 text-brand-800",
-    popular: "bg-purple-100 text-purple-800",
+    paid: "bg-verify-soft text-verify",
+    pending: "bg-catch-soft text-catch",
+    overdue: "bg-warn-soft text-warn",
+    recommended: "bg-accent-soft text-accent",
+    popular: "bg-accent-soft text-accent",
   };
 
   return (
     <span
       className={`
-        inline-flex items-center rounded-full
+        inline-flex items-center whitespace-nowrap rounded-full
         px-2.5 py-0.5
         text-xs font-medium
-        ${variant ? variants[variant] : "bg-ink-mute text-white"}
+        ${variant ? variants[variant] : "bg-ink text-canvas"}
         ${className || ""}
       `}
     >
@@ -294,7 +286,9 @@ interface KebabMenuProps {
 export function KebabMenu({ items, trigger, className }: KebabMenuProps) {
   return (
     <details className={className}>
-      <summary aria-label="More actions">{trigger ?? "⋮"}</summary>
+      <summary aria-label="More actions">
+        {trigger ?? <DotsThreeVertical aria-hidden className="size-5" weight="bold" />}
+      </summary>
       {items.map((item) => (
         <KebabMenuItem key={item.label} {...item} />
       ))}
@@ -320,7 +314,7 @@ export function KebabMenuItem({
         padding-x-4
         text-sm
         text-ink-muted
-        hover:bg-gray-100
+        hover:bg-inset
         hover:text-ink
         ${className || ""}
       `}
@@ -361,8 +355,9 @@ export function SplitButton({ primaryAction, dropdownItems, className }: SplitBu
           px-4
           py-2
           text-sm font-medium
+          whitespace-nowrap
           transition-colors
-          hover:bg-gray-100
+          hover:bg-inset
         `}
       >
         Get Quote

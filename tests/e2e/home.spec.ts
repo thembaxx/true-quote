@@ -88,7 +88,7 @@ test.describe("QuoteDesk homepage", () => {
         await expect(preview.locator("details")).toHaveCount(0);
         continue;
       }
-      await preview.getByRole("button", { name: /Annual premiums|Total repayment/ }).click();
+      await preview.getByRole("button", { name: /^(Annual|Total)$/ }).click();
       await expect(preview.getByRole("article").first()).toContainText(/R[0-9]/);
       await preview.getByRole("button", { name: "The catch", exact: true }).click();
       await preview.locator("summary").click();

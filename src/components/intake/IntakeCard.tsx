@@ -7,6 +7,7 @@ import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
 import { Check } from "@phosphor-icons/react/dist/csr/Check";
 import { PencilSimple } from "@phosphor-icons/react/dist/csr/PencilSimple";
 import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
+import { X } from "@phosphor-icons/react/dist/csr/X";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { BylineBrand } from "@/components/ReplyByline";
 import { Button } from "@/components/ui/Button";
@@ -239,7 +240,9 @@ export function IntakeCard({
   const [sentenceOpen, setSentenceOpen] = useState(false);
   const [sentenceText, setSentenceText] = useState("");
   const [sentenceError, setSentenceError] = useState("");
-  const [sentenceRead, setSentenceRead] = useState<Array<{ id: FieldId | "ageYears"; value: IntakeValue }>>([]);
+  const [sentenceRead, setSentenceRead] = useState<
+    Array<{ id: FieldId | "ageYears"; value: IntakeValue }>
+  >([]);
   const [editAll, setEditAll] = useState(false);
   const [preferAge, setPreferAge] = useState(false);
   const [bannerDismissed, setBannerDismissed] = useState(false);
@@ -400,7 +403,11 @@ export function IntakeCard({
     }
     const parsed = parseSentenceDetails(text, safeFields);
     const entries = (Object.entries(parsed) as Array<[FieldId | "ageYears", IntakeValue]>).filter(
-      ([, value]) => value !== undefined && value !== null && value !== "" && !(Array.isArray(value) && value.length === 0),
+      ([, value]) =>
+        value !== undefined &&
+        value !== null &&
+        value !== "" &&
+        !(Array.isArray(value) && value.length === 0),
     );
     if (entries.length === 0) {
       setSentenceError(
@@ -442,8 +449,7 @@ export function IntakeCard({
         }
         return validateStep(id, value, nextAnswers);
       };
-      const currentValid =
-        nextSteps.includes(currentId) && candidateError(currentId) === null;
+      const currentValid = nextSteps.includes(currentId) && candidateError(currentId) === null;
       if (currentValid) {
         const missing = nextSteps.findIndex((id) => candidateError(id) !== null);
         setAttempted(false);
@@ -540,18 +546,14 @@ export function IntakeCard({
   const confirmImportRow = (index: number) => {
     const row = importMatches[index];
     if (!row) return;
-    const value =
-      row.field === "loanTerm"
-        ? Number(row.draft.trim())
-        : readRand(row.draft);
+    const value = row.field === "loanTerm" ? Number(row.draft.trim()) : readRand(row.draft);
     if (value === null || !Number.isFinite(value) || value <= 0) {
       setImportError("Enter a valid figure, or dismiss this row.");
       return;
     }
-    patchAnswers(
-      { [row.field]: value } as Partial<IntakeAnswers> & Record<string, unknown>,
-      [row.field],
-    );
+    patchAnswers({ [row.field]: value } as Partial<IntakeAnswers> & Record<string, unknown>, [
+      row.field,
+    ]);
     setImportRead((previous) => {
       const merged = new Map(previous.map((item) => [item.id, item]));
       merged.set(row.field, { id: row.field, value });
@@ -881,13 +883,13 @@ export function IntakeCard({
                 <button
                   type="button"
                   aria-label={`Remove ${sentenceLabel(id)}`}
-                  className="inline-flex size-9 items-center justify-center rounded-full text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   onClick={() => {
                     setSentenceRead((previous) => previous.filter((item) => item.id !== id));
                     patchAnswers({ [id]: undefined });
                   }}
                 >
-                  ×
+                  <X aria-hidden className="size-4" weight="bold" />
                 </button>
               </span>
             ))}
@@ -912,13 +914,13 @@ export function IntakeCard({
                 <button
                   type="button"
                   aria-label={`Remove ${sentenceLabel(id)}`}
-                  className="inline-flex size-9 items-center justify-center rounded-full text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex size-11 items-center justify-center rounded-full text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                   onClick={() => {
                     setImportRead((previous) => previous.filter((item) => item.id !== id));
                     patchAnswers({ [id]: undefined });
                   }}
                 >
-                  x
+                  <X aria-hidden className="size-4" weight="bold" />
                 </button>
               </span>
             ))}
@@ -1057,7 +1059,12 @@ export function IntakeCard({
                       label="Speak your age"
                       onHeard={(transcript) => {
                         const parsed = spokenNumberToValue(transcript);
-                        if (parsed === null || !Number.isInteger(parsed) || parsed < 1 || parsed > 120) {
+                        if (
+                          parsed === null ||
+                          !Number.isInteger(parsed) ||
+                          parsed < 1 ||
+                          parsed > 120
+                        ) {
                           setAgeMicNote(
                             `Could not read an age from "${transcript}". Type it instead.`,
                           );
@@ -1201,10 +1208,7 @@ export function IntakeCard({
                         Paste the figures or choose a photo or document. It is read on this device
                         and never sent.
                       </p>
-                      <label
-                        htmlFor={`${baseId}-import-text`}
-                        className="text-footnote text-ink"
-                      >
+                      <label htmlFor={`${baseId}-import-text`} className="text-footnote text-ink">
                         Paste a quote, letter or policy
                       </label>
                       <textarea

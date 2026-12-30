@@ -298,7 +298,11 @@ export function Preview({ examples }: { examples: Examples }) {
               <>
                 <p>{item.inputs}</p>
                 <div className={s.modes} role="group" aria-label="Example cost view">
-                  {["Monthly", item.period, "The catch"].map((label, i) => (
+                  {[
+                    "Monthly",
+                    item.period === "Annual premiums" ? "Annual" : "Total",
+                    "The catch",
+                  ].map((label, i) => (
                     <button key={label} aria-pressed={mode === i} onClick={() => setMode(i)}>
                       {label}
                     </button>
@@ -334,10 +338,12 @@ export function Preview({ examples }: { examples: Examples }) {
                 )}
                 <details>
                   <summary>
-                    {item.rows.length > 0 && item.rows.every((r) => r.source)
-                      ? "Published"
-                      : "Indicative"}{" "}
-                    rates · View sources and terms
+                    <span className={s.summaryLabel}>
+                      {item.rows.length > 0 && item.rows.every((r) => r.source)
+                        ? "Published"
+                        : "Indicative"}{" "}
+                      rates · Sources
+                    </span>
                   </summary>
                   {item.rows.map((r) => (
                     <div key={r.version + r.name + r.product}>

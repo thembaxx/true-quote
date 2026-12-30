@@ -24,6 +24,7 @@ import { keepTree, tabOnly } from "@/lib/branches";
 import { OfferGuide } from "./OfferGuide";
 import { ImportQuote } from "./ImportQuote";
 import { ArrowBendUpLeft } from "@phosphor-icons/react/dist/csr/ArrowBendUpLeft";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { Disclosure } from "./ui/Accordion";
 import { motion, useReducedMotion } from "motion/react";
 import { duration, ease } from "@/lib/motion";
@@ -980,7 +981,8 @@ export function DecisionTools({
                 window.dispatchEvent(new CustomEvent("truequote:canvas", { detail: turnId }))
               }
             >
-              Open comparison canvas ↗
+              Open comparison canvas
+              <ArrowUpRight aria-hidden className="size-4 shrink-0" />
             </button>
           )}
           <button

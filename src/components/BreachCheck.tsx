@@ -2,6 +2,7 @@
 
 import { useId, useState } from "react";
 import { ArrowRight } from "@phosphor-icons/react/dist/csr/ArrowRight";
+import { ArrowUpRight } from "@phosphor-icons/react/dist/csr/ArrowUpRight";
 import { WarningCircle } from "@phosphor-icons/react/dist/csr/WarningCircle";
 import { Button } from "@/components/ui/Button";
 import { Disclosure } from "@/components/ui/Accordion";
@@ -365,9 +366,7 @@ export function BreachCheck() {
           rel="noreferrer noopener"
         >
           How Pwned Passwords works
-          <span aria-hidden="true" className="ml-1">
-            ↗
-          </span>
+          <ArrowUpRight aria-hidden className="size-4 shrink-0" />
         </a>
       </p>
     </div>
