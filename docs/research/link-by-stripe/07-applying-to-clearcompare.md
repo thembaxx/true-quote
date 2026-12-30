@@ -166,7 +166,26 @@
 > (marquee draws `ProviderTile` directly). Screenshots:
 > `assets/prototype/phase10-*.png`.
 >
-> **Phase 6 — neutral dark surfaces (2026-12-08, user-chosen option A).**
+> **Phase 11 - square logo coverage across all 16 providers (2026-12-30).**
+> Every sanctioned provider now has a cached 1:1 mark in `public/providers/`
+> (SVG or WebP); wide wordmarks and non-square lockups were replaced or
+> normalized so `ProviderTile` keeps one fixed square box for logos and
+> monograms. Website assets went in for Bonitas, Discovery Health, Momentum
+> Health, Bestmed, Ackermans, OUTsurance, Naked, Capitec (pill symbol
+> recentred in a square SVG), GoTyme (64px favicon GO mark), Nedbank, FNB
+> and Standard Bank. Where the website only offered a tiny favicon or wide
+> lockup, the verified LinkedIn avatar supplied Medihelp, and the stable 512px
+> App Store icons supplied King Price, Santam and Absa (GoTyme's seasonal
+> Santa hat icon was rejected). The old Capitec/FNB/GoTyme/King Price
+> wordmarks and Nedbank JPEG were removed. Brand tokens gained Ackermans
+> `#007a3d`, Absa `#c8102e` and Standard Bank `#0033a0`, and OUTsurance moved
+> from red to its purple `#78378b`, mirrored in `globals.css`. The offline
+> worker bumps to `v3` and precaches the logo assets (runtime
+> stale-while-revalidate also covers `/providers/`). The saved-quote matrix
+> gained enforced column widths so fixed square tiles no longer squeeze row
+> labels into one-letter columns.
+>
+> **Phase 6 - neutral dark surfaces (2026-12-08, user-chosen option A).**
 > The phase-1 dark theme tinted every surface green (canvas brand900,
 > cards brand850); revised to neutral near-blacks/greys (canvas #0A0A0C,
 > surface #1C1C1E, raised #2C2C2E, white-alpha hairlines, neutral inks).

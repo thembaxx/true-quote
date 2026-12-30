@@ -3,7 +3,6 @@ import { motion } from "motion/react";
 import {
   providerBrand,
   providerInitials,
-  providerLogoAspect,
   providerLogoPath,
   providerMonogram,
   providerPaletteSlot,
@@ -17,24 +16,9 @@ export { providerBrand, providerInitials, providerMonogram, providerPaletteSlot 
 export type ProviderTileSize = "sm" | "md" | "lg" | "hero";
 
 /**
- * Logo lockups keep their own shape: a wide wordmark (Capitec, GoTyme)
- * squeezed into the square monogram box shrank to an illegible sliver on a
- * white tile. The logo box matches the monogram height but hugs the artwork
- * width, capped so a name beside it always keeps room.
- */
-const LOGO_CLASSES: Record<ProviderTileSize, string> = {
-  sm: "h-9 w-auto max-w-[4rem]",
-  md: "h-12 w-auto max-w-[5rem]",
-  lg: "h-14 w-auto max-w-[6rem]",
-  hero: "h-16 w-auto max-w-[7rem]",
-};
-
-/**
- * The breathing room lives on the image, not the tile: tile padding ate
- * into the aspect-sized content box, so a square mark rendered at the
- * tile width minus padding (22px inside a 36px tile) and a wide wordmark
- * lost its height twice over. Padding on the img shrinks the
- * object-contain box symmetrically instead.
+ * The breathing room lives on the image, not the tile: padding on the img
+ * shrinks the object-contain box symmetrically inside the same fixed square
+ * the monogram uses, so logo and monogram tiles occupy identical space.
  */
 const LOGO_IMG_PADDING: Record<ProviderTileSize, string> = {
   sm: "p-1",
@@ -55,10 +39,11 @@ const TILE_CLASSES: Record<ProviderTileSize, { box: string; text: string }> = {
 };
 
 /**
- * A provider's mark in a circle (the avatar tier). Where a real logo asset was sourced with
- * confidence (see PROVIDER_LOGO_PATHS in lib/provider-brand), the tile draws
- * it on white; otherwise it draws initials in the brand colour. Either way
- * the mark is decorative — no third-party fetch, and the provider name is
+ * A provider's mark in a square tile. Where a cached 1:1 logo asset was
+ * sourced with confidence (see PROVIDER_LOGO_PATHS in lib/provider-brand), the
+ * tile draws it on white in the same fixed box the monogram uses; otherwise
+ * it draws initials in the brand colour. Either way the mark is decorative,
+ * comes from our own cache (no third-party fetch), and the provider name is
  * always adjacent as text. `layoutId` lets a card tile morph into the
  * detail drawer's hero tile (Phase 10).
  */
@@ -90,16 +75,14 @@ export function ProviderTile({
   const [failedLogo, setFailedLogo] = useState<string | null>(null);
 
   if (logo && failedLogo !== logo) {
-    const aspect = providerLogoAspect(name);
     return (
       <motion.span
         aria-hidden
         data-brand={brand ?? undefined}
         layoutId={layoutId}
-        style={aspect ? { aspectRatio: aspect } : undefined}
-        className={`provider-logo-tile grid shrink-0 rounded-xs place-items-center overflow-hidden border border-line/60 ${LOGO_CLASSES[size]} ${className}`}
+        className={`provider-logo-tile grid shrink-0 place-items-center overflow-hidden border border-line/60 ${box} ${className}`}
       >
-        {/* oxlint-disable-next-line next/no-img-element -- local brand assets are pre-sized SVGs/small PNGs; next/image would not optimize the SVGs and adds a loader for no gain */}
+        {/* oxlint-disable-next-line next/no-img-element -- local brand assets are pre-sized SVGs/small WebP/PNG; next/image would not optimize the SVGs and adds a loader for no gain */}
         <img
           key={logo}
           src={logo}

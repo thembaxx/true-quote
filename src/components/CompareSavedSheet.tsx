@@ -86,16 +86,18 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
         <caption className="sr-only">Side-by-side figures for these saved quotes</caption>
         <thead>
           <tr className="border-b border-line">
-            <th scope="col" className="sticky left-0 z-10 w-[8.5rem] bg-shell pb-2" aria-hidden />
+            <th scope="col" className="sticky left-0 z-10 w-[8.5rem] bg-shell pb-2" aria-hidden>
+              <span className="block w-[8.5rem]" />
+            </th>
             {quotes.map((quote) => (
               <th
                 key={savedQuoteKey(quote)}
                 scope="col"
                 className="min-w-[6rem] px-1 pb-2.5 align-top"
               >
-                <span className="flex flex-col items-end gap-1.5">
+                <span className="flex min-w-[5.5rem] flex-col items-end gap-1.5">
                   <ProviderTile name={quote.provider} size="sm" />
-                  <span className="text-right text-caption font-semibold text-ink">
+                  <span className="whitespace-nowrap text-right text-caption font-semibold text-ink">
                     {quote.provider}
                   </span>
                 </span>
@@ -113,7 +115,7 @@ function CompareMatrix({ group, diffOnly }: { group: SavedGroup; diffOnly: boole
                 scope="row"
                 className="sticky left-0 bg-shell py-2.5 pr-2 text-left text-footnote font-normal text-ink-muted transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:group-hover:bg-inset/70"
               >
-                {row.label}
+                <span className="block w-[8.5rem]">{row.label}</span>
               </th>
               {row.values.map((value, index) => {
                 const isCheapest = row.monthly && savedQuoteKey(quotes[index]) === cheapestKey;

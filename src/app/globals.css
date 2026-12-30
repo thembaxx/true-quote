@@ -721,8 +721,11 @@ html:has([data-large]) {
 .provider-tile[data-brand="bestmed"] {
   background-color: #5b2d90;
 }
+.provider-tile[data-brand="ackermans"] {
+  background-color: #007a3d;
+}
 .provider-tile[data-brand="outsurance"] {
-  background-color: #ce0e2d;
+  background-color: #78378b;
 }
 .provider-tile[data-brand="kingprice"] {
   background-color: #d22630;
@@ -744,6 +747,12 @@ html:has([data-large]) {
 }
 .provider-tile[data-brand="fnb"] {
   background-color: #00665e;
+}
+.provider-tile[data-brand="absa"] {
+  background-color: #c8102e;
+}
+.provider-tile[data-brand="standardbank"] {
+  background-color: #0033a0;
 }
 .provider-tile[data-palette="0"] {
   background-color: #1f3a5f;

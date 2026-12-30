@@ -1,14 +1,17 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
+  PROVIDER_LOGO_PATHS,
   PROVIDER_PALETTE_RGB,
   PROVIDER_TILE_RGB,
   providerBrand,
+  providerLogoPath,
   providerPaletteSlot,
   providerTileColors,
   type Rgb,
 } from "@/lib/provider-brand";
+import { PROVIDERS } from "@/lib/providers";
 
 const css = readFileSync(join(process.cwd(), "src/app/globals.css"), "utf8").replace(
   /\/\*[\s\S]*?\*\//g,
@@ -82,11 +85,38 @@ describe("provider tile CSS", () => {
   it("resolves known brands and falls back to a hashed palette slot", () => {
     expect(providerBrand("Discovery Health")).toBe("discovery");
     expect(providerBrand("Bonitas BonStart Plus")).toBe("bonitas");
+    expect(providerBrand("Standard Bank")).toBe("standardbank");
     expect(providerBrand("A Very Long Mutual Medical Scheme")).toBeNull();
     const slot = providerPaletteSlot("A Very Long Mutual Medical Scheme");
     expect(providerTileColors("Discovery Health")).toEqual(PROVIDER_TILE_RGB.discovery);
     expect(providerTileColors("A Very Long Mutual Medical Scheme")).toEqual(
       PROVIDER_PALETTE_RGB[slot],
     );
+  });
+});
+
+describe("provider logo cache", () => {
+  it("gives every sanctioned provider a local logo asset", () => {
+    expect(Object.keys(PROVIDER_LOGO_PATHS).sort()).toEqual(Object.keys(PROVIDER_TILE_RGB).sort());
+    for (const provider of PROVIDERS) {
+      const logo = providerLogoPath(provider.name);
+      expect(logo, provider.name).not.toBeNull();
+      expect(logo, provider.name).toMatch(/^\/providers\//);
+    }
+  });
+
+  it("ships every logo path inside public/providers", () => {
+    for (const [brand, path] of Object.entries(PROVIDER_LOGO_PATHS)) {
+      expect(path, brand).toMatch(/^\/providers\/[a-z0-9-]+\.(?:svg|webp)$/);
+      expect(existsSync(join(process.cwd(), "public", path)), brand).toBe(true);
+    }
+  });
+
+  it("precaches every provider logo in the offline worker", () => {
+    const worker = readFileSync(join(process.cwd(), "public/desk-offline.js"), "utf8");
+    for (const path of Object.values(PROVIDER_LOGO_PATHS)) {
+      expect(worker, path).toContain(`"${path}"`);
+    }
+    expect(worker).toContain('pathname.startsWith("/providers/")');
   });
 });

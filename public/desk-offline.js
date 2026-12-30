@@ -2,7 +2,7 @@
 // response; when the network is gone every same-origin page falls back to the
 // offline desk (saved comparisons plus the in-tab draft). Only static build
 // assets are cached so repeat visits stay light on slow connections.
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `quotedesk-static-${VERSION}`;
 const RUNTIME_CACHE = `quotedesk-runtime-${VERSION}`;
 const PRECACHE = [
@@ -11,6 +11,22 @@ const PRECACHE = [
   "/logo-maskable-192.png",
   "/logo-maskable-512.png",
   "/logo-96.png",
+  "/providers/absa.webp",
+  "/providers/ackermans.webp",
+  "/providers/bestmed.webp",
+  "/providers/bonitas.webp",
+  "/providers/capitec.svg",
+  "/providers/discovery.webp",
+  "/providers/fnb.svg",
+  "/providers/gotyme.webp",
+  "/providers/kingprice.webp",
+  "/providers/medihelp.webp",
+  "/providers/momentum.webp",
+  "/providers/naked.webp",
+  "/providers/nedbank.svg",
+  "/providers/outsurance.webp",
+  "/providers/santam.webp",
+  "/providers/standardbank.webp",
 ];
 
 self.addEventListener("install", (event) => {
@@ -55,6 +71,7 @@ function isImmutableAsset(pathname) {
 function isRuntimeAsset(pathname) {
   return (
     pathname.startsWith("/assets/") ||
+    pathname.startsWith("/providers/") ||
     pathname.startsWith("/screenshots/") ||
     pathname.startsWith("/splash/") ||
     pathname === "/desk-coast.svg" ||
