@@ -82,6 +82,13 @@ describe("provider tile CSS", () => {
     });
   });
 
+  it("gives tiles an 8px fallback radius and a squircle upgrade", () => {
+    expect(css).toContain("--radius-tile: 8px;");
+    expect(css).toContain("--radius-tile: 13px;");
+    expect(css).toContain(".rounded-tile,");
+    expect(css).not.toContain(".rounded-full, .rounded-pill, .rounded-pill-tab, .rounded-tile");
+  });
+
   it("resolves known brands and falls back to a hashed palette slot", () => {
     expect(providerBrand("Discovery Health")).toBe("discovery");
     expect(providerBrand("Bonitas BonStart Plus")).toBe("bonitas");

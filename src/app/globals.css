@@ -181,7 +181,8 @@
   --text-field--letter-spacing: 0;
 
   /* Circular-arc fallback. Pills, avatars and round icon buttons keep their
-   * own geometry regardless of corner-shape support. */
+   * own geometry regardless of corner-shape support; provider tiles fall
+   * back to an 8px rounded square and widen into a squircle below. */
   --radius-pill: 200px;
   --radius-card-mid: 20px;
   --radius-control: 12px;
@@ -196,7 +197,7 @@
   --radius-sheet: 24px;
   --radius-card-sm: 12px;
   --radius-row: 12px;
-  --radius-tile: 50%;
+  --radius-tile: 8px;
   --radius-xs: 4px;
   --radius-mini: 200px;
   --radius-pill-tab: 200px;
@@ -1551,6 +1552,7 @@ html:has([data-large]) {
     --radius-card: 26px;
     --radius-card-mid: 32px;
     --radius-sheet: 38px;
+    --radius-tile: 13px;
   }
   :where(
     .squircle,
@@ -1562,6 +1564,7 @@ html:has([data-large]) {
     .rounded-input,
     .rounded-control,
     .rounded-card-sm,
+    .rounded-tile,
     .composer-focus-ring,
     .fluid-hover-highlight,
     .hold-button,
@@ -1575,7 +1578,7 @@ html:has([data-large]) {
     .desk-menu-sections > section > button,
     .desk-settings > section > div,
     .reading-header + main nav[aria-label="Contents"] ol
-  ):not(.rounded-full, .rounded-pill, .rounded-pill-tab, .rounded-tile) {
+  ):not(.rounded-full, .rounded-pill, .rounded-pill-tab) {
     corner-shape: var(--surface-corner);
   }
   .hold-button::before,

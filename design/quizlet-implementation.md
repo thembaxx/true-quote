@@ -109,7 +109,8 @@ in at the Quizlet weights and sizes:
 - `--radius-*` mapping: pill and control tiers (`pill`, `control`, `mini`,
   `pill-tab`) are 200px; cards and rows (`card`, `card-mid`, `card-sm`, `row`,
   `lg`, `xl`, `2xl`) are 8px; `3xl` and `sheet` are 24px for feature cards and
-  sheets; inputs, `sm`, `md`, `xs` are 4px; `tile` stays 50%.
+  sheets; inputs, `sm`, `md`, `xs` are 4px; `tile` is an 8px rounded-square
+  fallback that becomes a wider squircle where `corner-shape` is supported.
 - Section bands use `--spacing-band-y: 5rem` (80px) and `--spacing-band-x:
   3rem`; card padding steps to 24px (`--spacing-card: 1.5rem`); pill CTA
   horizontal padding is 20px (`--spacing-cta-x: 1.25rem`), with the 44px

@@ -183,7 +183,9 @@
 > worker bumps to `v3` and precaches the logo assets (runtime
 > stale-while-revalidate also covers `/providers/`). The saved-quote matrix
 > gained enforced column widths so fixed square tiles no longer squeeze row
-> labels into one-letter columns.
+> labels into one-letter columns. Provider tiles use the app's squircle system:
+> 8px corner-radius fallback in browsers without `corner-shape`, widening to
+> 13px `squircle` under `@supports`, across all four tile sizes (`sm` included).
 >
 > **Phase 6 - neutral dark surfaces (2026-12-08, user-chosen option A).**
 > The phase-1 dark theme tinted every surface green (canvas brand900,
