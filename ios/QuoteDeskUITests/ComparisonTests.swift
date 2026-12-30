@@ -6,10 +6,13 @@ final class ComparisonTests: XCTestCase {
   let device = XCUIDevice.shared
   let product = "ackermans-phone"
 
-  private func launch(_ screen: String, narrow: Bool = false, accessible: Bool = false) {
+  private func launch(
+    _ screen: String, narrow: Bool = false, accessible: Bool = false, reduced: Bool = false
+  ) {
     continueAfterFailure = false
     device.orientation = .portrait
     app.launchEnvironment = [
+      "QD_REDUCE_MOTION": reduced ? "1" : "0",
       "QD_SCREEN": screen, "QD_RUN": UUID().uuidString, "QD_NARROW": narrow ? "1" : "0",
     ]
     app.launchArguments = accessible
@@ -25,8 +28,11 @@ final class ComparisonTests: XCTestCase {
     return element
   }
 
-  private func tap(_ element: XCUIElement) throws {
+  private func tap(_ element: XCUIElement, aboveComposer: Bool = false) throws {
     try ready(element)
+    if aboveComposer && element.frame.maxY > app.textFields["Comparison details"].frame.minY - 16 {
+      app.swipeUp()
+    }
     for _ in 0..<8 {
       if element.isHittable { break }
       app.swipeUp()
@@ -41,8 +47,8 @@ final class ComparisonTests: XCTestCase {
     add(attachment)
   }
 
-  func testAnnualPremium() throws {
-    launch("lock")
+  func testAnnualPremiumWithReducedMotion() throws {
+    launch("lock", reduced: true)
     try tap(app.buttons["Annual"])
     let price = try ready(app.staticTexts["price-" + product])
     capture("Annual selection")
@@ -51,7 +57,7 @@ final class ComparisonTests: XCTestCase {
 
   func testSaveQuote() throws {
     launch("lock")
-    try tap(app.buttons["save-" + product])
+    try tap(app.buttons["save-" + product], aboveComposer: true)
     try tap(app.buttons["Compare shelf"])
     XCTAssertTrue(app.buttons["Remove"].waitForExistence(timeout: 30))
     XCTAssertTrue(app.staticTexts["Ackermans · Cellphone insurance"].exists)
@@ -67,7 +73,7 @@ final class ComparisonTests: XCTestCase {
 
   func testConsentRequired() throws {
     launch("lock")
-    try tap(app.buttons["decision-" + product])
+    try tap(app.buttons["decision-" + product], aboveComposer: true)
     try tap(app.buttons["propose"])
     let confirm = try ready(app.buttons["confirm"])
     XCTAssertFalse(confirm.isEnabled)
@@ -76,9 +82,10 @@ final class ComparisonTests: XCTestCase {
 
   func testConfirmWithExplicitConsent() throws {
     launch("lock")
-    try tap(app.buttons["decision-" + product])
+    try tap(app.buttons["decision-" + product], aboveComposer: true)
     try tap(app.buttons["propose"])
     let toggle = try ready(app.switches["consent"])
+    if !toggle.isHittable { app.swipeUp() }
     toggle.coordinate(withNormalizedOffset: CGVector(dx: 0.92, dy: 0.5)).tap()
     try tap(app.buttons["confirm"])
     XCTAssertTrue(app.staticTexts["Policy reference"].waitForExistence(timeout: 30))
@@ -125,6 +132,7 @@ final class ComparisonTests: XCTestCase {
     launch("lock", accessible: true)
     try ready(app.staticTexts["price-" + product])
     capture("Large type")
+    XCTAssertLessThanOrEqual(app.windows.firstMatch.frame.width, 375)
     try app.performAccessibilityAudit(for: [.trait, .sufficientElementDescription])
     XCTAssertTrue(app.buttons["Send"].exists)
     XCTAssertTrue(app.buttons["Voice settings"].exists)
@@ -150,6 +158,7 @@ final class ComparisonTests: XCTestCase {
     try tap(app.buttons["Compare terms"])
     let title = try ready(app.staticTexts["The catch · Differs"])
     capture("Compact terms")
+    XCTAssertEqual(app.scrollViews["terms"].frame.width, 375, accuracy: 1)
     XCTAssertTrue(title.isHittable)
     XCTAssertTrue(app.buttons["Close"].exists)
   }

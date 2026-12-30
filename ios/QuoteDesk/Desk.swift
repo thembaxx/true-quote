@@ -211,7 +211,16 @@ final class Desk {
         }
       } catch {
         guard !Task.isCancelled else { return }
-        threads[id]?.turns[index].issue = error.localizedDescription
+        let issue: String
+        switch (error as? URLError)?.code {
+        case .notConnectedToInternet:
+          issue = "You’re offline. Reconnect and retry."
+        case .networkConnectionLost, .timedOut:
+          issue = "The connection dropped. Check your connection and retry."
+        default:
+          issue = error.localizedDescription
+        }
+        threads[id]?.turns[index].issue = issue
         // Keep a replayable ID through transient network failures, including
         // when the first foreground replay itself was offline.
         if error is API.Problem { archive.pendingChat = nil }

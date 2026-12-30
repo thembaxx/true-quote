@@ -25,15 +25,20 @@ extension Notification.Name { static let openRequest = Notification.Name("QuoteD
   var body: some Scene {
     WindowGroup {
       #if QD_VISUAL_REVIEW && targetEnvironment(simulator)
-      if ProcessInfo.processInfo.environment["QD_NARROW"] == "1" {
-        Workspace().environment(\.horizontalSizeClass, .compact).frame(width: 375)
-      } else {
-        Workspace()
-      }
+      Workspace().reviewWidth()
       #else
       Workspace()
       #endif
     }
+  }
+}
+
+extension EnvironmentValues {
+  var deskReduceMotion: Bool {
+    #if QD_VISUAL_REVIEW && targetEnvironment(simulator)
+    if ProcessInfo.processInfo.environment["QD_REDUCE_MOTION"] == "1" { return true }
+    #endif
+    return accessibilityReduceMotion
   }
 }
 
@@ -74,7 +79,7 @@ struct Workspace: View {
   @State private var desk = Desk()
   @Environment(\.horizontalSizeClass) var size
   @Environment(\.scenePhase) var phase
-  @Environment(\.accessibilityReduceMotion) var reduce
+  @Environment(\.deskReduceMotion) var reduce
   @State private var columns = NavigationSplitViewVisibility.all
   private var navigation: some View {
     Group {
@@ -108,6 +113,9 @@ struct Workspace: View {
       navigation
       .fullScreenCover(item: $store.full) { item in
         NavigationStack { Inspector(item: item) }
+          #if QD_VISUAL_REVIEW && targetEnvironment(simulator)
+          .reviewWidth()
+          #endif
           .sheet(item: $store.panel) { panel in panelView(panel) }
           .overlay { if phase != .active { Color.canvas.ignoresSafeArea() } }
       }
@@ -262,7 +270,7 @@ struct Mark: View {
 }
 struct Status: View {
   let text: String
-  @Environment(\.accessibilityReduceMotion) var reduce
+  @Environment(\.deskReduceMotion) var reduce
   var body: some View {
     HStack(spacing: 6) {
       Circle().frame(width: 7, height: 7)
@@ -270,7 +278,7 @@ struct Status: View {
     }
     .foregroundStyle(text == "Verified" ? Color.good : text == "Needs check" ? .blocked : .action)
     .contentTransition(.opacity)
-    .animation(.easeInOut(duration: reduce ? 0.12 : 0.2), value: text)
+    .animation(reduce ? nil : .easeInOut(duration: 0.2), value: text)
   }
 }
 

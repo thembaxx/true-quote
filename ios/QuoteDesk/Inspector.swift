@@ -174,7 +174,7 @@ struct Differences: View {
           Text("Check missing terms with the provider before choosing.").frame(
             maxWidth: 320, alignment: .leading)
         }.padding(16)
-      }
+      }.accessibilityIdentifier("terms")
     }
   }
 }

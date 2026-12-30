@@ -2,6 +2,7 @@ import SwiftUI
 
 struct Composer: View {
   @Environment(Desk.self) var desk
+  @Environment(\.dynamicTypeSize) var type
   @FocusState var focus: Bool
   var body: some View {
     @Bindable var store = desk
@@ -43,7 +44,8 @@ struct Composer: View {
         Text(message).foregroundStyle(Color.muted).padding(.horizontal, 12)
       }
       VStack(spacing: 0) {
-        let prompt = desk.voice.listening ? "Listening…" : "Ask about cover or costs"
+        let prompt = desk.voice.listening ? "Listening…" :
+          (type.isAccessibilitySize ? "Ask here" : "Ask about cover or costs")
         TextField(
           prompt, text: $store.draft, prompt: Text(prompt).foregroundColor(Color.muted),
           axis: .vertical
@@ -139,7 +141,9 @@ struct Conversation: View {
                   if turn.prompt.isEmpty {
                     Button("Start again") { desk.start() }
                   } else if thread.turns.last?.id == turn.id {
-                    Button("Retry") { desk.run(id, replay: false) }.disabled(desk.running != nil)
+                    Button { desk.run(id, replay: false) } label: {
+                      Text("Retry").frame(minWidth: 44, minHeight: 44)
+                    }.disabled(desk.running != nil)
                   }
                 }
               }.id(turn.id)
@@ -219,6 +223,7 @@ struct Conditions: View {
 
 // Compare like periods only when every displayed quote has a verified premium.
 private struct OfferList: View {
+  @Environment(\.dynamicTypeSize) var type
   let quotes: [Quote]
   let busy: Bool
   @State private var annual = false
@@ -226,10 +231,21 @@ private struct OfferList: View {
   var body: some View {
     let canSwitch = !busy && !quotes.isEmpty && quotes.allSatisfy { $0.verified && $0.yearly != nil }
     if canSwitch {
-      Picker("Premium period", selection: $annual) {
-        Text("Monthly").tag(false)
-        Text("Annual").tag(true)
-      }.pickerStyle(.segmented).frame(minHeight: 44)
+      if type.isAccessibilitySize {
+        ForEach([false, true], id: \.self) { yearly in
+          Button {
+            annual = yearly
+          } label: {
+            Label(yearly ? "Annual" : "Monthly", systemImage: annual == yearly ? "checkmark.circle.fill" : "circle")
+              .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          }.accessibilityAddTraits(annual == yearly ? .isSelected : [])
+        }
+      } else {
+        Picker("Premium period", selection: $annual) {
+          Text("Monthly").tag(false)
+          Text("Annual").tag(true)
+        }.pickerStyle(.segmented).frame(minHeight: 44)
+      }
     }
     ForEach(quotes) { quote in
       Offer(quote: quote, busy: busy, annual: canSwitch && annual)
@@ -238,7 +254,7 @@ private struct OfferList: View {
 }
 
 struct Price: View {
-  @Environment(\.accessibilityReduceMotion) private var reduce
+  @Environment(\.deskReduceMotion) private var reduce
   var annual = false
   let q: Quote
   var body: some View {

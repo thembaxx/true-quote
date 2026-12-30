@@ -1,5 +1,15 @@
 #if QD_VISUAL_REVIEW && targetEnvironment(simulator)
-import Foundation
+import SwiftUI
+
+extension View {
+  @ViewBuilder func reviewWidth() -> some View {
+    if ProcessInfo.processInfo.environment["QD_NARROW"] == "1" {
+      self.environment(\.horizontalSizeClass, .compact).frame(width: 375)
+    } else {
+      self
+    }
+  }
+}
 
 private func sampleFor(_ category: Category) throws -> Object {
   guard let url = Bundle.main.url(forResource: category.rawValue, withExtension: "json"),
