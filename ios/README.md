@@ -32,6 +32,21 @@ swiftc ios/QuoteDesk/Comparison.swift ios/Tests/main.swift -o "$samples/check"
 xcodebuild -project ios/QuoteDesk.xcodeproj -scheme QuoteDesk -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build
 ```
 
-The Native visual review workflow runs these handler and Swift checks and captures the desk, three populated comparisons, shelf, terms, annual cost and rate source on iPhone and iPad in both appearances. Inspect the two `native-screens-*` artifacts for layout and contrast. Only simulator builds compiled with `QD_VISUAL_REVIEW` can replay the bundled samples. The workflow checks receipt verification before capture and leaves visual judgment to the reviewer.
+The Native visual review workflow runs these handler and Swift checks and captures the desk, three populated comparisons, shelf, terms, annual cost and rate source on iPhone and iPad in both appearances. Inspect the two `native-screens-*` artifacts for layout and contrast. The workflow checks receipt verification before capture and leaves visual judgment to the reviewer.
+
+The same workflow runs the ComparisonTests XCUITest scheme. Select `interactionsOnly` on a manual run to omit the screenshot matrix. The `interactions-*` artifacts include the test screenshots. Each launch uses a separate archive. Only simulator builds compiled with `QD_VISUAL_REVIEW` can replay samples. Their network requests use a local URL protocol, including proposal and confirmation responses exported from the temporary handler database.
+
+To reproduce the interaction jobs on a Mac with Xcode 26 and an iOS 26 simulator runtime, use the samples from the commands above. Run each job with its own temporary directory.
+
+```sh
+for family in iPhone iPad; do
+  work=$(mktemp -d)
+  mkdir "$work/samples"
+  cp "$samples"/*.json "$work/samples/"
+  RUNNER_TEMP="$work" bash ios/Tests/interactions.sh "$family" || exit 1
+done
+```
+
+The phone tests use large text, increased contrast, a reduced-motion override and XCTest accessibility checks for traits and descriptions. The tablet tests rotate the simulator and constrain the app and inspector to a compact 375-point width. Check spoken VoiceOver output and system window resizing separately.
 
 Use a local test server for decisions. Check compact and regular widths, increasing text size, both appearances, VoiceOver and dictation permission denial. Interrupt a stream, return to the foreground and inspect the replay. Check expired proposals, consent reset and private app-switcher snapshots. See [the design guide](../design/ios/design.md) for the release checks.
