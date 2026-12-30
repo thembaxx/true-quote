@@ -7,6 +7,7 @@
  * the check. Nothing is sent to a provider, saved, or handed to the model.
  */
 import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
+import { readRand } from "@/lib/entry-values";
 import { readQuoteFile } from "@/lib/import-quote";
 
 export interface RenewalLetterCandidate {
@@ -32,36 +33,9 @@ export interface RenewalLetterParse {
 const MAX_TEXT = 200_000;
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
-/** Reads a rand amount as people type it: "5200", "R5 200", "R5,200", "5 200,50". */
+/** Reads a rand amount as people type it: "5200", "R5 200", "R5,200", "5 200,50", "R1.2m". */
 export function parseRandInput(text: string): number | null {
-  const cleaned = text.replace(/[Rr\s\u00a0\u202f]/g, "");
-  if (!/^\d[\d.,]*$/.test(cleaned)) return null;
-  const lastComma = cleaned.lastIndexOf(",");
-  const lastDot = cleaned.lastIndexOf(".");
-  let normalized: string;
-  if (lastComma !== -1 && lastDot !== -1) {
-    normalized =
-      lastComma > lastDot
-        ? cleaned.replace(/\./g, "").replace(",", ".")
-        : cleaned.replace(/,/g, "");
-  } else if (lastComma !== -1) {
-    const parts = cleaned.split(",");
-    const tail = parts[parts.length - 1] ?? "";
-    if (parts.some((part) => part === "" || !/^\d+$/.test(part))) {
-      normalized = "";
-    } else if (parts.length === 2 && tail.length !== 3) {
-      normalized = `${parts[0]}.${tail}`;
-    } else if (parts.slice(1).every((part) => part.length === 3)) {
-      normalized = parts.join("");
-    } else {
-      normalized = "";
-    }
-  } else {
-    normalized = cleaned;
-  }
-  if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
-  const value = Number(normalized);
-  return Number.isFinite(value) ? value : null;
+  return readRand(text);
 }
 
 function normalizeWords(value: string): string {
@@ -126,7 +100,7 @@ interface AmountHit {
 }
 
 const RAND_AMOUNT =
-  /(?:ZAR|R)\s*((?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{2})?)(?![\d.,])/gi;
+  /(?:ZAR|R)\s*((?:\d{1,3}(?:[ \u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{2})?)(?!\d|[.,]\d|[ \u00a0\u202f]\d{3})/gi;
 
 function amountLabelScore(before: string): number {
   const label =

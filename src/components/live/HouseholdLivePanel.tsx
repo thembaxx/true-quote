@@ -150,6 +150,24 @@ export function HouseholdLivePanel({
     }
   };
 
+  const changed =
+    children !== clamp(initial.children, 0, 10) ||
+    adults !== clamp(initial.adults ?? 1, 1, 6) ||
+    budget !== clamp(initial.monthlyBudgetZar, 500, 50000) ||
+    gpVisits !== clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24) ||
+    specialistVisits !==
+      clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12) ||
+    chronicZar !==
+      clamp(initial.chronicMonthlyZar ?? DEFAULT_EVENT_MIX.chronicMonthlyZar, 0, 25000) ||
+    (initial.insurance && insuranceRange
+      ? sumInsured !==
+        clamp(initial.insurance.sumInsuredZar, insuranceRange.min, insuranceRange.max)
+      : false) ||
+    (initial.loan
+      ? principal !== clamp(initial.loan.principalZar, 1000, 500000) ||
+        term !== clamp(initial.loan.termMonths, 6, 72)
+      : false);
+
   // Controls bind the immediate states above; the household engine runs on
   // a deferred copy of the assembled input, so a scrub re-renders cheaply
   // per tick while the three category searches settle in a background
@@ -226,6 +244,7 @@ export function HouseholdLivePanel({
       )}
       <WhatIfControls
         pending={pending}
+        changed={changed}
         summary={
           <>
             <span className="figure text-ink">{formatZar(result.monthlyTotalZar)}</span>

@@ -43,6 +43,8 @@ import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { SlidersHorizontal } from "@phosphor-icons/react/dist/csr/SlidersHorizontal";
 import { Stop } from "@phosphor-icons/react/dist/csr/Stop";
 import { X } from "@phosphor-icons/react/dist/csr/X";
+import { CaretDown } from "@phosphor-icons/react/dist/csr/CaretDown";
+import { ClockCounterClockwise } from "@phosphor-icons/react/dist/csr/ClockCounterClockwise";
 import { useAppReducedMotion } from "./motion/primitives";
 import { AnimatePresence, motion } from "motion/react";
 import { duration, ease, press, spring } from "@/lib/motion";
@@ -61,6 +63,14 @@ import {
   replyToOffer,
 } from "@/lib/refine-event";
 import { buildComposerPicker, type ComposerOption } from "@/lib/composer-picker";
+import { composerScope, type ComposerScope } from "@/lib/composer-scope";
+import { looksLikeQuoteText } from "@/lib/import-quote";
+import {
+  clearPromptHistory,
+  readPromptHistory,
+  rememberPrompt,
+} from "@/lib/prompt-history";
+import { ENTRY_SUGGESTIONS } from "@/lib/entry-data";
 import { savedCheckAgeLabel, type SavedCheck } from "@/lib/saved-checks";
 import { savedCheckDueNote } from "@/components/RateCardNote";
 import { Tooltip } from "@/components/ui/Tooltip";
@@ -196,6 +206,22 @@ export function IntentBar({
   const [checksOpen, setChecksOpen] = useState(false);
   const [extrasOpen, setExtrasOpen] = useState(false);
   const extrasId = useId();
+  const [pasteOffer, setPasteOffer] = useState<string | null>(null);
+  const [promptHistory, setPromptHistory] = useState<string[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const [paletteQuery, setPaletteQuery] = useState("");
+  const [paletteIndex, setPaletteIndex] = useState(0);
+  const [scopeOpen, setScopeOpen] = useState(false);
+  const [scopeQuery, setScopeQuery] = useState("");
+  const [scopeOverride, setScopeOverride] = useState<
+    { key: string; scope: ComposerScope } | null
+  >(null);
+  const [scopeDismissedKey, setScopeDismissedKey] = useState<string | null>(null);
+  const paletteRef = useRef<HTMLDivElement>(null);
+  const paletteInputRef = useRef<HTMLInputElement>(null);
+  const scopeRef = useRef<HTMLDivElement>(null);
+  const historyRef = useRef<HTMLDivElement>(null);
   // One clock reading at mount: the age and due notes in the menu only need
   // day-level truth, and render stays free of impure calls.
   const [mountedAt] = useState(() => Date.now());
@@ -391,6 +417,7 @@ export function IntentBar({
   useEffect(() => {
     signal("editable");
     draftLoaded.current = true;
+    setPromptHistory(readPromptHistory());
     try {
       const draft = fieldRef.current?.value || window.sessionStorage.getItem(COMPOSER_DRAFT_KEY);
       if (draft) {
@@ -401,6 +428,63 @@ export function IntentBar({
       // A refused store only costs the restored draft, not this view.
     }
   }, []);
+
+  // Ctrl/Command+K opens the desktop command palette from anywhere on the desk.
+  useEffect(() => {
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPaletteQuery("");
+        setPaletteIndex(0);
+        setPaletteOpen(true);
+        setExtrasOpen(false);
+        setChecksOpen(false);
+        setHistoryOpen(false);
+        setScopeOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  // Land focus in the palette search as soon as it opens, whatever opened it.
+  useEffect(() => {
+    if (!paletteOpen) return;
+    const frame = requestAnimationFrame(() => {
+      paletteInputRef.current?.focus();
+      paletteInputRef.current?.select();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [paletteOpen]);
+
+  // Close the palette, history and scope popover on an outside press or Escape.
+  useEffect(() => {
+    if (!paletteOpen && !scopeOpen && !historyOpen) return;
+    const press = (event: PointerEvent) => {
+      if (paletteOpen && !paletteRef.current?.contains(event.target as Node)) {
+        setPaletteOpen(false);
+      }
+      if (scopeOpen && !scopeRef.current?.contains(event.target as Node)) {
+        setScopeOpen(false);
+      }
+      if (historyOpen && !historyRef.current?.contains(event.target as Node)) {
+        setHistoryOpen(false);
+      }
+    };
+    const escape = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape" || event.defaultPrevented) return;
+      if (paletteOpen) setPaletteOpen(false);
+      if (scopeOpen) setScopeOpen(false);
+      if (historyOpen) setHistoryOpen(false);
+      if (paletteOpen || scopeOpen || historyOpen) fieldRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", press);
+    window.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", press);
+      window.removeEventListener("keydown", escape);
+    };
+  }, [paletteOpen, scopeOpen, historyOpen]);
   /* oxlint-enable react/set-state-in-effect */
 
   useEffect(() => {
@@ -515,6 +599,9 @@ export function IntentBar({
     remember(null);
     const trimmed = text.trim();
     if (!trimmed || busy || !online) return;
+    setPromptHistory(rememberPrompt(trimmed));
+    setPasteOffer(null);
+    setHistoryOpen(false);
     try {
       window.sessionStorage.removeItem(COMPOSER_DRAFT_KEY);
     } catch {
@@ -553,6 +640,17 @@ export function IntentBar({
       event.preventDefault();
       setExtrasOpen(true);
       optionsRef.current?.focus();
+      return;
+    }
+    if (
+      event.key === "ArrowUp" &&
+      !value &&
+      promptHistory.length > 0 &&
+      !picker &&
+      !busy
+    ) {
+      event.preventDefault();
+      setValue(promptHistory[0]);
       return;
     }
 
@@ -775,6 +873,88 @@ export function IntentBar({
     (whatIfAvailable && !!onWhatIf) ||
     !!history;
 
+  const latestUserId = history?.at(-1)?.id ?? "";
+  const computedScope = useMemo(() => composerScope(history), [history]);
+  const activeScope =
+    scopeOverride?.key === latestUserId ? scopeOverride.scope : computedScope;
+  const scopeHidden = !!activeScope && scopeDismissedKey === latestUserId;
+  const scopeChoices = ENTRY_SUGGESTIONS.map((entry) => ({
+    id: entry.id,
+    label: entry.label,
+    prompt: entry.prompt,
+  }));
+  const visibleScopeChoices = scopeChoices.filter((choice) =>
+    choice.label.toLowerCase().includes(scopeQuery.trim().toLowerCase()),
+  );
+  const paletteActions = [
+    ...ENTRY_SUGGESTIONS.map((entry) => ({
+      id: `ask:${entry.id}`,
+      label: entry.label,
+      hint: "Compare",
+      run: () => dispatchFillIntent(entry.prompt),
+    })),
+    {
+      id: "import",
+      label: "Import a quote",
+      hint: "On this device",
+      run: () => quote.open(),
+    },
+    {
+      id: "renewal",
+      label: "Check medical aid renewal",
+      hint: "2027 tables",
+      run: () => {
+        try {
+          window.location.assign("/renewal?from=desk");
+        } catch {
+          /* Navigation is unavailable in a test shell. */
+        }
+      },
+    },
+    ...(savedChecks ?? []).map((check) => ({
+      id: `saved:${check.key}`,
+      label: check.label,
+      hint: check.detail,
+      run: () => pickSavedCheck(check),
+    })),
+  ];
+  const paletteWords = paletteQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visiblePalette = paletteActions.filter((action) =>
+    paletteWords.every((word) => `${action.label} ${action.hint}`.toLowerCase().includes(word)),
+  );
+  const runPaletteAction = (action: (typeof paletteActions)[number] | undefined) => {
+    if (!action) return;
+    setPaletteOpen(false);
+    setPaletteQuery("");
+    setPaletteIndex(0);
+    action.run();
+  };
+  const latestAssistant = history
+    ? [...history].reverse().find((message) => message.role === "assistant")
+    : undefined;
+  const awaitingIntake =
+    latestAssistant?.parts?.some(
+      (part) => part.type === "data-spec" && JSON.stringify(part).includes("IntakeCard"),
+    ) ?? false;
+  const contextualAsks = (() => {
+    if (!activeScope || awaitingIntake || !history?.some((message) => message.role === "assistant"))
+      return [];
+    const label = activeScope.label.toLowerCase();
+    if (label.includes("medical")) {
+      return [
+        "Add my partner to this medical aid",
+        "What if I lower my budget?",
+      ];
+    }
+    if (label.includes("insurance") || label.includes("cover")) {
+      return ["What if I raise my cover?", "Add a second driver"];
+    }
+    if (label.includes("loan") || label.includes("credit") || label.includes("card")) {
+      return ["What if I pay R500 more a month?", "What if I shorten the term?"];
+    }
+    return [];
+  })();
+
   // Tools grow away from the typing position in both layouts.
   const draftTools = (
     <>
@@ -945,6 +1125,232 @@ export function IntentBar({
             )}
           </AnimatePresence>
 
+          {activeScope && !scopeHidden && (
+            <div
+              ref={scopeRef}
+              className="relative flex flex-wrap items-center gap-1 px-1 text-caption text-ink-muted"
+            >
+              <span>Comparing:</span>
+              <button
+                type="button"
+                aria-label={`Comparing: ${activeScope.label}`}
+                aria-expanded={scopeOpen}
+                aria-haspopup="listbox"
+                className="inline-flex min-h-11 items-center gap-1 rounded-control px-1.5 font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={() => {
+                  setScopeQuery("");
+                  setPaletteOpen(false);
+                  setHistoryOpen(false);
+                  setScopeOpen((open) => !open);
+                }}
+              >
+                {activeScope.label}
+                <CaretDown aria-hidden className="size-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-label="Clear comparison scope"
+                className="inline-flex min-h-11 items-center rounded-full px-2 text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                onClick={() => {
+                  setScopeOverride(null);
+                  setScopeDismissedKey(latestUserId);
+                  setScopeOpen(false);
+                }}
+              >
+                <X aria-hidden className="size-3.5" />
+              </button>
+              {scopeOpen && (
+                <div className="absolute bottom-full left-0 z-30 mb-1 w-64 rounded-input border border-line bg-shell p-2 shadow-rest">
+                  <input
+                    type="search"
+                    value={scopeQuery}
+                    autoFocus
+                    onChange={(event) => setScopeQuery(event.target.value)}
+                    placeholder="Search products"
+                    aria-label="Search products to compare"
+                    className="min-h-11 w-full rounded-xs bg-inset px-3 text-callout text-ink outline-none placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                  />
+                  <div role="listbox" aria-label="Compare another product" className="mt-1 flex flex-col">
+                    {visibleScopeChoices.map((choice) => (
+                      <button
+                        key={choice.id}
+                        type="button"
+                        role="option"
+                        aria-selected={choice.id === activeScope.id}
+                        className="min-h-11 rounded-xs px-3 text-left text-callout text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                        onClick={() => {
+                          setScopeOpen(false);
+                          setScopeQuery("");
+                          setScopeOverride({
+                            key: latestUserId,
+                            scope: { id: choice.id, label: choice.label },
+                          });
+                          setScopeDismissedKey(null);
+                          if (!value.trim()) {
+                            setReply(null);
+                            setValue(choice.prompt);
+                            focusField();
+                          }
+                        }}
+                      >
+                        {choice.label}
+                      </button>
+                    ))}
+                    {visibleScopeChoices.length === 0 && (
+                      <p className="px-3 py-2 text-callout text-ink-muted">No matches.</p>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+          {paletteOpen && (
+            <div
+              ref={paletteRef}
+              role="dialog"
+              aria-label="Command palette"
+              className="rounded-input border border-line-strong bg-shell p-2 shadow-rest"
+            >
+              <label htmlFor="composer-palette-input" className="sr-only">
+                Search commands
+              </label>
+              <input
+                ref={paletteInputRef}
+                id="composer-palette-input"
+                type="search"
+                autoFocus
+                value={paletteQuery}
+                onChange={(event) => {
+                  setPaletteQuery(event.target.value);
+                  setPaletteIndex(0);
+                }}
+                onKeyDown={(event) => {
+                  if (event.key === "ArrowDown") {
+                    event.preventDefault();
+                    if (visiblePalette.length) {
+                      setPaletteIndex((index) => (index + 1) % visiblePalette.length);
+                    }
+                  } else if (event.key === "ArrowUp") {
+                    event.preventDefault();
+                    if (visiblePalette.length) {
+                      setPaletteIndex(
+                        (index) => (index - 1 + visiblePalette.length) % visiblePalette.length,
+                      );
+                    }
+                  } else if (event.key === "Enter") {
+                    event.preventDefault();
+                    runPaletteAction(visiblePalette[paletteIndex] ?? visiblePalette[0]);
+                  } else if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    setPaletteOpen(false);
+                    focusField();
+                  }
+                }}
+                placeholder="Search comparisons, saved checks or import"
+                className="min-h-11 w-full rounded-xs bg-inset px-3 text-callout text-ink outline-none placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+              />
+              <div role="listbox" aria-label="Commands" className="mt-1 flex max-h-64 flex-col overflow-y-auto">
+                {visiblePalette.map((action, index) => (
+                  <button
+                    key={action.id}
+                    type="button"
+                    role="option"
+                    aria-selected={index === paletteIndex}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => runPaletteAction(action)}
+                    className={`flex min-h-11 items-center justify-between gap-2 rounded-xs px-3 text-left text-callout ${
+                      index === paletteIndex ? "bg-inset text-ink" : "text-ink-muted"
+                    } [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent`}
+                  >
+                    <span>{action.label}</span>
+                    <span className="text-caption text-ink-subtle">{action.hint}</span>
+                  </button>
+                ))}
+                {visiblePalette.length === 0 && (
+                  <p className="px-3 py-2 text-callout text-ink-muted">No matches.</p>
+                )}
+              </div>
+              <button
+                type="button"
+                className="mt-1 min-h-11 w-full rounded-xs px-3 text-left text-callout text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                onClick={() => {
+                  setPaletteOpen(false);
+                  focusField();
+                }}
+              >
+                Close
+              </button>
+            </div>
+          )}
+          {pasteOffer && (
+            <div
+              role="status"
+              className="flex flex-col gap-2 rounded-input border border-line bg-inset px-3 py-2 text-callout text-ink sm:flex-row sm:items-center sm:justify-between"
+            >
+              <span>This looks like a quote. Import these details on this device?</span>
+              <span className="flex flex-wrap items-center gap-1 sm:shrink-0">
+                <button
+                  type="button"
+                  className="min-h-11 shrink-0 whitespace-nowrap rounded-full bg-accent-fill px-3 text-callout font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  onClick={() => {
+                    const text = pasteOffer;
+                    setPasteOffer(null);
+                    quote.openText(text);
+                    requestAnimationFrame(() => {
+                      setValue((current) => (current.trim() === text.trim() ? "" : current));
+                    });
+                  }}
+                >
+                  Import these details
+                </button>
+                <button
+                  type="button"
+                  className="min-h-11 shrink-0 whitespace-nowrap rounded-control px-3 text-callout text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  onClick={() => setPasteOffer(null)}
+                >
+                  Keep as a question
+                </button>
+              </span>
+            </div>
+          )}
+          {historyOpen && promptHistory.length > 0 && (
+            <div
+              ref={historyRef}
+              className="rounded-input border border-line bg-shell p-2 shadow-rest"
+            >
+              <p className="px-2 text-caption font-semibold text-ink-subtle">Recent asks</p>
+              <div className="flex max-h-48 flex-col overflow-y-auto">
+                {promptHistory.map((ask) => (
+                  <button
+                    key={ask}
+                    type="button"
+                    className="min-h-11 rounded-xs px-2 text-left text-callout text-ink wrap-anywhere [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                    onClick={() => {
+                      setValue(ask);
+                      setHistoryOpen(false);
+                      focusField();
+                    }}
+                  >
+                    {ask}
+                  </button>
+                ))}
+              </div>
+              <div className="mt-1 flex justify-end border-t border-line/70 pt-1">
+                <button
+                  type="button"
+                  className="min-h-11 rounded-control px-3 text-caption font-medium text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  onClick={() => {
+                    clearPromptHistory();
+                    setPromptHistory([]);
+                    setHistoryOpen(false);
+                  }}
+                >
+                  Clear history
+                </button>
+              </div>
+            </div>
+          )}
           {dock === "inline" && (
             <label htmlFor="intent" className="sr-only">
               What are you comparing?
@@ -1423,6 +1829,12 @@ export function IntentBar({
                   }}
                   onKeyDown={handleKeyDown}
                   onFocus={handleFocus}
+                  onPaste={(event) => {
+                    if (event.clipboardData.files.length) return;
+                    const text = event.clipboardData.getData("text/plain");
+                    if (text && looksLikeQuoteText(text)) setPasteOffer(text);
+                    else setPasteOffer(null);
+                  }}
                   role={choosing ? "combobox" : undefined}
                   aria-expanded={choosing ? true : undefined}
                   aria-controls={choosing ? pickerListId : undefined}
@@ -1609,6 +2021,31 @@ export function IntentBar({
               )}
             </AnimatePresence>
           </form>
+          {!busy &&
+            !value &&
+            !reply &&
+            online &&
+            contextualAsks.length > 0 && (
+              <div
+                role="group"
+                aria-label="Suggested follow-ups"
+                className="flex flex-wrap gap-1.5 px-1"
+              >
+                {contextualAsks.map((ask) => (
+                  <button
+                    key={ask}
+                    type="button"
+                    className="min-h-11 rounded-control border border-line bg-shell px-3 text-callout font-medium text-ink transition-colors duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    onClick={() => {
+                      setValue(ask);
+                      focusField();
+                    }}
+                  >
+                    {ask}
+                  </button>
+                ))}
+              </div>
+            )}
           {dock === "inline" && draftTools}
           <AnimatePresence initial={false}>
             {extrasOpen && !busy && hasExtras && (
@@ -1737,7 +2174,10 @@ export function IntentBar({
                         focusField();
                       }}
                     >
-                      Tools
+                      Tools{" "}
+                      <kbd className="ml-0.5 hidden font-sans text-caption text-ink-subtle sm:inline">
+                        /
+                      </kbd>
                     </button>
                     <button
                       type="button"
@@ -1749,8 +2189,43 @@ export function IntentBar({
                         focusField();
                       }}
                     >
-                      Offer
+                      Offer{" "}
+                      <kbd className="ml-0.5 hidden font-sans text-caption text-ink-subtle sm:inline">
+                        @
+                      </kbd>
                     </button>
+                    <button
+                      type="button"
+                      className="min-h-11 min-w-11"
+                      title="Open the command palette"
+                      onClick={() => {
+                        setExtrasOpen(false);
+                        setHistoryOpen(false);
+                        setScopeOpen(false);
+                        setPaletteQuery("");
+                        setPaletteIndex(0);
+                        setPaletteOpen(true);
+                      }}
+                    >
+                      Commands{" "}
+                      <kbd className="ml-0.5 hidden font-sans text-caption text-ink-subtle sm:inline">
+                        Ctrl K
+                      </kbd>
+                    </button>
+                    {history && promptHistory.length > 0 && (
+                      <button
+                        type="button"
+                        className="inline-flex min-h-11 min-w-11 items-center gap-1"
+                        onClick={() => {
+                          setExtrasOpen(false);
+                          setPaletteOpen(false);
+                          setScopeOpen(false);
+                          setHistoryOpen(true);
+                        }}
+                      >
+                        <ClockCounterClockwise aria-hidden className="size-4" /> Recent asks
+                      </button>
+                    )}
                     {chatId && (
                       <WorkingArea
                         key={history.at(-1)?.id}

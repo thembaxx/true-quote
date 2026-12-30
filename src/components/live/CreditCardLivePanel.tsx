@@ -110,6 +110,14 @@ export function CreditCardLivePanel({
   const { snapshot: deferredInput, pending } = useDeferredSnapshot(searchInput);
   const result = useMemo(() => searchCreditCard(deferredInput), [deferredInput]);
   const options = result.options;
+  const changed =
+    balance !== clamp(initial.balanceZar, BALANCE_MIN, BALANCE_MAX) ||
+    payment !== clamp(initial.monthlyPaymentZar, PAYMENT_MIN, paymentMax) ||
+    budget !==
+      (initial.monthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX)) ||
+    selectedId !== null;
   const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
 
   return (
@@ -121,6 +129,7 @@ export function CreditCardLivePanel({
       )}
       <WhatIfControls
         pending={pending}
+        changed={changed}
         summary={
           selected ? (
             <>

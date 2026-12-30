@@ -26,11 +26,13 @@ export function ImportQuote({
   initialFile,
   apply,
   charges,
+  onStatus,
 }: {
   embedded?: boolean;
   initialFile?: File | null;
   apply: (key: string, value: string) => void;
   charges: string[];
+  onStatus?: (status: "reading" | "done" | "failed") => void;
 }) {
   const [masking, mask] = useState(false);
   const [open, setOpen] = useState(initialFile !== undefined);
@@ -70,6 +72,7 @@ export function ImportQuote({
         setPreview(URL.createObjectURL(new Blob([file], { type: "application/pdf" })));
       }
       setReading(true);
+      onStatus?.("reading");
       setNote("Reading on this device…");
       try {
         const contents: string[] = [];
@@ -87,6 +90,7 @@ export function ImportQuote({
         if (abort.signal.aborted) return;
         capture(contents);
         setRows(found);
+        onStatus?.("done");
         setNote(
           found.length
             ? "Check each amount against the original before using it."
@@ -94,6 +98,7 @@ export function ImportQuote({
         );
       } catch (error) {
         if (abort.signal.aborted) return;
+        onStatus?.("failed");
         if (error instanceof Error && error.message === "scan-permission") {
           hold(file);
           setNote(
@@ -102,13 +107,13 @@ export function ImportQuote({
           return;
         }
         setNote(
-          "Could not read that file. Use an unlocked PDF up to 30 pages, TXT or CSV under 5 MB, or enter your amounts below.",
+          "Could not read that file. Use an unlocked PDF up to 30 pages, a clear photo, TXT or CSV under 5 MB, or enter your amounts below.",
         );
       } finally {
         if (!abort.signal.aborted) setReading(false);
       }
     },
-    [lite],
+    [lite, onStatus],
   );
   useEffect(() => {
     if (!initialFile) return;
@@ -168,9 +173,9 @@ export function ImportQuote({
           <AccordionContent className="pb-3">
             {!embedded && (
               <p>
-                Choose, drop or paste a PDF, TXT or CSV up to 5 MB. Scans download an English reader
-                on demand (about 7 MB). Your document stays on this device. Check the digits against
-                the original.
+                Choose, drop or paste a PDF, TXT, CSV or clear photo up to 5 MB. Scans and photos
+                download an English reader on demand (about 7 MB). Your document stays on this
+                device. Check the digits against the original.
               </p>
             )}
             {!embedded && (
@@ -178,7 +183,7 @@ export function ImportQuote({
                 type="file"
                 aria-label="Existing quote"
                 className="my-3 min-h-11 w-full file:min-h-11 file:mr-3 file:rounded-control file:bg-shell file:px-3 file:font-medium file:text-ink"
-                accept=".pdf,.txt,.csv"
+                accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp"
                 disabled={reading}
                 onChange={(e) => {
                   const file = e.target.files?.[0];

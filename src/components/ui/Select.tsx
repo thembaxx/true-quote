@@ -23,6 +23,10 @@ export interface SelectOption {
   value: string;
   label: string;
   disabled?: boolean;
+  /** Extra words that should match the search field without changing the visible label. */
+  searchTerms?: string;
+  /** Optional group heading; consecutive options with the same group share one heading. */
+  group?: string;
 }
 
 const normalize = (options: readonly (SelectOption | string)[]): SelectOption[] =>
@@ -77,6 +81,7 @@ export function Select({
   disabled = false,
   className = "",
   showLabel = false,
+  searchable = false,
 }: {
   label: string;
   options: readonly (SelectOption | string)[];
@@ -88,20 +93,32 @@ export function Select({
   disabled?: boolean;
   className?: string;
   showLabel?: boolean;
+  /** Show a search field above a long option list and filter as the person types. */
+  searchable?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [openVia, setOpenVia] = useState<OpenVia>("keyboard");
   const [mobileSheet, setMobileSheet] = useState(false);
   const [anchor, setAnchor] = useState<Anchor | null>(null);
+  const [query, setQuery] = useState("");
   const reduce = useAppReducedMotion();
   const wrapperRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLUListElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
   const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
   const listId = useId();
   const triggerId = useId();
   const items = normalize(options);
   const selected = items.find((option) => option.value === value);
+  const searchWords = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const visibleItems =
+    searchable && searchWords.length
+      ? items.filter((option) => {
+          const terms = `${option.label} ${option.searchTerms ?? ""}`.toLowerCase();
+          return searchWords.every((word) => terms.includes(word));
+        })
+      : items;
   const pendingFocus = useRef(0);
   const lastTriggerPressRef = useRef<string | null>(null);
   const pressingRef = useRef(false);
@@ -115,6 +132,7 @@ export function Select({
   const closeList = useCallback(() => {
     setOpen(false);
     setAnchor(null);
+    setQuery("");
     pressingRef.current = false;
     tappedRef.current = -1;
   }, []);
@@ -130,11 +148,49 @@ export function Select({
   };
 
   useEffect(() => {
-    itemsRef.current = items;
+    itemsRef.current = visibleItems;
     chooseRef.current = choose;
   });
 
+  const searchField = searchable ? (
+    <div className="border-b border-line p-1">
+      <input
+        ref={searchRef}
+        type="search"
+        value={query}
+        onChange={(event) => {
+          optionRefs.current = [];
+          setQuery(event.target.value);
+        }}
+        onKeyDown={(event) => {
+          event.stopPropagation();
+          if (event.key === "Escape") {
+            event.preventDefault();
+            closeList();
+            triggerRef.current?.focus();
+          } else if (event.key === "ArrowDown" && visibleItems.length > 0) {
+            event.preventDefault();
+            focusOption(0);
+          } else if (event.key === "ArrowUp" && visibleItems.length > 0) {
+            event.preventDefault();
+            focusOption(visibleItems.length - 1, -1);
+          } else if (event.key === "Enter") {
+            event.preventDefault();
+            const match = visibleItems.find((option) => !option.disabled);
+            if (match) choose(match);
+          }
+        }}
+        aria-label={`Search ${label.toLowerCase()}`}
+        aria-controls={listId}
+        autoComplete="off"
+        placeholder="Type to search"
+        className="min-h-11 w-full rounded-xs bg-inset px-3 text-callout text-ink outline-none placeholder:text-ink-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+      />
+    </div>
+  ) : null;
+
   const openList = (via: OpenVia) => {
+    setQuery("");
     const selectedIndex = value ? items.findIndex((option) => option.value === value) : 0;
     pendingFocus.current = selectedIndex >= 0 ? selectedIndex : 0;
     const isMobileTouch =
@@ -186,7 +242,7 @@ export function Select({
     const safeBottom =
       dockRect && dockRect.bottom > rect.bottom ? dockRect.top : window.innerHeight;
 
-    const selectedIndex = value ? items.findIndex((option) => option.value === value) : 0;
+    const selectedIndex = value ? visibleItems.findIndex((option) => option.value === value) : 0;
     const selectedOption = selectedIndex >= 0 ? optionRefs.current[selectedIndex] : null;
     let placement: Placement = "down";
     let top = rect.height + GAP;
@@ -223,13 +279,18 @@ export function Select({
     }
 
     setAnchor({ placement, top, maxHeight });
-  }, [open, openVia, anchor, items, value, mobileSheet]);
+  }, [open, openVia, anchor, items, value, mobileSheet, visibleItems]);
 
   // Focus as soon as the positioned list is visible. A deferred frame can
   // overwrite the first ArrowDown or leave Enter on the trigger.
   useLayoutEffect(() => {
-    if (open && anchor && !mobileSheet) focusEnabled(optionRefs.current, pendingFocus.current);
-  }, [open, anchor, mobileSheet]);
+    if (!open || mobileSheet) return;
+    if (searchable) {
+      if (openVia !== "pointer") searchRef.current?.focus();
+      return;
+    }
+    if (anchor) focusEnabled(optionRefs.current, pendingFocus.current);
+  }, [open, anchor, mobileSheet, openVia, searchable]);
 
   // Close on outside presses, support press-drag-
   // release on a pointer, close once the trigger scrolls out of view, and
@@ -358,22 +419,23 @@ export function Select({
   };
 
   const onListKeyDown = (event: ReactKeyboardEvent<HTMLUListElement>) => {
+    if (event.target instanceof HTMLInputElement) return;
     const index = optionRefs.current.findIndex((element) => element === document.activeElement);
     if (event.key === "ArrowDown") {
       event.preventDefault();
       focusOption(index + 1);
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
-      focusOption(index <= 0 ? items.length - 1 : index - 1, -1);
+      focusOption(index <= 0 ? visibleItems.length - 1 : index - 1, -1);
     } else if (event.key === "Home") {
       event.preventDefault();
       focusOption(0);
     } else if (event.key === "End") {
       event.preventDefault();
-      focusOption(items.length - 1);
+      focusOption(visibleItems.length - 1);
     } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      const option = items[index];
+      const option = visibleItems[index];
       if (option) choose(option);
     } else if (event.key === "Escape") {
       event.preventDefault();
@@ -386,9 +448,9 @@ export function Select({
       // "K" lands on KwaZulu-Natal without nine arrow presses.
       const query = event.key.toLowerCase();
       const start = index >= 0 ? index + 1 : 0;
-      for (let offset = 0; offset < items.length; offset += 1) {
-        const candidate = (start + offset) % items.length;
-        const option = items[candidate];
+      for (let offset = 0; offset < visibleItems.length; offset += 1) {
+        const candidate = (start + offset) % visibleItems.length;
+        const option = visibleItems[candidate];
         if (!option?.disabled && option.label.toLowerCase().startsWith(query)) {
           focusOption(candidate);
           break;
@@ -415,6 +477,7 @@ export function Select({
   };
 
   const onListPointerDown = (event: ReactPointerEvent<HTMLUListElement>) => {
+    if (event.target instanceof Element && event.target.closest("input")) return;
     if (event.target === event.currentTarget) {
       tappedRef.current = -1;
       return;
@@ -427,7 +490,7 @@ export function Select({
     const index = optionIndexFromTarget(event.target);
     if (event.pointerType === "mouse") {
       if (event.button === 0 && !pressingRef.current && index >= 0) {
-        const picked = items[index];
+        const picked = visibleItems[index];
         if (picked) choose(picked);
       }
     } else if (index >= 0 && index === tappedRef.current) {
@@ -441,7 +504,7 @@ export function Select({
     if (event.detail !== 0 && pressedWithRef.current === "mouse") return;
     const index = optionIndexFromTarget(event.target);
     if (index >= 0) {
-      const picked = items[index];
+      const picked = visibleItems[index];
       if (picked) choose(picked);
     }
   };
@@ -498,17 +561,36 @@ export function Select({
       </button>
 
       {mobileSheet ? (
-        <Sheet open={open} onClose={closeList} title={label} returnFocus={() => triggerRef.current}>
+        <Sheet
+          open={open}
+          onClose={closeList}
+          title={label}
+          returnFocus={() => triggerRef.current}
+          initialFocus={searchable ? () => searchRef.current : undefined}
+        >
+          {searchable && <div className="mb-2">{searchField}</div>}
           <ul
             id={listId}
             role="listbox"
             aria-label={label}
             className="divide-y divide-line overflow-hidden rounded-row bg-inset"
           >
-            {items.map((option) => {
+            {!visibleItems.length && (
+              <li className="px-4 py-3 text-callout text-ink-muted">No matches.</li>
+            )}
+            {visibleItems.map((option, index) => {
               const isSelected = option.value === value;
+              const heading =
+                option.group && option.group !== visibleItems[index - 1]?.group
+                  ? option.group
+                  : null;
               return (
                 <li key={option.value} role="none">
+                  {heading && (
+                    <p className="px-4 pb-1 pt-2 text-caption font-semibold text-ink-subtle">
+                      {heading}
+                    </p>
+                  )}
                   <motion.button
                     type="button"
                     role="option"
@@ -588,10 +670,29 @@ export function Select({
               }}
               className="absolute z-30 overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-2 p-1 shadow-overlay"
             >
-              {items.map((option, index) => {
+              {searchable && (
+                <li role="none" className="-mx-1 -mt-1 mb-1">
+                  {searchField}
+                </li>
+              )}
+              {!visibleItems.length && (
+                <li role="none" className="px-3 py-2 text-callout text-ink-muted">
+                  No matches.
+                </li>
+              )}
+              {visibleItems.map((option, index) => {
                 const isSelected = option.value === value;
+                const heading =
+                  option.group && option.group !== visibleItems[index - 1]?.group
+                    ? option.group
+                    : null;
                 return (
                   <li key={option.value} role="none">
+                    {heading && (
+                      <p className="px-3 pb-0.5 pt-2 text-caption font-semibold text-ink-subtle">
+                        {heading}
+                      </p>
+                    )}
                     <div
                       ref={(element) => {
                         optionRefs.current[index] = element;

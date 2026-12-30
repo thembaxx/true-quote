@@ -66,6 +66,8 @@ export function CreditCardLimitLivePanel({
   const result = useMemo(() => searchCreditCards(deferredInput), [deferredInput]);
   const options = result.options;
   const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
+  const changed =
+    limit !== clamp(initial.desiredLimitZar, LIMIT_MIN, LIMIT_MAX) || selectedId !== null;
 
   return (
     <div className="flex flex-col gap-4" aria-busy={pending}>
@@ -76,6 +78,7 @@ export function CreditCardLimitLivePanel({
       )}
       <WhatIfControls
         pending={pending}
+        changed={changed}
         summary={
           selected ? (
             <>

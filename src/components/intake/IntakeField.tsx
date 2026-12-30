@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { motion } from "motion/react";
@@ -15,12 +15,20 @@ import {
 import { Segmented } from "@/components/ui/Segmented";
 import { ProductPicker } from "./ProductPicker";
 import { IntakeDate } from "./IntakeDate";
+import { IntakeMic } from "./IntakeMic";
 import { Select } from "@/components/ui/Select";
 import { FIELD_INPUT } from "./field-styles";
 import { press, spring } from "@/lib/motion";
 import { FieldHint } from "@/components/ui/FieldHint";
+import { spokenNumberToValue } from "@/lib/spoken-number";
 
-import { personalLoanLimitZar, readRand, termOptions, terms } from "@/lib/entry-values";
+import {
+  cleanRandPaste,
+  personalLoanLimitZar,
+  readRand,
+  termOptions,
+  terms,
+} from "@/lib/entry-values";
 import { useState } from "react";
 const STEPPER: Partial<Record<FieldId, { min: number; max: number; step: number; unit: string }>> =
   {
@@ -89,6 +97,23 @@ export function IntakeField({
 
   const [years, setYears] = useState(() => termOptions(question) === terms.home);
   const [raw, setRaw] = useState<string | null>(null);
+  const moneyInputRef = useRef<HTMLInputElement>(null);
+  const micRef = useRef<HTMLButtonElement>(null);
+  const [micEcho, setMicEcho] = useState<{ transcript: string; shown: string | null } | null>(
+    null,
+  );
+  const spokenEcho = (transcript: string, shown: string | null) => {
+    setMicEcho({ transcript: transcript.trim(), shown });
+  };
+  const retryMic = () => {
+    setMicEcho(null);
+    micRef.current?.click();
+  };
+  const moneyAmount = typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  useEffect(() => {
+    if (raw === null || moneyAmount === undefined) return;
+    if (readRand(raw) !== moneyAmount) setRaw(null);
+  }, [moneyAmount, raw]);
   if (id === "loanTerm") {
     const { min, max, choices } = termOptions(question);
     const months = typeof value === "number" ? value : undefined;
@@ -248,6 +273,7 @@ export function IntakeField({
     // input between the minus and plus buttons. Clearing it returns to the
     // quick choices above instead of leaving a blank stepper.
     return (
+      <div className="flex flex-col gap-2">
       <div
         role="group"
         aria-describedby={describedBy}
@@ -308,6 +334,40 @@ export function IntakeField({
         >
           <Plus aria-hidden className="size-4" weight="bold" />
         </motion.button>
+        <IntakeMic
+          buttonRef={micRef}
+          label={`Speak ${field.label.toLowerCase()}`}
+          onHeard={(transcript) => {
+            const parsed = spokenNumberToValue(transcript);
+            if (parsed === null) {
+              spokenEcho(transcript, null);
+              return;
+            }
+            const next = Math.min(config.max, Math.max(config.min, Math.round(parsed)));
+            onChange(next);
+            spokenEcho(transcript, `${next} ${next === 1 ? (singularUnit[config.unit] ?? config.unit) : config.unit}`);
+          }}
+        />
+      </div>
+      {micEcho && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 text-footnote text-ink-muted"
+        >
+          <span>
+            {micEcho.shown
+              ? `Heard "${micEcho.transcript}" → ${micEcho.shown}`
+              : `Could not read a number from "${micEcho.transcript}". Type it instead.`}
+          </span>
+          <button
+            type="button"
+            className="min-h-11 rounded-control px-2 font-medium text-ink underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onClick={retryMic}
+          >
+            Retry
+          </button>
+        </div>
+      )}
       </div>
     );
   }
@@ -486,7 +546,7 @@ export function IntakeField({
   // warning the moment the figure leaves the range the validator enforces -
   // the same early warning the date field gives for an unpriceable age.
 
-  const amount = typeof value === "number" ? value : undefined;
+  const amount = typeof value === "number" && Number.isFinite(value) ? value : undefined;
   const range =
     id === "loanAmount" &&
     (answers?.creditProduct ?? answers?.loanProduct) === "personal" &&
@@ -511,10 +571,33 @@ export function IntakeField({
           : "";
   const moneyDescribedBy =
     [describedBy, range ? rangeId : undefined].filter(Boolean).join(" ") || undefined;
+  const suffix =
+    id === "monthlyIncome" || id === "chronicSpend" || id === "cardPayment"
+      ? "/month"
+      : id === "sumInsured" || id === "loanAmount" || id === "cardBalance" || id === "cardLimit"
+        ? "total"
+        : "";
+  const parsedRaw = raw === null ? null : readRand(raw);
+  const preview = parsedRaw !== null && !outOfRange ? parsedRaw : null;
+  const quickAmounts =
+    id === "sumInsured" || id === "loanAmount" || id === "cardLimit"
+      ? [100_000, 250_000, 500_000, 1_000_000].filter(
+          (value) => !range || (value >= range.min && value <= range.max),
+        )
+      : [];
+  const shortAmount = (value: number) =>
+    value >= 1_000_000 ? `R${value / 1_000_000}m` : `R${value / 1_000}k`;
+  const stepAmount = (direction: 1 | -1) => {
+    const base = parsedRaw ?? amount ?? range?.min ?? 0;
+    const next = Math.min(range?.max ?? 100_000_000, Math.max(range?.min ?? 0, base + direction * 100));
+    setRaw(String(next));
+    onChange(next);
+  };
 
   return (
     <div ref={shakeRef} className={`flex flex-col gap-2 ${shake}`}>
-      <div className="relative">
+      <div className="flex items-start gap-2">
+        <div className="relative min-w-0 flex-1">
         <span
           aria-hidden
           className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-field text-ink-muted"
@@ -522,15 +605,41 @@ export function IntakeField({
           R
         </span>
         <input
+          ref={moneyInputRef}
           type="text"
           inputMode="decimal"
           enterKeyHint="next"
           autoComplete="off"
           value={raw ?? (amount === undefined ? "" : String(amount))}
           onFocus={(e) => e.currentTarget.select()}
+          onPaste={(event) => {
+            const text = event.clipboardData.getData("text");
+            if (!text) return;
+            event.preventDefault();
+            const cleaned = cleanRandPaste(text);
+            setRaw(cleaned);
+            onChange(readRand(cleaned) ?? (cleaned ? "invalid" : undefined));
+          }}
           onChange={(event) => {
             setRaw(event.target.value);
             onChange(readRand(event.target.value) ?? (event.target.value ? "invalid" : undefined));
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowUp") {
+              event.preventDefault();
+              stepAmount(1);
+            } else if (event.key === "ArrowDown") {
+              event.preventDefault();
+              stepAmount(-1);
+            } else if (range && event.key === "Home") {
+              event.preventDefault();
+              setRaw(String(range.min));
+              onChange(range.min);
+            } else if (range && event.key === "End") {
+              event.preventDefault();
+              setRaw(String(range.max));
+              onChange(range.max);
+            }
           }}
           onBlur={() => {
             if (raw !== null && readRand(raw) !== null)
@@ -545,12 +654,85 @@ export function IntakeField({
             undefined
           }
           aria-describedby={moneyDescribedBy}
-          className={`${FIELD_INPUT} pl-8`}
+          className={`${FIELD_INPUT} pl-8 ${suffix ? "pr-20" : ""}`}
+        />
+        {suffix && (
+          <span
+            aria-hidden
+            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-callout text-ink-muted"
+          >
+            {suffix}
+          </span>
+        )}
+        </div>
+        <IntakeMic
+          buttonRef={micRef}
+          label={`Speak ${field.label.toLowerCase()}`}
+          onHeard={(transcript) => {
+            const parsed = spokenNumberToValue(transcript);
+            if (parsed === null) {
+              spokenEcho(transcript, null);
+              return;
+            }
+            const next = range
+              ? Math.min(range.max, Math.max(range.min, parsed))
+              : parsed;
+            setRaw(String(next));
+            onChange(next);
+            spokenEcho(transcript, formatZar(next));
+          }}
         />
       </div>
+      {micEcho && (
+        <div
+          role="status"
+          className="flex flex-wrap items-center gap-2 text-footnote text-ink-muted"
+        >
+          <span>
+            {micEcho.shown
+              ? `Heard "${micEcho.transcript}" → ${micEcho.shown}`
+              : `Could not read an amount from "${micEcho.transcript}". Type it instead.`}
+          </span>
+          {micEcho.shown && (
+            <button
+              type="button"
+              className="min-h-11 rounded-control px-2 font-medium text-ink underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              onClick={() => {
+                moneyInputRef.current?.focus();
+                moneyInputRef.current?.select();
+              }}
+            >
+              Change
+            </button>
+          )}
+          <button
+            type="button"
+            className="min-h-11 rounded-control px-2 font-medium text-ink underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onClick={retryMic}
+          >
+            Retry
+          </button>
+        </div>
+      )}
       {raw && readRand(raw) === null && (
         <p className="text-body text-warn">
-          Enter rand with up to two decimal places. Use spaces for thousands.
+          Enter a rand amount, for example 5200, R5 200, 350k or 1.2m.
+        </p>
+      )}
+      {preview !== null && (
+        <p className="flex min-h-11 items-center justify-between gap-2 text-callout tabular-nums text-ink-muted">
+          <span aria-live="polite">{formatZar(preview)}</span>
+          <button
+            type="button"
+            className="min-h-11 rounded-control px-2 text-caption font-medium text-ink-muted underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            onClick={() => {
+              setRaw(null);
+              setMicEcho(null);
+              onChange(undefined);
+            }}
+          >
+            Clear
+          </button>
         </p>
       )}
       {range && (
@@ -563,6 +745,25 @@ export function IntakeField({
         >
           {outOfRange ? rangeWarnText : rangeText}
         </p>
+      )}
+      {quickAmounts.length > 0 && (
+        <div role="group" aria-label="Quick amounts" className="flex flex-wrap items-center gap-1.5">
+          <span className="text-caption text-ink-subtle">Shortcuts</span>
+          {quickAmounts.map((quick) => (
+            <button
+              key={quick}
+              type="button"
+              aria-pressed={amount === quick}
+              onClick={() => {
+                setRaw(null);
+                onChange(quick);
+              }}
+              className="min-h-11 rounded-control border border-line px-3 text-callout font-medium tabular-nums text-ink transition-colors duration-micro ease-ui aria-pressed:border-verify aria-pressed:bg-verify-soft aria-pressed:text-verify focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              {shortAmount(quick)}
+            </button>
+          ))}
+        </div>
       )}
     </div>
   );

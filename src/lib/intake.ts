@@ -1,4 +1,4 @@
-import { personalLoanLimitZar } from "@/lib/entry-values";
+import { personalLoanLimitZar, readRand, termOptions } from "@/lib/entry-values";
 import { formatZar } from "@/lib/engine/money";
 import { PROVINCES, type Profile } from "@/lib/profile";
 import {
@@ -49,6 +49,8 @@ export type IntakeValue = string | number | boolean | number[] | null | undefine
 
 export interface IntakeAnswers {
   dateOfBirth?: string;
+  /** Whole-number age when the person chose age over date of birth. */
+  ageYears?: number;
   insuranceProduct?: string;
   creditProduct?: string;
   loanProduct?: string;
@@ -240,8 +242,24 @@ function validateNumberRange(
 /* Field validators                                                            */
 /* -------------------------------------------------------------------------- */
 
-function validateDateOfBirth(value: IntakeValue): IntakeError | null {
-  if (isEmpty(value)) return fail("dateOfBirth", "required", "Enter your date of birth.");
+function validateAgeYears(value: IntakeValue): IntakeError | null {
+  if (isEmpty(value)) return null;
+  const number = toNumber(value);
+  if (number === null || !Number.isInteger(number)) {
+    return fail("dateOfBirth", "invalid", "Enter your age as a whole number.");
+  }
+  if (number < MIN_AGE) return fail("dateOfBirth", "too_young", `You must be at least ${MIN_AGE}.`);
+  if (number > MAX_AGE) return fail("dateOfBirth", "out_of_range", `Age must be ${MAX_AGE} or less.`);
+  return null;
+}
+
+function validateDateOfBirth(value: IntakeValue, answers: IntakeAnswers = {}): IntakeError | null {
+  if (isEmpty(value)) {
+    // An age-only answer is accepted in place of a date of birth; the review
+    // row says so plainly so no exact date is ever implied.
+    if (!isEmpty(answers.ageYears)) return validateAgeYears(answers.ageYears);
+    return fail("dateOfBirth", "required", "Enter your date of birth or switch to age.");
+  }
   const text = toText(value);
   const date = parseIsoDate(text);
   if (!date) return fail("dateOfBirth", "invalid", "Enter a real date.");
@@ -493,7 +511,7 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     id: "dateOfBirth",
     label: "Date of birth",
     question: "When were you born?",
-    helper: "Open the calendar or type it.",
+    helper: "Open the calendar or type it. You can enter your age instead.",
     control: "date",
     required: true,
     profileKey: "dateOfBirth",
@@ -717,7 +735,8 @@ export const FIELDS: Record<FieldId, FieldDefinition> = {
     id: "cardPayment",
     label: "Monthly card payment",
     question: "What can you pay each month?",
-    helper: "The same amount every month until the balance settles.",
+    helper:
+      "The same amount every month until the balance settles. This is what you can afford each month, not the minimum.",
     control: "money",
     placeholder: "1 500",
     range: { min: 100, max: 1_000_000 },
@@ -852,6 +871,8 @@ export function composeDetailsMessage(answers: IntakeAnswers): string {
   if (!isEmpty(answers.dateOfBirth)) {
     const age = ageFromDateOfBirth(answers.dateOfBirth as string);
     lines.push(`- ageYears: ${age} (date of birth ${answers.dateOfBirth})`);
+  } else if (!isEmpty(answers.ageYears)) {
+    lines.push(`- ageYears: ${answers.ageYears} (age given, no date of birth)`);
   }
 
   if (!isEmpty(answers.children)) {
@@ -1883,6 +1904,7 @@ export function mergeStatedDetails(texts: readonly string[]): StatedDetails {
 export function statedToIntakeAnswers(stated: StatedDetails): IntakeAnswers {
   const answers: IntakeAnswers = {};
   if (stated.dateOfBirth !== undefined) answers.dateOfBirth = stated.dateOfBirth;
+  else if (stated.ageYears !== undefined) answers.ageYears = stated.ageYears;
   if (stated.children !== undefined) answers.children = stated.children;
   if (stated.childAges !== undefined) answers.childAges = stated.childAges;
   if (stated.adults !== undefined) answers.adults = stated.adults;
@@ -1916,6 +1938,103 @@ export function withStatedDetails(answers: IntakeAnswers, text: string): IntakeA
   return withStated(answers, statedDetailsFromText(text));
 }
 
+
+/* -------------------------------------------------------------------------- */
+/* One-line sentence fill                                                     */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Deterministic, role-labelled reading of one sentence typed inside an intake
+ * card. Only roles that map to a field the card actually asks are filled, and
+ * two different figures for the same role are rejected rather than guessed.
+ * Household facts come from the existing `statedDetailsFromText` extractor.
+ */
+export function parseSentenceDetails(text: string, fields: readonly FieldId[]): IntakeAnswers {
+  const allowed = new Set<FieldId>(fields);
+  if (allowed.has("children")) allowed.add("childAges");
+  if (allowed.has("creditProduct") || allowed.has("loanProduct")) {
+    allowed.add("loanAmount");
+    allowed.add("loanTerm");
+  }
+  if (allowed.has("creditProduct")) {
+    allowed.add("cardLimit");
+    allowed.add("cardBalance");
+    allowed.add("cardPayment");
+  }
+
+  const answers = statedToIntakeAnswers(statedDetailsFromText(text));
+  for (const id of Object.keys(answers) as FieldId[]) {
+    if (!allowed.has(id)) delete (answers as Record<string, unknown>)[id];
+  }
+
+  const amountToken = String.raw`(?:zar\s*|r\s*)?(\d[\d\s.,]*(?:million|thousand|k|m)?)`;
+  const rolePatterns: Partial<Record<FieldId, RegExp>> = {
+    monthlyIncome: new RegExp(
+      String.raw`\b(?:income|earn(?:s|ing)?|salary|wage|take[- ]home|paycheck|paycheque)\b[^\d\n]{0,24}?${amountToken}`,
+      "gi",
+    ),
+    chronicSpend: new RegExp(
+      String.raw`\b(?:chronic|meds|medication|medicine)\b[^\d\n]{0,24}?${amountToken}`,
+      "gi",
+    ),
+    sumInsured: new RegExp(
+      String.raw`\b(?:sum insured|sum covered|cover(?:ed)?|insured)\b[^\d\n]{0,24}?${amountToken}`,
+      "gi",
+    ),
+    loanAmount: new RegExp(
+      String.raw`\b(?:borrow|loan|bond|mortgage)\b[^\d\n]{0,24}?${amountToken}`,
+      "gi",
+    ),
+    cardBalance: new RegExp(
+      String.raw`\b(?:owe|owing|balance|outstanding|settle)\b[^\d\n]{0,24}?${amountToken}`,
+      "gi",
+    ),
+    cardLimit: new RegExp(String.raw`\blimit\b[^\d\n]{0,24}?${amountToken}`, "gi"),
+    cardPayment: new RegExp(
+      String.raw`\b(?:pay|payment|repay)\b[^\d\n]{0,24}?${amountToken}`,
+      "gi",
+    ),
+  };
+
+  for (const [rawId, pattern] of Object.entries(rolePatterns) as Array<[FieldId, RegExp]>) {
+    if (!allowed.has(rawId)) continue;
+    const values = new Set<number>();
+    for (const match of text.matchAll(pattern)) {
+      const raw = match[1]?.replace(/[.,\s]+$/, "").trim();
+      if (!raw) continue;
+      const amount = readRand(raw);
+      if (amount !== null && amount > 0) values.add(amount);
+    }
+    // A second, different figure for the same role is ambiguous: leave it for
+    // the person to enter in the step rather than pick one.
+    if (values.size === 1) (answers as Record<string, unknown>)[rawId] = [...values][0];
+  }
+
+  if (allowed.has("loanTerm")) {
+    const months = new Set<number>();
+    for (const match of text.matchAll(
+      /\b(?:over|for|term(?:\s+of)?|repay(?:ed)?(?:\s+over)?)\s+(\d{1,3})\s*(?:years?|yrs?)\b/gi,
+    )) {
+      const years = Number(match[1]);
+      if (years >= 1 && years <= 30) months.add(years * 12);
+    }
+    for (const match of text.matchAll(/\b(\d{1,3})[-\s]year\s+(?:loan|bond|mortgage)\b/gi)) {
+      const years = Number(match[1]);
+      if (years >= 1 && years <= 30) months.add(years * 12);
+    }
+    for (const match of text.matchAll(
+      /\b(?:over|for|term(?:\s+of)?|repay(?:ed)?(?:\s+over)?)\s+(\d{1,3})\s*months?\b/gi,
+    )) {
+      const count = Number(match[1]);
+      if (count >= 6 && count <= 360) months.add(count);
+    }
+    const term = termOptions(text);
+    const validTerm = [...months].filter((value) => value >= term.min && value <= term.max);
+    if (new Set(validTerm).size === 1) answers.loanTerm = validTerm[0];
+  }
+
+  return answers;
+}
 /** The stated values as one line for the turn gate: "adults=2, children=2". */
 export function formatStatedDetails(stated: StatedDetails): string {
   const parts: string[] = [];

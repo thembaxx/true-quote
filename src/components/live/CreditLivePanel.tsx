@@ -108,6 +108,14 @@ export function CreditLivePanel({
   );
   const { snapshot: deferredInput, pending } = useDeferredSnapshot(searchInput);
   const { options } = useMemo(() => searchCredit(deferredInput), [deferredInput]);
+  const changed =
+    principal !== clamp(initial.principalZar, PRINCIPAL_MIN, PRINCIPAL_MAX) ||
+    term !== clamp(initial.termMonths, TERM_MIN, TERM_MAX) ||
+    budget !==
+      (initial.monthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.monthlyBudgetZar, BUDGET_MIN, BUDGET_MAX)) ||
+    selectedId !== null;
 
   const selected = options.find((option) => option.offerId === selectedId) ?? options[0];
   const totalRepayableZar = selected
@@ -123,6 +131,7 @@ export function CreditLivePanel({
       )}
       <WhatIfControls
         pending={pending}
+        changed={changed}
         summary={
           selected ? (
             <>

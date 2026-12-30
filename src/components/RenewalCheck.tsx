@@ -502,11 +502,22 @@ export function RenewalCheck() {
                     ...MEDICAL_PLANS.map((plan) => ({
                       value: plan.id,
                       label: `${plan.scheme} ${plan.plan}`,
+                      group: plan.scheme,
+                      searchTerms:
+                        plan.tier === "hospital-only"
+                          ? "hospital hospital-only hospital only admission"
+                          : plan.tier === "saver"
+                            ? "saver savings day-to-day day to day"
+                            : "comprehensive full cover",
                     })),
                     { value: NOT_IN_TABLES, label: "My plan is not in these tables" },
                   ]}
                   placeholder="Choose your plan"
+                  searchable
                 />
+                <p className="text-footnote text-ink-muted">
+                  Search by scheme, plan name or tier above.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

@@ -49,8 +49,9 @@ it("checks the underlying medical tool before projecting a follow-up", () => {
 });
 it("preserves cents, source and page and rejects ambiguous amounts", () => {
   expect(readRand(" ZAR 12 345,60")).toBe(12345.6);
-  for (const value of ["12,345", "12 34", "R-500", "1.", "1e2", ""])
+  for (const value of ["12 34", "R-500", "1.", "1e2", "", "about 5k"])
     expect(readRand(value)).toBeNull();
+  expect(readRand("12,345")).toBe(12345);
   expect(pageCandidates("Monthly premium R1 000,50", 2, "Scan")[0]).toMatchObject({
     amount: "1000.50",
     page: 2,

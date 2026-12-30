@@ -126,6 +126,14 @@ export function InsuranceLivePanel({
   const selected = quotes.find((quote) => quote.planId === selectedId) ?? quotes[0];
   const plan = INSURANCE_PLANS.find((item) => item.id === selected?.planId);
   const annualPremiumZar = selected?.annualPremiumZar ?? 0;
+  const changed =
+    sumInsured !== clamp(initial.sumInsuredZar, range.min, range.max) ||
+    age !== clamp(initial.ageYears ?? 35, AGE_MIN, AGE_MAX) ||
+    budget !==
+      (initial.maxMonthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX)) ||
+    selectedId !== null;
 
   return (
     <div className="flex flex-col gap-4" aria-busy={pending}>
@@ -136,6 +144,7 @@ export function InsuranceLivePanel({
       )}
       <WhatIfControls
         pending={pending}
+        changed={changed}
         summary={
           plan && selected ? (
             <>

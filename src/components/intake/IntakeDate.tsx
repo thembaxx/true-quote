@@ -25,6 +25,8 @@ import {
 } from "@/lib/intake";
 import { duration, ease } from "@/lib/motion";
 import { FIELD_INPUT } from "./field-styles";
+import { IntakeMic } from "./IntakeMic";
+import { spokenDateToIso } from "@/lib/spoken-date";
 
 const MONTH_NAMES = [
   "January",
@@ -436,6 +438,7 @@ export function IntakeDate({
   // range line, in date form): it states the priced ages while the field is
   // empty or part-typed, then yields to the calculated age or the warning.
   const described = [describedBy, rangeId].filter(Boolean).join(" ") || undefined;
+  const [micHint, setMicHint] = useState("");
 
   return (
     <div ref={shakeRef} className={`flex flex-col gap-2 ${shake}`}>
@@ -448,7 +451,7 @@ export function IntakeDate({
       </label>
       <div
         ref={wrapperRef}
-        className="relative"
+        className="flex items-start gap-2"
         onBlur={(event: FocusEvent<HTMLDivElement>) => {
           if (!open) return;
           const next = event.relatedTarget as Node | null;
@@ -456,6 +459,7 @@ export function IntakeDate({
           setOpen(false);
         }}
       >
+        <div className="relative min-w-0 flex-1">
         <input
           id={`${baseId}-input`}
           type="text"
@@ -690,7 +694,29 @@ export function IntakeDate({
             </motion.div>
           )}
         </AnimatePresence>
+        </div>
+        <IntakeMic
+          label="Speak date of birth"
+          onHeard={(transcript) => {
+            const iso = spokenDateToIso(transcript);
+            if (!iso) {
+              setMicHint(
+                `Could not read a date from "${transcript}". Type it as DD/MM/YYYY.`,
+              );
+              return;
+            }
+            setMicHint("");
+            lastEmitted.current = iso;
+            setText(displayFromIso(iso));
+            onChange(iso);
+          }}
+        />
       </div>
+      {micHint && (
+        <p role="status" className="text-footnote text-ink-muted">
+          {micHint}
+        </p>
+      )}
 
       <p
         id={rangeId}

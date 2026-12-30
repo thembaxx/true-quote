@@ -136,6 +136,19 @@ export function MedicalLivePanel({
     selectedId,
   });
 
+  const changed =
+    children !== clamp(initial.children, 0, CHILD_MAX) ||
+    adults !== clamp(initial.adults ?? 1, 1, ADULT_MAX) ||
+    budget !==
+      (initial.maxMonthlyBudgetZar === undefined
+        ? null
+        : clamp(initial.maxMonthlyBudgetZar, BUDGET_MIN, BUDGET_MAX)) ||
+    gpVisits !== clamp(initial.gpVisitsPerYear ?? DEFAULT_EVENT_MIX.gpVisitsPerYear, 0, 24) ||
+    specialistVisits !==
+      clamp(initial.specialistVisitsPerYear ?? DEFAULT_EVENT_MIX.specialistVisitsPerYear, 0, 12) ||
+    chronicZar !== clamp(chronicInitial, 0, CHRONIC_MAX) ||
+    selectedId !== null;
+
   const reset = () => {
     setChildren(clamp(initial.children, 0, CHILD_MAX));
     setAdults(clamp(initial.adults ?? 1, 1, ADULT_MAX));
@@ -237,6 +250,7 @@ export function MedicalLivePanel({
       )}
       <WhatIfControls
         pending={pending}
+        changed={changed}
         summary={
           plan && selected ? (
             <>

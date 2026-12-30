@@ -64,7 +64,7 @@ export function Slider({
           <span className="flex items-center gap-2">
             {/* Numeric sliders keep the exact entry; the edge-aware value label
                 is for the read-only output, where it replaces the header text. */}
-            {numericConfig.prefix && (
+            {numericConfig.prefix && (draft !== null || numericConfig.prefix !== "R") && (
               <span aria-hidden className="text-field text-ink-muted">
                 {numericConfig.prefix}
               </span>
@@ -73,6 +73,7 @@ export function Slider({
               type="text"
               inputMode={numericConfig.prefix === "R" ? "decimal" : "numeric"}
               enterKeyHint="next"
+              title={`Arrow keys step by ${format(step)}. Home and End jump to the range ends.`}
               placeholder={String(min)}
               aria-label={
                 numericConfig.suffix
@@ -82,12 +83,29 @@ export function Slider({
                     : label
               }
               aria-describedby={[hint ? hintId : undefined, rangeId].filter(Boolean).join(" ")}
-              value={draft ?? String(value)}
+              value={
+                draft ??
+                (numericConfig.prefix === "R" ? format(value) : String(value))
+              }
               onFocus={(event) => {
                 setDraft(String(value));
                 event.currentTarget.select();
               }}
               onBlur={() => setDraft(null)}
+              onKeyDown={(event) => {
+                if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+                  event.preventDefault();
+                  const direction = event.key === "ArrowUp" ? 1 : -1;
+                  const next = Math.min(max, Math.max(min, value + direction * step));
+                  setDraft(String(next));
+                  onChange(next);
+                } else if (event.key === "Home" || event.key === "End") {
+                  event.preventDefault();
+                  const next = event.key === "Home" ? min : max;
+                  setDraft(String(next));
+                  onChange(next);
+                }
+              }}
               onChange={(event) => {
                 const raw = event.target.value;
                 setDraft(raw);
@@ -144,10 +162,10 @@ export function Slider({
       </div>
       <div
         id={rangeId}
-        className="flex items-baseline justify-between gap-3 text-caption tabular-nums text-ink-subtle"
+        className="flex items-baseline justify-between gap-2 text-caption tabular-nums text-ink-subtle"
       >
-        <span className="truncate">{format(min)}</span>
-        <span className="truncate">{format(max)}</span>
+        <span className="shrink-0 whitespace-nowrap">{format(min)}</span>
+        <span className="shrink-0 whitespace-nowrap">{format(max)}</span>
       </div>
       {hint && (
         <p id={hintId} className="text-footnote text-ink-subtle">

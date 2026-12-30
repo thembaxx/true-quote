@@ -5,7 +5,7 @@ export function quoteAmounts(
 ) {
   const matches = new Map<string, { label: string; amount: string }>();
   const labels =
-    /\b(monthly (?:premium|payment|contribution|instalment|repayment|fee)|premium per month|instalment per month|excess|initiation fee|monthly service fee|gp co-payment)\b[\s:;,"-]*(?:ZAR|R)\s*((?:\d{1,3}(?:[ ,\u00a0]\d{3})+|\d+)(?:[.,]\d{2})?)(?![\d.,])/gi;
+    /\b((?:monthly )?(?:premium|payment|contribution|instalment|repayment)|monthly fee|premium per month|instalment per month|excess|initiation fee|monthly service fee|service fee|gp co-payment)\b[\s:;,"-]*(?:is\s+|of\s+|at\s+)?(?:ZAR|R)\s*((?:\d{1,3}(?:[ ,\u00a0]\d{3})+|\d+)(?:[.,]\d{2})?)(?!\d|[.,]\d|[ \u00a0]\d{3})/gi;
   for (const match of text.matchAll(labels)) {
     const amount = match[2].replace(/[, ](?=\d{3}(?:\D|$))|\u00a0/g, "").replace(",", ".");
     if (Number(amount) > 100_000_000) continue;
@@ -23,8 +23,34 @@ export type Candidate = {
   label: string;
   amount: string;
   page: number;
-  source: "Scan" | "PDF text" | "File text";
+  source: "Scan" | "PDF text" | "File text" | "Pasted text";
 };
+
+/**
+ * Whether pasted text looks like a quote, policy or statement rather than a
+ * normal question. Only labelled amounts count, so a budget in a question
+ * ("compare medical aid under R5 000") never triggers the import offer.
+ */
+export function looksLikeQuoteText(text: string): boolean {
+  const trimmed = text.trim();
+  if (trimmed.length < 40) return false;
+  const amounts = quoteAmounts(trimmed);
+  if (amounts.length >= 2) return true;
+  return (
+    amounts.length === 1 &&
+    trimmed.length >= 80 &&
+    /\b(quote|policy|premium|excess|instalment|repayment|contribution|statement|cover)\b/i.test(
+      trimmed,
+    )
+  );
+}
+
+/** Parse pasted quote text locally into labelled amount candidates. */
+export function parseQuoteText(text: string): Candidate[] {
+  const trimmed = text.trim();
+  if (!trimmed) return [];
+  return pageCandidates(trimmed, 1, "Pasted text");
+}
 export function pageCandidates(
   text: string,
   page: number,
@@ -63,7 +89,33 @@ export async function readQuoteFile(
     capture?.(text, 1);
     return pageCandidates(text, 1, "File text");
   }
-  if (!/\.pdf$/i.test(file.name)) throw Error("Choose a PDF, TXT or CSV file.");
+  const isImage = /^image\//i.test(file.type) || /\.(png|jpe?g|webp|bmp)$/i.test(file.name);
+  if (isImage) {
+    if (!allowScan) throw Error("scan-permission");
+    progress("Loading the on-device text reader.");
+    signal?.throwIfAborted();
+    const { createWorker, OEM } = await import("tesseract.js");
+    const worker = await createWorker("eng", OEM.LSTM_ONLY, {
+      workerPath: "/api/ocr/worker.js",
+      corePath: "/api/ocr/core.js",
+      langPath: "/api/ocr",
+      workerBlobURL: false,
+      cacheMethod: "none",
+    });
+    const url = URL.createObjectURL(file);
+    try {
+      signal?.throwIfAborted();
+      progress("Reading the photo on this device.");
+      const scan = (await worker.recognize(url)).data.text;
+      signal?.throwIfAborted();
+      capture?.(scan, 1);
+      return pageCandidates(scan, 1, "Scan");
+    } finally {
+      URL.revokeObjectURL(url);
+      await worker.terminate();
+    }
+  }
+  if (!/\.pdf$/i.test(file.name)) throw Error("Choose a PDF, TXT, CSV or image file.");
   const pdf = await import("pdfjs-dist");
   const data = await file.arrayBuffer();
   signal?.throwIfAborted();
