@@ -74,7 +74,7 @@ export function readRand(text: string): number | null {
   }
 
   if (!/^\d+(?:\.\d{1,2})?$/.test(normalized)) return null;
-  const amount = (Number(normalized) * multiplier);
+  const amount = Number(normalized) * multiplier;
   if (!Number.isFinite(amount)) return null;
   const rounded = Math.round(amount * 100) / 100;
   return rounded <= 100_000_000 ? rounded : null;

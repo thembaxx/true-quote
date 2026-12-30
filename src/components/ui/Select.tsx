@@ -282,11 +282,13 @@ export function Select({
   }, [open, openVia, anchor, items, value, mobileSheet, visibleItems]);
 
   // Focus as soon as the positioned list is visible. A deferred frame can
-  // overwrite the first ArrowDown or leave Enter on the trigger.
+  // overwrite the first ArrowDown or leave Enter on the trigger. Keyboard
+  // opens on a searchable list start in the filter field; pointer opens land
+  // on the current option so arrows and Enter work straight away.
   useLayoutEffect(() => {
     if (!open || mobileSheet) return;
-    if (searchable) {
-      if (openVia !== "pointer") searchRef.current?.focus();
+    if (searchable && openVia !== "pointer") {
+      searchRef.current?.focus();
       return;
     }
     if (anchor) focusEnabled(optionRefs.current, pendingFocus.current);

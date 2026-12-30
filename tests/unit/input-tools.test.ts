@@ -5,7 +5,12 @@ import { composerScope } from "@/lib/composer-scope";
 import { looksLikeQuoteText, parseQuoteText, quoteAmounts } from "@/lib/import-quote";
 import { canImportInto, parseIntakeImport } from "@/lib/intake-import";
 import { readRecentPicker, rememberRecentPicker, recentPickerKey } from "@/lib/picker-recents";
-import { clearPromptHistory, PROMPT_HISTORY_LIMIT, readPromptHistory, rememberPrompt } from "@/lib/prompt-history";
+import {
+  clearPromptHistory,
+  PROMPT_HISTORY_LIMIT,
+  readPromptHistory,
+  rememberPrompt,
+} from "@/lib/prompt-history";
 import { spokenDateToIso } from "@/lib/spoken-date";
 import { spokenNumberToDigits, spokenNumberToValue } from "@/lib/spoken-number";
 
@@ -71,12 +76,12 @@ describe("intake quote import parser", () => {
   });
 
   it("reads loan terms in months or years only when one term is clear", () => {
-    expect(
-      parseIntakeImport("Repay over 60 months.", ["loanAmount", "loanTerm"]).matches,
-    ).toEqual([expect.objectContaining({ field: "loanTerm", value: 60 })]);
-    expect(
-      parseIntakeImport("Repay over 5 years.", ["loanAmount", "loanTerm"]).matches,
-    ).toEqual([expect.objectContaining({ field: "loanTerm", value: 60 })]);
+    expect(parseIntakeImport("Repay over 60 months.", ["loanAmount", "loanTerm"]).matches).toEqual([
+      expect.objectContaining({ field: "loanTerm", value: 60 }),
+    ]);
+    expect(parseIntakeImport("Repay over 5 years.", ["loanAmount", "loanTerm"]).matches).toEqual([
+      expect.objectContaining({ field: "loanTerm", value: 60 }),
+    ]);
     expect(
       parseIntakeImport("Repay over 24 months or 36 months.", ["loanAmount", "loanTerm"]).matches,
     ).toEqual([]);
@@ -172,9 +177,7 @@ describe("picker recents", () => {
     rememberRecentPicker("insuranceProduct", "life");
     rememberRecentPicker("insuranceProduct", "phone");
     rememberRecentPicker("insuranceProduct", "car");
-    expect(recentPickerKey("insuranceProduct")).toBe(
-      "truequote.picker.recent.insuranceProduct",
-    );
+    expect(recentPickerKey("insuranceProduct")).toBe("truequote.picker.recent.insuranceProduct");
     expect(readRecentPicker("insuranceProduct", ["car", "life", "phone", "building"])).toEqual([
       "car",
       "phone",

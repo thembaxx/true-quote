@@ -83,9 +83,9 @@ describe("IntakeMic", () => {
     const recognition = FakeRecognition.instances[0];
     expect(recognition.started).toBe(true);
     expect(recognition.lang).toBe("en-ZA");
-    expect(screen.getByRole("button", { name: "Stop voice input" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
+    expect(
+      screen.getByRole("button", { name: "Stop voice input" }).getAttribute("aria-pressed"),
+    ).toBe("true");
     recognition.hear("four thousand five hundred");
     expect(onHeard).toHaveBeenCalledWith("four thousand five hundred");
     fireEvent.click(screen.getByRole("button", { name: "Stop voice input" }));
@@ -149,7 +149,9 @@ describe("IntakeCard quote import", () => {
     fireEvent.click(screen.getByRole("button", { name: "Use Sum insured" }));
 
     expect(
-      screen.getByText("We read these from your quote or letter. Nothing is priced until you continue."),
+      screen.getByText(
+        "We read these from your quote or letter. Nothing is priced until you continue.",
+      ),
     ).toBeTruthy();
     expect(screen.getByText(/Sum insured: R375\s000/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Use Sum insured" })).toBeNull();
@@ -160,11 +162,7 @@ describe("IntakeCard quote import", () => {
   it("explains an empty paste and can dismiss a parsed row without applying it", () => {
     Element.prototype.scrollIntoView = vi.fn();
     render(
-      <IntakeProvider
-        chatId={null}
-        onSubmit={() => {}}
-        profile={DEFAULT_PROFILE}
-      >
+      <IntakeProvider chatId={null} onSubmit={() => {}} profile={DEFAULT_PROFILE}>
         <IntakeCard title="Cover" fields={["sumInsured"]} submitLabel="Compare cover" />
       </IntakeProvider>,
     );

@@ -36,7 +36,7 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
       name: "What does shortlisting do?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "It saves a dated record of the comparison you saw. It is not an application. Shortlisting stores the comparison with a server-issued reference and the date, and lets you download a PDF schedule. Underwriting and final acceptance still sit with the provider, and credit comparisons still need an affordability assessment.",
+        text: "It saves a dated record of the comparison you saw. It is not an application. Shortlisting stores the comparison with a server-issued reference and the date, and lets you download a PDF schedule. Underwriting and final acceptance still sit with the provider, and credit comparisons still need an affordability assessment. An indicative premium or instalment is not an offer.",
       },
     },
     {
@@ -44,7 +44,7 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
       name: "Will a provider contact me?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Only if you tick the callback box. It is unchecked by default. Nothing is sent to a provider unless you ask for a callback. Leaving the box unticked means no provider ever receives your details.",
+        text: "Only if you tick the callback box. It is unchecked by default. Nothing is sent to a provider unless you ask for a callback. When you do, your contact details are stored with the dated summary and shared with the provider of the quote you shortlisted, for that one call. Leaving the box unticked means no provider ever receives your details.",
       },
     },
     {
@@ -52,7 +52,15 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
       name: "Where is my information kept?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "In this tab, on this device, and on the server, tied to a random comparison id, not your name. The conversation and intake draft live in session storage until you close the tab. Saved quotes and your theme stay on this device until you clear them. Income figures are redacted from the server record.",
+        text: "In this tab, on this device, and on the server, tied to a random comparison id, not your name. The conversation and intake draft live in session storage until you close the tab. Creating a branch, keeping a GP scenario or saving a decision also saves the conversation, profile and saved notes on this device unless you choose tab-only storage in Branches. To remove that copy, open Comparison history in the desk menu. Saved quotes and your theme stay on this device until you clear them. The server keeps the finished turn and its rate-table rows so a shortlisted quote can be re-checked; income figures are redacted from that record.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "How do I compare privately?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Open Review decision below a comparison. Choose two options, then compare monthly cost, restrictions or a charge listed for both. Save the decision to return to it. To remove a private note, choose Remove note and save again. Open Preview report to see exactly what will be shared. Your notes stay in the browser. You can choose whether to include comparison inputs, then copy the report or download a PDF.",
       },
     },
     {
@@ -60,7 +68,15 @@ const HELP_FAQ_SCHEMA: Record<string, unknown> = {
       name: "Delete saved quotes?",
       acceptedAnswer: {
         "@type": "Answer",
-        text: "Remove them in the compare shelf, or clear site data in your browser. Starting a new comparison clears this tab's conversation but keeps your shelf; clearing site data removes the shelf and your theme choice as well.",
+        text: "Choose Remove on a saved quote in the compare shelf. Starting a new comparison keeps your saved quotes. Clearing site data removes all saved quotes and your theme choice from this browser.",
+      },
+    },
+    {
+      "@type": "Question",
+      name: "Cut off or unverified?",
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: "Choose Compare again to retry. You can only shortlist a complete comparison after QuoteDesk checks the figures.",
       },
     },
   ],

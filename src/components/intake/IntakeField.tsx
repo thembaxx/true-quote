@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef } from "react";
+import { useId, useRef } from "react";
 import { Minus } from "@phosphor-icons/react/dist/csr/Minus";
 import { Plus } from "@phosphor-icons/react/dist/csr/Plus";
 import { motion } from "motion/react";
@@ -99,9 +99,7 @@ export function IntakeField({
   const [raw, setRaw] = useState<string | null>(null);
   const moneyInputRef = useRef<HTMLInputElement>(null);
   const micRef = useRef<HTMLButtonElement>(null);
-  const [micEcho, setMicEcho] = useState<{ transcript: string; shown: string | null } | null>(
-    null,
-  );
+  const [micEcho, setMicEcho] = useState<{ transcript: string; shown: string | null } | null>(null);
   const spokenEcho = (transcript: string, shown: string | null) => {
     setMicEcho({ transcript: transcript.trim(), shown });
   };
@@ -109,11 +107,6 @@ export function IntakeField({
     setMicEcho(null);
     micRef.current?.click();
   };
-  const moneyAmount = typeof value === "number" && Number.isFinite(value) ? value : undefined;
-  useEffect(() => {
-    if (raw === null || moneyAmount === undefined) return;
-    if (readRand(raw) !== moneyAmount) setRaw(null);
-  }, [moneyAmount, raw]);
   if (id === "loanTerm") {
     const { min, max, choices } = termOptions(question);
     const months = typeof value === "number" ? value : undefined;
@@ -274,100 +267,103 @@ export function IntakeField({
     // quick choices above instead of leaving a blank stepper.
     return (
       <div className="flex flex-col gap-2">
-      <div
-        role="group"
-        aria-describedby={describedBy}
-        data-invalid={invalid || undefined}
-        ref={shakeRef}
-        className={`flex items-center gap-3 ${shake}`}
-      >
-        <motion.button
-          type="button"
-          aria-label={`Decrease ${field.label}`}
-          disabled={number <= config.min}
-          onClick={() => onChange(decrease)}
-          whileTap={press}
-          transition={spring.snappy}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-line [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <Minus aria-hidden className="size-4" weight="bold" />
-        </motion.button>
-        <div className="flex w-20 flex-col items-center text-center">
-          <input
-            type="text"
-            inputMode="numeric"
-            enterKeyHint="next"
-            autoComplete="off"
-            value={String(number)}
-            maxLength={String(config.max).length}
-            onChange={(event) => {
-              const digits = event.target.value
-                .replace(/[^\d]/g, "")
-                .slice(0, String(config.max).length);
-              onChange(digits === "" ? undefined : Number(digits));
-            }}
-            onFocus={(event) => event.currentTarget.select()}
-            aria-label={
-              config.unit && config.unit !== field.label.toLowerCase()
-                ? `${field.label} in ${config.unit}`
-                : field.label
-            }
-            aria-invalid={invalid || undefined}
-            aria-describedby={describedBy}
-            className="figure min-h-11 w-full rounded-input bg-transparent text-center text-title-3 font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-          />
-          <span className="text-caption text-ink-subtle">{unitLabel}</span>
-          {/* The button press changes the input under it; this mirrors the old
-              live output so a screen reader still hears the new value. */}
-          <span role="status" className="sr-only">
-            {number} {unitLabel}
-          </span>
-        </div>
-        <motion.button
-          type="button"
-          aria-label={`Increase ${field.label}`}
-          disabled={number >= config.max}
-          onClick={() => onChange(increase)}
-          whileTap={press}
-          transition={spring.snappy}
-          className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-line [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          <Plus aria-hidden className="size-4" weight="bold" />
-        </motion.button>
-        <IntakeMic
-          buttonRef={micRef}
-          label={`Speak ${field.label.toLowerCase()}`}
-          onHeard={(transcript) => {
-            const parsed = spokenNumberToValue(transcript);
-            if (parsed === null) {
-              spokenEcho(transcript, null);
-              return;
-            }
-            const next = Math.min(config.max, Math.max(config.min, Math.round(parsed)));
-            onChange(next);
-            spokenEcho(transcript, `${next} ${next === 1 ? (singularUnit[config.unit] ?? config.unit) : config.unit}`);
-          }}
-        />
-      </div>
-      {micEcho && (
         <div
-          role="status"
-          className="flex flex-wrap items-center gap-2 text-footnote text-ink-muted"
+          role="group"
+          aria-describedby={describedBy}
+          data-invalid={invalid || undefined}
+          ref={shakeRef}
+          className={`flex items-center gap-3 ${shake}`}
         >
-          <span>
-            {micEcho.shown
-              ? `Heard "${micEcho.transcript}" → ${micEcho.shown}`
-              : `Could not read a number from "${micEcho.transcript}". Type it instead.`}
-          </span>
-          <button
+          <motion.button
             type="button"
-            className="min-h-11 rounded-control px-2 font-medium text-ink underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            onClick={retryMic}
+            aria-label={`Decrease ${field.label}`}
+            disabled={number <= config.min}
+            onClick={() => onChange(decrease)}
+            whileTap={press}
+            transition={spring.snappy}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-line [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            Retry
-          </button>
+            <Minus aria-hidden className="size-4" weight="bold" />
+          </motion.button>
+          <div className="flex w-20 flex-col items-center text-center">
+            <input
+              type="text"
+              inputMode="numeric"
+              enterKeyHint="next"
+              autoComplete="off"
+              value={String(number)}
+              maxLength={String(config.max).length}
+              onChange={(event) => {
+                const digits = event.target.value
+                  .replace(/[^\d]/g, "")
+                  .slice(0, String(config.max).length);
+                onChange(digits === "" ? undefined : Number(digits));
+              }}
+              onFocus={(event) => event.currentTarget.select()}
+              aria-label={
+                config.unit && config.unit !== field.label.toLowerCase()
+                  ? `${field.label} in ${config.unit}`
+                  : field.label
+              }
+              aria-invalid={invalid || undefined}
+              aria-describedby={describedBy}
+              className="figure min-h-11 w-full rounded-input bg-transparent text-center text-title-3 font-semibold tabular-nums text-ink outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            />
+            <span className="text-caption text-ink-subtle">{unitLabel}</span>
+            {/* The button press changes the input under it; this mirrors the old
+              live output so a screen reader still hears the new value. */}
+            <span role="status" className="sr-only">
+              {number} {unitLabel}
+            </span>
+          </div>
+          <motion.button
+            type="button"
+            aria-label={`Increase ${field.label}`}
+            disabled={number >= config.max}
+            onClick={() => onChange(increase)}
+            whileTap={press}
+            transition={spring.snappy}
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-line bg-shell text-ink transition-[color,border-color] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink disabled:opacity-40 [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:border-line [@media(hover:hover)_and_(pointer:fine)]:disabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          >
+            <Plus aria-hidden className="size-4" weight="bold" />
+          </motion.button>
+          <IntakeMic
+            buttonRef={micRef}
+            label={`Speak ${field.label.toLowerCase()}`}
+            onHeard={(transcript) => {
+              const parsed = spokenNumberToValue(transcript);
+              if (parsed === null) {
+                spokenEcho(transcript, null);
+                return;
+              }
+              const next = Math.min(config.max, Math.max(config.min, Math.round(parsed)));
+              onChange(next);
+              spokenEcho(
+                transcript,
+                `${next} ${next === 1 ? (singularUnit[config.unit] ?? config.unit) : config.unit}`,
+              );
+            }}
+          />
         </div>
-      )}
+        {micEcho && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-2 text-footnote text-ink-muted"
+          >
+            <span>
+              {micEcho.shown
+                ? `Heard "${micEcho.transcript}" → ${micEcho.shown}`
+                : `Could not read a number from "${micEcho.transcript}". Type it instead.`}
+            </span>
+            <button
+              type="button"
+              className="min-h-11 rounded-control px-2 font-medium text-ink underline-offset-4 [@media(hover:hover)_and_(pointer:fine)]:hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              onClick={retryMic}
+            >
+              Retry
+            </button>
+          </div>
+        )}
       </div>
     );
   }
@@ -547,6 +543,9 @@ export function IntakeField({
   // the same early warning the date field gives for an unpriceable age.
 
   const amount = typeof value === "number" && Number.isFinite(value) ? value : undefined;
+  // A typed draft is only shown while it still matches the controlled amount;
+  // an external value change falls back to the formatted prop during render.
+  const activeRaw = raw !== null && amount !== undefined && readRand(raw) !== amount ? null : raw;
   const range =
     id === "loanAmount" &&
     (answers?.creditProduct ?? answers?.loanProduct) === "personal" &&
@@ -577,7 +576,7 @@ export function IntakeField({
       : id === "sumInsured" || id === "loanAmount" || id === "cardBalance" || id === "cardLimit"
         ? "total"
         : "";
-  const parsedRaw = raw === null ? null : readRand(raw);
+  const parsedRaw = activeRaw === null ? null : readRand(activeRaw);
   const preview = parsedRaw !== null && !outOfRange ? parsedRaw : null;
   const quickAmounts =
     id === "sumInsured" || id === "loanAmount" || id === "cardLimit"
@@ -589,7 +588,10 @@ export function IntakeField({
     value >= 1_000_000 ? `R${value / 1_000_000}m` : `R${value / 1_000}k`;
   const stepAmount = (direction: 1 | -1) => {
     const base = parsedRaw ?? amount ?? range?.min ?? 0;
-    const next = Math.min(range?.max ?? 100_000_000, Math.max(range?.min ?? 0, base + direction * 100));
+    const next = Math.min(
+      range?.max ?? 100_000_000,
+      Math.max(range?.min ?? 0, base + direction * 100),
+    );
     setRaw(String(next));
     onChange(next);
   };
@@ -598,72 +600,73 @@ export function IntakeField({
     <div ref={shakeRef} className={`flex flex-col gap-2 ${shake}`}>
       <div className="flex items-start gap-2">
         <div className="relative min-w-0 flex-1">
-        <span
-          aria-hidden
-          className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-field text-ink-muted"
-        >
-          R
-        </span>
-        <input
-          ref={moneyInputRef}
-          type="text"
-          inputMode="decimal"
-          enterKeyHint="next"
-          autoComplete="off"
-          value={raw ?? (amount === undefined ? "" : String(amount))}
-          onFocus={(e) => e.currentTarget.select()}
-          onPaste={(event) => {
-            const text = event.clipboardData.getData("text");
-            if (!text) return;
-            event.preventDefault();
-            const cleaned = cleanRandPaste(text);
-            setRaw(cleaned);
-            onChange(readRand(cleaned) ?? (cleaned ? "invalid" : undefined));
-          }}
-          onChange={(event) => {
-            setRaw(event.target.value);
-            onChange(readRand(event.target.value) ?? (event.target.value ? "invalid" : undefined));
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowUp") {
-              event.preventDefault();
-              stepAmount(1);
-            } else if (event.key === "ArrowDown") {
-              event.preventDefault();
-              stepAmount(-1);
-            } else if (range && event.key === "Home") {
-              event.preventDefault();
-              setRaw(String(range.min));
-              onChange(range.min);
-            } else if (range && event.key === "End") {
-              event.preventDefault();
-              setRaw(String(range.max));
-              onChange(range.max);
-            }
-          }}
-          onBlur={() => {
-            if (raw !== null && readRand(raw) !== null)
-              setRaw(formatZar(readRand(raw)!).replace(/^R\s*/, ""));
-          }}
-          placeholder={field.placeholder ?? "0"}
-          aria-label={field.label}
-          aria-invalid={
-            invalid ||
-            outOfRange ||
-            (raw !== null && raw !== "" && readRand(raw) === null) ||
-            undefined
-          }
-          aria-describedby={moneyDescribedBy}
-          className={`${FIELD_INPUT} pl-8 ${suffix ? "pr-20" : ""}`}
-        />
-        {suffix && (
           <span
             aria-hidden
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-callout text-ink-muted"
+            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-field text-ink-muted"
           >
-            {suffix}
+            R
           </span>
-        )}
+          <input
+            ref={moneyInputRef}
+            type="text"
+            inputMode="decimal"
+            enterKeyHint="next"
+            autoComplete="off"
+            value={activeRaw ?? (amount === undefined ? "" : String(amount))}
+            onFocus={(e) => e.currentTarget.select()}
+            onPaste={(event) => {
+              const text = event.clipboardData.getData("text");
+              if (!text) return;
+              event.preventDefault();
+              const cleaned = cleanRandPaste(text);
+              setRaw(cleaned);
+              onChange(readRand(cleaned) ?? (cleaned ? "invalid" : undefined));
+            }}
+            onChange={(event) => {
+              setRaw(event.target.value);
+              onChange(
+                readRand(event.target.value) ?? (event.target.value ? "invalid" : undefined),
+              );
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowUp") {
+                event.preventDefault();
+                stepAmount(1);
+              } else if (event.key === "ArrowDown") {
+                event.preventDefault();
+                stepAmount(-1);
+              } else if (range && event.key === "Home") {
+                event.preventDefault();
+                setRaw(String(range.min));
+                onChange(range.min);
+              } else if (range && event.key === "End") {
+                event.preventDefault();
+                setRaw(String(range.max));
+                onChange(range.max);
+              }
+            }}
+            onBlur={() => {
+              if (parsedRaw !== null) setRaw(formatZar(parsedRaw).replace(/^R\s*/, ""));
+            }}
+            placeholder={field.placeholder ?? "0"}
+            aria-label={field.label}
+            aria-invalid={
+              invalid ||
+              outOfRange ||
+              (activeRaw !== null && activeRaw !== "" && parsedRaw === null) ||
+              undefined
+            }
+            aria-describedby={moneyDescribedBy}
+            className={`${FIELD_INPUT} pl-8 ${suffix ? "pr-20" : ""}`}
+          />
+          {suffix && (
+            <span
+              aria-hidden
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-callout text-ink-muted"
+            >
+              {suffix}
+            </span>
+          )}
         </div>
         <IntakeMic
           buttonRef={micRef}
@@ -674,9 +677,7 @@ export function IntakeField({
               spokenEcho(transcript, null);
               return;
             }
-            const next = range
-              ? Math.min(range.max, Math.max(range.min, parsed))
-              : parsed;
+            const next = range ? Math.min(range.max, Math.max(range.min, parsed)) : parsed;
             setRaw(String(next));
             onChange(next);
             spokenEcho(transcript, formatZar(next));
@@ -714,7 +715,7 @@ export function IntakeField({
           </button>
         </div>
       )}
-      {raw && readRand(raw) === null && (
+      {activeRaw && parsedRaw === null && (
         <p className="text-body text-warn">
           Enter a rand amount, for example 5200, R5 200, 350k or 1.2m.
         </p>
@@ -747,7 +748,11 @@ export function IntakeField({
         </p>
       )}
       {quickAmounts.length > 0 && (
-        <div role="group" aria-label="Quick amounts" className="flex flex-wrap items-center gap-1.5">
+        <div
+          role="group"
+          aria-label="Quick amounts"
+          className="flex flex-wrap items-center gap-1.5"
+        >
           <span className="text-caption text-ink-subtle">Shortcuts</span>
           {quickAmounts.map((quick) => (
             <button

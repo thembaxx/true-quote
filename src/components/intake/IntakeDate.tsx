@@ -460,249 +460,247 @@ export function IntakeDate({
         }}
       >
         <div className="relative min-w-0 flex-1">
-        <input
-          id={`${baseId}-input`}
-          type="text"
-          inputMode="numeric"
-          autoComplete="bday"
-          enterKeyHint="next"
-          value={text}
-          placeholder="e.g. 12/05/1990"
-          onChange={(event) => changeText(event.target.value)}
-          onBlur={() => {
-            // A half-typed date is not a value: drop it rather than leave
-            // something on screen the card is not going to send.
-            if (text !== "" && !/^\d{2}\/\d{2}\/\d{4}$/.test(text)) {
-              lastEmitted.current = value;
-              setText(displayFromIso(value));
-            }
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "Escape" && open) {
-              event.preventDefault();
-              close(true);
-            }
-          }}
-          aria-labelledby={`${baseId}-label`}
-          aria-invalid={invalid || undefined}
-          aria-describedby={described}
-          className={`${FIELD_INPUT} pr-12 tabular-nums`}
-        />
-        <button
-          ref={triggerRef}
-          type="button"
-          aria-label="Open calendar to choose date of birth"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls={open ? popoverId : undefined}
-          onClick={() => (open ? close(false) : openCalendar())}
-          className={`absolute right-1 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-control text-ink-muted transition-[color,background-color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-            open ? "text-ink" : ""
-          }`}
-        >
-          <CalendarDots aria-hidden className="size-5" weight="regular" />
-        </button>
+          <input
+            id={`${baseId}-input`}
+            type="text"
+            inputMode="numeric"
+            autoComplete="bday"
+            enterKeyHint="next"
+            value={text}
+            placeholder="e.g. 12/05/1990"
+            onChange={(event) => changeText(event.target.value)}
+            onBlur={() => {
+              // A half-typed date is not a value: drop it rather than leave
+              // something on screen the card is not going to send.
+              if (text !== "" && !/^\d{2}\/\d{2}\/\d{4}$/.test(text)) {
+                lastEmitted.current = value;
+                setText(displayFromIso(value));
+              }
+            }}
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && open) {
+                event.preventDefault();
+                close(true);
+              }
+            }}
+            aria-labelledby={`${baseId}-label`}
+            aria-invalid={invalid || undefined}
+            aria-describedby={described}
+            className={`${FIELD_INPUT} pr-12 tabular-nums`}
+          />
+          <button
+            ref={triggerRef}
+            type="button"
+            aria-label="Open calendar to choose date of birth"
+            aria-haspopup="dialog"
+            aria-expanded={open}
+            aria-controls={open ? popoverId : undefined}
+            onClick={() => (open ? close(false) : openCalendar())}
+            className={`absolute right-1 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-control text-ink-muted transition-[color,background-color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
+              open ? "text-ink" : ""
+            }`}
+          >
+            <CalendarDots aria-hidden className="size-5" weight="regular" />
+          </button>
 
-        <AnimatePresence>
-          {open && (
-            <motion.div
-              id={popoverId}
-              ref={dialogRef}
-              role="dialog"
-              aria-label="Choose your date of birth"
-              onKeyDown={(event) => {
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  event.stopPropagation();
-                  close(true);
-                }
-              }}
-              initial={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
-              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-              exit={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
-              transition={{ duration: duration.micro, ease: ease.out }}
-              style={{ maxHeight: popMaxH }}
-              className={`absolute left-0 z-40 w-[min(20rem,100%)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-raised p-2 shadow-overlay ${
-                dropUp
-                  ? "bottom-full mb-1.5 origin-bottom-right"
-                  : "top-full mt-1.5 origin-top-right"
-              }`}
-            >
-              <div className="sticky top-0 z-10 flex items-center justify-between gap-1 bg-surface-raised">
-                <button
-                  type="button"
-                  aria-label={`Previous ${stepLabel}`}
-                  onClick={() => step(-1)}
-                  className={iconButton}
-                >
-                  <CaretLeft aria-hidden className="size-4" weight="bold" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setView(view === "days" ? "months" : "years")}
-                  disabled={view === "years"}
-                  aria-label={
-                    view === "days"
-                      ? `Choose month and year, showing ${title}`
-                      : view === "months"
-                        ? `Choose year, showing ${title}`
-                        : title
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                id={popoverId}
+                ref={dialogRef}
+                role="dialog"
+                aria-label="Choose your date of birth"
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    close(true);
                   }
-                  className="inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-callout font-semibold text-ink transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-muted active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:text-ink"
-                >
-                  {title}
-                  {view !== "years" && (
-                    <CaretDown aria-hidden className="size-3.5 text-ink-subtle" weight="bold" />
-                  )}
-                </button>
-                <button
-                  type="button"
-                  aria-label={`Next ${stepLabel}`}
-                  onClick={() => step(1)}
-                  className={iconButton}
-                >
-                  <CaretRight aria-hidden className="size-4" weight="bold" />
-                </button>
-              </div>
+                }}
+                initial={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
+                animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+                exit={reduce ? { opacity: 0 } : { opacity: 0, y: dropUp ? 4 : -4, scale: 0.98 }}
+                transition={{ duration: duration.micro, ease: ease.out }}
+                style={{ maxHeight: popMaxH }}
+                className={`absolute left-0 z-40 w-[min(20rem,100%)] overflow-y-auto overscroll-contain rounded-lg border border-line bg-surface-raised p-2 shadow-overlay ${
+                  dropUp
+                    ? "bottom-full mb-1.5 origin-bottom-right"
+                    : "top-full mt-1.5 origin-top-right"
+                }`}
+              >
+                <div className="sticky top-0 z-10 flex items-center justify-between gap-1 bg-surface-raised">
+                  <button
+                    type="button"
+                    aria-label={`Previous ${stepLabel}`}
+                    onClick={() => step(-1)}
+                    className={iconButton}
+                  >
+                    <CaretLeft aria-hidden className="size-4" weight="bold" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setView(view === "days" ? "months" : "years")}
+                    disabled={view === "years"}
+                    aria-label={
+                      view === "days"
+                        ? `Choose month and year, showing ${title}`
+                        : view === "months"
+                          ? `Choose year, showing ${title}`
+                          : title
+                    }
+                    className="inline-flex min-h-11 items-center gap-1 rounded-control px-2 text-callout font-semibold text-ink transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink-muted active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:pointer-events-none disabled:text-ink"
+                  >
+                    {title}
+                    {view !== "years" && (
+                      <CaretDown aria-hidden className="size-3.5 text-ink-subtle" weight="bold" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={`Next ${stepLabel}`}
+                    onClick={() => step(1)}
+                    className={iconButton}
+                  >
+                    <CaretRight aria-hidden className="size-4" weight="bold" />
+                  </button>
+                </div>
 
-              {view === "days" && (
-                <div className="mt-1">
-                  <div aria-hidden className="grid grid-cols-7 pb-1">
-                    {WEEKDAYS.map((day) => (
-                      <span
-                        key={day}
-                        className="flex h-7 items-center justify-center text-caption font-medium text-ink-subtle"
-                      >
-                        {day}
-                      </span>
-                    ))}
+                {view === "days" && (
+                  <div className="mt-1">
+                    <div aria-hidden className="grid grid-cols-7 pb-1">
+                      {WEEKDAYS.map((day) => (
+                        <span
+                          key={day}
+                          className="flex h-7 items-center justify-center text-caption font-medium text-ink-subtle"
+                        >
+                          {day}
+                        </span>
+                      ))}
+                    </div>
+                    <div className="grid grid-cols-7 gap-0.5">
+                      {days.map((date) => {
+                        const key = isoOf(date);
+                        const outside = date.getMonth() !== cursor.getMonth();
+                        const enabled = isSelectable(date);
+                        const isSelected = selected !== null && isoOf(selected) === key;
+                        const tone = isSelected
+                          ? "bg-ink font-semibold text-shell"
+                          : !enabled
+                            ? "cursor-not-allowed text-ink-faint opacity-60"
+                            : outside
+                              ? "text-ink-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+                              : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted";
+                        return (
+                          <button
+                            key={key}
+                            ref={(element) => {
+                              if (element) dayRefs.current.set(key, element);
+                              else dayRefs.current.delete(key);
+                            }}
+                            type="button"
+                            disabled={!enabled}
+                            tabIndex={focusableDay === key ? 0 : -1}
+                            data-autofocus={focusableDay === key || undefined}
+                            aria-label={formatIsoDateLong(key)}
+                            aria-pressed={isSelected}
+                            onClick={() => chooseDay(date)}
+                            onKeyDown={(event) => onDayKeyDown(event, date)}
+                            className={`${cellBase} ${tone}`}
+                          >
+                            {date.getDate()}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
-                  <div className="grid grid-cols-7 gap-0.5">
-                    {days.map((date) => {
-                      const key = isoOf(date);
-                      const outside = date.getMonth() !== cursor.getMonth();
-                      const enabled = isSelectable(date);
-                      const isSelected = selected !== null && isoOf(selected) === key;
-                      const tone = isSelected
-                        ? "bg-ink font-semibold text-shell"
-                        : !enabled
-                          ? "cursor-not-allowed text-ink-faint opacity-60"
-                          : outside
-                            ? "text-ink-subtle [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
-                            : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted";
+                )}
+
+                {view === "months" && (
+                  <div className="mt-1 grid grid-cols-3 gap-1">
+                    {MONTH_NAMES.map((month, index) => {
+                      const available = monthIsSelectable(cursor.getFullYear(), index);
+                      const active = index === cursor.getMonth();
                       return (
                         <button
-                          key={key}
-                          ref={(element) => {
-                            if (element) dayRefs.current.set(key, element);
-                            else dayRefs.current.delete(key);
-                          }}
+                          key={month}
                           type="button"
-                          disabled={!enabled}
-                          tabIndex={focusableDay === key ? 0 : -1}
-                          data-autofocus={focusableDay === key || undefined}
-                          aria-label={formatIsoDateLong(key)}
-                          aria-pressed={isSelected}
-                          onClick={() => chooseDay(date)}
-                          onKeyDown={(event) => onDayKeyDown(event, date)}
-                          className={`${cellBase} ${tone}`}
+                          disabled={!available}
+                          data-autofocus={(active && available) || undefined}
+                          onClick={() => {
+                            setCursor(new Date(cursor.getFullYear(), index, 1));
+                            setView("days");
+                          }}
+                          className={`${cellBase} ${
+                            !available
+                              ? "cursor-not-allowed text-ink-faint opacity-60"
+                              : active
+                                ? "bg-ink font-semibold text-shell"
+                                : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+                          }`}
                         >
-                          {date.getDate()}
+                          {month.slice(0, 3)}
                         </button>
                       );
                     })}
                   </div>
-                </div>
-              )}
+                )}
 
-              {view === "months" && (
-                <div className="mt-1 grid grid-cols-3 gap-1">
-                  {MONTH_NAMES.map((month, index) => {
-                    const available = monthIsSelectable(cursor.getFullYear(), index);
-                    const active = index === cursor.getMonth();
-                    return (
-                      <button
-                        key={month}
-                        type="button"
-                        disabled={!available}
-                        data-autofocus={(active && available) || undefined}
-                        onClick={() => {
-                          setCursor(new Date(cursor.getFullYear(), index, 1));
-                          setView("days");
-                        }}
-                        className={`${cellBase} ${
-                          !available
-                            ? "cursor-not-allowed text-ink-faint opacity-60"
-                            : active
-                              ? "bg-ink font-semibold text-shell"
-                              : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
-                        }`}
-                      >
-                        {month.slice(0, 3)}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
+                {view === "years" && (
+                  <div className="mt-1 grid grid-cols-4 gap-1">
+                    {Array.from({ length: YEAR_PAGE }, (_, index) => {
+                      const year = decadeStart + index;
+                      const available = year >= earliestYear && year <= latestYear;
+                      const active = year === cursor.getFullYear();
+                      return (
+                        <button
+                          key={year}
+                          type="button"
+                          disabled={!available}
+                          data-autofocus={(active && available) || undefined}
+                          onClick={() => {
+                            setCursor(new Date(year, cursor.getMonth(), 1));
+                            setView("months");
+                          }}
+                          className={`${cellBase} ${
+                            !available
+                              ? "cursor-not-allowed text-ink-faint opacity-60"
+                              : active
+                                ? "bg-ink font-semibold text-shell"
+                                : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
+                          }`}
+                        >
+                          {year}
+                        </button>
+                      );
+                    })}
+                  </div>
+                )}
 
-              {view === "years" && (
-                <div className="mt-1 grid grid-cols-4 gap-1">
-                  {Array.from({ length: YEAR_PAGE }, (_, index) => {
-                    const year = decadeStart + index;
-                    const available = year >= earliestYear && year <= latestYear;
-                    const active = year === cursor.getFullYear();
-                    return (
-                      <button
-                        key={year}
-                        type="button"
-                        disabled={!available}
-                        data-autofocus={(active && available) || undefined}
-                        onClick={() => {
-                          setCursor(new Date(year, cursor.getMonth(), 1));
-                          setView("months");
-                        }}
-                        className={`${cellBase} ${
-                          !available
-                            ? "cursor-not-allowed text-ink-faint opacity-60"
-                            : active
-                              ? "bg-ink font-semibold text-shell"
-                              : "text-ink [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted"
-                        }`}
-                      >
-                        {year}
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-
-              {value && (
-                <div className="mt-1 flex justify-end border-t border-line pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      lastEmitted.current = undefined;
-                      setText("");
-                      onChange(undefined);
-                    }}
-                    className="inline-flex min-h-11 items-center rounded-control px-2 text-caption font-medium text-ink-muted transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                  >
-                    Clear date
-                  </button>
-                </div>
-              )}
-            </motion.div>
-          )}
-        </AnimatePresence>
+                {value && (
+                  <div className="mt-1 flex justify-end border-t border-line pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        lastEmitted.current = undefined;
+                        setText("");
+                        onChange(undefined);
+                      }}
+                      className="inline-flex min-h-11 items-center rounded-control px-2 text-caption font-medium text-ink-muted transition-[color,scale] duration-micro ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    >
+                      Clear date
+                    </button>
+                  </div>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
         <IntakeMic
           label="Speak date of birth"
           onHeard={(transcript) => {
             const iso = spokenDateToIso(transcript);
             if (!iso) {
-              setMicHint(
-                `Could not read a date from "${transcript}". Type it as DD/MM/YYYY.`,
-              );
+              setMicHint(`Could not read a date from "${transcript}". Type it as DD/MM/YYYY.`);
               return;
             }
             setMicHint("");

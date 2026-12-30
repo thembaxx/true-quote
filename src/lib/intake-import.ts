@@ -75,7 +75,10 @@ const RULES: ReadonlyArray<{ field: FieldId; pattern: RegExp }> = [
 const AMOUNT_RE =
   /(?:ZAR|R)\s*((?:\d{1,3}(?:[ ,\u00a0\u202f]\d{3})+|\d+)(?:[.,]\d{2})?)(?!\d|[.,]\d|[ \u00a0\u202f]\d{3})/gi;
 
-function classify(before: string, fields: readonly FieldId[]): { field: FieldId; label: string } | null {
+function classify(
+  before: string,
+  fields: readonly FieldId[],
+): { field: FieldId; label: string } | null {
   const segment =
     before
       .split(/[\n.;:,]/)
@@ -109,10 +112,7 @@ function parseTerm(text: string): number | null {
 }
 
 /** Parse labelled figures for the fields this card asks. Never throws. */
-export function parseIntakeImport(
-  text: string,
-  fields: readonly FieldId[],
-): IntakeImportResult {
+export function parseIntakeImport(text: string, fields: readonly FieldId[]): IntakeImportResult {
   const clipped = text.slice(0, 200_000);
   const byField = new Map<FieldId, Map<number, string>>();
   for (const match of clipped.matchAll(AMOUNT_RE)) {

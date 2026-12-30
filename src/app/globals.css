@@ -694,18 +694,80 @@ html:has([data-large]) {
 
 /* ---- Surfaces ---- */
 /* ---- Provider tiles --------------------------------------------------------
- * A provider's initials in a solid circle (rounded-tile at 50% stays a
- * true circle), coloured from the small brand table below. The tile is
- * drawn, never fetched: there are no provider logo
- * files to load (a hotlinked logo would cost privacy and bandwidth, and a
- * broken one reads as a missing icon), and the provider's name always sits
- * beside the tile as text. Colours are the provider's dominant brand colour
- * with a foreground chosen to keep the initials legible; they are constant
- * across themes, like a logo. Unknown providers fall back to a hashed
- * palette slot so their tile still renders, distinct from its neighbours. */
+ * A provider's mark: a sourced logo on white where one was verified, or its
+ * initials on a solid brand tile. Monogram tiles are drawn, never fetched,
+ * and the provider's name always sits beside the tile as text. Colours are
+ * the provider's dominant brand colour with white initials; they are constant
+ * across themes, like a logo. Unknown providers fall back to a hashed palette
+ * slot so their tile still renders, distinct from its neighbours. Keep these
+ * values in step with PROVIDER_TILE_RGB / PROVIDER_PALETTE_RGB in
+ * src/lib/provider-brand.ts. */
 .provider-tile {
-  background: var(--color-inset);
-  color: var(--color-ink);
+  background-color: #334155;
+  color: #ffffff;
+}
+.provider-tile[data-brand="bonitas"] {
+  background-color: #00755f;
+}
+.provider-tile[data-brand="discovery"] {
+  background-color: #001e41;
+}
+.provider-tile[data-brand="momentum"] {
+  background-color: #003876;
+}
+.provider-tile[data-brand="medihelp"] {
+  background-color: #c63a14;
+}
+.provider-tile[data-brand="bestmed"] {
+  background-color: #5b2d90;
+}
+.provider-tile[data-brand="outsurance"] {
+  background-color: #ce0e2d;
+}
+.provider-tile[data-brand="kingprice"] {
+  background-color: #d22630;
+}
+.provider-tile[data-brand="santam"] {
+  background-color: #005eb8;
+}
+.provider-tile[data-brand="naked"] {
+  background-color: #111111;
+}
+.provider-tile[data-brand="capitec"] {
+  background-color: #0072bc;
+}
+.provider-tile[data-brand="gotyme"] {
+  background-color: #3d1d73;
+}
+.provider-tile[data-brand="nedbank"] {
+  background-color: #007a33;
+}
+.provider-tile[data-brand="fnb"] {
+  background-color: #00665e;
+}
+.provider-tile[data-palette="0"] {
+  background-color: #1f3a5f;
+}
+.provider-tile[data-palette="1"] {
+  background-color: #7a1f2b;
+}
+.provider-tile[data-palette="2"] {
+  background-color: #8a5a00;
+}
+.provider-tile[data-palette="3"] {
+  background-color: #264653;
+}
+.provider-tile[data-palette="4"] {
+  background-color: #6d28d9;
+}
+.provider-tile[data-palette="5"] {
+  background-color: #9a3412;
+}
+.provider-tile[data-palette="6"] {
+  background-color: #0f766e;
+}
+.provider-tile[data-palette="7"] {
+  background-color: #334155;
 }
 
 /* Logo tiles draw the provider's real mark on white in both themes: the

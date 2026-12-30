@@ -214,8 +214,10 @@ describe("composer command palette", () => {
     fireEvent.change(within(dialog).getByLabelText("Search commands"), {
       target: { value: "import" },
     });
-    expect(within(dialog).getByRole("option", { name: /Import a quote/ }).getAttribute("aria-selected")).toBe(
-      "true",
-    );
+    expect(
+      within(dialog)
+        .getByRole("option", { name: /Import a quote/ })
+        .getAttribute("aria-selected"),
+    ).toBe("true");
   });
 });

@@ -87,6 +87,27 @@ export function isIconPackage(name) {
   return /icon/i.test(name) || ["lucide-react", "react-icons", "@heroicons/react"].includes(name);
 }
 
+/**
+ * Raw inline `<svg>` is only for brand art, charts, illustrations and
+ * progress rings; icons come from @phosphor-icons/react.
+ */
+export const RAW_SVG_ALLOWED = new Set([
+  "src/app/global-error.tsx",
+  "src/components/BalanceChart.tsx",
+  "src/components/DecisionTools.tsx",
+  "src/components/NewChatDrag.tsx",
+  "src/components/ScenarioExplorer.tsx",
+  "src/components/VoiceBloom.tsx",
+  "src/components/brand.tsx",
+  "src/components/ui/EditorialSpot.tsx",
+  "src/components/ui/Ring.tsx",
+  "src/lib/og-card.tsx",
+]);
+
+export function usesRawSvg(source) {
+  return /<svg[\s>]/i.test(source);
+}
+
 /** "six components" / "6 cards" in prose is a copy of the catalog that drifts. */
 export function componentCountClaim(markdown) {
   return markdown.match(
@@ -123,6 +144,8 @@ const FIXTURES = [
     isIconPackage("@phosphor-icons/react") && isIconPackage("lucide-react"),
   ],
   ["non-icon package ignored", !isIconPackage("@json-render/react")],
+  ["raw svg detected", usesRawSvg('<svg viewBox="0 0 24 24"><path /></svg>')],
+  ["phosphor icon not raw svg", !usesRawSvg("<ChartBar aria-hidden />")],
   [
     "count claim caught",
     componentCountClaim("a vocabulary of six components") === "six components",
@@ -270,7 +293,8 @@ export async function run() {
   const registrySource = readFileSync(join(ROOT, "src/components/registry.tsx"), "utf8");
 
   for (const path of filesUnder("src")) {
-    for (const specifier of importSpecifiers(readFileSync(join(ROOT, path), "utf8"))) {
+    const source = readFileSync(join(ROOT, path), "utf8");
+    for (const specifier of importSpecifiers(source)) {
       const name = packageOf(specifier);
       if (specifier.startsWith(".") || specifier.startsWith("@/") || specifier.startsWith("node:"))
         continue;
@@ -283,6 +307,13 @@ export async function run() {
         );
       } else if (!ALLOWED_PACKAGES.has(name)) {
         problems.push(`${path} imports "${name}", which is not in the component-source allowlist`);
+      }
+    }
+    if (usesRawSvg(source)) {
+      cases += 1;
+      const normalized = path.replaceAll("\\", "/");
+      if (!RAW_SVG_ALLOWED.has(normalized)) {
+        problems.push(`${path} draws a raw <svg>; use @phosphor-icons/react for icons`);
       }
     }
   }

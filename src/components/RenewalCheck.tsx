@@ -377,7 +377,7 @@ export function RenewalCheck() {
           <>
             <div className="rounded-control bg-accent-soft px-4 py-1">
               <Disclosure
-                label="Start from your renewal letter or card"
+                label="Start from a letter or card"
                 triggerClassName="text-callout font-semibold text-accent"
                 contentClassName="flex flex-col gap-3 pt-1 pb-2"
               >

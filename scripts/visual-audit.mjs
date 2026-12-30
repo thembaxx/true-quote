@@ -138,11 +138,56 @@ for (const viewport of VIEWPORTS) {
           smallText.push(`${el.tagName.toLowerCase()} "${text.slice(0, 40)}" ${style.fontSize}`);
         if (smallText.length >= 8) break;
       }
+      const wrappedControls = [];
+      const controls = document.querySelectorAll(
+        'button, [role="button"], [role="tab"], [role="radio"], summary',
+      );
+      for (const el of controls) {
+        if (el.closest(".sr-only")) continue;
+        if (
+          el.checkVisibility &&
+          !el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+        )
+          continue;
+        const style = getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") continue;
+        if (el.tagName === "A" && style.display === "inline") continue;
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+          acceptNode(node) {
+            if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
+            const parent = node.parentElement;
+            if (!parent || parent.closest('[aria-hidden="true"]')) return NodeFilter.FILTER_REJECT;
+            const ps = getComputedStyle(parent);
+            if (ps.display === "none" || ps.visibility === "hidden")
+              return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          },
+        });
+        let wrapped = "";
+        while (walker.nextNode()) {
+          const range = document.createRange();
+          range.selectNodeContents(walker.currentNode);
+          const tops = [];
+          for (const rect of range.getClientRects()) {
+            if (rect.width <= 1 || rect.height <= 1) continue;
+            if (!tops.some((top) => Math.abs(top - rect.top) <= 2)) tops.push(rect.top);
+          }
+          if (tops.length > 1) {
+            wrapped = walker.currentNode.nodeValue.trim().replace(/\s+/g, " ").slice(0, 48);
+            break;
+          }
+        }
+        if (wrapped) {
+          wrappedControls.push(`${el.tagName.toLowerCase()} "${wrapped}"`);
+          if (wrappedControls.length >= 6) break;
+        }
+      }
       const header = document.querySelector("header");
       return {
         overflow: de.scrollWidth - window.innerWidth,
         h1MinOpacity: h1Opacities.length ? Math.min(...h1Opacities) : null,
         smallText,
+        wrappedControls,
         headerHeight: header ? header.getBoundingClientRect().height : null,
         worstMarker: document.body.innerText.includes("Very Long Mutual"),
       };
@@ -157,6 +202,10 @@ for (const viewport of VIEWPORTS) {
     check(
       audit.smallText.length === 0,
       `${where}: no sub-13px text above the fold${audit.smallText.length ? ` (${audit.smallText.join("; ")})` : ""}`,
+    );
+    check(
+      audit.wrappedControls.length === 0,
+      `${where}: button and tab labels stay on one line${audit.wrappedControls.length ? ` (${audit.wrappedControls.join("; ")})` : ""}`,
     );
     check(
       audit.headerHeight === null || audit.headerHeight <= 80,

@@ -1,8 +1,4 @@
-import {
-  INSURANCE_PRODUCT_OPTIONS,
-  comparisonChoices,
-  type PickerField,
-} from "./intake";
+import { INSURANCE_PRODUCT_OPTIONS, comparisonChoices, type PickerField } from "./intake";
 import { quoteKinds, quoteProducts } from "./quote-products";
 import { PRODUCTS } from "./products";
 

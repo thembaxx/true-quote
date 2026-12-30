@@ -1,14 +1,7 @@
 "use client";
 
 import { ScenarioContext } from "./useLiveDraft";
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useLayoutEffect, useState, type ReactNode } from "react";
 import { ArrowCounterClockwise } from "@phosphor-icons/react/dist/csr/ArrowCounterClockwise";
 import { motion } from "motion/react";
 import { press, spring } from "@/lib/motion";
@@ -49,12 +42,10 @@ export function WhatIfControls({
     branch?.remember(pending ? null : summary);
   }, [branch, pending, summary]);
   const stickySummary = useContext(WhatIfStickySummaryContext);
-  const savedSummary = useRef<ReactNode>(summary);
-  useEffect(() => {
-    if (savedSummary.current === null || savedSummary.current === undefined) {
-      savedSummary.current = summary;
-    }
-  }, [summary]);
+  const [savedSummary, setSavedSummary] = useState<ReactNode>(summary);
+  if ((savedSummary === null || savedSummary === undefined) && summary != null) {
+    setSavedSummary(summary);
+  }
   return (
     <div className="flex flex-col gap-4 rounded-card bg-shell px-4 py-4 sm:p-5">
       {(summary || onReset) && (
@@ -68,9 +59,7 @@ export function WhatIfControls({
               : "flex items-start justify-between gap-3 border-b border-line pb-3"
           }
         >
-          {summary && (
-            <div className="min-w-0 text-callout text-ink-muted">{summary}</div>
-          )}
+          {summary && <div className="min-w-0 text-callout text-ink-muted">{summary}</div>}
           {onReset && (
             <motion.button
               type="button"
@@ -85,10 +74,10 @@ export function WhatIfControls({
           )}
         </div>
       )}
-      {changed && savedSummary.current != null && (
+      {changed && savedSummary != null && (
         <p className="text-callout text-ink-muted">
           <span className="font-medium text-ink-subtle">Starting figures: </span>
-          {savedSummary.current}
+          {savedSummary}
         </p>
       )}
       {/* Explicit single column below sm: a bare `grid` sizes its implicit

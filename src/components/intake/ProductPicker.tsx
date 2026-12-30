@@ -194,7 +194,11 @@ export function ProductPicker({
       event.preventDefault();
       if (!items.length) return;
       const next =
-        event.key === "ArrowDown" ? (active + 1) % items.length : active <= 0 ? items.length - 1 : active - 1;
+        event.key === "ArrowDown"
+          ? (active + 1) % items.length
+          : active <= 0
+            ? items.length - 1
+            : active - 1;
       setActive(next);
       document
         .getElementById(listboxId + items[next].value)
@@ -276,9 +280,7 @@ export function ProductPicker({
           aria-label={label}
           aria-expanded={expanded}
           aria-controls={open ? listId : undefined}
-          aria-activedescendant={
-            open && flat[active] ? listId + flat[active].value : undefined
-          }
+          aria-activedescendant={open && flat[active] ? listId + flat[active].value : undefined}
           aria-invalid={invalid}
           aria-describedby={describedBy}
           autoComplete="off"
@@ -325,12 +327,7 @@ export function ProductPicker({
       </div>
       {open && !sheetOpen && (
         <>
-          <div
-            role="listbox"
-            aria-label={label + " options"}
-            id={listId}
-            className="mt-2"
-          >
+          <div role="listbox" aria-label={label + " options"} id={listId} className="mt-2">
             {renderGroups(listId, groups, false)}
           </div>
           {!flat.length && (
@@ -424,11 +421,7 @@ export function ProductPicker({
                 />
               </div>
             </div>
-            <div
-              role="listbox"
-              aria-label={label + " options"}
-              id={`${listId}-sheet`}
-            >
+            <div role="listbox" aria-label={label + " options"} id={`${listId}-sheet`}>
               {renderGroups(`${listId}-sheet`, groups, true)}
             </div>
             {!flat.length && (

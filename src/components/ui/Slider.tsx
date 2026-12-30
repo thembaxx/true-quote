@@ -83,10 +83,7 @@ export function Slider({
                     : label
               }
               aria-describedby={[hint ? hintId : undefined, rangeId].filter(Boolean).join(" ")}
-              value={
-                draft ??
-                (numericConfig.prefix === "R" ? format(value) : String(value))
-              }
+              value={draft ?? (numericConfig.prefix === "R" ? format(value) : String(value))}
               onFocus={(event) => {
                 setDraft(String(value));
                 event.currentTarget.select();

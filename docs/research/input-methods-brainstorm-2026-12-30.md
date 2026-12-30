@@ -20,7 +20,7 @@ Base UI and React Aria NumberField / DateField references.
 
 ## 1. The short version
 
-QuoteDesk already has the right input *architecture*: a stepwise intake card
+QuoteDesk already has the right input _architecture_: a stepwise intake card
 
 with one question per step, a searchable product picker, money fields with ranges,
 quick-count chips, sliders with exact entry, a voice-first composer, local file
@@ -30,15 +30,15 @@ the controls accept, one field at a time**.
 
 The highest-leverage plays, in order:
 
-| # | Play | Why it matters | Effort |
-|---|------|----------------|--------|
-| 1 | **Money input that accepts how South Africans write money** — `R1.2m`, `350k`, `1,200,000`, `5,200`, `R 5 200 p/m`; live formatted echo beneath the field; unit addons (`R` prefix, `/month`, `total`) | Money fields are the most common required input and the current parser rejects common shorthand and comma-grouped pastes | S–M |
-| 2 | **"Tell us in one line" + mic inside the intake card** — reuse the existing deterministic `statedDetailsFromText` parser plus role-labelled amount/term parsing; show what was understood as removable chips before anything is priced | Lets one sentence answer several steps; voice and typing stop dumping the user back into the composer | M |
-| 3 | **Age instead of date of birth** (default remains DOB, with a visible "priced at age 34" label) | Removes a calendar/date-format wall and collects less personal data; `statedAgeYears` already understands "I'm 40" | S–M |
-| 4 | **Searchable renewal plan picker + carry the letter/quote pattern into intake** — true substring search/grouping for the plan list, and the existing "paste / upload → confirm table" pattern from `RenewalCheck` offered inside `IntakeCard` | It is renewal season now; the plan list is the slowest control in the renewal flow, and the confirm-before-apply pattern already exists and is trusted | S–M |
-| 5 | **Paste a quote (text) into the composer** — a paste tab next to drag/drop in `QuoteDrop`/`ImportQuote`, parsed locally and confirmed field-by-field | A WhatsApp message or email quote is how people actually receive quotes; typing it back is pure rework | M |
-| 6 | **Visible provenance and cross-session drafts** — "Used from your message / saved on this device" banner with edit, and drafts that survive a tab close | Load-shedding and app switching lose session-only drafts; silent seeding feels like guesswork | S |
-| 7 | **Quick-fill presets and unknown-answer escapes** — household chips ("Just me", "Me + partner", "Family of 4") and, where the engine already derives it, an explicit "Use 30% of my income (R X)" budget choice | Cuts taps on the first questions; gives people who don't know a figure a truthful next step instead of a dead end | S–M |
+| #   | Play                                                                                                                                                                                                                                          | Why it matters                                                                                                                                         | Effort |
+| --- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------ |
+| 1   | **Money input that accepts how South Africans write money** — `R1.2m`, `350k`, `1,200,000`, `5,200`, `R 5 200 p/m`; live formatted echo beneath the field; unit addons (`R` prefix, `/month`, `total`)                                        | Money fields are the most common required input and the current parser rejects common shorthand and comma-grouped pastes                               | S–M    |
+| 2   | **"Tell us in one line" + mic inside the intake card** — reuse the existing deterministic `statedDetailsFromText` parser plus role-labelled amount/term parsing; show what was understood as removable chips before anything is priced        | Lets one sentence answer several steps; voice and typing stop dumping the user back into the composer                                                  | M      |
+| 3   | **Age instead of date of birth** (default remains DOB, with a visible "priced at age 34" label)                                                                                                                                               | Removes a calendar/date-format wall and collects less personal data; `statedAgeYears` already understands "I'm 40"                                     | S–M    |
+| 4   | **Searchable renewal plan picker + carry the letter/quote pattern into intake** — true substring search/grouping for the plan list, and the existing "paste / upload → confirm table" pattern from `RenewalCheck` offered inside `IntakeCard` | It is renewal season now; the plan list is the slowest control in the renewal flow, and the confirm-before-apply pattern already exists and is trusted | S–M    |
+| 5   | **Paste a quote (text) into the composer** — a paste tab next to drag/drop in `QuoteDrop`/`ImportQuote`, parsed locally and confirmed field-by-field                                                                                          | A WhatsApp message or email quote is how people actually receive quotes; typing it back is pure rework                                                 | M      |
+| 6   | **Visible provenance and cross-session drafts** — "Used from your message / saved on this device" banner with edit, and drafts that survive a tab close                                                                                       | Load-shedding and app switching lose session-only drafts; silent seeding feels like guesswork                                                          | S      |
+| 7   | **Quick-fill presets and unknown-answer escapes** — household chips ("Just me", "Me + partner", "Family of 4") and, where the engine already derives it, an explicit "Use 30% of my income (R X)" budget choice                               | Cuts taps on the first questions; gives people who don't know a figure a truthful next step instead of a dead end                                      | S–M    |
 
 Everything else in this document is support for those seven, plus a list of
 catalog ideas to skip.
@@ -47,15 +47,15 @@ catalog ideas to skip.
 
 ## 2. What already exists (do not rebuild)
 
-| Surface | File(s) | Already good |
-|---|---|---|
-| Stepwise intake | `src/components/intake/IntakeCard.tsx` | One question per step, progress bar, Back/Continue, Enter-to-advance, review list with Edit, skip optional, decline, sessionStorage draft, profile + prompt seeding, "Type instead", busy refusal notice, focus management, reduced-motion handling |
-| Intake controls | `src/components/intake/IntakeField.tsx`, `IntakeDate.tsx`, `ProductPicker.tsx`, `field-styles.ts` | `R` prefix, decimal keypad, formatted on blur, live range warning; stepper with quick counts + editable number + More; per-child ages with auto-advance; typed DD/MM/YYYY + calendar with keyboard nav; searchable product combobox with icons and arrow keys; yes/no segmented; loan-term preset chips + months/years toggle |
-| Composer | `src/components/IntentBar.tsx`, `ComposerCommands.tsx`, `QuoteDrop.tsx` | Autosizing textarea, dictation with opening/listening/finishing phases and tentative preview, live voice, photo capture/OCR, drag-drop + picker (PDF/TXT/CSV, up to 4 files, 5 MB), saved checks, slash/entity commands, reply references, draft persistence + restored-draft prompt, offline outbox |
-| Live what-ifs | `src/components/ui/Slider.tsx`, `Stepper.tsx`, `src/components/live/*` | Native range + exact numeric entry, big +/- steppers, per-panel session drafts |
-| Renewal check | `src/components/RenewalCheck.tsx` | Paste letter text + upload letter/card (PDF/TXT/CSV/image) read on-device, confirm-before-apply table, ±R100/±R500 amount chips, sticky mobile submit |
-| Prompt understanding | `src/lib/intake.ts` (`statedDetailsFromText`, `statedAgeYears`, `statedDateOfBirth`, …) | Deterministic extraction of adults, children, child ages, province, DOB, age, creditable cover years; profile and typed words are layered and labelled "Already given" on review |
-| Money helpers | `src/lib/entry-values.ts` (`readRand`, `termOptions`) | Accepts `R`/`ZAR`, plain digits, space-grouped thousands, dot/comma decimals; enforces ceilings |
+| Surface              | File(s)                                                                                           | Already good                                                                                                                                                                                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Stepwise intake      | `src/components/intake/IntakeCard.tsx`                                                            | One question per step, progress bar, Back/Continue, Enter-to-advance, review list with Edit, skip optional, decline, sessionStorage draft, profile + prompt seeding, "Type instead", busy refusal notice, focus management, reduced-motion handling                                                                           |
+| Intake controls      | `src/components/intake/IntakeField.tsx`, `IntakeDate.tsx`, `ProductPicker.tsx`, `field-styles.ts` | `R` prefix, decimal keypad, formatted on blur, live range warning; stepper with quick counts + editable number + More; per-child ages with auto-advance; typed DD/MM/YYYY + calendar with keyboard nav; searchable product combobox with icons and arrow keys; yes/no segmented; loan-term preset chips + months/years toggle |
+| Composer             | `src/components/IntentBar.tsx`, `ComposerCommands.tsx`, `QuoteDrop.tsx`                           | Autosizing textarea, dictation with opening/listening/finishing phases and tentative preview, live voice, photo capture/OCR, drag-drop + picker (PDF/TXT/CSV, up to 4 files, 5 MB), saved checks, slash/entity commands, reply references, draft persistence + restored-draft prompt, offline outbox                          |
+| Live what-ifs        | `src/components/ui/Slider.tsx`, `Stepper.tsx`, `src/components/live/*`                            | Native range + exact numeric entry, big +/- steppers, per-panel session drafts                                                                                                                                                                                                                                                |
+| Renewal check        | `src/components/RenewalCheck.tsx`                                                                 | Paste letter text + upload letter/card (PDF/TXT/CSV/image) read on-device, confirm-before-apply table, ±R100/±R500 amount chips, sticky mobile submit                                                                                                                                                                         |
+| Prompt understanding | `src/lib/intake.ts` (`statedDetailsFromText`, `statedAgeYears`, `statedDateOfBirth`, …)           | Deterministic extraction of adults, children, child ages, province, DOB, age, creditable cover years; profile and typed words are layered and labelled "Already given" on review                                                                                                                                              |
+| Money helpers        | `src/lib/entry-values.ts` (`readRand`, `termOptions`)                                             | Accepts `R`/`ZAR`, plain digits, space-grouped thousands, dot/comma decimals; enforces ceilings                                                                                                                                                                                                                               |
 
 The brainstorm below only adds what these do not cover.
 
@@ -66,7 +66,7 @@ The brainstorm below only adds what these do not cover.
 1. **The prompt knows more than the card shows.** `statedDetailsFromText` reads
    household facts from the first message, and the card marks them "Already
    given" on review — but there is no upfront "here is what we took from your
-   message" strip, and there is no way to give the same sentence *inside* the
+   message" strip, and there is no way to give the same sentence _inside_ the
    card. "Type instead" jumps to the composer, which loses the card context.
 2. **Amounts deliberately wait for the model.** The comment in `intake.ts` says
    rand figures stay with the model because the role (sum insured vs loan vs
@@ -109,43 +109,43 @@ The brainstorm below only adds what these do not cover.
 
 ### shadcn/ui
 
-| Component | What it is | Verdict for QuoteDesk |
-|---|---|---|
-| Questionnaire | Multi-step questionnaire with single-choice, multiple-choice, **freeform answer**, explicit skip, progress, validation, conditional items, resume, shortcuts | **Adopt the patterns**, not the dependency. QuoteDesk's card already matches the model; borrow the inline freeform answer (one sentence fills several steps), explicit "Skip" wording for optional items, keyboard shortcuts, and resume emphasis |
-| Field | Composable label + control + description + error | **Adapt.** Standardise the label/helper/error rhythm already present in `IntakeCard`/`FieldHint` rather than add a second form system |
-| Input Group | Input with addons, buttons, text prefix/suffix, helper content | **Adopt** for money (`R` prefix, `/month` or `total` suffix), a mic button inside fields, and helper echoes under the input |
-| Combobox | Searchable select | **Adopt the pattern** for `ProductPicker` descriptions/grouping and the renewal plan picker |
-| Command + Kbd | Command palette + keyboard hint chips | **Adopt** a desktop comparison/command palette (`/` or Ctrl/⌘-K) and Kbd hints; mobile keeps the existing `/` sheet |
-| Prompt Input (AI Elements) | Input Group based composer with attachments, submit status, action menu, textarea | **Reference** for `IntentBar` parity: attachment chips with remove, paste/drop, status states; no need to swap the component |
-| Suggestion (AI Elements) | Suggestion chips under a prompt | **Adopt** for contextual asks and quick-fills |
-| Attachment (AI Elements) | File chip with state and remove | **Adopt** for QuoteDrop/ImportQuote list (state per file) |
-| Model Selector | Searchable dropdown radio list | **Adapt** as a "Comparing: Medical aid ▾" scope chip inside the composer, not a model picker |
-| Confirmation | Confirm before a sensitive action | **Adopt** for "apply these parsed details?" everywhere |
-| Date Picker / Calendar | Date input + calendar | Already implemented in `IntakeDate`; combine with the age option below |
-| Field/Form guidance + native controls | Forms docs, Native Select, Radio Group, Toggle Group | Mostly covered by existing `Select`, `Segmented`, `RadioGroup`; keep |
-| Input OTP, Input, Textarea, Slider, Switch, Checkbox | Standard inputs | Already covered; no change |
-| Marker, Queue, Plan, Queue/Message etc. | AI chat chrome | **Skip** unless a concrete conversation need appears |
+| Component                                            | What it is                                                                                                                                                   | Verdict for QuoteDesk                                                                                                                                                                                                                             |
+| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Questionnaire                                        | Multi-step questionnaire with single-choice, multiple-choice, **freeform answer**, explicit skip, progress, validation, conditional items, resume, shortcuts | **Adopt the patterns**, not the dependency. QuoteDesk's card already matches the model; borrow the inline freeform answer (one sentence fills several steps), explicit "Skip" wording for optional items, keyboard shortcuts, and resume emphasis |
+| Field                                                | Composable label + control + description + error                                                                                                             | **Adapt.** Standardise the label/helper/error rhythm already present in `IntakeCard`/`FieldHint` rather than add a second form system                                                                                                             |
+| Input Group                                          | Input with addons, buttons, text prefix/suffix, helper content                                                                                               | **Adopt** for money (`R` prefix, `/month` or `total` suffix), a mic button inside fields, and helper echoes under the input                                                                                                                       |
+| Combobox                                             | Searchable select                                                                                                                                            | **Adopt the pattern** for `ProductPicker` descriptions/grouping and the renewal plan picker                                                                                                                                                       |
+| Command + Kbd                                        | Command palette + keyboard hint chips                                                                                                                        | **Adopt** a desktop comparison/command palette (`/` or Ctrl/⌘-K) and Kbd hints; mobile keeps the existing `/` sheet                                                                                                                               |
+| Prompt Input (AI Elements)                           | Input Group based composer with attachments, submit status, action menu, textarea                                                                            | **Reference** for `IntentBar` parity: attachment chips with remove, paste/drop, status states; no need to swap the component                                                                                                                      |
+| Suggestion (AI Elements)                             | Suggestion chips under a prompt                                                                                                                              | **Adopt** for contextual asks and quick-fills                                                                                                                                                                                                     |
+| Attachment (AI Elements)                             | File chip with state and remove                                                                                                                              | **Adopt** for QuoteDrop/ImportQuote list (state per file)                                                                                                                                                                                         |
+| Model Selector                                       | Searchable dropdown radio list                                                                                                                               | **Adapt** as a "Comparing: Medical aid ▾" scope chip inside the composer, not a model picker                                                                                                                                                      |
+| Confirmation                                         | Confirm before a sensitive action                                                                                                                            | **Adopt** for "apply these parsed details?" everywhere                                                                                                                                                                                            |
+| Date Picker / Calendar                               | Date input + calendar                                                                                                                                        | Already implemented in `IntakeDate`; combine with the age option below                                                                                                                                                                            |
+| Field/Form guidance + native controls                | Forms docs, Native Select, Radio Group, Toggle Group                                                                                                         | Mostly covered by existing `Select`, `Segmented`, `RadioGroup`; keep                                                                                                                                                                              |
+| Input OTP, Input, Textarea, Slider, Switch, Checkbox | Standard inputs                                                                                                                                              | Already covered; no change                                                                                                                                                                                                                        |
+| Marker, Queue, Plan, Queue/Message etc.              | AI chat chrome                                                                                                                                               | **Skip** unless a concrete conversation need appears                                                                                                                                                                                              |
 
 ### EasyUI
 
-| Component | What it is | Verdict for QuoteDesk |
-|---|---|---|
-| Prompt Input | Auto-growing textarea, stop control, attachment chips with drag/drop **and paste**, model picker, **prompt history**, keyboard-first send | **Borrow prompt history and paste-as-attachment semantics**; `IntentBar` already has the rest |
-| Form | Modular inputs, selects, checks, radios, switches, animated validation | **Reference only**; no second form system |
-| Combobox | Searchable select | Same verdict as shadcn Combobox |
-| Multi Select | Multi-choice picker | **Later/optional**: useful only if we let people pick several products/plans to compare explicitly |
-| Model Picker | Searchable, grouped picker | **Adapt** to scheme/plan grouping for renewal and product scope |
-| Calendar / Date Picker | Calendar controls | Existing `IntakeDate` is already stronger for SA date input; **skip** |
-| Animated File Upload | Drag/drop, **per-file upload tracking, retry states**, progressive morphing | **Borrow per-file status and retry** inside `QuoteDrop`/`ImportQuote`; skip extra morph animation |
-| Stepper (multi-step prop) | Direction-aware step indicator | **Reference**; `IntakeCard` already has one-question-per-step + progress |
-| Command Menu / Spotlight Search / Expandable Search / iOS-style Search Bar | Search entry patterns | **Adopt** command palette on desktop; search-first pickers on mobile. Skip spotlight/expand animations |
-| LockInput | Input with locked prefix/suffix | **Adapt** as Input Group prefix/suffix (the built-in `R` prefix already does this) |
-| SpringSelect / OriginDropdown | Animated selects/dropdowns | **Skip** unless testing shows the mobile sheet needs it; existing `Select` has type-ahead and a mobile sheet |
-| Animated Number Morph | Animated counting numbers | **Skip** — figures should change instantly and legibly, not roll |
-| Wave Slider | Decorative slider | **Skip** — existing range + exact entry is clearer |
-| Drag to Confirm | Slide-to-confirm control | **Skip** — adds effort, hurts switch/keyboard users, no trust gain here |
-| OTP Input / OTP Card | One-time codes | **Skip** — no phone/OTP gate, by product rule |
-| DrawCheckbox, StretchSwitch, Sheet, Animated Tabs | Novel controls/sheets | **Skip** (Sheet already exists where needed) |
+| Component                                                                  | What it is                                                                                                                                | Verdict for QuoteDesk                                                                                        |
+| -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Prompt Input                                                               | Auto-growing textarea, stop control, attachment chips with drag/drop **and paste**, model picker, **prompt history**, keyboard-first send | **Borrow prompt history and paste-as-attachment semantics**; `IntentBar` already has the rest                |
+| Form                                                                       | Modular inputs, selects, checks, radios, switches, animated validation                                                                    | **Reference only**; no second form system                                                                    |
+| Combobox                                                                   | Searchable select                                                                                                                         | Same verdict as shadcn Combobox                                                                              |
+| Multi Select                                                               | Multi-choice picker                                                                                                                       | **Later/optional**: useful only if we let people pick several products/plans to compare explicitly           |
+| Model Picker                                                               | Searchable, grouped picker                                                                                                                | **Adapt** to scheme/plan grouping for renewal and product scope                                              |
+| Calendar / Date Picker                                                     | Calendar controls                                                                                                                         | Existing `IntakeDate` is already stronger for SA date input; **skip**                                        |
+| Animated File Upload                                                       | Drag/drop, **per-file upload tracking, retry states**, progressive morphing                                                               | **Borrow per-file status and retry** inside `QuoteDrop`/`ImportQuote`; skip extra morph animation            |
+| Stepper (multi-step prop)                                                  | Direction-aware step indicator                                                                                                            | **Reference**; `IntakeCard` already has one-question-per-step + progress                                     |
+| Command Menu / Spotlight Search / Expandable Search / iOS-style Search Bar | Search entry patterns                                                                                                                     | **Adopt** command palette on desktop; search-first pickers on mobile. Skip spotlight/expand animations       |
+| LockInput                                                                  | Input with locked prefix/suffix                                                                                                           | **Adapt** as Input Group prefix/suffix (the built-in `R` prefix already does this)                           |
+| SpringSelect / OriginDropdown                                              | Animated selects/dropdowns                                                                                                                | **Skip** unless testing shows the mobile sheet needs it; existing `Select` has type-ahead and a mobile sheet |
+| Animated Number Morph                                                      | Animated counting numbers                                                                                                                 | **Skip** — figures should change instantly and legibly, not roll                                             |
+| Wave Slider                                                                | Decorative slider                                                                                                                         | **Skip** — existing range + exact entry is clearer                                                           |
+| Drag to Confirm                                                            | Slide-to-confirm control                                                                                                                  | **Skip** — adds effort, hurts switch/keyboard users, no trust gain here                                      |
+| OTP Input / OTP Card                                                       | One-time codes                                                                                                                            | **Skip** — no phone/OTP gate, by product rule                                                                |
+| DrawCheckbox, StretchSwitch, Sheet, Animated Tabs                          | Novel controls/sheets                                                                                                                     | **Skip** (Sheet already exists where needed)                                                                 |
 
 ### Other references
 
@@ -176,9 +176,10 @@ L > 4 days), and the guardrail it must respect.
 
 **A1. "Tell us in one line" inside the card (M)**
 Put an optional, collapsed sentence field at the top of the card (or on the first
-review-less step): *"Type or say it: 'Medical aid for me, my husband, kids 5 and
-8, budget R6 500'"*. Extend the deterministic parser in `src/lib/intake.ts` with
+review-less step): _"Type or say it: 'Medical aid for me, my husband, kids 5 and
+8, budget R6 500'"_. Extend the deterministic parser in `src/lib/intake.ts` with
 role-labelled patterns for the current product's steps:
+
 - amounts: "budget/afford/pay/premium ≤ R…" → budget/contribution fields;
   "earn/income/salary R…" → `monthlyIncome`; "cover/insured/sum insured R…" →
   `sumInsured`; "borrow/loan/bond R…" → `loanAmount`; "owe/balance R…" →
@@ -186,14 +187,14 @@ role-labelled patterns for the current product's steps:
   "chronic/meds R…" → `chronicSpend`.
 - term: "over 5 years", "60 months", "20-year bond" → `loanTerm` (months).
 - existing counts/ages/province/DOB/age/cover years stay as-is.
-Show a confirmation strip: "We read: 2 adults · children 5, 8 · budget R6 500"
-as removable chips; nothing is priced until the person continues, and every
-value is editable in its own step as today. Reject ambiguity (two different
-amounts for the same role) rather than guessing. Ref: shadcn Questionnaire
-`QuestionnaireInput` (freeform answer per item); EasyUI Form; existing
-`statedDetailsFromText` tests.
-Guardrail: parser only fills fields in the card's own `fields` list; immutable
-provenance ("from your sentence") stays visible on review.
+  Show a confirmation strip: "We read: 2 adults · children 5, 8 · budget R6 500"
+  as removable chips; nothing is priced until the person continues, and every
+  value is editable in its own step as today. Reject ambiguity (two different
+  amounts for the same role) rather than guessing. Ref: shadcn Questionnaire
+  `QuestionnaireInput` (freeform answer per item); EasyUI Form; existing
+  `statedDetailsFromText` tests.
+  Guardrail: parser only fills fields in the card's own `fields` list; immutable
+  provenance ("from your sentence") stays visible on review.
 
 **A2. Mic on structured fields (M–L)**
 Reuse the composer's dictation pipeline to add a mic action on money, count, age,
@@ -237,6 +238,7 @@ scheme" can tap instead of search. Ref: shadcn QuestionnaireChoice with
 what QuoteDesk can actually compare; no invented products or figures.
 
 **A6. Truthful escapes for "I don't know" (S–M)**
+
 - Where the engine already computes a suggestion, offer it explicitly: medical
   aid budget question → "Use 30% of my income (R X)" from
   `suggestedMonthlyBudgetZar`, shown as a labelled choice (never silently
@@ -248,17 +250,19 @@ what QuoteDesk can actually compare; no invented products or figures.
   plain-language line: "This is what you can afford each month, not the minimum."
 
 **A7. Combine tightly coupled steps where the second value is tiny (M)**
+
 - Children count and child ages: when the count is tapped from a chip, expand
   the age inputs in the same step (one question block, not two screens) —
   or keep separate if testing shows cognitive load rises.
 - Loan amount + term: show a live repayment ballpark (engine-backed) under the
   amount and keep term presets on the same screen once amount is valid.
-Measure completion time before/after; revert if error rates rise.
+  Measure completion time before/after; revert if error rates rise.
 
 ### B. Money and number entry
 
 **B1. Accept real-world rand formats (S)**
 Upgrade `readRand` (and `parseRandInput` in RenewalCheck if separate) to accept:
+
 - `R1.2m`, `1,2m`, `1.2 million`, `1,2 miljoen`? (keep SA English: million/m)
 - `350k`, `R350k`
 - `1,200,000` (comma thousands), `1,200,000.50`, `1.200.000`? (dot thousands is
@@ -266,10 +270,10 @@ Upgrade `readRand` (and `parseRandInput` in RenewalCheck if separate) to accept:
   digits and a comma decimal is absent; otherwise reject with the existing hint)
 - `5 200 p/m`, `R5200pm`, `5200 per month` (strip units for monthly fields)
 - leading/trailing spaces from paste, non-breaking spaces, `R` / `ZAR`
-Ambiguity policy: `1,200` is interpreted as thousands only when the figure is
-followed by a group of exactly 3 digits; `1,20` stays decimal-comma (1.20);
-whenever shorthand or separators were used, show the parsed echo "R1 200 000" so
-the person can confirm. Unit-test the full table in `entry-values` tests.
+  Ambiguity policy: `1,200` is interpreted as thousands only when the figure is
+  followed by a group of exactly 3 digits; `1,20` stays decimal-comma (1.20);
+  whenever shorthand or separators were used, show the parsed echo "R1 200 000" so
+  the person can confirm. Unit-test the full table in `entry-values` tests.
 
 **B2. Live formatted echo + units (S)**
 Keep the raw digit string in the input (the current caret rationale is sound) but
@@ -427,6 +431,7 @@ When a draft resumes, land on the first unanswered step (not step 1) and toast
 
 The live panels are already the lowest-friction input surface (range + exact
 entry + steppers). Small wins only:
+
 - keyboard step size hint on the slider exact field, and formatted currency in
   the numeric entry (B2/B4);
 - a Reset to starting value and "Compare with saved" chip once a draft changes;
@@ -437,6 +442,7 @@ entry + steppers). Small wins only:
 ## 6. Suggested sequencing
 
 ### Now (this renewal season) — S/M, low risk, high visibility
+
 1. **B1 + B2 + B3** money format acceptance, formatted echo, unit addons.
 2. **C2** searchable renewal plan picker.
 3. **A3** age-instead-of-DOB (with engine check and labels).
@@ -445,6 +451,7 @@ entry + steppers). Small wins only:
 6. **D4/F4** paste detection + prompt history.
 
 ### Next — M, build on the above
+
 7. **A1** "Tell us in one line" inside the card (with role-aware amount/term
    parsing and confirmation chips).
 8. **A2/E1** dictation on intake fields with echo confirmation.
@@ -456,6 +463,7 @@ entry + steppers). Small wins only:
 13. **A6** truthful "I don't know" paths using existing engine suggestions.
 
 ### Later / test first — L or uncertain value
+
 14. **A7** merge coupled steps; measure error and completion time.
 15. **E2** spoken corrections.
 16. **A1 extension** to more natural-language phrasing beyond deterministic

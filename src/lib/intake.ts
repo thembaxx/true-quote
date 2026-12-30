@@ -249,7 +249,8 @@ function validateAgeYears(value: IntakeValue): IntakeError | null {
     return fail("dateOfBirth", "invalid", "Enter your age as a whole number.");
   }
   if (number < MIN_AGE) return fail("dateOfBirth", "too_young", `You must be at least ${MIN_AGE}.`);
-  if (number > MAX_AGE) return fail("dateOfBirth", "out_of_range", `Age must be ${MAX_AGE} or less.`);
+  if (number > MAX_AGE)
+    return fail("dateOfBirth", "out_of_range", `Age must be ${MAX_AGE} or less.`);
   return null;
 }
 
@@ -1937,7 +1938,6 @@ export function withStated(answers: IntakeAnswers, stated: StatedDetails): Intak
 export function withStatedDetails(answers: IntakeAnswers, text: string): IntakeAnswers {
   return withStated(answers, statedDetailsFromText(text));
 }
-
 
 /* -------------------------------------------------------------------------- */
 /* One-line sentence fill                                                     */
