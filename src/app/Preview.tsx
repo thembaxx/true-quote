@@ -298,12 +298,22 @@ export function Preview({ examples }: { examples: Examples }) {
               <>
                 <p>{item.inputs}</p>
                 <div className={s.modes} role="group" aria-label="Example cost view">
+                  <span
+                    aria-hidden="true"
+                    className={s.modeThumb}
+                    style={{ transform: `translateX(${mode * 100}%)` }}
+                  />
                   {[
                     "Monthly",
                     item.period === "Annual premiums" ? "Annual" : "Total",
                     "The catch",
                   ].map((label, i) => (
-                    <button key={label} aria-pressed={mode === i} onClick={() => setMode(i)}>
+                    <button
+                      key={label}
+                      type="button"
+                      aria-pressed={mode === i}
+                      onClick={() => setMode(i)}
+                    >
                       {label}
                     </button>
                   ))}

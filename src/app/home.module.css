@@ -309,12 +309,26 @@
   font-weight: 550;
 }
 .modes {
+  position: relative;
   border-radius: var(--radius-control);
   padding: 4px;
   background: var(--color-inset);
   margin: 16px 0;
 }
+.modeThumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 3);
+  border-radius: calc(var(--radius-control) - 4px);
+  background: var(--color-surface);
+  box-shadow: 0 1px 5px #1a2d5326;
+  pointer-events: none;
+}
 .modes button {
+  position: relative;
+  z-index: 1;
   min-height: 44px;
   min-width: 0;
   flex: 1;
@@ -324,10 +338,9 @@
   border-radius: calc(var(--radius-control) - 4px);
   padding: 4px;
   white-space: nowrap;
+  background: transparent;
 }
 .modes button[aria-pressed="true"] {
-  background: var(--color-surface);
-  box-shadow: 0 1px 5px #1a2d5326;
   color: var(--color-accent);
   font-weight: 650;
 }
@@ -398,10 +411,16 @@
   visibility: hidden;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .figure > span {
-    transition:
-      opacity 150ms ease-out,
-      visibility 150ms;
+  /* Local value roll: the replaced amount is hidden at once and the new one
+   * rises into the same baseline while the card around it stays put. */
+  .figure > span:not([aria-hidden="true"]) {
+    animation: figure-roll 260ms cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  @keyframes figure-roll {
+    from {
+      opacity: 0;
+      transform: translateY(0.4em);
+    }
   }
 }
 .figure {
@@ -535,6 +554,27 @@
       opacity: 0.6;
       transform: translateY(3px);
     }
+  }
+  /* Press feedback on the landing controls that behave like buttons. */
+  .home :is(.open, .primary, .sticky),
+  .choices :is(button, a),
+  .modes button,
+  .tools button {
+    transition:
+      filter 0.16s,
+      border-color 0.16s,
+      background-color 0.16s,
+      transform 110ms var(--ease-ui);
+  }
+  .home :is(.open, .primary, .sticky):active,
+  .choices :is(button, a):active,
+  .modes button:active,
+  .tools button:active {
+    transform: scale(0.97);
+  }
+  /* The active mode pill glides between tabs instead of jumping. */
+  .modeThumb {
+    transition: transform 420ms cubic-bezier(0.22, 0.8, 0.2, 1);
   }
 }
 @media (max-width: 960px) {
