@@ -267,7 +267,7 @@ export function RenewalCheck() {
   async function readLetterFile(file: File) {
     setLetterReading(true);
     setPendingImport(null);
-    setLetterNote("Reading on this device...");
+    setLetterNote("Reading on this device…");
     try {
       const text = await readRenewalText(file, (message) => setLetterNote(message));
       setLetterText(text.slice(0, 20_000));
@@ -423,7 +423,7 @@ export function RenewalCheck() {
                 </div>
                 {letterReading && (
                   <p aria-live="polite" className="text-footnote text-ink-muted">
-                    Reading on this device...
+                    Reading on this device…
                   </p>
                 )}
                 {letterNote && (

@@ -162,7 +162,7 @@ export function ReadingPreferences() {
           />
         </h3>
       </div>
-      <div className="divide-y divide-line overflow-hidden rounded-row bg-inset px-4">
+      <div className="flex flex-col overflow-hidden rounded-row bg-inset px-4">
         <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-2.5">
           <span className="text-callout font-medium text-ink">Writing language</span>
           <Select

@@ -14,7 +14,8 @@ import { Button } from "./ui/Button";
 import { Select } from "./ui/Select";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
-const button = "min-h-11 text-left font-medium text-ink hover:underline disabled:opacity-60";
+const button =
+  "min-h-11 text-left font-medium text-ink hover:underline disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60";
 const input =
   "block w-full min-h-11 rounded-input border border-line-strong bg-shell px-3 text-body";
 type Decision = {
@@ -385,8 +386,11 @@ export function DecisionReview({
                   key={mode}
                   type="button"
                   className={button}
-                  disabled={busy}
-                  onClick={() => void exportReport(mode)}
+                  aria-disabled={busy || undefined}
+                  aria-busy={busy || undefined}
+                  onClick={() => {
+                    if (!busy) void exportReport(mode);
+                  }}
                 >
                   {
                     {

@@ -530,7 +530,7 @@ export const AIResponseContent: React.FC<AIResponseContentProps> = ({ className,
               transition={spring.snappy}
               className={`mt-2 inline-flex min-h-11 items-center rounded-control px-1 text-footnote font-medium text-ink underline decoration-line-strong underline-offset-4  ${focus}`}
             >
-              Try again
+              Generate response again
             </motion.button>
           )}
         </div>
@@ -989,11 +989,14 @@ export const AIResponseActions: React.FC<AIResponseActionsProps> = ({ className 
       {onRegenerate && (
         <motion.button
           type="button"
-          onClick={onRegenerate}
-          disabled={busy}
+          onClick={() => {
+            if (!busy) onRegenerate();
+          }}
+          aria-disabled={busy || undefined}
+          aria-busy={busy || undefined}
           whileTap={!busy ? press : undefined}
           transition={spring.snappy}
-          className={`${iconBtn} disabled:pointer-events-none disabled:opacity-30`}
+          className={`${iconBtn} aria-disabled:pointer-events-none aria-disabled:opacity-30`}
           aria-label="Regenerate response"
           title="Regenerate"
         >

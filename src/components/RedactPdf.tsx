@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import type { PDFDocumentProxy } from "pdfjs-dist";
 import { Checkbox } from "./ui/Checkbox";
 type Box = { x: number; y: number; width: number; height: number };
-const button = "min-h-11 px-2 font-medium text-accent disabled:text-ink-muted disabled:opacity-60";
+const button =
+  "min-h-11 px-2 font-medium text-accent disabled:text-ink-muted disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60";
 async function draw(doc: PDFDocumentProxy, page: number, boxes: Box[]) {
   const source = await doc.getPage(page);
   const size = source.getViewport({ scale: 1 });
@@ -98,12 +99,13 @@ export default function RedactPdf({ source }: { source: File }) {
     };
   }, [doc, page, masks]);
   function update(next: Box[]) {
+    if (saving) return;
     show(0);
     set({ ...masks, [page]: next });
     check(reviewed.filter((n) => n !== page));
   }
   async function download() {
-    if (!doc || reviewed.length !== doc.numPages) return;
+    if (!doc || reviewed.length !== doc.numPages || saving) return;
     const abort = new AbortController();
     stop.current = abort;
     save(true);
@@ -151,13 +153,15 @@ export default function RedactPdf({ source }: { source: File }) {
       </p>
       <p role="status">{note}</p>
       {doc && (
-        <fieldset disabled={saving} className="min-w-0 space-y-2">
+        <fieldset className="min-w-0 space-y-2">
           <div className="flex items-center justify-between">
             <button
               type="button"
               className={button}
               disabled={page === 1}
+              aria-disabled={saving || undefined}
               onClick={() => {
+                if (saving) return;
                 show(0);
                 go(page - 1);
               }}
@@ -169,7 +173,9 @@ export default function RedactPdf({ source }: { source: File }) {
               type="button"
               className={button}
               disabled={page === doc.numPages}
+              aria-disabled={saving || undefined}
               onClick={() => {
+                if (saving) return;
                 show(0);
                 go(page + 1);
               }}
@@ -186,7 +192,7 @@ export default function RedactPdf({ source }: { source: File }) {
             }}
             onPointerMove={(e) => {
               const a = start.current;
-              if (!a) return;
+              if (!a || saving) return;
               const b = point(e);
               edit({
                 x: Math.min(a.x, b.x),
@@ -222,6 +228,7 @@ export default function RedactPdf({ source }: { source: File }) {
                   step="0.1"
                   min={0}
                   max={100}
+                  readOnly={saving}
                   className="block min-h-11 w-full rounded-input border border-line-strong bg-shell px-2"
                   value={Number.isFinite(box[k]) ? Number(box[k].toFixed(1)) : ""}
                   onChange={(e) => edit({ ...box, [k]: e.target.valueAsNumber })}
@@ -234,6 +241,7 @@ export default function RedactPdf({ source }: { source: File }) {
             type="button"
             className={button}
             disabled={!valid || ready !== page}
+            aria-disabled={saving || undefined}
             onClick={() => update([...boxes, box])}
           >
             Apply black box
@@ -242,13 +250,14 @@ export default function RedactPdf({ source }: { source: File }) {
             type="button"
             className={button}
             disabled={!boxes.length || ready !== page}
+            aria-disabled={saving || undefined}
             onClick={() => update(boxes.slice(0, -1))}
           >
             Undo last box
           </button>
           <label className="flex min-h-11 items-center gap-2">
             <Checkbox
-              disabled={ready !== page}
+              disabled={ready !== page || saving}
               checked={reviewed.includes(page)}
               onCheckedChange={(checked) =>
                 check(checked ? [...reviewed, page] : reviewed.filter((n) => n !== page))
@@ -271,7 +280,9 @@ export default function RedactPdf({ source }: { source: File }) {
                       key={n}
                       type="button"
                       className={button}
+                      aria-disabled={saving || undefined}
                       onClick={() => {
+                        if (saving) return;
                         set({ ...masks, [n]: [...(masks[n] ?? []), ...boxes] });
                         check(reviewed.filter((p) => p !== n));
                         show(0);
@@ -291,7 +302,11 @@ export default function RedactPdf({ source }: { source: File }) {
             disabled={
               reviewed.length !== doc.numPages || !Object.values(masks).some((a) => a.length)
             }
-            onClick={() => void download()}
+            aria-disabled={saving || undefined}
+            aria-busy={saving || undefined}
+            onClick={() => {
+              if (!saving) void download();
+            }}
           >
             Download flattened PDF
           </button>

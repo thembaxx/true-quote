@@ -3,7 +3,8 @@ import { useState } from "react";
 import { tabOnly } from "@/lib/branches";
 import { Checkbox } from "./ui/Checkbox";
 import { HoldToConfirmButton } from "./ui/HoldToConfirmButton";
-const action = "min-h-11 text-left font-medium text-accent disabled:opacity-60";
+const action =
+  "min-h-11 text-left font-medium text-accent disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60";
 const database = "quotedesk-local-documents";
 type Item = { id: string; file: File };
 /**
@@ -123,9 +124,11 @@ export default function LocalQuotes({
             <button
               className={action}
               type="button"
-              disabled={busy || consent !== file}
+              disabled={consent !== file}
+              aria-disabled={busy || undefined}
+              aria-busy={busy || undefined}
               onClick={() => {
-                if (tabOnly() || file !== consent) return;
+                if (busy || tabOnly() || file !== consent) return;
                 void (async () => {
                   // The bytes, read before the write: WebKit cannot clone a
                   // File into IndexedDB (see Stored above).
@@ -149,29 +152,36 @@ export default function LocalQuotes({
       )}
       <p role="status">{busy ? "Checking local files…" : notice}</p>
       {loaded && !items.length && <p>No files saved.</p>}
-      {items.map((row) => (
-        <div key={row.id} className="flex flex-wrap items-center gap-x-4 border-t border-line">
-          <button
-            className={action + " flex-1 wrap-anywhere"}
-            type="button"
-            disabled={busy}
-            onClick={() => reopen(row.file)}
-          >
-            Open {row.file.name}
-          </button>
-          <HoldToConfirmButton
-            ariaLabel={`Hold to delete ${row.file.name}`}
-            idleLabel="Hold to delete…"
-            holdingLabel="Keep holding…"
-            confirmedLabel="Deleting…"
-            dialogTitle={`Delete ${row.file.name}?`}
-            dialogDescription="This removes the saved original from this browser profile. It cannot be recovered."
-            dialogConfirmLabel="Delete file"
-            onConfirm={() => sync((store) => store.delete(row.id))}
-            disabled={busy}
-          />
-        </div>
-      ))}
+      <div className="space-y-1">
+        {items.map((row) => (
+          <div key={row.id} className="flex flex-wrap items-center gap-x-4">
+            <button
+              className={action + " flex-1 wrap-anywhere"}
+              type="button"
+              aria-disabled={busy || undefined}
+              aria-busy={busy || undefined}
+              onClick={() => {
+                if (busy) return;
+                reopen(row.file);
+              }}
+            >
+              Open {row.file.name}
+            </button>
+            <HoldToConfirmButton
+              ariaLabel={`Hold to delete ${row.file.name}`}
+              idleLabel="Hold to delete…"
+              holdingLabel="Keep holding…"
+              confirmedLabel="Deleting…"
+              dialogTitle={`Delete ${row.file.name}?`}
+              dialogDescription="This removes the saved original from this browser profile. It cannot be recovered."
+              dialogConfirmLabel="Delete file"
+              dialogCancelLabel="Keep file"
+              onConfirm={() => sync((store) => store.delete(row.id))}
+              disabled={busy}
+            />
+          </div>
+        ))}
+      </div>
     </details>
   );
 }

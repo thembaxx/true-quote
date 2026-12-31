@@ -40,13 +40,14 @@ export function LockQuoteButton({
 }) {
   const { openQuote, openingProductId } = useQuote();
   const opening = openingProductId === productId;
+  const pendingLabel = `${label.replace(/^Shortlist\b/, "Shortlisting")}…`;
 
   return (
     <Button
       variant="outline"
       size="sm"
       loading={opening}
-      disabled={disabled || opening}
+      disabled={disabled}
       icon={
         disabled ? (
           <WarningCircle className="size-4" weight="fill" aria-hidden />
@@ -70,15 +71,9 @@ export function LockQuoteButton({
           { kind: "live", category, ...(liveKind ? { liveKind } : {}), inputs, turnId },
         )
       }
-      aria-label={
-        disabled
-          ? "Unverified, cannot shortlist"
-          : opening
-            ? "Checking against the rate table"
-            : label
-      }
+      aria-label={disabled ? "Unverified, cannot shortlist" : opening ? pendingLabel : label}
     >
-      {disabled ? "Unverified, cannot shortlist" : opening ? "Checking…" : label}
+      {disabled ? "Unverified, cannot shortlist" : opening ? pendingLabel : label}
     </Button>
   );
 }

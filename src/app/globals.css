@@ -616,6 +616,13 @@ html:has([data-large]) {
     hanging-punctuation: first allow-end;
   }
 
+  h4,
+  h5,
+  h6 {
+    text-wrap: balance;
+    hanging-punctuation: first allow-end;
+  }
+
   p {
     text-wrap: pretty;
     orphans: 2;
@@ -1186,7 +1193,8 @@ html:has([data-large]) {
   -webkit-touch-callout: none;
   touch-action: pan-y;
 }
-.hold-button:disabled {
+.hold-button:disabled,
+.hold-button[data-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.6;
 }
@@ -1264,7 +1272,7 @@ html:has([data-large]) {
   clip-path: inset(0);
 }
 @media (hover: hover) and (pointer: fine) {
-  .hold-button:not(:disabled):hover::before {
+  .hold-button:not(:disabled):not([data-disabled="true"]):hover::before {
     background: var(--color-warn-soft);
   }
 }

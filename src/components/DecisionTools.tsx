@@ -565,7 +565,7 @@ function Decision({
       </button>
       <OfferGuide offer={o} />
       <p className="font-medium">Choose a figure to ask Tru</p>
-      <div className="divide-y divide-line">
+      <div className="space-y-1">
         {[
           { key: "monthlyZar", label: "Monthly cost", value: formatZar(o.monthlyZar) },
           ...OFFER_NUMERIC_ATTRIBUTES.flatMap(({ key, label }) => {

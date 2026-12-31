@@ -42,7 +42,9 @@ export default function GlobalError({
               QuoteDesk
             </span>
           </div>
-          <h1 className="text-title-2 font-semibold text-ink">Something went wrong</h1>
+          <h1 className="text-title-2 font-semibold text-ink">
+            QuoteDesk couldn&apos;t load this page
+          </h1>
           <p className="text-body text-ink-muted">
             QuoteDesk hit an unexpected error loading this page. Your saved comparisons stay in this
             browser.
@@ -58,7 +60,7 @@ export default function GlobalError({
               onClick={() => reset()}
               className="inline-flex min-h-11 items-center rounded-control bg-accent-fill px-4 text-callout font-semibold text-on-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
             >
-              Try again
+              Show this page again
             </button>
             <button
               type="button"

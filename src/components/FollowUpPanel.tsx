@@ -43,7 +43,7 @@ export default function FollowUpPanel({
           These details come from the pricing calculation. Income and dates of birth are hidden.
         </p>
         {chips.length ? (
-          <ul className="divide-y divide-line">
+          <ul className="space-y-2">
             {chips.map((c) => (
               <li className="flex flex-wrap items-center justify-between gap-2" key={c.key}>
                 <span>{c.label}</span>

@@ -66,6 +66,32 @@ function press(button: HTMLElement, options: Partial<PointerEventInit> = {}) {
 }
 
 describe("HoldToConfirmButton", () => {
+  it("stays focusable and inert while pending-disabled", () => {
+    const onConfirm = vi.fn();
+    render(
+      <HoldToConfirmButton
+        ariaLabel="Hold to delete file"
+        dialogTitle="Delete file?"
+        dialogConfirmLabel="Delete file"
+        onConfirm={onConfirm}
+        disabled
+      />,
+    );
+    const button = screen.getByRole("button", { name: "Hold to delete file" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("data-disabled")).toBe("true");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    press(button);
+    expect(button.getAttribute("data-state")).toBe("idle");
+    fireEvent.keyDown(button, { key: " " });
+    expect(button.getAttribute("data-state")).toBe("idle");
+    fireEvent.click(button, { detail: 0 });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onConfirm).not.toHaveBeenCalled();
+  });
+
   it("confirms only after a continuous 1.2 second hold", async () => {
     vi.useFakeTimers();
     const { button, onConfirm } = renderButton();

@@ -41,7 +41,7 @@ export function QuoteChecklist({
       <p className="mt-1 text-callout text-ink-muted">
         Confirm each point with the provider in writing. The rate table cannot confirm them.
       </p>
-      <ul className="mt-2 flex flex-col divide-y divide-line/70">
+      <ul className="mt-2 flex flex-col">
         {questions.map(({ topic, question }, index) => {
           const textId = `${baseId}-q-${index}`;
           return (

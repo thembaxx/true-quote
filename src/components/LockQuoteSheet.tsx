@@ -333,7 +333,13 @@ export function LockQuoteSheet({
           exit={{ opacity: 0 }}
           transition={{ duration: duration.micro, ease: ease.out }}
         >
-          {downloaded ? "Download again" : bound ? "Download PDF" : "Download schedule"}
+          {downloading
+            ? "Preparing PDF schedule…"
+            : downloaded
+              ? "Download again"
+              : bound
+                ? "Download PDF"
+                : "Download schedule"}
         </motion.span>
       </AnimatePresence>
     </Button>
@@ -373,7 +379,9 @@ export function LockQuoteSheet({
               aria-describedby="lock-save-recap"
             >
               {binding
-                ? "Saving record"
+                ? callback
+                  ? "Saving summary and requesting callback…"
+                  : "Saving dated summary…"
                 : callback
                   ? "Save dated summary and request callback"
                   : "Save dated summary"}

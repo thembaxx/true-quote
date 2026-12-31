@@ -14,9 +14,9 @@ import { Disclosure } from "./ui/Accordion";
 import { Checkbox } from "./ui/Checkbox";
 import { Textarea } from "./ui/Textarea";
 const primary =
-  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent disabled:opacity-60";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-accent-fill px-4 text-body font-medium text-on-accent disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60";
 const action =
-  "min-h-11 px-2 text-body font-medium text-ink underline-offset-4 hover:underline disabled:opacity-60";
+  "min-h-11 px-2 text-body font-medium text-ink underline-offset-4 hover:underline disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60";
 const field =
   "min-h-11 w-full rounded-input border border-line-strong bg-shell px-3 text-body text-ink";
 function call(body: object, signal?: AbortSignal) {
@@ -44,6 +44,7 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
   const [error, setError] = useState("");
   if (!quotes.length && !invite) return null;
   async function start() {
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
@@ -102,7 +103,13 @@ export function HostRoom({ quotes }: { quotes: SavedQuote[] }) {
               Reveal priorities only when both people have chosen
             </label>
           )}
-          <button type="button" disabled={busy} className={primary} onClick={start}>
+          <button
+            type="button"
+            aria-disabled={busy || undefined}
+            aria-busy={busy || undefined}
+            className={primary}
+            onClick={() => void start()}
+          >
             <UsersThree aria-hidden />
             {busy ? "Starting…" : "Start live review"}
           </button>
@@ -227,6 +234,7 @@ export function LivePartner({
     };
   }, [access, done]);
   async function update(vote?: Vote) {
+    if (pending || (vote && connection !== "Live")) return;
     ack(Infinity);
     setNote("");
     try {
@@ -376,10 +384,13 @@ export function LivePartner({
                     <button
                       type="button"
                       className={action}
-                      disabled={pending || connection !== "Live"}
-                      onClick={() =>
-                        void update({ ...mine, approved: mine.approved === i ? undefined : i })
-                      }
+                      disabled={connection !== "Live"}
+                      aria-disabled={pending || undefined}
+                      aria-busy={pending || undefined}
+                      onClick={() => {
+                        if (!pending && connection === "Live")
+                          void update({ ...mine, approved: mine.approved === i ? undefined : i });
+                      }}
                     >
                       {mine.approved === i ? "Withdraw approval" : "Approve this choice"}
                     </button>
@@ -437,14 +448,17 @@ export function LivePartner({
                 <button
                   type="button"
                   className={action}
-                  disabled={pending || connection !== "Live"}
-                  onClick={() =>
-                    void update({
-                      ...mine,
-                      accepted:
-                        mine.accepted === other.proposal?.id ? undefined : other.proposal?.id,
-                    })
-                  }
+                  disabled={connection !== "Live"}
+                  aria-disabled={pending || undefined}
+                  aria-busy={pending || undefined}
+                  onClick={() => {
+                    if (!pending && connection === "Live")
+                      void update({
+                        ...mine,
+                        accepted:
+                          mine.accepted === other.proposal?.id ? undefined : other.proposal?.id,
+                      });
+                  }}
                 >
                   {mine.accepted === other.proposal.id
                     ? "Withdraw agreement"
@@ -459,8 +473,13 @@ export function LivePartner({
                 <button
                   type="button"
                   className={action}
-                  disabled={pending || connection !== "Live"}
-                  onClick={() => void update({ ...mine, proposal: undefined })}
+                  disabled={connection !== "Live"}
+                  aria-disabled={pending || undefined}
+                  aria-busy={pending || undefined}
+                  onClick={() => {
+                    if (!pending && connection === "Live")
+                      void update({ ...mine, proposal: undefined });
+                  }}
                 >
                   Withdraw
                 </button>
@@ -510,10 +529,12 @@ export function LivePartner({
               disabled={
                 (includeBudget && (amount === null || expenses === null)) ||
                 !proposal.trim() ||
-                pending ||
                 connection !== "Live"
               }
-              onClick={() =>
+              aria-disabled={pending || undefined}
+              aria-busy={pending || undefined}
+              onClick={() => {
+                if (pending || connection !== "Live") return;
                 void update({
                   ...mine,
                   proposal: {
@@ -523,8 +544,8 @@ export function LivePartner({
                       ? { budget: toCents(amount), expenses: toCents(expenses) }
                       : {}),
                   },
-                })
-              }
+                });
+              }}
             >
               Share proposal
             </button>
@@ -540,9 +561,11 @@ export function LivePartner({
             <Select
               label="Your priority"
               className="mt-2"
-              disabled={pending || connection !== "Live"}
+              disabled={connection !== "Live"}
               value={mine.priority}
-              onChange={(value) => void update({ ...mine, priority: value })}
+              onChange={(value) => {
+                if (!pending) void update({ ...mine, priority: value });
+              }}
               options={[
                 { value: "", label: "Choose a priority" },
                 ...priorities.map((p) => ({ value: p, label: p })),
@@ -566,9 +589,9 @@ export function LivePartner({
             <br />
             Partner pick, {other.pick === null ? "Undecided" : view.offers[other.pick].name}
           </p>
-          <div className="divide-y divide-line">
+          <div className="space-y-4">
             {view.offers.map((q, i) => (
-              <section className="space-y-2 py-4" key={i}>
+              <section className="space-y-2" key={i}>
                 <div className="flex items-center justify-between gap-2">
                   <strong className="wrap-anywhere">
                     {q.provider}, {q.name}
@@ -594,8 +617,13 @@ export function LivePartner({
                     type="button"
                     className={mine.pick === i ? primary : action}
                     aria-pressed={mine.pick === i}
-                    disabled={pending || connection !== "Live"}
-                    onClick={() => void update({ ...mine, pick: mine.pick === i ? null : i })}
+                    disabled={connection !== "Live"}
+                    aria-disabled={pending || undefined}
+                    aria-busy={pending || undefined}
+                    onClick={() => {
+                      if (!pending && connection === "Live")
+                        void update({ ...mine, pick: mine.pick === i ? null : i });
+                    }}
                   >
                     {mine.pick === i ? (
                       <>
@@ -617,16 +645,17 @@ export function LivePartner({
                     <span className="text-ink-muted">Your reaction</span>
                     <Select
                       label="Your reaction"
-                      disabled={pending || connection !== "Live"}
+                      disabled={connection !== "Live"}
                       value={mine.reactions?.[i] ?? ""}
-                      onChange={(value) =>
+                      onChange={(value) => {
+                        if (pending) return;
                         void update({
                           ...mine,
                           reactions: view.offers.map((_, n) =>
                             i === n ? value : (mine.reactions?.[n] ?? ""),
                           ),
-                        })
-                      }
+                        });
+                      }}
                       options={[
                         { value: "", label: "No reaction" },
                         ...["Interested", "Concerned", "Need details"].map((r) => ({
@@ -646,15 +675,16 @@ export function LivePartner({
                     <label className="flex min-h-11 items-center gap-2">
                       <Checkbox
                         checked={!!mine.resolved?.includes(i)}
-                        disabled={pending || connection !== "Live"}
-                        onCheckedChange={(checked) =>
+                        disabled={connection !== "Live"}
+                        onCheckedChange={(checked) => {
+                          if (pending) return;
                           void update({
                             ...mine,
                             resolved: checked
                               ? [...(mine.resolved ?? []), i]
                               : mine.resolved?.filter((n) => n !== i),
-                          })
-                        }
+                          });
+                        }}
                       />
                       My question is resolved
                     </label>
@@ -663,6 +693,7 @@ export function LivePartner({
                     key={mine.comments?.[i] ?? ""}
                     onSubmit={(e) => {
                       e.preventDefault();
+                      if (pending || connection !== "Live") return;
                       const text = String(
                         new FormData(e.currentTarget).get("comment") ?? "",
                       ).trim();
@@ -691,23 +722,26 @@ export function LivePartner({
                     <button
                       type="submit"
                       className={action}
-                      disabled={pending || connection !== "Live"}
+                      disabled={connection !== "Live"}
+                      aria-disabled={pending || undefined}
+                      aria-busy={pending || undefined}
                     >
                       Save shared comment
                     </button>
                   </form>
                   <label className="flex min-h-11 items-center gap-2">
                     <Checkbox
-                      disabled={pending || connection !== "Live"}
+                      disabled={connection !== "Live"}
                       checked={mine.reviewed?.includes(i) ?? false}
-                      onCheckedChange={(checked) =>
+                      onCheckedChange={(checked) => {
+                        if (pending) return;
                         void update({
                           ...mine,
                           reviewed: checked
                             ? [...(mine.reviewed ?? []), i]
                             : mine.reviewed?.filter((v) => v !== i),
-                        })
-                      }
+                        });
+                      }}
                     />
                     I checked these terms
                   </label>
@@ -797,8 +831,14 @@ export function LivePartner({
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
-            className="min-h-11 font-medium text-catch"
-            onClick={() => (closing ? void update() : setClosing(true))}
+            className="min-h-11 font-medium text-catch aria-disabled:pointer-events-none aria-disabled:opacity-60"
+            aria-disabled={pending || undefined}
+            aria-busy={pending || undefined}
+            onClick={() => {
+              if (pending) return;
+              if (closing) void update();
+              else setClosing(true);
+            }}
           >
             {closing ? "Confirm end for everyone" : "End live review"}
           </button>

@@ -1797,9 +1797,10 @@ function DeskSession({
                                 shortlisted.
                                 <button
                                   type="button"
-                                  disabled={retrying}
-                                  onClick={retry}
-                                  className="min-h-11 font-semibold text-ink underline underline-offset-4"
+                                  onClick={retrying ? undefined : retry}
+                                  aria-disabled={retrying || undefined}
+                                  aria-busy={retrying || undefined}
+                                  className="min-h-11 font-semibold text-ink underline underline-offset-4 aria-disabled:pointer-events-none aria-disabled:opacity-60"
                                 >
                                   {retrying ? "Retrying comparison…" : "Retry comparison"}
                                 </button>

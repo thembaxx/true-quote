@@ -180,12 +180,12 @@ export function HouseholdDecision({
           </>
         )}
       </div>
-      <ul className="divide-y divide-line border-y border-line">
+      <ul className="space-y-3">
         {selection.parts.map((part, index) => {
           const options = switches.status === "ready" ? switches.options[part.category] : [];
           const originalPart = output.parts[index];
           return (
-            <li key={part.category} className="space-y-2 py-3">
+            <li key={part.category} className="space-y-2">
               <h3 className="font-semibold text-ink">
                 {labels[part.category]}
                 {options.length > 1 ? "" : `, ${part.provider} ${part.name}`}

@@ -57,6 +57,7 @@ export function HoldToConfirmButton({
   dialogTitle = "Confirm this action",
   dialogDescription = "Confirm this action?",
   dialogConfirmLabel = "Confirm",
+  dialogCancelLabel = "Cancel",
   onConfirm,
   disabled = false,
   className = "",
@@ -70,6 +71,7 @@ export function HoldToConfirmButton({
   dialogTitle?: string;
   dialogDescription?: string;
   dialogConfirmLabel?: string;
+  dialogCancelLabel?: string;
   onConfirm: () => void | Promise<unknown>;
   disabled?: boolean;
   className?: string;
@@ -331,7 +333,7 @@ export function HoldToConfirmButton({
         aria-label={ariaLabel}
         aria-describedby={instructionsId}
         aria-disabled={disabled || state === "confirmed" || undefined}
-        disabled={disabled}
+        data-disabled={disabled || undefined}
         data-state={state}
         data-input={input ?? undefined}
         data-pressed={pressed ? "true" : undefined}
@@ -391,7 +393,7 @@ export function HoldToConfirmButton({
               size="sm"
               onClick={() => closeDialog(false)}
             >
-              Cancel
+              {dialogCancelLabel}
             </Button>
             <Button variant="danger" size="sm" onClick={() => closeDialog(true)}>
               {dialogConfirmLabel}

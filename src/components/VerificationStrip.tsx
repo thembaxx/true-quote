@@ -129,15 +129,15 @@ export function VerificationPill({
         {onRetry && (
           <motion.button
             type="button"
-            onClick={onRetry}
-            disabled={retrying}
+            onClick={retrying ? undefined : onRetry}
+            aria-disabled={retrying || undefined}
             aria-busy={retrying}
             whileTap={retrying ? undefined : press}
             transition={spring.snappy}
-            className="mx-1 mb-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-warn/40 bg-shell px-4 text-footnote font-semibold text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-warn/70 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="mx-1 mb-1 inline-flex min-h-11 w-fit items-center gap-2 rounded-control border border-warn/40 bg-shell px-4 text-footnote font-semibold text-ink transition-colors duration-short ease-ui [@media(hover:hover)_and_(pointer:fine)]:hover:border-warn/70 aria-disabled:pointer-events-none aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             <ArrowClockwise aria-hidden className="size-4" weight="bold" />
-            {retrying ? "Comparing again" : "Compare again"}
+            {retrying ? "Comparing again…" : "Compare again"}
           </motion.button>
         )}
       </motion.div>
@@ -213,7 +213,7 @@ export function VerificationPill({
 
           <div className="flex flex-col gap-2">
             <p className="text-caption font-semibold text-ink-subtle">Source</p>
-            <ul className="flex flex-col divide-y divide-line/70">
+            <ul className="flex flex-col gap-1">
               {sources.map((source) => (
                 <li
                   key={source.key}

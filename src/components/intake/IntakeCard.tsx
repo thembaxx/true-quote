@@ -525,7 +525,7 @@ export function IntakeCard({
     if (!file) return;
     setImportBusy(true);
     setImportError("");
-    setImportNote("Reading on this device...");
+    setImportNote("Reading on this device…");
     try {
       const text = await readRenewalText(file, (message) => setImportNote(message));
       setImportText(text);
@@ -1222,7 +1222,7 @@ export function IntakeCard({
                       <div className="flex flex-wrap gap-2">
                         <Button
                           onClick={() => readImport(importText)}
-                          disabled={importBusy}
+                          loading={importBusy}
                           className="min-h-11 rounded-full px-3 text-callout font-semibold"
                         >
                           Check these details
@@ -1257,7 +1257,7 @@ export function IntakeCard({
                       </div>
                       {importBusy && (
                         <p role="status" className="text-footnote text-ink-muted">
-                          Reading on this device...
+                          Reading on this device…
                         </p>
                       )}
                       {importNote && !importBusy && (

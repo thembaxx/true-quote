@@ -81,7 +81,7 @@ export function NotificationBell() {
               </p>
             </div>
           ) : (
-            <ul className="divide-y divide-line overflow-hidden rounded-row bg-inset">
+            <ul className="flex flex-col gap-0.5 overflow-hidden rounded-row bg-inset">
               <AnimatePresence initial={false}>
                 {notifications.map((n) => (
                   <motion.li

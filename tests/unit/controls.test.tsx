@@ -9,6 +9,8 @@ import { OfferCardShell } from "@/components/cards/OfferCardShell";
 import { DeskMenu } from "@/components/DeskMenu";
 import { IntakeCard } from "@/components/intake/IntakeCard";
 import { IntakeField } from "@/components/intake/IntakeField";
+import { Button } from "@/components/ui/Button";
+import { RadioGroup, RadioOption } from "@/components/ui/RadioGroup";
 import { Select } from "@/components/ui/Select";
 import { IntakeProvider } from "@/components/quote-context";
 import { Slider } from "@/components/ui/Slider";
@@ -26,6 +28,40 @@ afterEach(() => {
   cleanup();
   window.sessionStorage.clear();
   window.localStorage.clear();
+});
+
+describe("pending buttons and row targets", () => {
+  it("keeps focus and ignores repeated presses while a button is loading", () => {
+    const onClick = vi.fn();
+    const { rerender } = render(
+      <Button loading onClick={onClick}>
+        Save changes
+      </Button>,
+    );
+    const button = screen.getByRole("button", { name: "Save changes" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(false);
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    expect(button.getAttribute("aria-busy")).toBe("true");
+    button.focus();
+    expect(document.activeElement).toBe(button);
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
+
+    rerender(<Button onClick={onClick}>Save changes</Button>);
+    fireEvent.click(button);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets the whole radio row choose the option", () => {
+    const onValueChange = vi.fn();
+    render(
+      <RadioGroup value="" onValueChange={onValueChange} label="Cover">
+        <RadioOption value="yes" label="Yes" description="Including dependants" />
+      </RadioGroup>,
+    );
+    fireEvent.click(screen.getByText("Including dependants"));
+    expect(onValueChange).toHaveBeenCalledWith("yes");
+  });
 });
 
 /** jsdom has no matchMedia; the composer compact query needs one to render. */

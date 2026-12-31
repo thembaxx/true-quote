@@ -179,7 +179,7 @@ export async function readRenewalText(
   if (!isImage) {
     throw new Error("Choose a renewal letter or card as a photo, PDF, TXT or CSV.");
   }
-  progress("Loading the on-device text reader...");
+  progress("Loading the on-device text reader…");
   const { createWorker, OEM } = await import("tesseract.js");
   signal?.throwIfAborted();
   const worker = await createWorker("eng", OEM.LSTM_ONLY, {
@@ -195,7 +195,7 @@ export async function readRenewalText(
   signal?.addEventListener("abort", cancel, { once: true });
   try {
     signal?.throwIfAborted();
-    progress("Reading the letter on this device...");
+    progress("Reading the letter on this device…");
     const result = await worker.recognize(file);
     return String(result.data.text ?? "").slice(0, MAX_TEXT);
   } finally {

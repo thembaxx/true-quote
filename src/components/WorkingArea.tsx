@@ -80,18 +80,20 @@ export function LimitInsight({
         <summary className="min-h-11 cursor-pointer py-2 font-medium text-ink">
           Check each gap
         </summary>
-        {offers.map((o) => (
-          <div key={o.productId} className="border-t border-line py-2">
-            <strong>
-              {o.provider}, {o.name}
-            </strong>
-            <p className="text-catch">{o.finePrintCatch}</p>
-            <p>
-              {formatZar(Math.abs(cap - toCents(o.monthlyZar)) / 100)}{" "}
-              {cap < toCents(o.monthlyZar) ? "over" : "left"}
-            </p>
-          </div>
-        ))}
+        <div className="space-y-3 pt-2">
+          {offers.map((o) => (
+            <div key={o.productId} className="space-y-0.5">
+              <strong>
+                {o.provider}, {o.name}
+              </strong>
+              <p className="text-catch">{o.finePrintCatch}</p>
+              <p>
+                {formatZar(Math.abs(cap - toCents(o.monthlyZar)) / 100)}{" "}
+                {cap < toCents(o.monthlyZar) ? "over" : "left"}
+              </p>
+            </div>
+          ))}
+        </div>
       </details>
       <button type="button" className={action} onClick={() => work.apply("")}>
         Clear limit

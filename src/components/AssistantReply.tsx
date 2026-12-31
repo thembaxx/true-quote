@@ -651,11 +651,12 @@ export function AssistantReply({
                 <p className="text-body text-ink-muted">The reply came back empty.</p>
                 <motion.button
                   type="button"
-                  onClick={onRetry}
-                  disabled={retrying}
+                  onClick={retrying ? undefined : onRetry}
+                  aria-disabled={retrying || undefined}
+                  aria-busy={retrying || undefined}
                   whileTap={reduceMotion || retrying ? undefined : press}
                   transition={spring.snappy}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-inset disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex min-h-11 items-center gap-2 rounded-control px-3 text-body font-medium text-ink transition-colors duration-micro ease-strong-out active:bg-inset aria-disabled:pointer-events-none aria-disabled:opacity-50 [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   <ArrowClockwise aria-hidden className="size-4" />
                   {retrying ? "Generating answer…" : "Generate answer again"}

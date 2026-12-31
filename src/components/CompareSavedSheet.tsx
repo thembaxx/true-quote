@@ -885,11 +885,11 @@ export function CompareSavedSheet({
                                   variant="ghost"
                                   size="sm"
                                   loading={openingProductId === quote.productId}
-                                  disabled={openingProductId === quote.productId || !online}
+                                  disabled={!online}
                                   onClick={() => onReopen(quote)}
                                   icon={<ArrowRight aria-hidden className="size-4" />}
                                 >
-                                  {openingProductId === quote.productId ? "Checking…" : "Reopen"}
+                                  {openingProductId === quote.productId ? "Reopening…" : "Reopen"}
                                 </Button>
                               )}
                               <Button
@@ -899,7 +899,11 @@ export function CompareSavedSheet({
                                 onClick={() => void download(quote)}
                                 icon={<DownloadSimple aria-hidden className="size-4" />}
                               >
-                                {downloaded === key ? "Download again" : "Download schedule"}
+                                {downloading === key
+                                  ? "Downloading schedule…"
+                                  : downloaded === key
+                                    ? "Download again"
+                                    : "Download schedule"}
                               </Button>
                             </div>
                           </article>

@@ -296,8 +296,8 @@ export function IntentBar({
   };
 
   const toggleVoice = () => {
+    if (capture === "finishing") return;
     if (listening) {
-      if (capture === "finishing") return;
       try {
         setPreview("");
         setCapture("finishing");
@@ -1404,11 +1404,12 @@ export function IntentBar({
                             <motion.button
                               type="button"
                               role="menuitem"
-                              disabled={busy}
+                              aria-disabled={busy || undefined}
+                              aria-busy={busy || undefined}
                               onClick={() => pickSavedCheck(check)}
                               whileTap={busy ? undefined : press}
                               transition={spring.snappy}
-                              className="flex min-h-13 min-w-0 flex-1 flex-col justify-center rounded-row px-3 py-2 text-left transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
+                              className="flex min-h-13 min-w-0 flex-1 flex-col justify-center rounded-row px-3 py-2 text-left transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset aria-disabled:pointer-events-none aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-accent"
                             >
                               <span className="text-callout font-medium text-ink">
                                 {check.label}
@@ -1423,12 +1424,13 @@ export function IntentBar({
                             {onRemoveSavedCheck && (
                               <motion.button
                                 type="button"
-                                disabled={busy}
+                                aria-disabled={busy || undefined}
+                                aria-busy={busy || undefined}
                                 onClick={() => removeSavedCheck(check)}
                                 aria-label={`Remove ${check.label}`}
                                 whileTap={busy ? undefined : press}
                                 transition={spring.snappy}
-                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                                className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:pointer-events-none aria-disabled:opacity-60"
                               >
                                 <X aria-hidden className="size-4" />
                               </motion.button>
@@ -1441,11 +1443,12 @@ export function IntentBar({
                       <div className="mt-1.5 flex justify-end border-t border-line/70 px-1 pt-1.5">
                         <motion.button
                           type="button"
-                          disabled={busy}
+                          aria-disabled={busy || undefined}
+                          aria-busy={busy || undefined}
                           onClick={clearSavedChecks}
                           whileTap={busy ? undefined : press}
                           transition={spring.snappy}
-                          className="inline-flex min-h-11 items-center rounded-full px-3 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60"
+                          className="inline-flex min-h-11 items-center rounded-full px-3 text-footnote font-semibold text-ink-muted transition-colors duration-micro ease-strong-out [@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:pointer-events-none aria-disabled:opacity-60"
                         >
                           Clear all checks
                         </motion.button>
@@ -1605,10 +1608,11 @@ export function IntentBar({
                 {voiceSupported && (
                   <button
                     type="button"
-                    disabled={capture === "finishing"}
+                    aria-disabled={capture === "finishing" || undefined}
+                    aria-busy={capture === "finishing" || undefined}
                     onClick={toggleVoice}
                     aria-pressed={listening}
-                    className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent-fill px-5 font-semibold text-on-accent"
+                    className="flex min-h-14 items-center justify-center gap-2 rounded-full bg-accent-fill px-5 font-semibold text-on-accent aria-disabled:pointer-events-none aria-disabled:opacity-60"
                   >
                     {listening ? (
                       <Stop weight="fill" aria-hidden />
@@ -1707,8 +1711,9 @@ export function IntentBar({
                   onClick={toggleVoice}
                   aria-label={listening ? "Stop voice input" : "Start voice input"}
                   aria-pressed={listening}
-                  disabled={capture === "finishing"}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-xs px-2 font-medium text-ink hover:bg-muted aria-pressed:bg-accent-fill aria-pressed:text-on-accent"
+                  aria-disabled={capture === "finishing" || undefined}
+                  aria-busy={capture === "finishing" || undefined}
+                  className="inline-flex min-h-11 items-center gap-2 rounded-xs px-2 font-medium text-ink hover:bg-muted aria-pressed:bg-accent-fill aria-pressed:text-on-accent aria-disabled:pointer-events-none aria-disabled:opacity-60"
                 >
                   {listening ? "Stop" : "Speak"}
                 </button>
@@ -1953,13 +1958,14 @@ export function IntentBar({
                   <motion.button
                     type="button"
                     data-dictate-btn=""
-                    disabled={capture === "finishing"}
+                    aria-disabled={capture === "finishing" || undefined}
+                    aria-busy={capture === "finishing" || undefined}
                     aria-label={listening ? "Stop voice dictation" : "Dictate with voice"}
                     title={listening ? "Stop voice dictation" : "Dictate with voice"}
                     aria-pressed={listening}
-                    whileTap={reduceMotion ? undefined : press}
+                    whileTap={capture === "finishing" || reduceMotion ? undefined : press}
                     transition={spring.snappy}
-                    className={`composer-mic relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:opacity-60 ${
+                    className={`composer-mic relative grid size-11 shrink-0 place-items-center rounded-full transition-colors duration-micro ease-ui focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-disabled:pointer-events-none aria-disabled:opacity-60 ${
                       listening
                         ? "bg-warn text-on-warn"
                         : "text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:hover:bg-inset [@media(hover:hover)_and_(pointer:fine)]:hover:text-ink"

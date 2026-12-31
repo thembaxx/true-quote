@@ -198,11 +198,10 @@ export function OfferDetailSheet() {
           className="rounded-full py-2.5 font-semibold"
           onClick={() => void lock()}
           loading={opening}
-          disabled={opening}
           icon={<ArrowRight aria-hidden className="size-4" />}
           aria-label={`Review offer for ${offer.provider} ${offer.name}`}
         >
-          {opening ? "Checking offer…" : "Review offer"}
+          {opening ? "Reviewing offer…" : "Review offer"}
         </Button>
       </div>
     )

@@ -52,10 +52,11 @@ export function RadioOption({
   const id = useId();
   const reduce = useAppReducedMotion();
   return (
-    <div
+    <label
+      htmlFor={id}
       className={cn(
         "flex min-h-11 items-center gap-3 rounded-control py-2 transition-colors duration-micro ease-ui active:bg-inset/70",
-        disabled && "opacity-60",
+        disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
         className,
       )}
     >
@@ -76,16 +77,10 @@ export function RadioOption({
           </RadioGroupPrimitive.Indicator>
         </motion.button>
       </RadioGroupPrimitive.Item>
-      <label
-        htmlFor={id}
-        className={cn(
-          "min-w-0 flex-1 text-body text-ink wrap-anywhere",
-          disabled ? "cursor-not-allowed" : "cursor-pointer",
-        )}
-      >
+      <span className="min-w-0 flex-1 text-body text-ink wrap-anywhere">
         {label}
         {description && <span className="block text-ink-muted">{description}</span>}
-      </label>
-    </div>
+      </span>
+    </label>
   );
 }

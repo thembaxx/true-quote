@@ -37,6 +37,7 @@ export function ReportFigure({
   if (!turnId) return null;
 
   const submit = async () => {
+    if (state === "sending") return;
     setState("sending");
     try {
       const response = await fetch("/api/report", {
@@ -90,10 +91,11 @@ export function ReportFigure({
           <button
             type="button"
             onClick={() => void submit()}
-            disabled={state === "sending"}
-            className="mt-2 min-h-11 rounded-control border border-line-strong bg-shell px-4 text-callout font-medium text-ink disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            aria-disabled={state === "sending" || undefined}
+            aria-busy={state === "sending" || undefined}
+            className="mt-2 min-h-11 rounded-control border border-line-strong bg-shell px-4 text-callout font-medium text-ink aria-disabled:pointer-events-none aria-disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
-            {state === "sending" ? "Sending report" : "Send report"}
+            {state === "sending" ? "Sending report…" : "Send report"}
           </button>
           <p className="mt-2 text-footnote text-ink-muted">
             Sends the product and field only. Your question, household details and contact are never

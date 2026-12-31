@@ -91,7 +91,7 @@ export function PlanPicker({
               choose(id);
               close();
             }}
-            className="divide-y divide-line"
+            className="gap-1"
           >
             {filtered.map((o) => (
               <RadioOption

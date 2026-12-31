@@ -92,7 +92,7 @@ export async function readQuoteFile(
   const isImage = /^image\//i.test(file.type) || /\.(png|jpe?g|webp|bmp)$/i.test(file.name);
   if (isImage) {
     if (!allowScan) throw Error("scan-permission");
-    progress("Loading the on-device text reader.");
+    progress("Loading the on-device text reader…");
     signal?.throwIfAborted();
     const { createWorker, OEM } = await import("tesseract.js");
     const worker = await createWorker("eng", OEM.LSTM_ONLY, {

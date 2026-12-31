@@ -154,7 +154,7 @@ function Results({
           </>
         )}
       </div>
-      <div className="divide-y divide-line">
+      <div className="space-y-2">
         {offers.map((offer, i) => {
           const medical = care?.[i],
             insurance = claims?.[i],

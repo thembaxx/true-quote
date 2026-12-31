@@ -249,7 +249,7 @@ export function ScenarioStudio({
             ? `${live.filter(({ left }) => left >= 0).length} of ${live.length} fit the monthly budget including added costs.`
             : "Enter both amounts in rand. Use zero for no added costs."}
         </p>
-        <div className="divide-y divide-line">
+        <div className="space-y-2">
           {live.map(({ o, left, monthly, events, annual }) => (
             <div key={o.productId} className="space-y-1 py-3">
               <strong>

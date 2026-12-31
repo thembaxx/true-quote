@@ -1,6 +1,11 @@
 "use client";
 
-import { forwardRef, type ComponentProps, type ReactNode } from "react";
+import {
+  forwardRef,
+  type ComponentProps,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
 import { CircleNotch } from "@phosphor-icons/react/dist/csr/CircleNotch";
 import { AnimatePresence, motion, type HTMLMotionProps } from "motion/react";
 import { useAppReducedMotion } from "@/components/motion/primitives";
@@ -12,20 +17,20 @@ export type ButtonSize = "sm" | "md";
 
 const VARIANT: Record<ButtonVariant, string> = {
   primary:
-    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint disabled:shadow-none",
+    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint aria-disabled:bg-muted aria-disabled:text-ink-faint disabled:shadow-none aria-disabled:shadow-none",
   secondary:
-    "border border-line bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
+    "border border-line bg-surface text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:border-line-strong [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint aria-disabled:border-line aria-disabled:text-ink-faint",
   ghost:
-    "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60",
+    "bg-transparent text-ink-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-muted [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:text-ink disabled:text-ink-faint/60 aria-disabled:text-ink-faint/60",
   danger:
-    "bg-warn text-on-warn [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint",
+    "bg-warn text-on-warn [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-warn/85 disabled:bg-muted disabled:text-ink-faint aria-disabled:bg-muted aria-disabled:text-ink-faint",
   /** Outlined commit (shortlist from a live row): reads clearly without
    * filling the row or competing with the single primary button. */
   outline:
-    "border border-line-strong bg-transparent text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint",
+    "border border-line-strong bg-transparent text-ink [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-inset disabled:border-line disabled:text-ink-faint aria-disabled:border-line aria-disabled:text-ink-faint",
   /** Brand action on comparison cards. */
   brand:
-    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint",
+    "bg-accent-fill text-on-accent [@media(hover:hover)_and_(pointer:fine)]:enabled:hover:bg-accent-deep disabled:bg-muted disabled:text-ink-faint aria-disabled:bg-muted aria-disabled:text-ink-faint",
 };
 
 /**
@@ -64,6 +69,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     children,
     type = "button",
     disabled,
+    onClick,
     ...props
   },
   ref,
@@ -71,21 +77,31 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   const blocked = disabled || loading;
   const reduceMotion = useAppReducedMotion();
   const pressScale = reduceMotion ? 1 : 0.97;
+  const handleClick = (event: ReactMouseEvent<HTMLButtonElement>) => {
+    if (loading) {
+      event.preventDefault();
+      event.stopPropagation();
+      return;
+    }
+    onClick?.(event);
+  };
   return (
     <motion.button
       ref={ref}
       type={type}
-      disabled={blocked}
+      disabled={disabled}
+      aria-disabled={blocked || undefined}
       aria-busy={loading || undefined}
       whileTap={blocked || reduceMotion ? undefined : { scale: pressScale }}
       transition={spring.snappy}
       className={cn(
-        "relative inline-flex select-none items-center justify-center whitespace-nowrap rounded-control font-medium transition-[transform] duration-micro ease-ui disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "relative inline-flex select-none items-center justify-center whitespace-nowrap rounded-control font-medium transition-[transform] duration-micro ease-ui disabled:pointer-events-none aria-disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
         SIZE[size],
         VARIANT[variant],
         fullWidth && "w-full",
         className,
       )}
+      onClick={handleClick}
       {...props}
     >
       {(loading || (icon != null && icon !== false)) && (

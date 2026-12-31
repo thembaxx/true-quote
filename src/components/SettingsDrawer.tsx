@@ -335,6 +335,7 @@ export function SettingsDrawer({ open, onClose, returnFocus }: SettingsDrawerPro
                   dialogTitle="Delete all saved quotes?"
                   dialogDescription="This removes every saved quote stored in this browser. Your current tab conversation stays until you start a new comparison."
                   dialogConfirmLabel="Delete saved quotes"
+                  dialogCancelLabel="Keep saved quotes"
                   onConfirm={() => {
                     const count = readSavedQuotes(window.localStorage).length;
                     clearAllSavedQuotes();

@@ -55,14 +55,14 @@ export default function VoiceReply({
         <p className="wrap-anywhere whitespace-pre-line">{text}</p>
       )}
       {note?.comparison && (
-        <fieldset disabled={busy} className="min-w-0">
+        <div className="min-w-0" aria-busy={busy || undefined}>
           <LiveWidget
             result={note.comparison}
             adjust={adjust}
             previous={previous}
             latest={latest}
           />
-        </fieldset>
+        </div>
       )}
       {status && <p role="status">{status}</p>}
     </div>

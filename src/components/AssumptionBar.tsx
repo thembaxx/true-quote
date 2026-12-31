@@ -177,8 +177,10 @@ function Edit({
       <div className="flex flex-wrap gap-2">
         <button
           type="button"
-          className="min-h-11 rounded-control bg-accent-fill px-4 font-medium text-on-accent disabled:opacity-60"
-          disabled={busy || !!issue || !changed}
+          className="min-h-11 rounded-control bg-accent-fill px-4 font-medium text-on-accent disabled:opacity-60 aria-disabled:pointer-events-none aria-disabled:opacity-60"
+          disabled={!!issue || !changed}
+          aria-disabled={busy || undefined}
+          aria-busy={busy || undefined}
           onClick={apply}
         >
           Compare again

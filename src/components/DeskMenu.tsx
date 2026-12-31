@@ -332,7 +332,7 @@ export function DeskMenu({
       }
     >
       <div className="desk-menu-sections flex flex-col pb-2">
-        <div className="divide-y divide-line">
+        <div className="flex flex-col gap-1">
           {conversationTools && (
             <Disclosure
               label="Conversation tools"
