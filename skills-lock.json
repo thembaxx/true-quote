@@ -1,5 +1,12 @@
 {
   "skills": {
+    "controls": {
+      "commit": "bfd1155ea9e5fb74a88d96662531346dcced44e5",
+      "computedHash": "ad72f082735b87251c0d5d649d54805ff9cc79d4021f13f82c40e520514aaa59",
+      "skillPath": "controls/SKILL.md",
+      "source": "thecuvii/skills",
+      "sourceType": "github"
+    },
     "onboarding-design": {
       "commit": "42241ae6e1f74a536a731923b4ea3ec24a3a6a43",
       "computedHash": "5c2bdb7ffcfa7ba09d903ee4b01f69d9a7218e781573c690b9f06542cea823c8",
@@ -7,11 +14,25 @@
       "source": "Owl-Listener/designer-skills",
       "sourceType": "github"
     },
+    "typography": {
+      "commit": "bfd1155ea9e5fb74a88d96662531346dcced44e5",
+      "computedHash": "d9c22f85610ac09259adbc9f7af6c2b21b3c276127302a16d5ba01b6015951f8",
+      "skillPath": "typography/SKILL.md",
+      "source": "thecuvii/skills",
+      "sourceType": "github"
+    },
     "uncheap-the-ui": {
       "commit": "fe20fb9033576de295cab710a0a2f1bf4ff7ebf4",
       "computedHash": "a40fb01d99ae47b1043ee640369c563aaa0e910d7d37ba1c33a7f266e36eecd6",
       "skillPath": "skills/uncheap-the-ui/SKILL.md",
       "source": "mes28io/uncheap-the-ui",
+      "sourceType": "github"
+    },
+    "wording": {
+      "commit": "bfd1155ea9e5fb74a88d96662531346dcced44e5",
+      "computedHash": "04ff51c0f4a3a02aa940b09e22c247b0d0e1b04afa2022e43fb60ca0b7cd0d8f",
+      "skillPath": "wording/SKILL.md",
+      "source": "thecuvii/skills",
       "sourceType": "github"
     }
   },
