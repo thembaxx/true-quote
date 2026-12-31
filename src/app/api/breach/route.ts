@@ -1,7 +1,7 @@
 import "@/lib/zod-jitless";
 import { z } from "zod";
 import { checkEmailBreaches, checkPasswordExposure, normalizeEmailInput } from "@/lib/breach-check";
-import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { clientIp, createRateLimiter, parseGlobalRateLimitPerMinute } from "@/lib/rate-limit";
 import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
 
 /**
@@ -20,6 +20,9 @@ import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
  * room for a person checking a few addresses and none for a scraper.
  */
 const limiter = createRateLimiter({ limit: 20 });
+const globalLimiter = createRateLimiter({
+  limit: parseGlobalRateLimitPerMinute(process.env.GLOBAL_RATE_LIMIT_PER_MINUTE),
+});
 
 const breachRequestSchema = z.union([
   z.object({ email: z.string().min(3).max(254) }),
@@ -37,6 +40,16 @@ export async function POST(request: Request): Promise<Response> {
       {
         status: 429,
         headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+      },
+    );
+  }
+  const globalDecision = globalLimiter.allow("global");
+  if (!globalDecision.allowed) {
+    return Response.json(
+      { error: "Too many breach lookups right now. Wait a moment, then try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
       },
     );
   }

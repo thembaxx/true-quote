@@ -4,7 +4,9 @@ import { dockerDataVolumeMounted, storeMode } from "@/lib/data-dir";
 import { floviaConfigFromEnv } from "@/lib/flovia";
 import { hasContactChannel } from "@/lib/contact";
 import { INDICATIVE_2026_META, rateCardFreshness } from "@/lib/data/rate-card";
-import { MEDICAL_PLANS } from "@/lib/data/medical-schemes";
+import { liveDatasets, staleCategories } from "@/lib/freshness-guard";
+import { gpHandoffSecretConfigured } from "@/lib/annual-proof";
+import { clientIp, createRateLimiter, parseGlobalRateLimitPerMinute } from "@/lib/rate-limit";
 
 /**
  * Deploy truth, probed rather than inferred from env shape alone. A
@@ -65,14 +67,42 @@ function databaseProbe(): boolean {
   return ok;
 }
 
-export async function GET(): Promise<Response> {
+const limiter = createRateLimiter({ limit: 60 });
+const globalLimiter = createRateLimiter({
+  limit: parseGlobalRateLimitPerMinute(process.env.GLOBAL_RATE_LIMIT_PER_MINUTE),
+});
+
+export async function GET(request?: Request): Promise<Response> {
+  const decision = limiter.allow(clientIp(request?.headers ?? new Headers()));
+  if (!decision.allowed) {
+    return Response.json(
+      { error: "Too many health checks. Wait a moment, then try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+      },
+    );
+  }
+  const globalDecision = globalLimiter.allow("global");
+  if (!globalDecision.allowed) {
+    return Response.json(
+      { error: "Too many health checks right now. Wait a moment, then try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
+      },
+    );
+  }
   await headers();
   const { mode, persistent } = storeMode();
   const database = databaseProbe();
   const flovia = floviaConfigFromEnv();
+  // Cover every live rate-card dataset (medical, insurance, credit and
+  // mortgage schedules), not only medical, while keeping the legacy
+  // indicative meta row in the verdict.
   const rateCardsFresh =
     rateCardFreshness(INDICATIVE_2026_META).status !== "stale" &&
-    MEDICAL_PLANS.every((plan) => rateCardFreshness(plan).status !== "stale");
+    staleCategories(liveDatasets()).size === 0;
   const ok = persistent && dockerDataVolumeMounted() && database;
   return Response.json(
     {
@@ -84,6 +114,8 @@ export async function GET(): Promise<Response> {
         Boolean(process.env.GOOGLE_GENERATIVE_AI_API_KEY || process.env.GEMINI_API_KEY) ||
         flovia.enabled,
       floviaFallbackConfigured: flovia.enabled,
+      // Production refuses annual handoffs without this shared secret.
+      gpHandoffSecretConfigured: gpHandoffSecretConfigured(),
       // Launch-gate boolean (plan 037): a shape can be healthy and still not
       // launchable until a POPIA rights channel is published at build time.
       contactConfigured: hasContactChannel,

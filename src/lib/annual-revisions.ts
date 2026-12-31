@@ -14,8 +14,8 @@ export interface AnnualProvenance {
 export function claimAnnualRevision(chatId: string, request: GpRequest): boolean {
   const result = store()
     .prepare(
-      `INSERT INTO annual_requests (chat_id, source_turn, request_id, revision, pair_a, pair_b)
-       SELECT ?, ?, ?, ?, ?, ?
+      `INSERT INTO annual_requests (chat_id, source_turn, request_id, revision, pair_a, pair_b, at)
+       SELECT ?, ?, ?, ?, ?, ?, ?
        -- Revision is lineage depth, not the number of requests using this
        -- source. An original starts at 0; a child is its parent's revision + 1.
        WHERE ? = COALESCE((SELECT revision FROM annual_requests
@@ -31,6 +31,7 @@ export function claimAnnualRevision(chatId: string, request: GpRequest): boolean
       request.revision,
       request.ids[0],
       request.ids[1],
+      Date.now(),
       request.revision,
       chatId,
       request.source,

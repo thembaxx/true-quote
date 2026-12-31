@@ -12,8 +12,20 @@ import type { AnnualRerunInputs } from "./annual-handoff";
 import { annualProvenance } from "./annual-revisions";
 
 // Do not add household details to the journal. Without a configured shared key,
-// a restart invalidates old proofs and requires a fresh comparison.
+// a restart invalidates old proofs and requires a fresh comparison. Production
+// must set GP_HANDOFF_SECRET: without it no annual proofs are issued and every
+// rerun is refused rather than trusting a per-process fallback that differs
+// between instances and restarts.
 const localKey = randomBytes(32);
+function handoffKey(): string | Buffer | null {
+  const configured = process.env.GP_HANDOFF_SECRET?.trim();
+  if (configured) return configured;
+  if (process.env.NODE_ENV === "production") return null;
+  return localKey;
+}
+export function gpHandoffSecretConfigured(): boolean {
+  return Boolean(process.env.GP_HANDOFF_SECRET?.trim());
+}
 function sourceInputs(parts: readonly CheckPart[]) {
   // Presentation frames may accompany one authoritative tool result. Ignore
   // those frames; reject a second or unrelated tool observation outright.
@@ -27,7 +39,9 @@ function sourceInputs(parts: readonly CheckPart[]) {
 export function annualProof(turnId: string, parts: readonly CheckPart[]) {
   const inputs = sourceInputs(parts);
   if (!inputs) return undefined;
-  return createHmac("sha256", process.env.GP_HANDOFF_SECRET || localKey)
+  const key = handoffKey();
+  if (key === null) return undefined;
+  return createHmac("sha256", key)
     .update(JSON.stringify([turnId, inputs]))
     .digest("hex");
 }
@@ -41,6 +55,7 @@ export function verifiedAnnualRequest(
   // Read the bound origin anew: a later revision can finish while this request
   // is waiting for its source journal. Never accept a stale in-memory lineage.
   const annual = turn ? annualProvenance(turn.turnId) : null;
+  const proof = turn ? annualProof(turn.turnId, parts) : undefined;
   if (
     !turn?.ok ||
     turn.aborted ||
@@ -53,7 +68,10 @@ export function verifiedAnnualRequest(
     // Reused UUIDs and already-claimed revisions are rejected atomically below.
     (annual !== null && (annual.chatId !== chatId || request.revision !== annual.revision + 1)) ||
     !annualEligibility(turn.rows, request.ids) ||
-    turn.annualProof !== annualProof(turn.turnId, parts) ||
+    // No proof (including production without a configured shared secret) is
+    // always rejected: two undefined values must never compare as a match.
+    !proof ||
+    turn.annualProof !== proof ||
     (annual === null && request.revision !== 0)
   )
     return null;

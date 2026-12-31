@@ -158,6 +158,8 @@ class RouteApp {
   chatSeq = 0;
   readonly pending: Promise<void>[] = [];
   readonly chats: string[] = [];
+  /** One browser cookie jar, claimed by the first live generate response. */
+  ownerCookie = "";
   genChain: Promise<unknown> = Promise.resolve();
   readonly model = new MockLanguageModelV4({
     doGenerate: async () => this.decideGenerate(),
@@ -190,6 +192,15 @@ class RouteApp {
     // the resume limiter's per-connection cap inside one minute window.
     processIpSeq += 1;
     return `192.0.2.${(processIpSeq % 250) + 1}`;
+  }
+
+  rememberOwnerCookie(response: Response): void {
+    const match = response.headers.get("set-cookie")?.match(/(?:^|,\s*)qd_owner=([^;]+)/);
+    if (match && !this.ownerCookie) this.ownerCookie = `qd_owner=${match[1]}`;
+  }
+
+  ownerHeaders(): Record<string, string> {
+    return this.ownerCookie ? { cookie: this.ownerCookie } : {};
   }
 
   decideGenerate() {
@@ -288,7 +299,11 @@ class RouteApp {
       const res = await (this.handler as Handler)(
         new Request("http://localhost/api/generate-ui", {
           method: "POST",
-          headers: { "content-type": "application/json", "x-forwarded-for": this.nextIp() },
+          headers: {
+            "content-type": "application/json",
+            "x-forwarded-for": this.nextIp(),
+            ...this.ownerHeaders(),
+          },
           body: JSON.stringify({
             id: chatId,
             messages: [
@@ -300,6 +315,7 @@ class RouteApp {
           }),
         }),
       );
+      this.rememberOwnerCookie(res);
       status = res.status;
       try {
         await res.text();
@@ -343,7 +359,7 @@ class RouteApp {
     try {
       const res = await (this.resumeGET as Handler)(
         new Request(`http://localhost/api/generate-ui/resume?id=${chatId}`, {
-          headers: { "x-forwarded-for": this.nextIp() },
+          headers: { "x-forwarded-for": this.nextIp(), ...this.ownerHeaders() },
           signal: controller.signal,
         }),
       );
@@ -358,7 +374,11 @@ class RouteApp {
     const res = await (this.decisionPOST as Handler)(
       new Request("http://localhost/api/decision", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-forwarded-for": this.nextIp() },
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": this.nextIp(),
+          ...this.ownerHeaders(),
+        },
         body: JSON.stringify({ action: "propose", chatId, turnId, quote }),
       }),
     );
@@ -370,7 +390,11 @@ class RouteApp {
     const res = await (this.decisionPOST as Handler)(
       new Request("http://localhost/api/decision", {
         method: "POST",
-        headers: { "content-type": "application/json", "x-forwarded-for": this.nextIp() },
+        headers: {
+          "content-type": "application/json",
+          "x-forwarded-for": this.nextIp(),
+          ...this.ownerHeaders(),
+        },
         body: JSON.stringify({ action: "confirm", decisionId, consent: true }),
       }),
     );

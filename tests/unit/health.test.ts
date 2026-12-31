@@ -25,6 +25,9 @@ afterEach(() => {
   process.env.VERCEL = savedEnv.VERCEL;
   process.env.GOOGLE_GENERATIVE_AI_API_KEY = savedEnv.GOOGLE_GENERATIVE_AI_API_KEY;
   process.env.FLOVIA_API_KEY = savedEnv.FLOVIA_API_KEY;
+  process.env.GP_HANDOFF_SECRET = savedEnv.GP_HANDOFF_SECRET;
+  if (savedEnv.GP_HANDOFF_SECRET === undefined) delete process.env.GP_HANDOFF_SECRET;
+  vi.useRealTimers();
 });
 
 describe("GET /api/health", () => {
@@ -59,5 +62,36 @@ describe("GET /api/health", () => {
     const body = JSON.parse(text) as Record<string, unknown>;
     expect(body.modelKeyConfigured).toBe(true);
     expect(body.floviaFallbackConfigured).toBe(true);
+  });
+
+  it("reports whether the annual handoff secret is configured without leaking it", async () => {
+    delete process.env.GP_HANDOFF_SECRET;
+    let response = await GET();
+    let body = (await response.json()) as Record<string, unknown>;
+    expect(body.gpHandoffSecretConfigured).toBe(false);
+
+    process.env.GP_HANDOFF_SECRET = "handoff-secret-value";
+    response = await GET();
+    const text = await response.text();
+    expect(text).not.toContain("handoff-secret-value");
+    body = JSON.parse(text) as Record<string, unknown>;
+    expect(body.gpHandoffSecretConfigured).toBe(true);
+  });
+
+  it("checks every live rate-card category, not only medical, for rateCardsFresh", async () => {
+    vi.useFakeTimers();
+    // All tables are inside their windows at the pinned review date.
+    vi.setSystemTime(new Date("2026-12-17T00:00:00Z"));
+    let response = await GET();
+    let body = (await response.json()) as Record<string, unknown>;
+    expect(body.rateCardsFresh).toBe(true);
+
+    // 2027-04-01: the 2027 medical cards are still current, but the
+    // insurance/credit rows reviewed on 2026-12-28 have passed their 90-day
+    // review deadline. Medical alone would still look fresh.
+    vi.setSystemTime(new Date("2027-04-01T00:00:00Z"));
+    response = await GET();
+    body = (await response.json()) as Record<string, unknown>;
+    expect(body.rateCardsFresh).toBe(false);
   });
 });

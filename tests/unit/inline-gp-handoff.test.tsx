@@ -207,6 +207,67 @@ describe("GP session", () => {
     expect(view.container.textContent).toContain("outside the returned results");
     expect(view.container.textContent).not.toContain("R101");
   });
+  it("does not treat omitted chronic-medicine spend as R0 in GP views", () => {
+    const careWithoutChronic = {
+      gpVisitsPerYear: 4,
+      specialistVisitsPerYear: 2,
+      admissionsPerYear: 1,
+    };
+    const inputsWithoutChronic: AnnualRerunInputs = {
+      children: 2,
+      childAges: [8, 8],
+      adults: 2,
+      ...careWithoutChronic,
+    };
+    const send = vi.fn((_request: unknown) => true);
+    const request: GpRequest = {
+      source: "original",
+      ids: [plans[0].productId, plans[2].productId],
+      visits: 4,
+      revision: 1,
+      requestId: crypto.randomUUID(),
+      care: careWithoutChronic,
+    };
+    const offers = plans.map((offer, index) => ({ ...offer, annualTotalZar: 6000 + index }));
+    vi.spyOn(flags, "viewPolicy").mockReturnValue({
+      adaptiveGp: true,
+      builderOnly: true,
+    });
+    render(
+      <GpSession
+        enabled
+        turnId={request.source}
+        offers={offers}
+        inputs={inputsWithoutChronic}
+        recorded={4}
+        send={send}
+      >
+        <InlineGpAdjustment
+          best={plans[0]}
+          offers={plans}
+          initial={4}
+          recorded={4}
+          adaptive
+          annual={inputsWithoutChronic}
+        />
+        <AnnualResult request={request} count={4} offers={offers} inputs={inputsWithoutChronic} />
+      </GpSession>,
+    );
+    const receipt = screen.getByRole("region", { name: "Recalculated year" });
+    const text = receipt.textContent ?? "";
+    expect(text).toContain("not specified");
+    expect(text).toContain("chronic medicine not specified");
+    expect(text).not.toContain("R0 a month");
+    expect(text).not.toContain("R0 chronic medicine");
+    expect(screen.getByText(/Specialist visits 2; chronic medicine not specified/)).toBeTruthy();
+    fireEvent.click(inlineCounts().getByRole("button", { name: "Increase gp visits a year" }));
+    fireEvent.click(inlineCounts().getByText("Review full-year inputs"));
+    expect(inlineCounts().getByText(/GP visits change from 4 to 5/)).toBeTruthy();
+    fireEvent.click(within(receipt).getByRole("button", { name: "Recalculate the full year" }));
+    expect(send).toHaveBeenCalledTimes(1);
+    const sent = send.mock.calls[0]?.[0] as GpRequest | undefined;
+    expect(sent?.care).not.toHaveProperty("chronicMonthlyZar");
+  });
   it("edits the next full-year request without changing the original receipt", () => {
     const send = vi.fn(() => true);
     const request: GpRequest = {

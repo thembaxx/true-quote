@@ -22,6 +22,7 @@ export interface ErasureResult {
   turns: number;
   decisions: number;
   events: number;
+  annualRequests: number;
   files: number;
 }
 
@@ -29,12 +30,20 @@ export async function eraseChat(
   chatId: string,
   db: DatabaseSync = store(),
 ): Promise<ErasureResult> {
-  const empty: ErasureResult = { chatId, turns: 0, decisions: 0, events: 0, files: 0 };
+  const empty: ErasureResult = {
+    chatId,
+    turns: 0,
+    decisions: 0,
+    events: 0,
+    annualRequests: 0,
+    files: 0,
+  };
   if (!isSafeId(chatId)) return empty;
 
   let turns = 0;
   let decisions = 0;
   let events = 0;
+  let annualRequests = 0;
   // Scans run inside the write transaction: collecting the id sets first and deleting after
   // would let a decision or event created in between survive an erasure that already
   // reported the chat gone.
@@ -66,6 +75,9 @@ export async function eraseChat(
       }
     }
 
+    const turnEventIds = new Set(turnIds.map((turnId) => `turn:${turnId}`));
+    const lockEventIds = new Set([...decisionIds].map((decisionId) => `lock:${decisionId}`));
+    const bindEventIds = new Set([...references].map((reference) => `bind:${reference}`));
     const eventIds: string[] = [];
     for (const row of db.prepare("SELECT id, body FROM events").all() as {
       id: string;
@@ -84,9 +96,9 @@ export async function eraseChat(
         body.chatId === chatId ||
         (typeof body.decisionId === "string" && decisionIds.has(body.decisionId)) ||
         (typeof body.turnId === "string" && turnSet.has(body.turnId)) ||
-        turnIds.some((turnId) => row.id.startsWith(`turn:${turnId}`)) ||
-        [...decisionIds].some((decisionId) => row.id.startsWith(`lock:${decisionId}`)) ||
-        [...references].some((reference) => row.id === `bind:${reference}`)
+        turnEventIds.has(row.id) ||
+        lockEventIds.has(row.id) ||
+        bindEventIds.has(row.id)
       ) {
         eventIds.push(row.id);
       }
@@ -105,6 +117,13 @@ export async function eraseChat(
       const result = deleteEvent.run(id) as { changes?: number | bigint };
       events += Number(result.changes ?? 0);
     }
+    const deleteAnnual = db
+      .prepare("DELETE FROM annual_requests WHERE chat_id = ?")
+      .run(chatId) as {
+      changes?: number | bigint;
+    };
+    annualRequests = Number(deleteAnnual.changes ?? 0);
+    db.prepare("DELETE FROM chat_owners WHERE chat_id = ?").run(chatId);
     db.exec("COMMIT");
   } catch (error) {
     db.exec("ROLLBACK");
@@ -131,5 +150,5 @@ export async function eraseChat(
     }
   }
 
-  return { chatId, turns, decisions, events, files };
+  return { chatId, turns, decisions, events, annualRequests, files };
 }

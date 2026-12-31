@@ -5,8 +5,10 @@ import { describe, expect, it, beforeEach } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 
-process.env.DATA_DIR = mkdtempSync(join(tmpdir(), "truequote-spend-"));
+const DATA_DIR = mkdtempSync(join(tmpdir(), "truequote-spend-"));
+process.env.DATA_DIR = DATA_DIR;
 delete process.env.MODEL_TURNS_PER_DAY;
 delete process.env.MODEL_TURNS_PER_MONTH;
 
@@ -102,5 +104,25 @@ describe("spend guard", () => {
     for (let i = 0; i < 5; i += 1)
       expect(tryReserveModelTurn({ perDay: 0, perMonth: 0 }, now)).toBe(true);
     expect(readSpend({ perDay: 0, perMonth: 0 }, now).blocked).toBe(false);
+  });
+
+  it("sees spend written by another process sharing the same SQLite store", () => {
+    const limits = { perDay: 3, perMonth: 0 };
+    const now = freshNow();
+    const keys = spendKeys(now);
+    // Another process sharing the database file occupies the last slot; a
+    // cached in-memory counter in this process would miss it and overspend.
+    const shared = new DatabaseSync(join(DATA_DIR, "truequote.db"));
+    try {
+      shared
+        .prepare("INSERT OR REPLACE INTO model_spend (scope, used) VALUES (?, ?)")
+        .run(`day:${keys.day}`, 2);
+      expect(readSpend(limits, now)).toMatchObject({ dayUsed: 2, blocked: false });
+      expect(tryReserveModelTurn(limits, now)).toBe(true);
+      expect(tryReserveModelTurn(limits, now)).toBe(false);
+      expect(readSpend(limits, now)).toMatchObject({ dayUsed: 3, blocked: true, window: "day" });
+    } finally {
+      shared.close();
+    }
   });
 });

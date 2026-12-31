@@ -203,6 +203,12 @@ const CASES = [
     },
   ],
   [
+    "a turn from another chat cannot be shortlisted under a different chat id",
+    async () => {
+      await refuses({ chatId: "unowned-other-chat", turnId: "turn_ok" }, "unknown_turn");
+    },
+  ],
+  [
     "a live panel lock is checked against the engine's own rows",
     async () => {
       const result = await propose({
@@ -644,11 +650,42 @@ const CASES = [
         "{}",
       );
 
+      db.prepare(
+        "INSERT INTO annual_requests (chat_id, source_turn, request_id, revision, pair_a, pair_b, result_turn, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      ).run("retention-old", "src-old", "req-old", 0, "a", "b", null, oldAt);
+      db.prepare(
+        "INSERT INTO annual_requests (chat_id, source_turn, request_id, revision, pair_a, pair_b, result_turn, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      ).run("retention-fresh", "src-fresh", "req-fresh", 0, "a", "b", null, NOW);
+      db.prepare("INSERT INTO chat_owners (chat_id, owner, at) VALUES (?, ?, ?)").run(
+        "retention-old",
+        "owner-old",
+        oldAt,
+      );
+      db.prepare("INSERT INTO chat_owners (chat_id, owner, at) VALUES (?, ?, ?)").run(
+        "retention-fresh",
+        "owner-fresh",
+        NOW,
+      );
+
       const pruned = await pruneJournalRetention(NOW, 30);
       assert.ok(pruned.turns >= 1, "the ancient turn should be pruned");
       assert.ok(pruned.files >= 1, "the ancient stream file should be pruned");
       assert.ok(pruned.decisions >= 1, "the ancient decision should be pruned");
       assert.ok(pruned.events >= 1, "the ancient event should be pruned");
+      assert.ok(pruned.annualRequests >= 1, "the ancient annual request should be pruned");
+      assert.ok(pruned.owners >= 1, "the ancient owner row should be pruned");
+      const annualIds = db
+        .prepare("SELECT chat_id FROM annual_requests")
+        .all()
+        .map((row) => row.chat_id);
+      assert.ok(!annualIds.includes("retention-old"), "ancient annual request survived");
+      assert.ok(annualIds.includes("retention-fresh"), "fresh annual request was pruned");
+      const ownerIds = db
+        .prepare("SELECT chat_id FROM chat_owners")
+        .all()
+        .map((row) => row.chat_id);
+      assert.ok(!ownerIds.includes("retention-old"), "ancient owner row survived");
+      assert.ok(ownerIds.includes("retention-fresh"), "fresh owner row was pruned");
       const ids = readTurnsFrom(store()).map((turn) => turn.turnId);
       assert.ok(!ids.includes("turn_ancient"), "ancient turn survived pruning");
       assert.ok(ids.includes("turn_ok"), "recent turn was pruned");
@@ -720,12 +757,37 @@ const CASES = [
           turnId: "turn_erase_me",
         }),
       );
+      db.prepare(
+        "INSERT INTO annual_requests (chat_id, source_turn, request_id, revision, pair_a, pair_b, result_turn, at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      ).run("erasechat", "turn_erase_me", "req-erase", 0, "a", "b", null, NOW);
+      db.prepare("INSERT INTO chat_owners (chat_id, owner, at) VALUES (?, ?, ?)").run(
+        "erasechat",
+        "owner-erase",
+        NOW,
+      );
+      db.prepare("INSERT INTO chat_owners (chat_id, owner, at) VALUES (?, ?, ?)").run(
+        "keepchat",
+        "owner-keep",
+        NOW,
+      );
 
       const result = await eraseChat("erasechat");
       assert.equal(result.turns, 1);
       assert.equal(result.decisions, 2);
       assert.equal(result.events, 1);
+      assert.equal(result.annualRequests, 1);
       assert.equal(result.files, 2);
+      const annualRows = db
+        .prepare("SELECT chat_id FROM annual_requests")
+        .all()
+        .map((row) => row.chat_id);
+      assert.ok(!annualRows.includes("erasechat"), "erased annual request survived");
+      const ownerRows = db
+        .prepare("SELECT chat_id FROM chat_owners")
+        .all()
+        .map((row) => row.chat_id);
+      assert.ok(!ownerRows.includes("erasechat"), "erased owner row survived");
+      assert.ok(ownerRows.includes("keepchat"), "another chat's owner row was erased");
       const ids = readTurnsFrom(store()).map((turn) => turn.turnId);
       assert.ok(!ids.includes("turn_erase_me"), "erased turn survived");
       assert.ok(ids.includes("turn_ok"), "another chat's turn was erased");
@@ -748,6 +810,7 @@ const CASES = [
         turns: 0,
         decisions: 0,
         events: 0,
+        annualRequests: 0,
         files: 0,
       });
       assert.equal((await eraseChat("../nope")).turns, 0);

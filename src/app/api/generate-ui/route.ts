@@ -70,6 +70,7 @@ import {
 import { floviaConfigFromEnv } from "@/lib/flovia";
 import { createFloviaLanguageModel } from "@/lib/flovia-model";
 import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
+import { claimChatOwner, ownerTokenFrom } from "@/lib/chat-owner";
 
 export const maxDuration = 60;
 
@@ -220,6 +221,22 @@ export function createGenerateHandler(
       return Response.json({ error: "A chat id is required." }, { status: 400 });
     }
     const chatId = body.id;
+    // Bind a client-supplied chat id to this browser's opaque HttpOnly cookie
+    // on the first live request. A mismatched cookie is refused before any
+    // rerun claim, journal write or model spend, and every response after the
+    // claim carries the cookie so the first turn cannot lose it.
+    const ownership = claimChatOwner(chatId, ownerTokenFrom(req));
+    if (!ownership.ok) {
+      return Response.json(
+        { error: "This comparison belongs to another session. Start a fresh comparison." },
+        { status: 403 },
+      );
+    }
+    const ownerCookie = ownership.cookie;
+    const respond = (response: Response): Response => {
+      if (ownerCookie) response.headers.append("Set-Cookie", ownerCookie);
+      return response;
+    };
     // Normalise once: every message carries a parts array from here on, so the
     // text reads below cannot throw on a part-less message. Client-supplied system
     // messages are dropped: only the server speaks as system, or a caller could steer
@@ -270,18 +287,16 @@ export function createGenerateHandler(
     const pairEligible =
       availablePair?.ok === true &&
       gpPairCohort(availablePair.pair[0], availablePair.pair[1]) === "known_base_reversal";
-    const adaptiveGp = gpPilotEnabled(
-      body.id,
-      undefined,
-      pairEligible ? "known_base_reversal" : undefined,
-    );
+    const adaptiveGp = pairEligible && gpPilotEnabled(body.id, undefined, "known_base_reversal");
     let verifiedArgs = null;
     if (rawRequest !== undefined) {
       if (!adaptiveGp || !rerun.success) {
         recordRerun(body.id, rerun.success ? rerun.data : undefined, "rejected-unavailable");
-        return Response.json(
-          { error: "This adjustment is unavailable. Start a fresh comparison." },
-          { status: 409 },
+        return respond(
+          Response.json(
+            { error: "This adjustment is unavailable. Start a fresh comparison." },
+            { status: 409 },
+          ),
         );
       }
       verifiedArgs = verifiedAnnualRequest(body.id, rerun.data, recorded, source?.parts ?? []);
@@ -290,12 +305,14 @@ export function createGenerateHandler(
       if (!claimed) verifiedArgs = null;
       if (!verifiedArgs) {
         recordRerun(body.id, rerun.data, "rejected-unverified");
-        return Response.json(
-          {
-            error:
-              "The original plans or inputs could not be verified. Run the original comparison again.",
-          },
-          { status: 409 },
+        return respond(
+          Response.json(
+            {
+              error:
+                "The original plans or inputs could not be verified. Run the original comparison again.",
+            },
+            { status: 409 },
+          ),
         );
       }
       recordRerun(body.id, rerun.data, "verified");
@@ -489,12 +506,14 @@ export function createGenerateHandler(
       if (rerun.success && claimedRevision && !claimedTurnId) {
         releaseAnnualRevision(chatId, rerun.data);
       }
-      return Response.json(
-        {
-          error:
-            "Comparisons need a model key on the server (GOOGLE_GENERATIVE_AI_API_KEY or FLOVIA_API_KEY).",
-        },
-        { status: 503 },
+      return respond(
+        Response.json(
+          {
+            error:
+              "Comparisons need a model key on the server (GOOGLE_GENERATIVE_AI_API_KEY or FLOVIA_API_KEY).",
+          },
+          { status: 503 },
+        ),
       );
     }
     // Spend guardrail (brainstorm improvement 8): count provider-backed
@@ -503,25 +522,29 @@ export function createGenerateHandler(
     if (!gateCard && !intent) {
       const spend = readSpend();
       if (spend.blocked) {
-        return Response.json(
-          {
-            error:
-              "The desk has reached its model limit for now. Complete comparisons still work from the rate tables; try again after the limit resets.",
-            code: "model_spend_limited",
-            window: spend.window,
-          },
-          { status: 429, headers: { "Retry-After": "3600" } },
+        return respond(
+          Response.json(
+            {
+              error:
+                "The desk has reached its model limit for now. Complete comparisons still work from the rate tables; try again after the limit resets.",
+              code: "model_spend_limited",
+              window: spend.window,
+            },
+            { status: 429, headers: { "Retry-After": "3600" } },
+          ),
         );
       }
       if (!tryReserveModelTurn()) {
-        return Response.json(
-          {
-            error:
-              "The desk has reached its model limit for now. Complete comparisons still work from the rate tables; try again after the limit resets.",
-            code: "model_spend_limited",
-            window: "day",
-          },
-          { status: 429, headers: { "Retry-After": "3600" } },
+        return respond(
+          Response.json(
+            {
+              error:
+                "The desk has reached its model limit for now. Complete comparisons still work from the rate tables; try again after the limit resets.",
+              code: "model_spend_limited",
+              window: "day",
+            },
+            { status: 429, headers: { "Retry-After": "3600" } },
+          ),
         );
       }
     }
@@ -547,7 +570,7 @@ export function createGenerateHandler(
     } catch {
       if (rerun.success && claimedRevision && !claimedTurnId)
         releaseAnnualRevision(chatId, rerun.data);
-      return Response.json({ error: "Malformed comparison request." }, { status: 400 });
+      return respond(Response.json({ error: "Malformed comparison request." }, { status: 400 }));
     }
 
     const noteRetired = (error: unknown) => {
@@ -694,7 +717,7 @@ Answer the latest question directly in two short sentences, at most 55 words. Fo
     if (!journal) {
       if (rerun.success && claimedRevision && !claimedTurnId)
         releaseAnnualRevision(chatId, rerun.data);
-      return createUIMessageStreamResponse({ stream: rendered });
+      return respond(createUIMessageStreamResponse({ stream: rendered }));
     }
 
     const [toBrowser, toJournal] = rendered.tee();
@@ -715,7 +738,7 @@ Answer the latest question directly in two short sentences, at most 55 words. Fo
       }
     });
 
-    return createUIMessageStreamResponse({ stream: toBrowser });
+    return respond(createUIMessageStreamResponse({ stream: toBrowser }));
   };
 }
 

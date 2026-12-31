@@ -50,7 +50,7 @@ const COVER_HISTORY = [
   assistantMessage("a1", "Here are car cover options."),
 ];
 
-function renderBar(history?: UIMessage[]) {
+function renderBar(history?: UIMessage[], online = true) {
   const onSubmit = vi.fn();
   render(
     <IntentBar
@@ -59,6 +59,7 @@ function renderBar(history?: UIMessage[]) {
       dock="docked"
       history={history}
       halted={new Set()}
+      online={online}
       onSubmit={onSubmit}
       onStop={() => {}}
     />,
@@ -174,6 +175,20 @@ describe("composer scope chip and follow-ups", () => {
     ]);
     expect(screen.getByRole("button", { name: "Comparing: Car insurance" })).toBeTruthy();
     expect(screen.queryByRole("group", { name: "Suggested follow-ups" })).toBeNull();
+  });
+});
+
+describe("composer offline", () => {
+  it("drafts Help me decide into the composer without sending", () => {
+    const { input, onSubmit } = renderBar(COVER_HISTORY, false);
+    expect(screen.getByText(/You’re offline/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Explore the latest answer/ })).toBeNull();
+    const button = screen.getByRole("button", {
+      name: "Draft “Help me decide” in the composer",
+    });
+    fireEvent.click(button);
+    expect(input.value).toBe("Help me decide");
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 });
 

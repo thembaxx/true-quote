@@ -179,6 +179,16 @@ export function readDecisionsFrom(db: DatabaseSync): DecisionRecord[] {
   return rows.map((row) => JSON.parse(row.body) as DecisionRecord);
 }
 
+/** Chat the pending proposal belongs to, for the route's ownership check. */
+export function pendingDecisionChatId(decisionId: string): string | null {
+  const row = store()
+    .prepare("SELECT body FROM decisions WHERE id = ? AND type = 'pending'")
+    .get(decisionId) as { body: string } | undefined;
+  if (!row) return null;
+  const pending = parseRecord<PendingRecord>(row.body);
+  return pending && typeof pending.chatId === "string" ? pending.chatId : null;
+}
+
 /** A corrupt or legacy row reads as absent (fail-closed) instead of throwing on the hot path. */
 function parseRecord<T>(body: string): T | null {
   try {
@@ -346,7 +356,7 @@ export async function proposeDecision(
   // Refusals with no server evidence behind them (an unknown turn, a product no row priced)
   // are answered but not recorded: recording them would let any unauthenticated caller grow
   // the event log at will with caller-chosen ids and figures.
-  if (request.turnId && !turn) {
+  if (request.turnId && (!turn || turn.chatId !== request.chatId)) {
     return blocked(
       "unknown_turn",
       "That answer is not on the server record, so its figures cannot be shortlisted. Ask for the comparison again.",

@@ -1,5 +1,12 @@
 import { z } from "zod";
-import { confirmDecision, liveInputSchema, proposeDecision, quoteSchema } from "@/lib/decisions";
+import {
+  confirmDecision,
+  liveInputSchema,
+  pendingDecisionChatId,
+  proposeDecision,
+  quoteSchema,
+} from "@/lib/decisions";
+import { ownerMatches, ownerTokenFrom } from "@/lib/chat-owner";
 import {
   clientIp,
   createRateLimiter,
@@ -82,9 +89,17 @@ export async function POST(request: Request): Promise<Response> {
   }
   const input = parsed.data;
 
+  const ownerToken = ownerTokenFrom(request);
+
   if (input.action === "propose") {
     if (!isSafeId(input.chatId)) {
       return Response.json({ error: "A chat id is required." }, { status: 400 });
+    }
+    if (!ownerMatches(input.chatId, ownerToken)) {
+      return Response.json(
+        { error: "This comparison belongs to another session. Start a fresh comparison." },
+        { status: 403 },
+      );
     }
     const result = await proposeDecision({
       chatId: input.chatId,
@@ -101,6 +116,20 @@ export async function POST(request: Request): Promise<Response> {
       quote: result.quote,
       evidence: result.evidence,
     });
+  }
+
+  // Ownership is checked against the pending row's chat id. A mismatch
+  // answers exactly like an unknown decision, so a caller learns nothing
+  // about whether the decision id exists.
+  const decisionChat = pendingDecisionChatId(input.decisionId);
+  if (decisionChat !== null && !ownerMatches(decisionChat, ownerToken)) {
+    return Response.json(
+      {
+        error: "That quote is no longer in play. Ask for the comparison again.",
+        code: "unknown_decision",
+      },
+      { status: 409 },
+    );
   }
 
   const result = await confirmDecision({

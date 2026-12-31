@@ -1073,9 +1073,9 @@ export function IntentBar({
             <button
               type="button"
               className="block min-h-11 font-medium text-ink underline underline-offset-4"
-              onClick={() => onSubmit("Help me decide")}
+              onClick={() => dispatchFillIntent("Help me decide")}
             >
-              Explore the latest answer offline
+              Draft “Help me decide” in the composer
             </button>
           )}
         </p>

@@ -1,3 +1,4 @@
+import type { DatabaseSync } from "node:sqlite";
 import { closeStore, store } from "@/lib/db";
 
 /**
@@ -14,8 +15,10 @@ import { closeStore, store } from "@/lib/db";
  *   MODEL_TURNS_PER_DAY    cap for UTC day, 0 or unset disables this window
  *   MODEL_TURNS_PER_MONTH  cap for UTC calendar month, 0 or unset disables this window
  *
- * Counters use a small `model_spend` table in the existing SQLite store, so
- * they survive a restart without a schema migration tool.
+ * Counters live in the `model_spend` table in SQLite. Every reservation runs
+ * inside `BEGIN IMMEDIATE`, so concurrent requests and separate processes
+ * sharing one database see each other's counts and cannot both slip under a
+ * cap that has one slot left.
  */
 
 export interface SpendLimits {
@@ -30,12 +33,6 @@ export interface SpendState {
   dayUsed: number;
 }
 
-const TABLE = `
-  CREATE TABLE IF NOT EXISTS model_spend (
-    scope TEXT PRIMARY KEY,
-    used INTEGER NOT NULL
-  );
-`;
 const MAX_TRACKED_KEYS = 400;
 
 function parseLimit(raw: string | undefined): number {
@@ -60,43 +57,11 @@ export function spendKeys(now: Date = new Date()): { day: string; month: string 
   };
 }
 
-const memory = new Map<string, number>();
-let tablesReady = false;
-
-function ready() {
-  if (tablesReady) return;
-  store().exec(TABLE);
-  tablesReady = true;
-}
-
-function readUsed(key: string): number {
-  ready();
-  const row = store().prepare("SELECT used FROM model_spend WHERE scope = ?").get(key) as
+function used(db: DatabaseSync, scope: string): number {
+  const row = db.prepare("SELECT used FROM model_spend WHERE scope = ?").get(scope) as
     | { used: number }
     | undefined;
-  if (row) {
-    memory.set(key, row.used);
-    return row.used;
-  }
-  return memory.get(key) ?? 0;
-}
-
-function writeUsed(key: string, used: number): void {
-  ready();
-  memory.set(key, used);
-  store()
-    .prepare(
-      "INSERT INTO model_spend (scope, used) VALUES (?, ?) ON CONFLICT(scope) DO UPDATE SET used = excluded.used",
-    )
-    .run(key, used);
-  // Keep the tiny table bounded: a few hundred day/month keys is years of history.
-  if (memory.size > MAX_TRACKED_KEYS) {
-    const oldest = [...memory.keys()].slice(0, Math.floor(MAX_TRACKED_KEYS / 2));
-    for (const stale of oldest) {
-      memory.delete(stale);
-      store().prepare("DELETE FROM model_spend WHERE scope = ?").run(stale);
-    }
-  }
+  return row?.used ?? 0;
 }
 
 export interface SpendSnapshot {
@@ -114,9 +79,10 @@ export function readSpend(
   limits: SpendLimits = parseSpendLimits(),
   now: Date = new Date(),
 ): SpendSnapshot {
+  const db = store();
   const keys = spendKeys(now);
-  const dayUsed = readUsed(`day:${keys.day}`);
-  const monthUsed = readUsed(`month:${keys.month}`);
+  const dayUsed = used(db, `day:${keys.day}`);
+  const monthUsed = used(db, `month:${keys.month}`);
   const dayBlocked = limits.perDay > 0 && dayUsed >= limits.perDay;
   const monthBlocked = limits.perMonth > 0 && monthUsed >= limits.perMonth;
   const window = monthBlocked ? "month" : dayBlocked ? "day" : null;
@@ -133,34 +99,54 @@ export function readSpend(
 /**
  * Reserve one model turn before the provider is called. Returns false when
  * the cap is already reached; callers must not call the model then. Counting
- * happens before the call so a crash or timeout cannot hide an attempt.
+ * happens before the call so a crash or timeout cannot hide an attempt. The
+ * read-check-increment is one write transaction, so two concurrent requests
+ * cannot both take the last slot.
  */
 export function tryReserveModelTurn(
   limits: SpendLimits = parseSpendLimits(),
   now: Date = new Date(),
 ): boolean {
-  // A zero limit disables that window, so "0 >= 0" must never block.
-  const monthBlocked = limits.perMonth > 0 && readUsed(monthKey(now)) >= limits.perMonth;
-  const dayBlocked = limits.perDay > 0 && readUsed(dayKey(now)) >= limits.perDay;
-  if (monthBlocked || dayBlocked) return false;
+  const db = store();
   const keys = spendKeys(now);
-  writeUsed(`day:${keys.day}`, readUsed(`day:${keys.day}`) + 1);
-  writeUsed(`month:${keys.month}`, readUsed(`month:${keys.month}`) + 1);
-  return true;
+  const dayScope = `day:${keys.day}`;
+  const monthScope = `month:${keys.month}`;
+  db.exec("BEGIN IMMEDIATE");
+  try {
+    const dayUsed = used(db, dayScope);
+    const monthUsed = used(db, monthScope);
+    if (
+      (limits.perMonth > 0 && monthUsed >= limits.perMonth) ||
+      (limits.perDay > 0 && dayUsed >= limits.perDay)
+    ) {
+      db.exec("ROLLBACK");
+      return false;
+    }
+    // A zero limit disables that window, so "0 >= 0" never blocks; the
+    // counter still increments for visibility in readSpend.
+    const increment = db.prepare(
+      `INSERT INTO model_spend (scope, used) VALUES (?, 1)
+       ON CONFLICT(scope) DO UPDATE SET used = used + 1`,
+    );
+    increment.run(dayScope);
+    increment.run(monthScope);
+    // Keep the tiny table bounded: a few hundred day/month keys is years of history.
+    const count = db.prepare("SELECT COUNT(*) AS n FROM model_spend").get() as { n: number };
+    if (count.n > MAX_TRACKED_KEYS) {
+      db.prepare(
+        "DELETE FROM model_spend WHERE scope IN (SELECT scope FROM model_spend ORDER BY scope LIMIT ?)",
+      ).run(Math.floor(MAX_TRACKED_KEYS / 2));
+    }
+    db.exec("COMMIT");
+    return true;
+  } catch (error) {
+    db.exec("ROLLBACK");
+    throw error;
+  }
 }
 
-function dayKey(now: Date): string {
-  return `day:${spendKeys(now).day}`;
-}
-
-function monthKey(now: Date): string {
-  return `month:${spendKeys(now).month}`;
-}
-
-/** Test and ops helper: forget cached counts and close the SQLite handle. */
+/** Test and ops helper: close the SQLite handle so a temp store can be removed. */
 export function resetSpendGuardForTests(): void {
-  memory.clear();
-  tablesReady = false;
   try {
     closeStore();
   } catch {

@@ -1,6 +1,7 @@
 import { open } from "node:fs/promises";
 import { UI_MESSAGE_STREAM_HEADERS } from "ai";
 import { clientIp, createRateLimiter, parseGlobalRateLimitPerMinute } from "@/lib/rate-limit";
+import { ownerMatches, ownerTokenFrom } from "@/lib/chat-owner";
 import { isSafeId, streamFile, streamIsDone } from "@/lib/runs";
 
 export const maxDuration = 60;
@@ -47,6 +48,9 @@ export async function GET(request: Request): Promise<Response> {
   }
   const chatId = new URL(request.url).searchParams.get("id");
   if (!isSafeId(chatId)) return new Response(null, { status: 400 });
+  // A denied caller sees the same empty answer as a finished run, revealing
+  // nothing about whether a stream exists for someone else's chat.
+  if (!ownerMatches(chatId, ownerTokenFrom(request))) return new Response(null, { status: 204 });
 
   const file = streamFile(chatId);
   let handle;

@@ -94,6 +94,17 @@ const CASES = [
     },
   ],
   [
+    "zero trusted proxy hops ignores forged forwarding headers entirely",
+    () => {
+      const headers = new Headers({
+        "x-forwarded-for": "1.2.3.4, 5.6.7.8",
+        "x-real-ip": "8.8.8.8",
+      });
+      assert.equal(clientIp(headers, 0), "unknown");
+      assert.equal(clientIp(headers, 2), "1.2.3.4");
+    },
+  ],
+  [
     "message count cap: 100 messages pass the schema, 101 are refused",
     async () => {
       const hundred = Array.from({ length: 100 }, () => msg("hello"));

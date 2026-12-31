@@ -14,6 +14,7 @@ import {
   createRateLimiter,
   parseGlobalRateLimitPerMinute,
   parseRateLimitPerMinute,
+  parseTrustedProxyHops,
 } from "@/lib/rate-limit";
 import {
   createModelSelector,
@@ -119,6 +120,32 @@ const CASES = [
       assert.equal(clientIp(headers({ "x-forwarded-for": "1.2.3.4, " })), "1.2.3.4");
       assert.equal(clientIp(headers({ "x-real-ip": "8.8.8.8" })), "8.8.8.8");
       assert.equal(clientIp(headers({})), "unknown");
+    },
+  ],
+  [
+    "the trusted proxy hop count selects the Nth hop from the right and zero ignores headers",
+    () => {
+      const headers = (pairs) => new Headers(pairs);
+      const forged = headers({
+        "x-forwarded-for": "1.2.3.4, 5.6.7.8, 9.9.9.9",
+        "x-real-ip": "8.8.8.8",
+      });
+      assert.equal(clientIp(forged, 1), "9.9.9.9");
+      assert.equal(clientIp(forged, 2), "5.6.7.8");
+      assert.equal(clientIp(forged, 3), "1.2.3.4");
+      // Fewer hops than trusted proxies falls back to the leftmost available.
+      assert.equal(clientIp(forged, 8), "1.2.3.4");
+      // Zero trusted hops ignores every forwarding header, even x-real-ip.
+      assert.equal(clientIp(forged, 0), "unknown");
+      assert.equal(clientIp(headers({ "x-real-ip": "8.8.8.8" }), 0), "unknown");
+      assert.equal(parseTrustedProxyHops(undefined), 1);
+      assert.equal(parseTrustedProxyHops(""), 1);
+      assert.equal(parseTrustedProxyHops("0"), 0);
+      assert.equal(parseTrustedProxyHops("2"), 2);
+      assert.equal(parseTrustedProxyHops("2.9"), 2);
+      assert.equal(parseTrustedProxyHops("99"), 8);
+      assert.equal(parseTrustedProxyHops("-1"), 1);
+      assert.equal(parseTrustedProxyHops("many"), 1);
     },
   ],
   [

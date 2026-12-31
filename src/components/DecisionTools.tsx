@@ -365,7 +365,7 @@ export function GpComparison({
       <GpPairPicker offers={offers} ids={pair} onChange={setPair} legend="GP comparison pair" />
       <GpAnnualCounts
         onlyGp
-        care={{ visits, specialistVisits: 0, chronicMonthlyZar: 0, admissionsPerYear: 0 }}
+        care={{ visits, specialistVisits: 0, admissionsPerYear: 0 }}
         onChange={(next) => {
           setTyped(null);
           setVisits(next.visits);

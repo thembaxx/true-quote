@@ -106,9 +106,16 @@ run more than one instance against one store, and do not scale out behind a load
 Two guardrails protect the paid endpoint itself. Comparisons are limited per connection
 (default 20 a minute, `RATE_LIMIT_PER_MINUTE`): over the limit the endpoint answers 429
 with `Retry-After` before any model spend, counted in process memory, so the limit is
-per instance and resets on restart. And when a stream fails because the configured model
-ID itself is gone, that model is retired for the life of the process and later requests,
-including the caller's retry of the failed turn, use `GEMINI_FALLBACK_MODEL`
+per instance and resets on restart. Each API route also carries an instance-wide
+backstop (`GLOBAL_RATE_LIMIT_PER_MINUTE`, default 300), and the per-connection key is the
+last forwarded hop by default (`RATE_LIMIT_TRUSTED_PROXY_HOPS=1`); set it to the number
+of proxies in front of the server, or `0` to ignore forwarding headers entirely when
+directly exposed. Model turns are additionally capped per UTC day and month in SQLite
+via `MODEL_TURNS_PER_DAY` and `MODEL_TURNS_PER_MONTH` (unset or `0` disables that
+window); gate and deterministic turns never count against those caps. And when a stream
+fails because the configured model ID itself is gone, that model is retired for the life
+of the process and later requests, including the caller's retry of the failed turn, use
+`GEMINI_FALLBACK_MODEL`
 (default `gemini-3.5-flash`); quota, network and auth failures never retire a model. When
 the fallback model ID is retired too, requests move to Flovia if `FLOVIA_API_KEY` is set
 (`src/lib/flovia-model.ts`): Flovia's generation endpoint takes one text prompt with no
@@ -118,6 +125,12 @@ check stay exactly as they are. A Flovia key with no Google key serves from the 
 request. Read the privacy note in `.env.example` and the Data Usage page before enabling
 it: while Flovia answers, comparison text is held by Flovia and OpenAI under their
 retention, not this server's 30 days.
+
+Set `GP_HANDOFF_SECRET` in production: the full-year GP recalculation signs its journal
+proof with this shared secret. Without it production refuses annual reruns instead of
+falling back to a per-process key, and `/api/health` reports
+`gpHandoffSecretConfigured: false`. Journal retention (`JOURNAL_RETENTION_DAYS`, default 30) runs at server startup through instrumentation and daily thereafter, removing aged
+turns, decisions, events, annual request rows, chat ownership rows and stream files.
 
 ## Voice
 

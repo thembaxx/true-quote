@@ -64,7 +64,7 @@ export function Stepper({
   return (
     <div
       className={
-        inline ? "flex flex-wrap items-center justify-between gap-1" : "flex flex-col gap-1"
+        inline ? "flex min-w-0 flex-wrap items-center justify-between gap-1" : "flex flex-col gap-1"
       }
     >
       <span className="text-caption text-ink-subtle">{label}</span>

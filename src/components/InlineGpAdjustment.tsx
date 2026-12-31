@@ -81,7 +81,7 @@ export function InlineGpAdjustment({
   const care: GpAnnualCare = {
     visits,
     specialistVisits: session?.specialistVisits ?? localSpecialist,
-    chronicMonthlyZar: annual?.chronicMonthlyZar ?? 0,
+    chronicMonthlyZar: annual?.chronicMonthlyZar,
     admissionsPerYear: annual?.admissionsPerYear ?? 0,
   };
   const changeCare = (next: GpAnnualCare) => {
@@ -168,8 +168,10 @@ export function InlineGpAdjustment({
           {adaptive && (
             <p className="text-callout text-ink-muted">
               Specialist visits {care.specialistVisits}; chronic medicine{" "}
-              {formatZar(care.chronicMonthlyZar)} a month; hospital admissions{" "}
-              {care.admissionsPerYear}.
+              {care.chronicMonthlyZar === undefined
+                ? "not specified"
+                : `${formatZar(care.chronicMonthlyZar)} a month`}
+              ; hospital admissions {care.admissionsPerYear}.
             </p>
           )}
           {largest > 0 && (
@@ -307,7 +309,7 @@ export function InlineGpAdjustment({
                 />
               </summary>
               <GpAnnualCounts care={care} onChange={changeCare} specialistOnly />
-              <Review inputs={handoff.inputs} visits={visits} />
+              <Review inputs={handoff.inputs} original={original} visits={visits} />
               <p className="mt-2 text-callout text-ink-muted">
                 Send this change to QuoteDesk and reprice the full year for this pair.
               </p>
@@ -350,12 +352,20 @@ export function InlineGpAdjustment({
   );
 }
 
-function Review({ inputs: i, visits }: { inputs: AnnualRerunInputs; visits: number }) {
+function Review({
+  inputs: i,
+  original,
+  visits,
+}: {
+  inputs: AnnualRerunInputs;
+  original: number;
+  visits: number;
+}) {
   return (
     <div className="space-y-1 text-body text-ink">
       <p>
-        GP visits change from {i.gpVisitsPerYear} to {visits}. Other inputs stay the same. Saving
-        the original offer does not save this preview.
+        GP visits change from {original} to {visits}. Other inputs stay the same. Saving the
+        original offer does not save this preview.
       </p>
       <p>
         Adults {i.adults ?? 1}, Children {i.children}

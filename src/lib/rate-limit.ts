@@ -42,17 +42,36 @@ export function parseGlobalRateLimitPerMinute(value: string | undefined): number
 }
 
 /**
- * The client key a proxy chain leaves in the forwarding headers: the last
- * (rightmost) hop, appended by the proxy closest to this server. Earlier
- * entries are client-supplied and forgeable; keying on them let a caller
- * rotate identities per request and never meet the per-connection limit.
+ * Number of proxy hops in front of this server, from
+ * RATE_LIMIT_TRUSTED_PROXY_HOPS. Defaults to 1 (the nearest proxy's appended
+ * hop, the shipped shape); 0 trusts no forwarding headers at all, so a
+ * directly exposed server cannot have its per-connection key spoofed.
  */
-export function clientIp(headers: Headers): string {
-  const hops = headers.get("x-forwarded-for")?.split(",") ?? [];
-  for (let index = hops.length - 1; index >= 0; index -= 1) {
-    const hop = hops[index]?.trim();
-    if (hop) return hop;
-  }
+export function parseTrustedProxyHops(
+  value: string | undefined = process.env.RATE_LIMIT_TRUSTED_PROXY_HOPS,
+): number {
+  if (value === undefined || value === "") return 1;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0) return 1;
+  return Math.min(Math.floor(parsed), 8);
+}
+
+/**
+ * The client key a proxy chain leaves in the forwarding headers. With one
+ * trusted hop that is the last (rightmost) non-empty entry, appended by the
+ * proxy closest to this server. With N trusted hops it is the Nth entry from
+ * the right: earlier entries are client-supplied and forgeable. With zero
+ * trusted hops the forwarding headers are ignored entirely.
+ */
+export function clientIp(headers: Headers, trustedHops: number = parseTrustedProxyHops()): string {
+  const hops =
+    headers
+      .get("x-forwarded-for")
+      ?.split(",")
+      .map((hop) => hop.trim())
+      .filter((hop) => hop.length > 0) ?? [];
+  if (trustedHops <= 0) return "unknown";
+  if (hops.length > 0) return hops[Math.max(0, hops.length - trustedHops)];
   return headers.get("x-real-ip")?.trim() || "unknown";
 }
 

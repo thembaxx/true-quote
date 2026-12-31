@@ -55,10 +55,33 @@ const SCHEMA = `
     pair_a TEXT NOT NULL,
     pair_b TEXT NOT NULL,
     result_turn TEXT,
+    at INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY (chat_id, source_turn, revision),
     UNIQUE (chat_id, request_id)
   );
+
+  CREATE TABLE IF NOT EXISTS chat_owners (
+    chat_id TEXT PRIMARY KEY,
+    owner TEXT NOT NULL,
+    at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS chat_owners_at ON chat_owners (at);
 `;
+
+/**
+ * Migrations for stores created before a column existed. `CREATE TABLE IF NOT
+ * EXISTS` leaves an existing table's shape untouched, so additive columns are
+ * applied here without losing rows (existing annual requests get at = 0 and
+ * age out on the next retention sweep).
+ */
+function migrate(opened: DatabaseSync): void {
+  const columns = opened.prepare("PRAGMA table_info(annual_requests)").all() as {
+    name?: string;
+  }[];
+  if (!columns.some((column) => column.name === "at")) {
+    opened.exec("ALTER TABLE annual_requests ADD COLUMN at INTEGER NOT NULL DEFAULT 0");
+  }
+}
 
 let database: DatabaseSync | null = null;
 let shutdownHookInstalled = false;
@@ -93,6 +116,7 @@ export function store(): DatabaseSync {
     // Erased content is zeroed in place rather than left recoverable in freelist pages.
     opened.exec("PRAGMA secure_delete = ON");
     opened.exec(SCHEMA);
+    migrate(opened);
   } catch (error) {
     opened.close();
     throw error;

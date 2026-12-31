@@ -397,7 +397,7 @@ export function AnnualResult({
                 care={{
                   visits,
                   specialistVisits,
-                  chronicMonthlyZar: draft.care.chronicMonthlyZar ?? 0,
+                  chronicMonthlyZar: draft.care.chronicMonthlyZar,
                   admissionsPerYear: draft.care.admissionsPerYear,
                 }}
                 onChange={(next) => {
@@ -411,7 +411,7 @@ export function AnnualResult({
                   care={{
                     visits,
                     specialistVisits,
-                    chronicMonthlyZar: draft.care.chronicMonthlyZar ?? 0,
+                    chronicMonthlyZar: draft.care.chronicMonthlyZar,
                     admissionsPerYear: draft.care.admissionsPerYear,
                   }}
                 />{" "}

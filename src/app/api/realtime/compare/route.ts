@@ -1,7 +1,10 @@
 import { compareLive } from "@/lib/live-comparison";
 import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
-import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { clientIp, createRateLimiter, parseGlobalRateLimitPerMinute } from "@/lib/rate-limit";
 const limiter = createRateLimiter({ limit: 60 });
+const globalLimiter = createRateLimiter({
+  limit: parseGlobalRateLimitPerMinute(process.env.GLOBAL_RATE_LIMIT_PER_MINUTE),
+});
 export async function POST(request: Request) {
   const guard = guardPostRequest(request);
   if (guard) return guard;
@@ -10,6 +13,13 @@ export async function POST(request: Request) {
     return new Response(null, {
       status: 429,
       headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+    });
+  }
+  const globalDecision = globalLimiter.allow("global");
+  if (!globalDecision.allowed) {
+    return new Response(null, {
+      status: 429,
+      headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
     });
   }
   const body = await readJsonWithLimit(request, 8192);

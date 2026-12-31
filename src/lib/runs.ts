@@ -292,7 +292,14 @@ export function journalRetentionDays(value: string | undefined): number {
 export async function pruneJournalRetention(
   nowMs: number = Date.now(),
   retentionDays: number = journalRetentionDays(process.env.JOURNAL_RETENTION_DAYS),
-): Promise<{ files: number; turns: number; decisions: number; events: number }> {
+): Promise<{
+  files: number;
+  turns: number;
+  decisions: number;
+  events: number;
+  annualRequests: number;
+  owners: number;
+}> {
   const cutoff = nowMs - retentionDays * 24 * 60 * 60 * 1000;
   let files = 0;
   try {
@@ -338,12 +345,15 @@ export async function pruneJournalRetention(
     turns: deleted("turns"),
     decisions: boundSiblings + deleted("decisions"),
     events: deleted("events"),
+    annualRequests: deleted("annual_requests"),
+    owners: deleted("chat_owners"),
   };
 }
 
 const RETENTION_INTERVAL_MS = 24 * 60 * 60 * 1000;
 let retentionScheduleStarted = false;
-function kickOffRetention(): void {
+/** Starts the process-wide daily retention sweep; safe to call more than once. */
+export function startRetention(): void {
   if (retentionScheduleStarted) return;
   retentionScheduleStarted = true;
   const prune = (): void => {
@@ -511,7 +521,7 @@ export async function openRunJournal(
   let handle: Awaited<ReturnType<typeof open>>;
   let journalIno = 0;
   try {
-    if (options.startRetention !== false) kickOffRetention();
+    if (options.startRetention !== false) startRetention();
     await mkdir(streamsDir(), { recursive: true, mode: 0o700 });
     await writeFile(file, "", "utf8");
     await rm(done, { force: true });

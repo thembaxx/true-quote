@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { recordEvent } from "@/lib/event-store";
-import { clientIp, createRateLimiter } from "@/lib/rate-limit";
+import { clientIp, createRateLimiter, parseGlobalRateLimitPerMinute } from "@/lib/rate-limit";
 import { guardPostRequest, readJsonWithLimit } from "@/lib/request-guard";
 import { isSafeId } from "@/lib/runs";
 
@@ -11,6 +11,9 @@ import { isSafeId } from "@/lib/runs";
  * store of personal information.
  */
 const limiter = createRateLimiter({ limit: 30 });
+const globalLimiter = createRateLimiter({
+  limit: parseGlobalRateLimitPerMinute(process.env.GLOBAL_RATE_LIMIT_PER_MINUTE),
+});
 
 const reportSchema = z.object({
   chatId: z.string().max(64).optional(),
@@ -35,6 +38,16 @@ export async function POST(request: Request): Promise<Response> {
       {
         status: 429,
         headers: { "Retry-After": String(Math.ceil(decision.retryAfterMs / 1000)) },
+      },
+    );
+  }
+  const globalDecision = globalLimiter.allow("global");
+  if (!globalDecision.allowed) {
+    return Response.json(
+      { error: "Too many reports right now. Wait a moment, then try again." },
+      {
+        status: 429,
+        headers: { "Retry-After": String(Math.ceil(globalDecision.retryAfterMs / 1000)) },
       },
     );
   }

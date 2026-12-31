@@ -18,7 +18,8 @@ export const MAX_SPECIALIST_VISITS =
 export interface GpAnnualCare {
   visits: number;
   specialistVisits: number;
-  chronicMonthlyZar: number;
+  /** Omitted when the original comparison did not record chronic spend; never assume R0. */
+  chronicMonthlyZar?: number;
   admissionsPerYear: number;
 }
 
@@ -150,7 +151,11 @@ export function GpAnnualCounts({
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-body-2 text-ink-muted">
           <div className="flex gap-1">
             <dt>Chronic medicine</dt>
-            <dd className="text-ink">R{care.chronicMonthlyZar} a month</dd>
+            <dd className="text-ink">
+              {care.chronicMonthlyZar === undefined
+                ? "not specified"
+                : `R${care.chronicMonthlyZar} a month`}
+            </dd>
           </div>
           <div className="flex gap-1">
             <dt>Hospital admissions</dt>
@@ -164,11 +169,14 @@ export function GpAnnualCounts({
 
 export function GpCountSummary({ care, as = "p" }: { care: GpAnnualCare; as?: "p" | "span" }) {
   const Tag = as;
+  const chronic =
+    care.chronicMonthlyZar === undefined
+      ? "chronic medicine not specified"
+      : `R${care.chronicMonthlyZar} chronic medicine a month`;
   return (
     <Tag className="text-body-2 text-ink-muted" data-gp-count-summary="">
-      Per person each year: {care.visits} GP visits, {care.specialistVisits} specialist visits, R
-      {care.chronicMonthlyZar} chronic medicine a month, {care.admissionsPerYear} hospital
-      admissions.
+      Per person each year: {care.visits} GP visits, {care.specialistVisits} specialist visits,{" "}
+      {chronic}, {care.admissionsPerYear} hospital admissions.
     </Tag>
   );
 }

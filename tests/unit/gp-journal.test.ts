@@ -62,6 +62,13 @@ const post = createGenerateHandler(
   },
   (task) => pending.push(task()),
 );
+// One browser cookie jar, as a real client has: the first live request claims
+// the chat and every later request carries the same opaque owner cookie.
+let ownerCookie = "";
+function rememberOwnerCookie(response: Response) {
+  const match = response.headers.get("set-cookie")?.match(/(?:^|,\s*)qd_owner=([^;]+)/);
+  if (match && !ownerCookie) ownerCookie = `qd_owner=${match[1]}`;
+}
 
 async function record(turnId: string, abort = false) {
   const journal = await openRunJournal(chatId, { builderOnly: true, startRetention: false });
@@ -138,7 +145,10 @@ async function rerun(
   const response = await post(
     new Request("http://localhost/api/generate-ui", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: {
+        "content-type": "application/json",
+        ...(ownerCookie ? { cookie: ownerCookie } : {}),
+      },
       body: JSON.stringify({
         id: chat,
         messages: [
@@ -148,6 +158,7 @@ async function rerun(
       }),
     }),
   );
+  rememberOwnerCookie(response);
   return { response, candidate: parsed.data, checked };
 }
 
@@ -247,7 +258,14 @@ describe("recorded GP adjustments", () => {
     expect(
       (await rerun(source.turnId, ids, { chronicMonthlyZar: undefined })).response.status,
     ).toBe(409);
-    expect((await rerun(source.turnId, [ids[0], "unknown"])).response.status).toBe(409);
+    // A pair that is not a known base reversal cannot be rerun even with the
+    // adaptive pilot enabled: it is refused as unavailable, not merely
+    // unverified, by the same short-circuit that gates a disabled pilot.
+    const unknownPair = await rerun(source.turnId, [ids[0], "unknown"]);
+    expect(unknownPair.response.status).toBe(409);
+    expect(await unknownPair.response.json()).toMatchObject({
+      error: "This adjustment is unavailable. Start a fresh comparison.",
+    });
     const aborted = await record("aborted", true);
     expect(aborted.ok).toBe(false);
     expect((await rerun(aborted.turnId, ids)).response.status).toBe(409);
@@ -258,16 +276,19 @@ describe("recorded GP adjustments", () => {
     expect((await rerun(source.turnId, ids)).response.status).toBe(409);
     const { readEvents } = await import("@/lib/event-store");
     const rejected = (await readEvents()).filter((event) => event.name === "gp_rerun");
+    // Pair-eligibility failures (unknown pair) short-circuit before the proof
+    // check, so they land in rejected-unavailable; forged/foreign proofs and
+    // the aborted source remain rejected-unverified.
     expect(
       rejected.filter(
         (event) => event.reason === "rejected-unverified" && event.turnId === source.turnId,
       ),
-    ).toHaveLength(4);
+    ).toHaveLength(3);
     expect(
       rejected.filter(
         (event) => event.reason === "rejected-unverified" && event.turnId === "aborted",
       ),
     ).toHaveLength(1);
-    expect(rejected.filter((event) => event.reason === "rejected-unavailable")).toHaveLength(2);
+    expect(rejected.filter((event) => event.reason === "rejected-unavailable")).toHaveLength(3);
   });
 });
